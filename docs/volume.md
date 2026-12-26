@@ -21,7 +21,7 @@ Locate clears the cut and keeps the selected point in place as you turn. During 
 
 The local volume relaxes springs around stable ID anchors. It shows up to the configured count, at most 180, and can reduce a dense neighborhood to center links. Field places the entire selected set with a separate Humboldt layout. A live workspace over 180 records opens in Field. It samples at most 2,100 background edges and emphasizes up to 420 incident links per selected record. The readout indicates sampling. Near and far points can share screen space. Zooming is independent of the storage limits. A small Focus or Impact set receives a local layout. Clear it to return.
 
-A dense Field can show a ring for a group of close positions. Click it to zoom, Shift-click it for exact membership or focus the canvas and press **G** for all centers in the viewport. The [placement guide](placement.md) explains grouping, caption priority and temporary versus saved positions.
+A dense Field can show an outlined hexagon for a group of close positions. Click it to zoom, Shift-click it for exact membership or focus the canvas and press **G** for all centers in the viewport. The [placement guide](placement.md) explains grouping, caption priority and temporary versus saved positions.
 
 ## Move through time
 

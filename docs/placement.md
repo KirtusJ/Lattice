@@ -1,6 +1,6 @@
 # Choosing what stays visible
 
-Open **Workspace data → Examples → Strata**. Keep **Field** on. The larger rings in the opening view collect nearby positions. Click one to look closer or Shift-click it to list just that group. With the graph focused, press **G** to list every record whose center was in view when the list opened. This includes hidden members of groups. The compass offers the same list. Search by title or ID when two marks occupy the same place.
+Open **Workspace data → Examples → Strata**. Keep **Field** on. The outlined hexagons in the opening view collect nearby positions. Click one to look closer or Shift-click it to list just that group. With the graph focused, press **G** to list every record whose center was in view when the list opened. This includes hidden members of groups. The compass offers the same list. Search by title or ID when two marks occupy the same place.
 
 ![Looking into Crown Rim. Only a portion of the field is on screen.](screens/strata-zoom.webp)
 

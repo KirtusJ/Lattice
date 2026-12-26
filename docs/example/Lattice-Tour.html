@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:; base-uri 'none'; form-action 'none'">
-<title>Lattice · 1.0.0-alpha.3 · Interactive tour</title>
+<title>Lattice · 1.0.0-alpha.4 · Interactive tour</title>
 <style>
 
 /* Lattice · application surfaces and the SVG mesh */
@@ -202,6 +202,8 @@ small{display:block;color:var(--muted);font-size:11.5px;line-height:1.5;font-wei
 .row[aria-current=true]{background:var(--high);border-radius:8px}
 .muted{font-size:12px;color:var(--muted)}
 #boot{position:fixed;inset:0;background:var(--bg);color:var(--quiet);display:grid;place-items:center;z-index:8}
+#boot section{max-width:min(420px,92vw);padding:24px;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow-wrap:anywhere}
+#boot a{display:block;width:fit-content;padding:9px 0;margin-top:12px;color:var(--mint);font-weight:600}
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);max-width:90%;border-radius:11px;box-shadow:var(--shadow);
  background:var(--hi2);border:1px solid var(--line2);font-size:13px;z-index:12;padding:12px 18px;overflow-wrap:anywhere}
 #toast:empty{display:none}
@@ -1171,7 +1173,7 @@ dialog.wide .delta{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0
   <line x1="8" x2="14" y1="11" y2="11" /></symbol>
 </svg>
 
-<div hidden><section id='map' aria-label='Interactive dependency graph'><canvas id='spaceDust' aria-hidden='true'></canvas><svg id='canvas' tabindex='0' role='group' aria-label='Relationship graph' xmlns='http://www.w3.org/2000/svg'><g id='world'><g id='threads'></g><g id='vertices'></g></g></svg><div id='projection' role='group' aria-label='Projection'><button data-projection='3d' title='Orbit in three dimensions'>3D</button><button data-projection='2d' title='Flat layout'>2D</button></div><button id='fullField' hidden aria-pressed='false' title='Whole field · ring markers group nearby records. Select a ring to zoom.'>Field</button><div id='fieldReadout' hidden></div><div id='attitude'><button id='orientation' aria-label='Camera and depth controls' title='Camera and depth controls'><canvas width='156' height='156' aria-hidden='true'></canvas></button><div id='adjust' hidden><strong>Orbit</strong><div class='orbitSteps'><button data-turn='left' aria-label='Orbit left'>←</button><button data-turn='up' aria-label='Orbit up'>↑</button><button data-turn='down' aria-label='Orbit down'>↓</button><button data-turn='right' aria-label='Orbit right'>→</button></div><label>Peel near layers<input id='peel' type='range' min='0' max='100' value='0'></label><span id='layerCount'></span><span id='axisLegend'></span><button id='browseField' hidden aria-haspopup='dialog'>Browse visible records</button><button id='frameAngle'>Fit this angle</button><button id='resetOrbit'>Reset camera</button></div></div><dialog id='nearby' aria-labelledby='nearTitle'><div class='between'><h2 id='nearTitle'>Visible records</h2><button class='thin' id='closeNearby'>Close</button></div><label>Filter by title or ID<input type='search' id='nearQuery' autofocus maxlength='256'></label><p id='nearCount' role='status'></p><div id='nearRows'></div><div class='between'><button class='thin' id='nearPrev'>Previous</button><button class='thin' id='nearNext'>Next</button></div></dialog><div id='hint' role='tooltip' hidden></div><div id='cameraTools' class='dock'><button data-a='minus' class='ib' title='Zoom out' aria-label='Zoom out'><svg aria-hidden='true' class='ico'><use href='#minus'/></svg></button><button data-a='fit' id='scale' title='Fit mesh'>100%</button><button data-a='plus' class='ib' title='Zoom in' aria-label='Zoom in'><svg aria-hidden='true' class='ico'><use href='#plus'/></svg></button><button data-a='fit' class='ib' title='Fit mesh' aria-label='Fit mesh'><svg aria-hidden='true' class='ico'><use href='#scan'/></svg></button><button id='locate' title='Locate selection in 3D' aria-label='Locate selection in 3D' class='ib'><svg aria-hidden='true' class='ico'><use href='#circle-dot'/></svg></button></div><div id='lens' class='dock'><button data-a='focus' class='plain' title='Focus' aria-label='Focus'><svg aria-hidden='true' class='ico'><use href='#focus'/></svg>Focus</button><button data-a='impact' class='plain' title='Impact' aria-label='Impact'><svg aria-hidden='true' class='ico'><use href='#git-fork'/></svg>Impact</button></div><div id='overflow' hidden></div></section></div>
+<div hidden><section id='map' aria-label='Interactive dependency graph'><canvas id='spaceDust' aria-hidden='true'></canvas><svg id='canvas' tabindex='0' role='group' aria-label='Relationship graph' xmlns='http://www.w3.org/2000/svg'><g id='world'><g id='threads'></g><g id='vertices'></g></g></svg><div id='projection' role='group' aria-label='Projection'><button data-projection='3d' title='Orbit in three dimensions'>3D</button><button data-projection='2d' title='Flat layout'>2D</button></div><button id='fullField' hidden aria-pressed='false' title='Field · zoom into hexagons'>Field</button><div id='fieldReadout' hidden></div><div id='attitude'><button id='orientation' aria-label='Camera and depth controls' title='Camera and depth controls'><canvas width='156' height='156' aria-hidden='true'></canvas></button><div id='adjust' hidden><strong>Orbit</strong><div class='orbitSteps'><button data-turn='left' aria-label='Orbit left'>←</button><button data-turn='up' aria-label='Orbit up'>↑</button><button data-turn='down' aria-label='Orbit down'>↓</button><button data-turn='right' aria-label='Orbit right'>→</button></div><label>Peel near layers<input id='peel' type='range' min='0' max='100' value='0'></label><span id='layerCount'></span><span id='axisLegend'></span><button id='browseField' hidden aria-haspopup='dialog'>Browse visible records</button><button id='frameAngle'>Fit this angle</button><button id='resetOrbit'>Reset camera</button></div></div><dialog id='nearby' aria-labelledby='nearTitle'><div class='between'><h2 id='nearTitle'>Visible records</h2><button class='thin' id='closeNearby'>Close</button></div><label>Filter by title or ID<input type='search' id='nearQuery' autofocus maxlength='256'></label><p id='nearCount' role='status'></p><div id='nearRows'></div><div class='between'><button class='thin' id='nearPrev'>Previous</button><button class='thin' id='nearNext'>Next</button></div></dialog><div id='hint' role='tooltip' hidden></div><div id='cameraTools' class='dock'><button data-a='minus' class='ib' title='Zoom out' aria-label='Zoom out'><svg aria-hidden='true' class='ico'><use href='#minus'/></svg></button><button data-a='fit' id='scale' title='Fit mesh'>100%</button><button data-a='plus' class='ib' title='Zoom in' aria-label='Zoom in'><svg aria-hidden='true' class='ico'><use href='#plus'/></svg></button><button data-a='fit' class='ib' title='Fit mesh' aria-label='Fit mesh'><svg aria-hidden='true' class='ico'><use href='#scan'/></svg></button><button id='locate' title='Locate selection in 3D' aria-label='Locate selection in 3D' class='ib'><svg aria-hidden='true' class='ico'><use href='#circle-dot'/></svg></button></div><div id='lens' class='dock'><button data-a='focus' class='plain' title='Focus' aria-label='Focus'><svg aria-hidden='true' class='ico'><use href='#focus'/></svg>Focus</button><button data-a='impact' class='plain' title='Impact' aria-label='Impact'><svg aria-hidden='true' class='ico'><use href='#git-fork'/></svg>Impact</button></div><div id='overflow' hidden></div></section></div>
 <dialog id='timeRoom' aria-label='Explore time'><div class='timeHead'><button id='leaveTime' class='thin' aria-label='Close time view' autofocus><svg aria-hidden='true' class='ico'><use href='#x'/></svg> <span>Back</span></button><div class='timeBrand'><svg aria-hidden='true' class='ico'><use href='#layers'/></svg>Time <span id='timeTitle' class='truncate'></span></div><div id='timeModes' role='group' aria-label='Time axis'><button data-axis='step'>Revisions</button><button data-axis='lock'>Baselines</button><button data-axis='tick'>World</button></div></div><div id='reelBody'><div id='projector'><div id='reelStatus' hidden role='status'></div><button class='thin' id='toggleDetails' aria-expanded='true' aria-controls='timePanel'><svg aria-hidden='true' class='ico'><use href='#panel-right'/></svg><span>Details</span></button></div><section id='timePanel' aria-label='Frame inspector'><div class='overline'>In this frame</div><input id='reelFind' type='search' aria-label='Narrow frame picker' placeholder='Find by title or ID' hidden><select id='reelList' aria-label='Choose record in frame'></select><details id='deltaNotes' hidden><summary id='deltaTitle'></summary><div id='deltaBody'></div></details><div id='frameDetail'></div></section></div><div id='transport'><div class='timeTitleRow'><strong id='frameName'></strong><span id='frameCount'></span><button id='rememberFrame' title='Compare other frames against this one'>Compare from here</button></div><div class='seek'><button id='earlier' aria-label='Previous frame'><svg aria-hidden='true' class='ico'><use href='#chevron-left'/></svg></button><button id='playTime' aria-label='Play'>▶</button><button id='later' aria-label='Next frame'><svg aria-hidden='true' class='ico'><use href='#chevron-right'/></svg></button><input id='frame' type='range' min='0' max='1' aria-label='Time frame'><input id='worldTick' type='number' min='-1000000000' max='1000000000' step='1' aria-label='World tick' hidden><span id='counter'></span></div><div id='frameInfo'></div></div></dialog>
 <dialog id="demoHelp" aria-labelledby="helpTitle">
 <h2 id="helpTitle" tabindex="-1" autofocus>Explore a changing mesh</h2>
@@ -1179,10 +1181,10 @@ dialog.wide .delta{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0
 <p><b>Nine Knocks</b> follows a floating city. Choose <b>Compare from here</b> and move between eras. Which lamps are counted at the vote? To build from an empty cube, choose Revisions and move the slider to zero. Try <b>Baselines</b> to see what was disputed. <b>Revisions</b> shows file order. It cannot reconstruct earlier canon decisions.</p>
 <p><b>Archipelago</b> follows 24 ports. On day 15, can all the skiffs race? Inspect the lamp plan. Compare against the saved baseline for the entire ledger. The field samples links at high density. Distances are layout choices.</p>
 <p><b>Strata</b> maps three levels of a crystal cave. Select the quartz arch exhibit and compare Survey draft with Depth correction. How far above Crown Rim is the arch? Each point has a fixed position. X and Y are east and south in units of 80 m. Z runs from 0 to 90 m below the datum.</p>
-<p>In Field, a ring with a square combines nearby points. Amber indicates at least one warning or unchosen head. Select a ring to zoom in, or Shift-click it for its members. To inspect overlapping records, focus the graph and press G for a searchable list. The number of warnings applies to the current slice.</p>
+<p>In Field, an outlined hexagon combines nearby points. Amber indicates at least one warning or unchosen head. Select a hexagon to zoom in, or Shift-click it for its members. To inspect overlapping records, focus the graph and press G for a searchable list. The number of warnings applies to the current slice.</p>
 <label>Spatial groups<select id="tourGrouping"><option value="auto">Automatic · dense fields</option><option value="always">Group at any size</option><option value="off">Off · individual points</option></select></label>
 <p>This read-only tour stores precomputed frames from three fictional examples. All controls work locally. Use the Linux app for editing, arbitrary ticks, large revision histories, exact packets and personal workspaces.</p>
-<details><summary>Lattice · 1.0.0-alpha.3 · Credits and licenses</summary><pre id="creditText"><span>MIT License
+<details><summary>Lattice · 1.0.0-alpha.4 · Credits and licenses</summary><pre id="creditText"><span>MIT License
 
 Copyright (c) 2026 Kirtus Justus
 
@@ -1445,6 +1447,19 @@ const Captions=(()=>{
 // A small screen-space label planner for a bounded local view. All geometry
 // is in CSS pixels. It never moves a record, index entry or pointer target.
 class Captions {
+  // Advance width alone does not bound painted ink. A valid label can
+  // contain zero-width format characters or a tower of combining marks.
+  // Use the record ID in the graph only, preserving the authored title.
+  static title(ctx,text,id,size,limit){
+    if(/^[ -~]+$/.test(text))return text
+    const prefix=Array.from(text).slice(0,limit).join('')
+    const q=ctx.measureText(prefix)
+    const width=q.actualBoundingBoxLeft+q.actualBoundingBoxRight
+    const height=q.actualBoundingBoxAscent+q.actualBoundingBoxDescent
+    if(q.width===0||width<=0||height<=0||width>q.width+size*2||
+      q.actualBoundingBoxAscent>size*1.6||q.actualBoundingBoxDescent>size*.8)return '#'+id
+    return text
+  }
   constructor(w,h,points){
     this.w=w
     this.h=h
@@ -1874,8 +1889,9 @@ function bend(a,b,points,extra) {
   return best
 }
 const measure=document.createElement('canvas').getContext('2d')
-function caption(text,selected,size=selected?13.5:12,width=108) {
+function caption(text,id,selected,size=selected?13.5:12,width=108) {
   measure.font=(selected?'680 ':'500 ')+size+'px Inter'
+  text=Captions.title(measure,text,id,size,30)
   const chars=Array.from(text).slice(0,30)
   let s=chars.join('')
   while(measure.measureText(s+(s===text?'':'…')).width>width&&s.length){chars.pop();s=chars.join('')}
@@ -1962,7 +1978,9 @@ class Mesh {
     for(const p of this.app.field.active?this.app.field.visible:this.points.values()){
       if(p.off||!p.xyz)continue
       const d=(p.x-q.x)**2+(p.y-q.y)**2
-      if(d>Math.max(this.app.field.active?6:12,p.radiusOnScreen+4)**2)continue
+      if(d>Math.max(this.app.field.active&&!p.count?6:12,p.radiusOnScreen+4)**2)continue
+      // At a shared center, Shift-click must reach the enclosing summary.
+      if(e.shiftKey&&d===distance&&p.count&&!best?.count){best=p;continue}
       if(d<distance||(d===distance&&p.d>best?.d)){distance=d;best=p}
     }
     return best
@@ -2081,7 +2099,7 @@ class Mesh {
         const y=(sel?41:32)+.7*(boost-12)
         const limit=boost>12?Math.min(128,...this.allPoints.filter(q=>q!==p&&Math.abs(q.y-p.y)<size+12)
           .map(q=>Math.max(66,Math.abs(q.x-p.x)-9))):108
-        const [title,width]=caption(p.node.title,sel,size,limit)
+        const [title,width]=caption(p.node.title,p.id,sel,size,limit)
         if(!this.spatial&&!p.metrics)for(const part of p.el.children)
           part.style.transform='scale(var(--flat-glyph))'
         p.metrics={width,y,size}
@@ -2156,6 +2174,7 @@ class Mesh {
   }
   hide(){
     $('hint').hidden=true
+    $('hint').textContent=''
     if(this.hovered){
       this.hovered.el.classList.remove('picked')
       this.hovered=null
@@ -2165,10 +2184,11 @@ class Mesh {
   hint(p){
     if(this.drag)return
     const el=$('hint'),n=p.node
-    el.textContent=p.count?`${p.count} records · ${p.flags} with warnings or no canon\n${p.changed?p.changed+' comparison marks · ':''}Top · ${p.top.node.title}\nSelect to zoom · Shift-click to list members`:`${n.title} · v${n.version}\n${n.kind} · ${n.role}\n${n.outgoing} inputs · ${n.incoming} incoming links`
+    el.textContent=p.count?`Unnamed spatial group · ${p.count} record${p.count===1?'':'s'} in view\n${p.flags} with warnings or no canon${p.changed?' · '+p.changed+' comparison marks':''}\n${this.scale>=48||this.scale>2&&p.radius<1e-8?'Select to list members':'Select to zoom · Shift-click to list members'}`:`${n.title} · v${n.version}\n${n.kind} · ${n.role}\n${n.outgoing} inputs · ${n.incoming} incoming links`
     if(p.moved)el.textContent+='\nUnsaved 2D position'
     else if(p.manual)el.textContent+='\nFixed · '+this.description(p)
     if(p.landmark)el.textContent+='\nKept outside groups'
+    el.style.overflow='hidden'
     el.hidden=false
     const r=this.el.getBoundingClientRect()
     const f=this.spatial?1:this.scale, x=p.x*f+this.x,y=p.y*f+this.y
@@ -2374,17 +2394,17 @@ const Detail=(()=>{
 // Spatial planning only. A cell is a set of records, never a new record.
 // Ancestors contain contiguous ranges in a single immutable permutation.
 class Detail {
-  constructor(points,score){
+  // Outline clears the largest selected disk (20 CSS px).
+  static get halo(){return 28}
+  constructor(points){
     this.frame=0
-    this.score=score
     this.size=0
     this.root=points.length?this.build(points,0,null):null
   }
   build(rows,depth,parent){
-    const cell={parent,start:this.size,count:rows.length,flags:0,landmark:false,depth}
-    let minX=1,minY=1,minZ=1,maxX=-1,maxY=-1,maxZ=-1
+    const cell={parent,start:this.size,count:rows.length,flags:0,landmarks:0,depth}
+    let minX=Infinity,minY=Infinity,minZ=Infinity,maxX=-Infinity,maxY=-Infinity,maxZ=-Infinity
     let sx=0,sy=0,sz=0
-    let top=rows[0]
     for(const p of rows){
       const [x,y,z]=p.xyz
       minX=Math.min(minX,x);maxX=Math.max(maxX,x)
@@ -2392,25 +2412,20 @@ class Detail {
       minZ=Math.min(minZ,z);maxZ=Math.max(maxZ,z)
       sx+=x;sy+=y;sz+=z
       if(p.node.unsettled||p.node.risk>0)cell.flags++
-      if(p.landmark)cell.landmark=true
-      if(this.score(p)>this.score(top)||this.score(p)===this.score(top)&&p.id<top.id)top=p
+      if(p.landmark)cell.landmarks++
     }
     const x=(minX+maxX)/2,y=(minY+maxY)/2,z=(minZ+maxZ)/2
     cell.center=[x,y,z]
     cell.xyz=[sx/rows.length,sy/rows.length,sz/rows.length]
     cell.radius=Math.hypot(maxX-x,maxY-y,maxZ-z)
-    cell.top=top
-    cell.samples=rows.length<4?[]:[top,rows[0],rows[rows.length>>1],rows[rows.length-1]]
     if(rows.length<=6||depth>=14||cell.radius<1e-8){
       cell.rows=rows
-      if(!cell.radius&&rows.length>=6){
-        // One cell may contain the entire workspace at the same coordinate.
-        // Keep the two best ordinary rows to replace a selected representative.
+      // Only exactly coincident positions can share a single cut test.
+      // Even a 1e-12 separation can straddle a viewport or peel boundary.
+      if(minX===maxX&&minY===maxY&&minZ===maxZ&&rows.length>=4){
         cell.fixed=rows.filter(p=>p.landmark)
-        const ordinary=rows.filter(p=>!p.landmark).sort((p,q)=>this.score(q)-this.score(p))
-        cell.pair=ordinary.slice(0,2)
-        cell.alerts=ordinary.filter(p=>p.node.risk>0||p.node.unsettled).length
-        cell.stack={samples:[],xyz:cell.center,radius:0,radiusOnScreen:23}
+        cell.alerts=rows.reduce((n,p)=>n+Number(!p.landmark&&!!(p.node.risk>0||p.node.unsettled)),0)
+        cell.stack={xyz:cell.center,radius:0}
       }
       for(const p of rows){p.cell=cell;p.index=this.size++}
     }else{
@@ -2428,6 +2443,33 @@ class Detail {
     const frame=++this.frame,marks=[],groups=[]
     let on=0,inDepth=0,visited=0,culled=0
     const right=left+w,bottom=top+h
+    const size=c=>Math.min(12,4+Math.log2(c.count)*.65)
+    // A cut or an edge may change the visible subset, never its detail
+    // level. Only individually selected or featured rows bypass the group.
+    const scan=(c,g)=>{
+      if(c.children){
+        for(const child of c.children){visited++;scan(child,g)}
+        return
+      }
+      for(const p of c.rows){
+        const v=project(p.xyz)
+        if(v.d>cut){culled++;continue}
+        inDepth++
+        const a=v.x*r,b=v.y*r
+        if(a<left||a>right||b<top||b>bottom){culled++;continue}
+        on++
+        if(g&&p!==selected&&!p.landmark){
+          p.fragment=g;p.fragmentFrame=frame
+          g.count++
+          if(p.node.unsettled||p.node.risk>0)g.flags++
+          continue
+        }
+        if(g&&p.landmark&&Math.hypot(a-g.x,b-g.y)<12)g.radiusOnScreen=Detail.halo
+        p.x=a;p.y=b;p.d=v.d;p.mag=v.k;p.frame=frame
+        p.inView=true;p.off=false
+        marks.push(p)
+      }
+    }
     const visit=c=>{
       visited++
       const q=project(c.center),radius=c.radius+1e-10
@@ -2440,7 +2482,7 @@ class Detail {
       }
       const active=selected&&selected.index>=c.start&&selected.index<c.start+c.count
       const extra=active&&!selected.landmark
-      if(threshold&&c.stack&&(active||c.landmark)&&c.count-c.fixed.length-Number(!!extra)>=4){
+      if(threshold&&c.stack&&c.count-c.fixed.length-Number(!!extra)>0){
         // Every position is bitwise equal. A boundary point belongs in the
         // view exactly when the exhaustive center test admits it.
         if(q.d>cut){culled+=c.count;return}
@@ -2456,33 +2498,36 @@ class Detail {
         const g=c.stack
         g.count=c.count-c.fixed.length-Number(!!extra)
         g.flags=c.alerts-Number(!!extra&&(selected.node.unsettled||selected.node.risk>0))
-        g.top=extra&&selected===c.pair[0]?c.pair[1]:c.pair[0]
+        g.radiusOnScreen=active||c.landmarks?Detail.halo:size(c)
         g.frame=frame;g.x=x;g.y=y;g.d=q.d
         groups.push(g)
         return
       }
-      if(threshold&&whole&&!active&&!c.landmark&&c.count>=4&&bound<threshold&&
-          x-bound>=left&&x+bound<=right&&y-bound>=top&&y+bound<=bottom){
-        inDepth+=c.count;on+=c.count
+      if(threshold&&c.count>=4&&bound<threshold){
         const center=project(c.xyz)
-        c.x=center.x*r;c.y=center.y*r;c.d=center.d
-        c.radiusOnScreen=Math.min(10,2.25+Math.log2(c.count)*.70)
-        c.frame=frame
-        groups.push(c)
+        if(whole&&!active&&!c.landmarks&&x-bound>=left&&x+bound<=right&&y-bound>=top&&y+bound<=bottom){
+          inDepth+=c.count;on+=c.count
+          c.x=center.x*r;c.y=center.y*r;c.d=center.d
+          c.radiusOnScreen=size(c)
+          c.frame=frame
+          groups.push(c)
+        }else{
+          // Keep the full cell anchor, clamped into view. A single surviving
+          // member must not become a point at its own exact coordinate.
+          const g=c.fragment??={xyz:c.xyz,radius:c.radius}
+          g.radiusOnScreen=size(c)
+          g.count=g.flags=0
+          g.frame=frame
+          g.x=Math.max(left,Math.min(right,center.x*r))
+          g.y=Math.max(top,Math.min(bottom,center.y*r))
+          g.d=center.d
+          scan(c,g)
+          if(g.count)groups.push(g)
+        }
         return
       }
-      if(c.children){for(const child of c.children)visit(child);return}
-      for(const p of c.rows){
-        const v=project(p.xyz)
-        if(v.d>cut){culled++;continue}
-        inDepth++
-        const a=v.x*r,b=v.y*r
-        if(a<left||a>right||b<top||b>bottom){culled++;continue}
-        p.x=a;p.y=b;p.d=v.d;p.mag=v.k;p.frame=frame
-        p.inView=true;p.off=false
-        marks.push(p)
-        on++
-      }
+      if(c.children){for(const child of c.children)visit(child)}
+      else scan(c,null)
     }
     if(this.root)visit(this.root)
     return {on,inDepth,marks,groups,visited,culled}
@@ -2490,6 +2535,7 @@ class Detail {
   // An old coordinate never counts as a current hit or wire endpoint.
   marker(p){
     if(p.frame===this.frame)return p
+    if(p.fragmentFrame===this.frame)return p.fragment
     if(p.cell.stack?.frame===this.frame)return p.cell.stack
     for(let c=p.cell;c;c=c.parent)if(c.frame===this.frame)return c
     return null
@@ -2504,6 +2550,35 @@ const $=id=>document.getElementById(id)
 const clamp=(n,lo,hi)=>Math.min(hi,Math.max(lo,n))
 const LIMIT=2100
 const SPOT=420
+
+// A bounded atlas of aggregate-only symbols. Inputs are shape and paint,
+// never records or coordinates. Each icon is independent of its members.
+function hexagon(s,dpi,ink,bg,alert){
+  const tile=document.createElement('canvas'),u=s+2,t=s*.866
+  tile.width=tile.height=Math.ceil(2*u*dpi)
+  const c=tile.getContext('2d')
+  c.setTransform(tile.width/(2*u),0,0,tile.height/(2*u),tile.width/2,tile.height/2)
+  c.moveTo(0,-s)
+  c.lineTo(t,-s/2);c.lineTo(t,s/2);c.lineTo(0,s)
+  c.lineTo(-t,s/2);c.lineTo(-t,-s/2);c.closePath()
+  if(s!==Detail.halo){c.fillStyle=bg;c.fill()}
+  c.strokeStyle=ink;c.lineWidth=alert?2:1.25;c.stroke()
+  // On a shared center keep the middle clear. Shift the symbol into
+  // the gap between the record and the outer boundary.
+  if(s===Detail.halo)c.translate(0,-23.25)
+  const arm=s===Detail.halo?2.25:Math.min(3,s*.4)
+  c.beginPath()
+  if(alert){
+    // An exclamation mark also distinguishes warnings without color.
+    c.moveTo(0,-arm-.6);c.lineTo(0,arm-2)
+    c.moveTo(0,arm-.65);c.lineTo(0,arm+.85)
+  }else{
+    c.moveTo(-arm,0);c.lineTo(arm,0)
+    c.moveTo(0,-arm);c.lineTo(0,arm)
+  }
+  c.stroke()
+  return tile
+}
 
 class Field {
   constructor(app){
@@ -2647,22 +2722,35 @@ class Field {
       p.landmark=saved.has(p.id)||saved.has(p.id+'@'+n.version)||!!m.placement(n)?.featured
     }
     this.order=rows.slice().sort((a,b)=>Number(b.landmark)-Number(a.landmark)||b.score-a.score)
-    this.index=new Detail(rows,p=>p.score)
+    this.order.forEach((p,i)=>{p.priority=i})
+    this.index=new Detail(rows)
     $('fieldReadout').hidden=false
     if(first||reset)m.fit()
     else m.transform()
   }
-  // Build the bounded incident list only for the selected item. Changing the
-  // selection drops the previous list. A self-link consumes just one slot.
+  // Keep references only for this selection. Group by opposite endpoint
+  // so even many parallel links to a hidden record cost one frame check.
   incidentFor(key){
-    if(this.selection?.key===key)return this.selection
-    const rows=[],m=this.app.mesh
-    let more=false
-    if(m.points.has(key))for(const e of this.links)if(e.source===key||e.to===key){
-      if(rows.length===SPOT){more=true;break}
-      rows.push({a:m.points.get(e.source),b:m.points.get(e.to),stale:e.noCanon||e.drift})
+    const m=this.app.mesh
+    if(this.selection?.key!==key){
+      const neighbors=new Map()
+      for(const e of this.links)if(e.source===key||e.to===key){
+        const p=m.points.get(e.source===key?e.to:e.source)
+        let list=neighbors.get(p)
+        if(!list)neighbors.set(p,list=[])
+        list.push(e)
+      }
+      this.selection={key,neighbors}
     }
-    return this.selection={key,rows,more}
+    const rows=[]
+    for(const [p,list] of this.selection.neighbors){
+      if(p.frame!==this.index.frame)continue
+      for(const e of list){
+        if(rows.length===SPOT)return {rows,more:true}
+        rows.push({a:m.points.get(e.source),b:m.points.get(e.to),stale:e.noCanon||e.drift})
+      }
+    }
+    return {rows,more:false}
   }
   // Refine the background sample locally instead of trying to find a
   // close-up in a stride sample taken at the scale of the entire cube.
@@ -2746,7 +2834,7 @@ class Field {
   expand(cell){
     const m=this.app.mesh
     if(!this.active||cell.frame!==this.index.frame||!this.visible.includes(cell))return
-    if(m.scale>2&&cell.radius<1e-8)return this.browse(cell)
+    if(m.scale>=48||m.scale>2&&cell.radius<1e-8)return this.browse(cell)
     m.orbit.pivot=null
     const factor=Math.min(2.4,48/m.scale)
     m.scale*=factor
@@ -2769,19 +2857,19 @@ class Field {
     // aggregation. Link density and a narrow viewport lower the threshold.
     const dense=count+Math.min(this.total,count*3)*.5>Math.min(4000,Math.max(2400,w*h/182))
     const adaptive=detail==='always'||(detail==='auto'&&large&&dense)
-    const threshold=adaptive&&m.scale<48?clamp(Math.min(w,h)*.078,32,65):0
+    // At maximum zoom only retain groups too small to distinguish.
+    // Their next activation opens the exact list instead of zooming in place.
+    const threshold=adaptive?(m.scale>=48?clamp(size*2,3,20):clamp(Math.min(w,h)*.078,32,65)):0
     const index=this.index
     const {marks,groups:cells,on,inDepth,visited,culled}=index.plan(project,r,-m.x,-m.y,w,h,cut,selected,threshold)
     this.visible=marks.concat(cells)
     const focused=selected?.frame===index.frame
     const peeled=selected&&project(selected.xyz).d>cut
     const candidates=[]
-    const {rows:queue,more}=this.incidentFor(m.key)
+    // Budget only wires between current individual markers.
+    const {rows:incident,more}=focused?this.incidentFor(m.key):{rows:[],more:false}
     const related=new Set()
-    for(const e of queue){
-      if(e.a.frame===index.frame)related.add(e.a)
-      if(e.b.frame===index.frame)related.add(e.b)
-    }
+    for(const e of incident){related.add(e.a);related.add(e.b)}
     const groups=Array.from({length:12},()=>[])
     for(const p of marks){
       p.radiusOnScreen=clamp(size*p.mag*(1+Math.min(1,Math.sqrt(p.deg)/6)),1.05,9)
@@ -2791,20 +2879,21 @@ class Field {
     }
     if(focused)candidates.push(selected)
     for(const p of related)if(p!==selected)candidates.push(p)
-    for(const p of this.order){
+    // For a sparse view, rank only what is drawn. The same unique ordinal
+    // preserves the label order through either path, including ties.
+    const ranked=marks.length<=650&&count>650?marks.slice().sort((a,b)=>a.priority-b.priority):this.order
+    for(const p of ranked){
       if(candidates.length>=650)break
       if(p.frame===index.frame&&p!==selected&&!related.has(p))candidates.push(p)
     }
     ctx.save()
     const draw=(e,arrows)=>{
-      const a=index.marker(e.a),b=index.marker(e.b)
-      if(!a||!b)return
+      const {a,b}=e
       if(a===b){
-        if(a.count)return
         ctx.moveTo(a.x+7,a.y-7);ctx.arc(a.x,a.y-7,7,0,Math.PI*2);return
       }
       ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y)
-      if(!arrows||a.count||b.count)return
+      if(!arrows)return
       const len=Math.hypot(b.x-a.x,b.y-a.y)
       if(len<26)return
       const x=(b.x-a.x)/len,y=(b.y-a.y)/len
@@ -2817,15 +2906,54 @@ class Field {
     const links=local?this.localLinks(marks):this.edges
     ctx.globalAlpha=clamp(11/Math.sqrt(links.length+1),.115,.35)
     ctx.beginPath()
-    for(const e of links)draw(e,false)
+    for(const e of links){
+      if(e.a.frame!==index.frame||e.b.frame!==index.frame||e.a===selected||e.b===selected)continue
+      draw(e,false)
+    }
     ctx.stroke()
-    ctx.lineWidth=1.4;ctx.globalAlpha=Math.min(.95,5/Math.sqrt(queue.length+1))
+    ctx.lineWidth=large?1.6:1.4
+    ctx.globalAlpha=clamp(7/Math.sqrt(incident.length+1),.32,1)
     for(const stale of [false,true]){
       ctx.strokeStyle=stale?warn:get('mint')
       ctx.setLineDash(stale?[3,4]:[])
       ctx.beginPath()
-      for(const e of queue)if(!!e.stale===stale)draw(e,queue.length<=60)
+      for(const e of incident)if(!!e.stale===stale)draw(e,incident.length<=60)
       ctx.stroke()
+    }
+    ctx.setLineDash([])
+    const accent=get('sky')
+    const flags=m.viewer?.delta.flags,changes=new Map()
+    if(flags?.size)for(const [id] of flags){
+      const p=m.points.get(id),g=p&&index.marker(p)
+      if(g?.count)changes.set(g,(changes.get(g)||0)+1)
+    }
+    const ring=focused?Math.max(5,Math.max(8,selected.radiusOnScreen+4)*Math.min(1,Math.sqrt(m.scale))):0
+    // Radius buckets 4–12 and one halo, with or without an alert. At most
+    // twenty backing tiles, discarded together on palette or DPI change.
+    const dpi=Math.min(2,globalThis.devicePixelRatio||1)
+    const palette=[accent,bg,warn,dpi].join('|')
+    if(this.palette!==palette){this.palette=palette;this.tiles=new Map()}
+    ctx.globalAlpha=1
+    for(const g of cells){
+      g.el=m.el
+      g.changed=changes.get(g)||0
+      if(focused&&Math.hypot(g.x-selected.x,g.y-selected.y)+g.radiusOnScreen<ring+12)
+        g.radiusOnScreen=Detail.halo
+      const s=Math.round(g.radiusOnScreen),u=s+2,key=g.flags?-s:s
+      let tile=this.tiles.get(key)
+      if(!tile){
+        tile=hexagon(s,dpi,g.flags?warn:accent,bg,g.flags)
+        this.tiles.set(key,tile)
+      }
+      ctx.drawImage(tile,g.x-u,g.y-u,2*u,2*u)
+    }
+    if(changes.size){
+      ctx.setLineDash([2,3]);ctx.lineWidth=1.5;ctx.strokeStyle=get('lilac');ctx.beginPath()
+      for(const g of changes.keys()){
+        const s=g.radiusOnScreen+4
+        ctx.moveTo(g.x+s,g.y);ctx.arc(g.x,g.y,s,0,Math.PI*2)
+      }
+      ctx.stroke();ctx.setLineDash([])
     }
     for(let i=0;i<groups.length;i++){
       const points=groups[i]
@@ -2840,70 +2968,10 @@ class Field {
       ctx.fill()
     }
     ctx.globalAlpha=1
-    if(large&&focused){
-      ctx.setLineDash([])
-      ctx.lineWidth=1.6
-      ctx.globalAlpha=clamp(7/Math.sqrt(queue.length+1),.32,1)
-      for(const stale of [false,true]){
-        ctx.strokeStyle=stale?warn:get('mint')
-        ctx.setLineDash(stale?[4,4]:[])
-        ctx.beginPath()
-        for(const e of queue)if(!!e.stale===stale)draw(e,queue.length<=60)
-        ctx.stroke()
-      }
-      ctx.setLineDash([]);ctx.globalAlpha=1
-    }
     for(const p of related){
       if(p.off||!p.inView)continue
       ctx.beginPath();ctx.arc(p.x,p.y,p.radiusOnScreen+1.5,0,Math.PI*2)
       ctx.fillStyle=colors[p.node.role];ctx.fill()
-    }
-    // Faint neighbors are a sample of actual positions inside a group.
-    // The ring is the selectable summary, not another record.
-    ctx.setLineDash([])
-    const accent=get('sky')
-    ctx.fillStyle=accent
-    ctx.globalAlpha=.56
-    for(const g of cells){
-      g.el=m.el
-      for(const p of g.samples){
-        const v=project(p.xyz)
-        ctx.fillRect(r*v.x-1,r*v.y-1,1.8,1.8)
-      }
-    }
-    const flags=m.viewer?.delta.flags,changes=new Map()
-    if(flags?.size)for(const [id,status] of flags){
-      const p=m.points.get(id),g=p&&index.marker(p)
-      if(g?.count)changes.set(g,(changes.get(g)||0)+1)
-    }
-    for(const alerts of [false,true]){
-      ctx.beginPath()
-      let any=false
-      for(const g of cells)if(!!g.flags===alerts){
-        const s=g.radiusOnScreen
-        ctx.moveTo(g.x+s,g.y)
-        ctx.arc(g.x,g.y,s,0,Math.PI*2)
-        any=true
-      }
-      if(!any)continue
-      ctx.globalAlpha=alerts?1:.75
-      ctx.fillStyle=bg;ctx.fill()
-      ctx.strokeStyle=alerts?warn:accent;ctx.lineWidth=alerts?2:1;ctx.stroke()
-    }
-    ctx.globalAlpha=1
-    for(const g of cells){
-      g.changed=changes.get(g)||0
-      const s=g.radiusOnScreen*.48
-      ctx.fillStyle=g.flags?warn:accent
-      ctx.fillRect(g.x-s/2,g.y-s/2,s,s)
-    }
-    if(changes.size){
-      ctx.setLineDash([2,3]);ctx.lineWidth=1.5;ctx.strokeStyle=get('lilac');ctx.beginPath()
-      for(const g of changes.keys()){
-        const s=g.radiusOnScreen+4
-        ctx.moveTo(g.x+s,g.y);ctx.arc(g.x,g.y,s,0,Math.PI*2)
-      }
-      ctx.stroke();ctx.setLineDash([])
     }
     for(const p of marks)if(p.landmark||p.node.risk===1||p.node.unsettled){
       ctx.strokeStyle=p.node.risk===1||p.node.unsettled?warn:ink
@@ -2911,7 +2979,6 @@ class Field {
       const x=p.x,y=p.y,s=p.radiusOnScreen+2.8
       ctx.beginPath();ctx.arc(x,y,s,0,2*Math.PI);ctx.stroke()
     }
-    const ring=focused?Math.max(5,Math.max(8,selected.radiusOnScreen+4)*Math.min(1,Math.sqrt(m.scale))):0
     if(focused){
       const p=selected,c=colors[p.node.role]
       ctx.fillStyle=c;ctx.strokeStyle=c;ctx.setLineDash([])
@@ -2946,8 +3013,9 @@ class Field {
       if(occupied.length>=cap)break
       if(this.app.settings.labels==='none'&&p!==selected)continue
       if(p!==selected&&m.scale<1.8&&!related.has(p)&&!p.landmark&&occupied.length>=(large?6:12))break
-      const label=Array.from(p.node.title)
-      const title=label.length<=20?p.node.title:label.slice(0,18).join('')+'…'
+      const display=Captions.title(ctx,p.node.title,p.id,12,18)
+      const label=Array.from(display)
+      const title=label.length<=20?display:label.slice(0,18).join('')+'…'
       let width=ctx.measureText(title).width/2+4
       let x=p.x,y=p.y+p.radiusOnScreen+(p===selected?25:16)
       if(planner){
@@ -2980,6 +3048,7 @@ class Field {
       }
       if(line){
         ctx.save();ctx.font='450 11px Inter';ctx.fillStyle=get('muted')||ink
+        ctx.beginPath();ctx.rect(x-width,y+3,width*2,20);ctx.clip()
         const chars=Array.from(line)
         let text=line
         if(ctx.measureText(line).width>width*2-6){
@@ -3002,7 +3071,9 @@ class Field {
     this.enrich(targets)
     const sampled=this.total>LIMIT||more
     const info=$('fieldReadout')
-    info.textContent=on+' / '+count+' points in view · '+(sampled?'Sampled links':cells.length?'Grouped links':on<count?'Visible links':'All links')+
+    const wireStatus=cells.length?'Grouped links hidden'+(sampled?' · Others sampled':''):
+      sampled?'Sampled links':on<count?'Visible links':'All links'
+    info.textContent=on+' / '+count+' points in view · '+wireStatus+
       (cells.length?' · '+cells.length+(cells.length===1?' group · ':' groups · ')+marks.length+(marks.length===1?' single':' singles'):'')+
       (this.missed?' · Excerpts unavailable':'')+
       (peeled?' · Selection peeled':selected&&!focused?' · Selection off screen':'')
