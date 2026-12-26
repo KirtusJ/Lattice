@@ -674,6 +674,98 @@ class Browser(unittest.TestCase):
         self.assertEqual(event.value.path().read_bytes() + b"\n", self.raw("packet", "camera"))
         self.assertEqual(event.value.suggested_filename, "camera-v1.packet.json")
 
+    def test_export_generation_after_external_rename(self):
+        self.start()
+        self.click("header [data-a=workspace]")
+        expect(self.find('#mtitle')).to_have_text("Workspace data")
+        self.cli("rename", "High Tide survey")
+        with self.p.expect_download() as download:
+            self.menu('export')
+        file = download.value
+        data = file.path().read_bytes()
+        self.assertEqual(data, self.raw("export"))
+        self.assertEqual(file.suggested_filename, f"lattice-g{json.loads(data)['generation']}.json")
+
+    def test_delayed_export_preserves_editor(self):
+        self.start()
+        self.click("header [data-a=workspace]")
+        expect(self.find('#mtitle')).to_have_text("Workspace data")
+        with self.p.expect_download() as download:
+            with self.delay(lambda d: d["action"] == "export"):
+                self.menu('export')
+                self.dismiss()
+                self.act("create")
+                self.field("title").fill("Unsaved observation")
+        self.assertEqual(download.value.path().read_bytes(), self.raw("export"))
+        expect(self.find('#modal')).to_be_visible(timeout=1000)
+        expect(self.field("title")).to_have_value("Unsaved observation")
+
+    def test_delayed_apply_preserves_editor(self):
+        self.start()
+        self.act("edit")
+        self.field("body").fill("First revision")
+        with self.delay(lambda d: d["action"] == "apply"):
+            self.click("#modal .primary")
+            self.dismiss()
+            self.act("create")
+            self.field("title").fill("Unsaved next observation")
+        self.assertEqual(self.cli("show", "camera")["body"], "First revision")
+        expect(self.find('#modal')).to_be_visible(timeout=1000)
+        expect(self.field("title")).to_have_value("Unsaved next observation")
+        self.submit(error=True)
+        expect(self.field("title")).to_have_value("Unsaved next observation")
+
+    def test_delayed_example_preserves_editor(self):
+        self.start()
+        url = self.p.url
+        self.click("header [data-a=workspace]")
+        self.menu("samples")
+        with self.delay(lambda d: d["action"] == "new"):
+            self.click("#modal .primary")
+            self.dismiss()
+            self.act("create")
+            self.field("title").fill("Unsaved observation")
+        expect(self.find("#toast")).to_contain_text("Workspace data", timeout=2000)
+        self.assertEqual(self.p.url, url)
+        expect(self.field("title")).to_have_value("Unsaved observation")
+
+    def test_live_path_is_not_a_citation_chain(self):
+        self.cli("init", "--sample", "tide")
+        self.cli("revise", "rule", "--data", '{"title":"New rule"}')
+        self.cli("repair", "camera")
+        self.start()
+        self.click("#pinned [data-id=pack]")
+        self.act("more")
+        self.menu("path")
+        self.field("target").select_option("rule")
+        self.click("#modal .primary")
+        expect(self.find("#modal")).to_contain_text("camera v1 → selected v2", timeout=1500)
+        expect(self.find("#modal")).to_contain_text("camera v2 follows rule v2")
+        self.menu("exact")
+        chain = json.loads(self.find("#modal pre").inner_text())
+        self.assertEqual({r["id"]: r["version"] for r in chain}["rule"], 1)
+
+    def test_historical_shortcut(self):
+        self.start()
+        self.click('.rel[data-id="gauge"]')
+        self.panel("Tide gauge", 1)
+        self.act("pin")
+        self.click('#pinned [data-id="camera"]')
+        self.panel("Camera", 1)
+        exact = '#pinned [data-id="gauge"][data-version="1"]'
+        expect(self.find(exact)).to_contain_text("v1", timeout=1200)
+        self.click(exact)
+        self.panel("Tide gauge", 1)
+        expect(self.find(".body")).to_contain_text("82 cm")
+        self.p.reload()
+        self.ready()
+        self.click(exact)
+        self.panel("Tide gauge", 1)
+        self.act("pin")
+        expect(self.find(exact)).to_have_count(0)
+        self.click('#pinned [data-id="gauge"]')
+        self.panel("Tide gauge", 2)
+
     def test_delayed_workspace_preserves_draft(self):
         self.start()
         with self.delay(lambda d: d["action"] == "spaces"):
