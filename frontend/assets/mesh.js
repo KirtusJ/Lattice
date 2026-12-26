@@ -153,12 +153,13 @@ export class Mesh {
       const limit=boost>12?Math.min(128,...this.allPoints.filter(q=>q!==p&&Math.abs(q.y-p.y)<size+12)
         .map(q=>Math.max(66,Math.abs(q.x-p.x)-9))):108
       const [title,width]=caption(p.node.title,sel,size,limit)
-      p.width=width
+      p.width=width;p.captionY=y;p.size=size
       p.label.style.fontSize=size+'px'
       p.label.textContent=title
       p.label.setAttribute('y',y)
       p.hit.setAttribute('r',Math.max(sel?24:18,boost*1.28))
     }
+    for(const w of this.wires)this.positionArrow(w)
   }
   transform(){
     this.hide()
@@ -244,18 +245,37 @@ export class Mesh {
     })
     el.addEventListener('click',e=>{if(!e.detail)this.app.select(n.id)})
   }
+  positionArrow(w,fast=false){
+    const {a,b,c,arrow}=w
+    if(a===b){
+      arrow.setAttribute('transform',`translate(${a.x} ${a.y-53}) rotate(180)`)
+      return
+    }
+    let t=.6
+    if(!fast){
+      for(const s of [.6,.5,.7,.4,.3,.8,.25,.75,.2]){
+        const p=curve(a,b,c,s)
+        if(this.allPoints.some(q=>
+          (Math.abs(p.x-q.x)<q.width/2+8&&Math.abs(p.y-q.y-(q.captionY||32)+(q.size||12)*.35)<(q.size||12)*.6+5)||
+          gap(p,q)<(q.id===this.app.key?29:q.radius+7)))continue
+        t=s;break
+      }
+    }
+    const pos=curve(a,b,c,t)
+    const angle=Math.atan2((1-t)*(c.y-a.y)+t*(b.y-c.y),(1-t)*(c.x-a.x)+t*(b.x-c.x))*180/Math.PI
+    arrow.setAttribute('transform',`translate(${pos.x} ${pos.y}) rotate(${angle})`)
+  }
   drawWire(w,fast=false){
     const {a,b,el,grad}=w
     let c=fast?{x:(a.x+b.x)/2,y:(a.y+b.y)/2}:bend(a,b,this.allPoints,w.twin)
     let path=`M${a.x} ${a.y} Q${c.x} ${c.y} ${b.x} ${b.y}`
-    const pos=curve(a,b,c,.6)
-    const angle=Math.atan2(.4*(c.y-a.y)+.6*(b.y-c.y),.4*(c.x-a.x)+.6*(b.x-c.x))*180/Math.PI
+    w.c=c
     if(a===b)path=`M${a.x+6} ${a.y-7} c55 -62 -55 -62 -12 0`
     if(grad){
       for(const [k,n] of [['x1',a.x],['y1',a.y],['x2',b.x],['y2',b.y]])grad.setAttribute(k,n)
     }
     for(const stroke of w.strokes)stroke.setAttribute('d',path)
-    w.arrow.setAttribute('transform',a===b?`translate(${a.x} ${a.y-53}) rotate(180)`:`translate(${pos.x} ${pos.y}) rotate(${angle})`)
+    this.positionArrow(w,fast)
   }
   makeWire(a,b,stale,twin){
     const i=this.wires.length
