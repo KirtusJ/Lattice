@@ -1,0 +1,8 @@
+RC2 (4e6a5202e4c1257b61b9682ebf9980b090cf42b6) passed 21/21 recorded stages. The checks changed, so totals alone cannot show improvement.
+
+The 5,000-node star still had nine contacts between edges and unrelated captions. The inspector returned all 4,999 dependents in order across 200 pages. That proves completeness for this case but leaves readability unresolved.
+
+Final review for a local, single-user Linux x86-64 alpha remains a proposal. Before release approval, I’d request two checks.
+
+1. Run the new literal/encoded search and batch-depth tests on both candidates.
+2. Reproduce the nine contacts and verify users can trace each affected dependency through the inspector.

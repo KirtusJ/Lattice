@@ -1,0 +1,7 @@
+test_literal_and_encoded_search (test.test_ports.PortTests.test_literal_and_encoded_search) ... ok
+test_batch_depth_excludes_transport_fields (test.test_ports.PortTests.test_batch_depth_excludes_transport_fields) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 6.727s
+
+OK
