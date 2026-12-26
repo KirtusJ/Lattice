@@ -11,6 +11,8 @@ const unit = p => Math.hypot(p.x,p.y)||1
 const gap = (a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
 const curve=(a,b,c,t)=>({x:(1-t)**2*a.x+2*t*(1-t)*c.x+t*t*b.x,
                         y:(1-t)**2*a.y+2*t*(1-t)*c.y+t*t*b.y})
+const nearCaption=(p,q)=>Math.abs(p.x-q.x)<q.width/2+8 &&
+  Math.abs(p.y-q.y-q.captionY+q.size*.35)<q.size*.6+5
 function bend(a,b,points,extra) {
   const dx=b.x-a.x, dy=b.y-a.y, d=Math.hypot(dx,dy)||1
   let best,low=Infinity
@@ -23,8 +25,9 @@ function bend(a,b,points,extra) {
     for(let i=1;i<16;i++){
       const p=curve(a,b,c,i/16)
       for(const q of points) {
-        if(q!==a&&q!==b&&gap(p,q)<21) score+=80
-        if(Math.abs(p.x-q.x)<q.width/2+4 && Math.abs(p.y-q.y-29)<10) score+=24
+        // A node hit costs more than all 15 samples on one caption plus bend preference.
+        if(q!==a&&q!==b&&gap(p,q)<21) score+=400
+        if(nearCaption(p,q)) score+=24
       }
     }
     if(score<low){low=score;best=c}
@@ -159,7 +162,7 @@ export class Mesh {
       p.label.setAttribute('y',y)
       p.hit.setAttribute('r',Math.max(sel?24:18,boost*1.28))
     }
-    for(const w of this.wires)this.positionArrow(w)
+    for(const w of this.wires)if(w.c)this.positionArrow(w)
   }
   transform(){
     this.hide()
@@ -256,7 +259,7 @@ export class Mesh {
       for(const s of [.6,.5,.7,.4,.3,.8,.25,.75,.2]){
         const p=curve(a,b,c,s)
         if(this.allPoints.some(q=>
-          (Math.abs(p.x-q.x)<q.width/2+8&&Math.abs(p.y-q.y-(q.captionY||32)+(q.size||12)*.35)<(q.size||12)*.6+5)||
+          nearCaption(p,q)||
           gap(p,q)<(q.id===this.app.key?29:q.radius+7)))continue
         t=s;break
       }
@@ -298,7 +301,6 @@ export class Mesh {
     const arrow=sv('path',{'class':'arrow',d:'M-4 -3 0 0 -4 3',stroke:target},group)
     const w={a,b,strokes,arrow,grad,twin,el:group}
     this.wires.push(w)
-    this.drawWire(w)
   }
   async show(nodes,edges,reset=false,hub=null){
     const seq=++this.seq
@@ -324,8 +326,7 @@ export class Mesh {
     const dy=Math.max(...xy.map(p=>p[1]))-Math.min(...xy.map(p=>p[1]))
     const stretch=el.clientWidth<510&&dy&&dx?clamp((el.clientHeight-96)*(dx+146)/(el.clientWidth*(dy+100)),1,1.5):1
     nodes.forEach((n,i)=>{
-      const [label,width]=caption(n.title,false)
-      const p={id:n.id,index:i,x:xy[i][0],y:xy[i][1]*stretch,node:n,width,radius:9+Math.min(4,Math.sqrt(n.incoming+n.outgoing)*1.65)}
+      const p={id:n.id,index:i,x:xy[i][0],y:xy[i][1]*stretch,node:n,radius:9+Math.min(4,Math.sqrt(n.incoming+n.outgoing)*1.65)}
       this.points.set(n.id,p)
     })
     this.allPoints=Array.from(this.points.values())
@@ -333,5 +334,7 @@ export class Mesh {
     for(const e of pairs.values())this.makeWire(this.points.get(e.source),this.points.get(e.to),e.drift||e.noCanon,pairs.has(e.to+' '+e.source))
     for(const p of this.allPoints)this.makeNode(p)
     this.selected();this.fit()
+    // Route against the fitted captions, which can grow when the mesh scales down.
+    for(const w of this.wires)this.drawWire(w)
   }
 }

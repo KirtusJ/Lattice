@@ -57,3 +57,11 @@ Set `LATTICE_ROOT` to a built archive’s absolute path to load that tree’s br
 RAW_HARNESS=1 python3 -B audit/compatibility/replay.py -v \
     Firefox.test_delayed_download FirefoxReader.test_offline_document
 ```
+
+## B9.2 · routing correction
+
+The first drawing pass had used caption estimates from before the final fit. At 390 × 844 the label size in mesh coordinates grew from 12 to about 18.3. The revised drawing pass fits first and routes against the same caption bounds used for the arrow tips. No per-record or per-viewport exception. A trial with narrower margins still touched text at 344 × 882 and 412 × 915. The first wider variant cut star-graph caption contacts to eight at the cost of one unrelated node hit. Raising the node penalty to 400, more than 15 caption samples at 24 plus the bend allowance of 36, retained nine caption contacts on that star and restored zero unrelated node hits. The old star had 14 contacts. This is a heuristic on sampled points.
+
+The [paired run](routing.json) compares exactly the indicated mesh scripts against the B8.2 tree, with the same fixtures and probe. Across 22 dark Glass Bay sizes in each engine, Firefox caption failures went from five to zero and Chromium from one to zero. All 68 emulated taps on the corrected case opened the intended concept. Geometry checks still find two caption contacts in each of two dense synthetic cliques. The 180-node path has a 23.08 CSS pixel minimum target in the measured view. The 5,000-node star's inspector reached every one of 4,999 dependents in order over 200 pages.
+
+To reproduce use Python with Playwright, Firefox and Chromium. From the repository root run `python3 -B audit/compatibility/fit.py` with the environment above. Set `LATTICE_ROOT` to the absolute built B8.2 path to use the earlier renderer. Both probes use synthetic local examples. The size sweep was used during development. It cannot establish universal clearance.

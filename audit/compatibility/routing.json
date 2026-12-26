@@ -1,0 +1,115 @@
+{
+  "basis": "a1dc3ce9e153988942ca5cf43d6d58d493f7e5b5",
+  "runner_and_fixture_sha256": {
+    "audit/compatibility/fit.py": "52ee32f32d551826474633608f9e3bf24292fadccf4f6bc2cad953f01767e2e1",
+    "audit/mesh/replay.py": "5578bb69aec5f7ae7ebe17ec4e21cf8786b2a97620d403a0b2b0470a0849e9ba",
+    "audit/mesh/geometry.js": "c4138edc4a1fe8eba11df2347e20991527476bb73d08c858df0204fbfe32993b",
+    "samples/glass-bay.json": "81ed25ba333b914c7efa111e7ca07575420b6de7645efd63956e848a2b2795e8"
+  },
+  "mesh_sha256": [
+    "a2501766da2af15c39b5715453f93d7c96ac658736f33bd5d1f7e5ba27714d11",
+    "359a4fb54d7f1444e8def1f8ab5be1e3191436479a6f8813dcf34f06c86e65b2"
+  ],
+  "firefox": {
+    "version": "153.0",
+    "views": 22,
+    "failures": [
+      [
+        "344x882 labelHits",
+        "360x800 labelHits",
+        "375x812 labelHits",
+        "390x844 labelHits",
+        "393x852 labelHits"
+      ],
+      []
+    ],
+    "metric_changes": [
+      [
+        "344x882",
+        {
+          "labelHits": [
+            1,
+            0
+          ]
+        }
+      ],
+      [
+        "360x800",
+        {
+          "labelHits": [
+            1,
+            0
+          ]
+        }
+      ],
+      [
+        "375x812",
+        {
+          "labelHits": [
+            1,
+            0
+          ]
+        }
+      ],
+      [
+        "390x844",
+        {
+          "labelHits": [
+            1,
+            0
+          ]
+        }
+      ],
+      [
+        "393x852",
+        {
+          "labelHits": [
+            1,
+            0
+          ]
+        }
+      ]
+    ],
+    "successful_taps": {
+      "320x568": [
+        17,
+        17
+      ],
+      "390x844": [
+        17,
+        17
+      ]
+    }
+  },
+  "chromium": {
+    "version": "158.0.8127.0",
+    "views": 22,
+    "failures": [
+      [
+        "344x882 labelHits"
+      ],
+      []
+    ],
+    "metric_changes": [
+      [
+        "344x882",
+        {
+          "labelHits": [
+            1,
+            0
+          ]
+        }
+      ]
+    ],
+    "successful_taps": {
+      "320x568": [
+        17,
+        17
+      ],
+      "390x844": [
+        17,
+        17
+      ]
+    }
+  }
+}

@@ -33,6 +33,7 @@ def steps(full, mongo):
     yield "build", "make all"
     yield "functional", "make test"
     yield "review-example", "python3 -B samples/review/replay.py"
+    yield "observatory", "python3 -B taylor/glassfin.py --check"
     yield "layout", "python3 -B frontend/layout/qa.py --humboldt build/humboldt --stress" + (" --mutate" if full else "")
     yield "history", "python3 -B audit/histories/replay.py --cases 3"
     yield "ports", "python3 -B audit/ports/loopback.py -v"
@@ -43,6 +44,7 @@ def steps(full, mongo):
     yield "schemas", "python3 -B schemas/check.py -v"
     yield "sdk", "make sdk"
     yield "reader", "python3 -B audit/reader/replay.py -v"
+    yield "map", "python3 -B audit/map/replay.py -v"
     yield "browser", "python3 -B test/browser.py -v"
     chrome = os.getenv("LATTICE_CHROMIUM")
     renderer = "python3 -B audit/mesh/replay.py" + (" --chromium " + shlex.quote(chrome) if chrome else "")
