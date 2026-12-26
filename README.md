@@ -1,31 +1,50 @@
-# Lattice · 1.0.0-alpha.3
+# Lattice · 1.0.0-alpha.4
 
 **What did we rely on, and does it still hold?** Lattice keeps decisions, evidence and working notes in a versioned graph on your machine. Trace a conclusion to the exact observations its author used, inspect a change in three dimensions and compare states across time. You decide which conclusions to revise.
 
-![Strata in Field, a three-level cave with the outdated exhibit caption selected.](docs/screens/strata-dark.webp)
+![Coast in Regions, with four visible records and four outlined destinations.](docs/screens/regions-coast.webp)
 
-**This review build** adds [adaptive zoom, placement and priority](docs/placement.md), bounded world-time replay and stricter snapshot checks. [Read the review and its limits](audit/adaptive/README.md).
+**Regions** opens one level at a time. Browse a hierarchy without drawing hidden leaves or downloading the whole graph to the reader. Use the [CLI walkthrough](docs/operator.md) for a five-level coastal survey, an isolated record and a changed counting rule. For questions spanning many sections, follow the pins in the full workbench. [Review and limits](audit/regions/README.md).
 
 [Release catalogue](CHANGELOG.md) · [Run it](#run-it) · [Explore the volume](#explore-the-volume) · [Graph controls](docs/volume.md) · [Command line](#command-line) · [Integration guide](docs/integration.md) · [Exchange formats](schemas/README.md) · [MCP](#mcp) · [Contributor guide](CONTRIBUTING.md) · [Review evidence](#review-evidence)
 
-**Try it without installing.** Open [Lattice-Tour.html](docs/example/Lattice-Tour.html) from the extracted distribution. On GitHub use Download raw file. Choose **Start at zero** and press Play to watch a floating city grow. Switching to **Archipelago → Baselines** shows the complete trading network. Choose **Strata → Baselines** to compare the 4.4 m sign with the corrected survey. Zoom into one of its 12 stations. The [portable tour](demo/README.md) runs offline and contains only those samples. A source checkout can build it with `python3 -B demo/build.py Lattice-Tour.html` after `make all`.
+**Try it without installing.** Open [Lattice-Tour.html](docs/example/Lattice-Tour.html) from the extracted distribution. On GitHub use Download raw file. Choose **Start at zero** and press Play to watch a floating city grow. Switching to **Archipelago → Baselines** shows the complete trading network. Choose **Strata → Baselines** to compare the 4.4 m sign with the corrected survey. Zoom into one of its 12 stations. This self-contained tour demonstrates Field. The separate Regions reader needs the local server. The [portable tour](demo/README.md) runs offline and contains only those samples. A source checkout can build it with `python3 -B demo/build.py Lattice-Tour.html` after `make all`.
 
 ## Run it
 
 Use **Linux x86-64**, 64-bit Python 3.11+, GNU Make, GCC, binutils, coreutils and gzip. The default build is offline. It verifies and links the checked Canary assembly and compiles the Humboldt programs with the [bundled runtime](runtime/README.md). No account, remote API, npm or database service is required.
 
 ```sh
-git clone --branch review/adaptive https://github.com/KirtusJ/Lattice.git
+git clone --branch review/regions https://github.com/KirtusJ/Lattice.git
 cd Lattice
 make all
 ./lattice serve --open
 ```
 
-You can also [download the source](https://github.com/KirtusJ/Lattice/archive/refs/heads/review/adaptive.zip) and run the last two lines inside the extracted folder. If no browser opens, visit [127.0.0.1:7331](http://127.0.0.1:7331/). Ctrl+C stops the server. Your changes stay on disk. If the extraction tool removed the executable bit, run `chmod u+x lattice` in the project directory.
+You can also [download the source](https://github.com/KirtusJ/Lattice/archive/refs/heads/review/regions.zip) and run the last two lines inside the extracted folder. If no browser opens, visit [127.0.0.1:7331](http://127.0.0.1:7331/). Ctrl+C stops the server. Your changes stay on disk. If the extraction tool removed the executable bit, run `chmod u+x lattice` in the project directory.
 
 The first launch creates **Glass Bay**, a fictional coastal survey. Choose **Workspace data → New** for a blank SQLite or JSON workspace. The default file is `$XDG_DATA_HOME/lattice/workspace.sqlite`, usually `~/.local/share/lattice/workspace.sqlite`. The workspace dialog shows the exact local file in use. Set `LATTICE_DB` or pass `--db PATH` before a command to use another file. Back up a full **Export** before experimenting with valuable work.
 
+## Choose a view
+
+| Question | Start here |
+| --- | --- |
+| Where should I zoom next? | **Regions** shows section names, outlines and descendant counts. Open one to replace the current level. If no sections are assigned, automatic groups are labeled separately. |
+| Which records depend on this input? | Use **Mesh → Impact**, the inspector or the CLI. A region shows only local connections. |
+| Where were the measurements taken? | **Field** preserves saved coordinates. Region layouts are local diagrams. |
+| Which conclusions changed? | **Explore time** compares revisions, saved selections or world intervals. |
+
+To serve just the section reader on a free local port after building, run
+
+```sh
+./lattice --db examples/Coast.json serve --regions-only --port 0 --workers 4
+```
+
+Use the printed address. [Operator options and recovery](docs/operator.md) · [Author sections and locate a record](docs/sections.md) · [Placement and priorities](docs/placement.md)
+
 ## Explore the volume
+
+![Strata in Field with outlined groups and the quartz arch selected.](docs/screens/regions-field.webp)
 
 **Workspace data → Examples** opens a new copy. In **Nine Knocks**, select **Explore time → World**, choose **Compare from here** at tick 1, then jump to tick 5. Eight records arrive and four leave. The settlement has changed shape. Which lamps should count in the city's vote? Open a record to see the actual evidence.
 
@@ -38,7 +57,7 @@ For a larger investigation start a fresh file and check whether 24 skiffs can ra
 ./lattice --db ports.sqlite serve --open
 ```
 
-Drag to orbit. Scroll or pinch to zoom. Shift-drag pans. Locate centers the selection and makes it the pivot. The compass has turn buttons and a depth cut. **Field** groups dense regions as you zoom and samples large link sets. Shift-click a ring to see its members. With the graph focused, press **G** for records in view. Focus or Impact expands a small path. **2D** is available for arranging nodes by hand. **Explore time** separates revision order, saved selections and world ticks. The [control guide](docs/volume.md) covers the limits of each.
+Drag to orbit. Scroll or pinch to zoom. Shift-drag pans. Locate centers the selection and makes it the pivot. The compass has turn buttons and a depth cut. **Field** groups dense regions as you zoom and samples large link sets. Shift-click a hexagon to see its members. With the graph focused, press **G** for records in view. Focus or Impact expands a small path. **2D** is available for arranging nodes by hand. **Explore time** separates revision order, saved selections and world ticks. The [control guide](docs/volume.md) covers the limits of each.
 
 ## First investigation
 
@@ -128,10 +147,10 @@ Start with `lattice_summary`, then `lattice_search`, `lattice_slice`, `lattice_w
 | Layer | Responsibility |
 | --- | --- |
 | [Canary](backend/README.md) | Native graph indexing, traversal, cycles, degrees, route recovery and pin classification. The C writers and contracts generate checked Canary programs. |
-| [Humboldt](frontend/view.txt) | Browser shell, rows, inspector, [mesh positions](frontend/layout/README.md) and [packet traversal](taylor/Hops.hn). The runtime uses Emperor internally. |
-| [Host](core/) | Python handles document transactions, storage, validation, adapters, CLI, local HTTP and stdio. [JavaScript and CSS](frontend/assets/) handle browser events, editing, SVG paths, motion, camera controls and appearance. |
+| [Humboldt](frontend/view.txt) | Browser shell, [Regions view](frontend/regions.txt), rows, inspector, [mesh positions](frontend/layout/README.md) and [packet traversal](taylor/Hops.hn). The runtime uses Emperor internally. |
+| [Host](core/) | Python handles [section partitioning](core/regions.py), document transactions, storage, validation, adapters, CLI, local HTTP and stdio. [JavaScript and CSS](frontend/assets/) handle browser events, editing, SVG paths, motion, camera controls and appearance. |
 | [Splendida and Lean](proofs/README.md) | Check finite invariants, concrete observations and stated mathematical models. Each proof has explicit hypotheses. |
-| [Taylor](taylor/README.md) | Guest trials, example tables for Glassfin, Nine Knocks, Archipelago and Strata, protocol templates, a traversal program and a first-use worksheet, coordinated inside Tailorbird on a disposable VM. |
+| [Taylor](taylor/README.md) | Guest trials, [Coast questions](taylor/layers.csv), example tables for Glassfin, Nine Knocks, Archipelago and Strata, protocol templates, a traversal program and a first-use worksheet, coordinated inside Tailorbird on a disposable VM. |
 
 ## Review evidence
 
@@ -142,7 +161,7 @@ make test
 make check-layout
 ```
 
-Start with the [adaptive graph and time review](audit/adaptive/README.md). For the control, see the [main release review](audit/promotion/README.md), [volume and time review](audit/volume/README.md) and [evidence index](evidence/README.md). The following evidence describes earlier builds, including the control. Start with [the review findings](audit/README.md), [how the six challenges were examined](audit/examination.md) and [RC3 qualification](audit/rc3/README.md). The examination found [a search and message-depth discrepancy](audit/acceptance/README.md) after RC1 passed, then [a misleading handoff label](audit/acceptance/rc2.md) after RC2 passed. Both corrections have failing and passing records in Git.
+Start with [the Regions review](audit/regions/README.md). Earlier builds are documented in the [adaptive graph and time review](audit/adaptive/README.md), the [main release review](audit/promotion/README.md), [volume and time review](audit/volume/README.md) and [evidence index](evidence/README.md). The following evidence describes earlier builds, including the control. Start with [the review findings](audit/README.md), [how the six challenges were examined](audit/examination.md) and [RC3 qualification](audit/rc3/README.md). The examination found [a search and message-depth discrepancy](audit/acceptance/README.md) after RC1 passed, then [a misleading handoff label](audit/acceptance/rc2.md) after RC2 passed. Both corrections have failing and passing records in Git.
 
 | Inspect | Evidence |
 | --- | --- |

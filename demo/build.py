@@ -85,7 +85,7 @@ def build():
     def substitute(match):
         key = match.group(1)
         value = parts[key]
-        return value if key == "CREDITS" else value.replace("/icons.svg#", "#")
+        return value if key == "CREDITS" else value.replace("#region-glyph-", "#")
 
     return re.sub(r"{{([A-Z]+)}}", substitute, html)
 

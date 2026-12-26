@@ -1,6 +1,6 @@
 # Time explorer shell. No input or filesystem access.
 fn ico(name) {
-    put("<svg aria-hidden='true' class='ico'><use href='/icons.svg#", name, "'/></svg>")
+    put("<svg aria-hidden='true' class='ico'><use href='#region-glyph-", name, "'/></svg>")
 }
 fn main(p) {
     put("<dialog id='timeRoom' aria-label='Explore time'>",

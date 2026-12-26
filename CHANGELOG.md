@@ -1,5 +1,13 @@
 # Lattice releases
 
+## 1.0.0-alpha.4 · Regions review · 26 December 2026
+
+* Navigate named, explicitly unnamed and unassigned sections in 2D or 3D. Each [frame](docs/sections.md) carries at most 16 records and outlines together. Cross-frame pins still matter.
+* Start an existing workspace with [`serve --regions-only`](docs/operator.md). Set a worker cap, use JSON startup announcements and drain accepted work on normal shutdown. Locate an exact ID with `regions --locate`.
+* See outlined spatial groups in Field. Hidden members no longer supply sample dots, group titles or individual link strokes. Use the group list for deliberate inspection.
+* Refuse incomplete transfers. Close staged files before publishing them. Detect stale record links, retain keyboard focus through section changes and reserve space for the mobile list.
+* Existing lattice/v1 workspaces need no migration. Section metadata is optional. The local reader holds the workspace on its host. [Evidence and exclusions](audit/regions/README.md).
+
 ## 1.0.0-alpha.3 · adaptive review · 26 December 2026
 
 * Explore a larger fitted cube. Set label priority, zoom into nested Field groups, inspect their membership and return to the flat plane. [Controls and data format](docs/placement.md).

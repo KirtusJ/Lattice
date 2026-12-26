@@ -107,6 +107,21 @@ class Levels(browser.Browser):
         self.observe()
         return root
 
+    def test_shared_icons(self):
+        self.setup_data([record("example", ["Survey"])])
+        self.begin()
+        for _ in range(4):
+            self.find("#items button").first.click()
+            expect(self.find("#depth")).to_have_text("Level 1")
+            self.click("#up")
+            expect(self.find("#depth")).to_have_text("Level 0")
+        self.observe()
+        self.assertEqual(self.p.evaluate("""()=>performance.getEntriesByType('resource')
+            .filter(e=>new URL(e.name).pathname==='/icons.svg').length"""), 0)
+        self.assertEqual(self.p.evaluate("""()=>Array.from(document.querySelectorAll('use'))
+            .filter(e=>!document.getElementById(e.getAttribute('href').slice(1))).length"""), 0)
+        self.assertGreater(self.find('#items button use').first.evaluate("u=>u.getBBox().width"), 1)
+
     def test_keyboard_survives_row_replacement(self):
         self.setup_data([record("discover", ["Coast", "Bay"])])
         self.begin()

@@ -51,7 +51,7 @@ function icon(id,style){
   const svg=document.createElementNS(ns,'svg'),use=document.createElementNS(ns,'use')
   svg.setAttribute('aria-hidden','true')
   if(style)svg.setAttribute('class',style)
-  use.setAttribute('href','/icons.svg#'+id)
+  use.setAttribute('href','#region-glyph-'+id)
   svg.append(use)
   return svg
 }

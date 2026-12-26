@@ -413,6 +413,12 @@ class Local(ThreadingHTTPServer):
         mode = "regions-only" if self.regions_only else "workbench"
         metadata = (f'<meta name="lattice-session" content="{self.token}">'
                     f'<meta name="lattice-mode" content="{mode}">')
+        # The no-store policy also affects external SVG use elements.
+        # Embed the trusted, fixed symbol sheet once and namespace its
+        # IDs. No workspace strings or dynamic HTML enter this block.
+        icons = (ASSETS / "icons.svg").read_text(encoding="utf-8")
+        icons = icons.replace('<symbol id="', '<symbol id="region-glyph-')
+        shell = shell.replace('<body>', '<body><div hidden aria-hidden="true">' + icons + '</div>', 1)
         return shell.replace("<head>", "<head>" + metadata, 1).encode()
 
     def regions_page(self):

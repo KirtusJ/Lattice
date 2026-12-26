@@ -36,7 +36,7 @@ fn esc(s) {
     put(s[at:len(s)])
 }
 fn ico(name) {
-    put("<svg aria-hidden='true' class='ico'><use href='/icons.svg#", name, "'/></svg>")
+    put("<svg aria-hidden='true' class='ico'><use href='#region-glyph-", name, "'/></svg>")
 }
 fn btn(action, icon, title, style) {
     put("<button data-a='", action, "' class='", style, "' title='", title, "' aria-label='", title, "'>")

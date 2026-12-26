@@ -1,6 +1,6 @@
 # One local frame per request. No workspace data in the shell.
 fn icon(id) {
-    put("<svg aria-hidden='true'><use href='/icons.svg#", id, "'/></svg>")
+    put("<svg aria-hidden='true'><use href='#region-glyph-", id, "'/></svg>")
 }
 fn tool(id,glyph,label) {
     put("<button id='",id,"' title='",label,"' aria-label='",label,"'>")

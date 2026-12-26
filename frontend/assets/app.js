@@ -8,7 +8,7 @@ const all=s=>Array.from(document.querySelectorAll(s))
 const mobile=()=>matchMedia('(max-width:800px)').matches
 const session=document.querySelector('meta[name="lattice-session"]').content
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
-const icon=name=>`<svg aria-hidden="true" class="ico"><use href="/icons.svg#${name}"/></svg>`
+const icon=name=>`<svg aria-hidden="true" class="ico"><use href="#region-glyph-${name}"/></svg>`
 const defaults={excerpts:true,placements:true,detail:'auto',rank:'review',projection:'3d',dust:true,theme:'dark',motion:true,density:'comfortable',labels:'auto',max:40,depth:2,author:'Local',refresh:true}
 const pageNames={mesh:'Dependency mesh',records:'All records',review:'Review',protocols:'Protocols',locks:'Baselines'}
 const roles=['Catalyst','Active','Seed']

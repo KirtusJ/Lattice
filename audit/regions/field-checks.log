@@ -1,0 +1,120 @@
+audit/adaptive/check_orbit_fresh.mjs
+{ checks: 131328, maxError: 1.1102230246251565e-15 }
+audit/adaptive/detail.mjs
+{ trials: 576, records: 2612256, visible: 1387527, groups: 22953 }
+audit/adaptive/field-control.mjs
+{"held":1,"aborted":1,"stale":false,"failing":1,"failed":true,"retry":1,"latest":19,"restored":true}
+audit/adaptive/fresh_control.mjs
+{
+  sets: 10,
+  frames: 520,
+  points: 6656988,
+  grouped: 1626593,
+  edge_cases: 1062586,
+  marks: 571581
+}
+audit/regions/field-paint.mjs
+{
+  samples: 0,
+  caption: false,
+  tooltip: false,
+  groupWires: 0,
+  incidentStrokes: 1
+}
+{ exposed: 0, afterHidden: 1 }
+test/field_disclosure.py
+Playwright 1.62.0 Chromium 158.0.8127.0
+test_disclosure (__main__.Disclosure.test_disclosure) ... ok
+test_shared_center (__main__.Disclosure.test_shared_center) ... ok
+test_caption_ink (__main__.Disclosure.test_caption_ink) ... ok
+test_visible_group_around_selection (__main__.Disclosure.test_visible_group_around_selection) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 11.045s
+
+OK
+test/coincident.py
+Playwright 1.62.0 Chromium 158.0.8127.0
+test_collocated (__main__.Perf.test_collocated) ... Synthetic positions 25000 bytes 7714001
+Ready 3.853983575001621
+First readout 25000 / 25000 points in view · Grouped links hidden · 1 group · 1 single groups 1 resident 1
+n, median, max [('picks', 12, 0.10000000149011612, 0.30000000074505806), ('turns', 12, 1.650000000372529, 2.900000002235174), ('intervals', 12, 16.600000000000364, 16.800000000000182)]
+Last readout 25000 / 25000 points in view · Grouped links hidden · 1 group · 1 single
+ok
+
+----------------------------------------------------------------------
+Ran 1 test in 8.098s
+
+OK
+test/adaptive_browser.py
+Playwright 1.62.0 Chromium 158.0.8127.0
+test_saved_xyz (__main__.Adaptive.test_saved_xyz) ... ok
+test_group_quiet_and_reversible (__main__.Adaptive.test_group_quiet_and_reversible) ... ok
+test_coincident_groups (__main__.Adaptive.test_coincident_groups) ... ok
+test_excerpts_arrive_and_unload (__main__.Adaptive.test_excerpts_arrive_and_unload) ... ok
+test_stale_excerpts (__main__.Adaptive.test_stale_excerpts) ... ok
+test_editor_from_list_after_projection_change (__main__.Adaptive.test_editor_from_list_after_projection_change) ... ok
+test_axes_never_from_name (__main__.Adaptive.test_axes_never_from_name) ... ok
+test_keep_flat_drag (__main__.Adaptive.test_keep_flat_drag) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 30.348s
+
+OK
+test/screen.py
+Playwright 1.62.0 Chromium 158.0.8127.0
+test_tight_layout (__main__.Screen.test_tight_layout) ... SVG minimum labels, adjacent caption pairs, marker intersections [16, 0, 0]
+SVG fitted labels, adjacent caption pairs, marker intersections [203, 0, 0]
+Canvas minimum labels, adjacent caption pairs, marker intersections [16, 0, 0]
+Canvas fitted labels, adjacent caption pairs, marker intersections [203, 0, 0]
+ok
+
+----------------------------------------------------------------------
+Ran 1 test in 4.158s
+
+OK
+test/flat_labels.py
+Playwright 1.62.0 Chromium 158.0.8127.0
+test_strata_at_multiple_scales (__main__.FlatLabels.test_strata_at_multiple_scales) ... ok
+test_stack_retains_focus_and_explicit_label_modes (__main__.FlatLabels.test_stack_retains_focus_and_explicit_label_modes) ... ok
+test_release_replans_labels_after_drag (__main__.FlatLabels.test_release_replans_labels_after_drag) ... ok
+test_sparse_view_retains_names (__main__.FlatLabels.test_sparse_view_retains_names) ... ok
+test_zoom_reveals_hidden_names_without_moving_nodes (__main__.FlatLabels.test_zoom_reveals_hidden_names_without_moving_nodes) ... ok
+test_flat_arrows_keep_their_extent_across_zoom (__main__.FlatLabels.test_flat_arrows_keep_their_extent_across_zoom) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 11.660s
+
+OK
+test/volume_picking.py
+Playwright 1.62.0 Chromium 158.0.8127.0
+test_overlap_mouse (__main__.Picking.test_overlap_mouse) ... ok
+test_overlap_touch (__main__.Picking.test_overlap_touch) ... ok
+test_peel_orbit_and_reset (__main__.Picking.test_peel_orbit_and_reset) ... ok
+test_pan_turn_and_flat_switch (__main__.Picking.test_pan_turn_and_flat_switch) ... ok
+test_time_and_workspace_use_distinct_selection (__main__.Picking.test_time_and_workspace_use_distinct_selection) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 6.594s
+
+OK
+audit/volume/field-review/sampling.py
+Playwright 1.62.0 Chromium 158.0.8127.0
+test_filtered_star (__main__.Sampling.test_filtered_star) ... ok
+test_exact_incident_limit_with_loop (__main__.Sampling.test_exact_incident_limit_with_loop) ... ok
+test_background_link_limit (__main__.Sampling.test_background_link_limit) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 5.466s
+
+OK
+Playwright 1.62.0 Firefox 153.0
+test_disclosure (__main__.Disclosure.test_disclosure) ... ok
+test_shared_center (__main__.Disclosure.test_shared_center) ... ok
+test_caption_ink (__main__.Disclosure.test_caption_ink) ... ok
+test_visible_group_around_selection (__main__.Disclosure.test_visible_group_around_selection) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 16.401s
+
+OK
