@@ -7,7 +7,7 @@ export class FrameDelta{
     this.room=room
     this.button=$('rememberFrame')
     this.button.onclick=()=>{
-      if(!room.result)return
+      if(!room.result||this.button.disabled||$('reelBody').getAttribute('aria-busy')!=='false')return
       room.pause()
       if(this.base)this.clear()
       else{

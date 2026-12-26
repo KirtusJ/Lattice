@@ -195,7 +195,7 @@ export class Field {
       const x=p.x,y=p.y+p.radiusOnScreen+(p===selected?25:16)
       if(x+m.x<width||x+m.x>w-width||y+m.y<15||y+m.y>h-36)continue
       if(occupied.some(([a,b,v])=>Math.abs(a-x)<width+v&&Math.abs(b-y)<17))continue
-      if(large&&p!==selected&&m.scale<1.8&&!related.has(p)&&occupied.length>=6)continue
+      if(p!==selected&&m.scale<1.8&&!related.has(p)&&occupied.length>=(large?6:12))continue
       occupied.push([x,y,width])
       if(p===selected){
         ctx.fillStyle=bg;ctx.fillRect(x-width-3,y-14,width*2+6,20)

@@ -136,6 +136,7 @@ export class TimeRoom{
     $('reelBody').setAttribute('aria-busy',!!text)
     for(const button of this.room.querySelectorAll('#timeModes button, #transport button,#transport input'))
       button.disabled=initial
+    $('rememberFrame').disabled=true
   }
   error(e){
     this.pause()
@@ -207,6 +208,7 @@ export class TimeRoom{
       $('reelStatus').hidden=!!d.nodes.length
       $('reelStatus').textContent=d.nodes.length?'':'No records at this point'
       $('reelBody').setAttribute('aria-busy','false')
+      $('rememberFrame').disabled=false
       if(this.playing&&index<this.max)this.timer=setTimeout(()=>this.seek(index+1,true),1250)
       else this.pause()
     }catch(e){if(ticket===this.ticket)this.error(e)}

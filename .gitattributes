@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.canary binary
+*.gz binary
+*.woff2 binary
+*.png binary
+*.webp binary
+*.jpg binary

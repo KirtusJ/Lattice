@@ -9,6 +9,7 @@
 #
 # One x y\n per vertex in input order. Failure writes no positions.
 
+# Pair storage in entries() uses one byte per vertex index. Keep LIMIT below 256.
 const LIMIT = 180
 const EDGES = 2000
 const PAD_X = 116

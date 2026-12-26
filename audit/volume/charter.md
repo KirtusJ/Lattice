@@ -24,3 +24,7 @@ An author should be able to untangle intersecting paths by rotating a volume, zo
 ## G4 · Construction log
 
 The restored guest route initially refused a connection. The original harness and image matched the prior digests. The default package index was unavailable, so the rootless emulator was reconstructed from Debian's signed trixie index. Guest records remain private. Follow-up records track actual use.
+
+### Amendment during G4
+
+The commissioner extended the original 3,600 seconds by 900, so the final cutoff is 18:47:21 UTC. Two outside reviews of earlier trees arrived. Keep the raw correspondence private. Reproduce relevant cases on the volume branch. Test the non-visual surfaces alongside the spatial work. Correct any failures of review or transport without changing the history model. The commissioner explicitly selected MIT for Lattice’s own source.

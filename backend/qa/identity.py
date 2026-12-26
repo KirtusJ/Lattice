@@ -6,6 +6,7 @@ import sys
 
 def bodies(source):
     name = None
+    code = bytearray()
     for line in source.read_text(encoding="ascii").splitlines():
         if line.startswith(".globl "):
             if name:
@@ -13,6 +14,8 @@ def bodies(source):
             name = line.split()[1]
             code = bytearray()
         elif line.startswith(".byte "):
+            if name is None:
+                raise ValueError(f"Bytes before first symbol in {source}")
             code.extend(map(int, line[6:].split(",")))
         elif line in (".text", ".p2align 6", '.section .note.GNU-stack,"",%progbits',
                       f"{name}:"):

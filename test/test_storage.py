@@ -313,7 +313,7 @@ class StorageTests(unittest.TestCase):
             else:
                 original = Store._save
 
-                def after_inserts(*args):
+                def after_inserts(*args, original=original, fail=fail):
                     original(*args)
                     raise fail
 
