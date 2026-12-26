@@ -12,7 +12,7 @@ def describe(warning):
     if head is None:
         return "Outside baseline"
     if warning["noCanon"]:
-        return f"No canon · showing v{head}"
+        return f"No canon · selected v{head}"
     return f"Selected v{head}"
 
 

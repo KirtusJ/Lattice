@@ -18,7 +18,7 @@ The working mesh projects current source heads onto concept IDs. Reverse travers
 
 ## Acceptance example from the Taylor brief
 
-Tide gauge and Photo rule feed Camera. Shot list and Crew note depend on Camera. Field pack needs both. Updating the gauge leaves Camera at Catalyst v1, directly stale. The two notes and Field pack are indirectly exposed. Updating Camera leaves the original gauge pin intact on v1 and surfaces two direct warnings. Repairing just one branch cannot settle both. Moving any head backwards must still surface mismatch. This example tests the transition rule and direction rather than prescribing the whole product.
+Tide gauge and Photo rule feed Camera. Shot list and Crew note depend on Camera. Field pack needs both. Updating the gauge leaves Camera at Catalyst v1, directly stale. The two notes and Field pack are indirectly exposed. Updating Camera leaves the original gauge pin intact on v1 and surfaces two direct warnings. Repairing just one branch cannot settle both. Moving a head backwards exposes pins that differ from the new selection and can clear mismatches on pins that now agree. This example tests the transition rule and direction rather than prescribing the whole product.
 
 ### B1a · explicit absence of canon
 
@@ -26,4 +26,4 @@ More of the original design surfaced during construction. A concept may lack a c
 
 ### B2 · circular references
 
-The first implementation copied the current head on self-repair. A Catalyst pointing to itself went from version/pin 1/1 to 2/1 after an edit, then to 3/2 and 4/3 after two repairs. Both repairs left it stale. A selected self-link now targets the successor being built and a repair requires an existing mismatch. A single repair on a multi-record cycle can shift drift to another vertex. The explicit reconcile operation allocates all chosen successors together, then binds internal edges to that group. Records outside it may acquire warnings. Reconciliation creates a revision of every selected member and changes all its pins. No other record follows automatically.
+The first implementation copied the current head on self-repair. A Catalyst pointing to itself went from version/pin 1/1 to 2/1 after an edit, then to 3/2 and 4/3 after two repairs. Both repairs left it stale. A selected self-link now targets the successor being built and a repair requires an existing mismatch. A single repair on a multi-record cycle can shift drift to another vertex. The explicit reconcile operation allocates all chosen successors together, then binds internal edges to that group. Records outside it may acquire warnings. Reconciliation requires at least one pin mismatch in the group and chosen canon for every target. It creates a revision of each member and rebinds all its pins. Aligned pins to external records keep their versions. No other record follows automatically.

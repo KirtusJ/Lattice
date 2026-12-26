@@ -237,7 +237,7 @@ export class Actions{
     if(seq!==this.seq||(!input&&panel!==a.panelSeq))return
     const p=JSON.parse(typeof raw==='string'?raw:new TextDecoder().decode(raw))
     const base=c.id+'-v'+c.version
-    const notice=w=>w.head==null?'Outside baseline':w.noCanon?'No canon · v'+w.head:'Selected v'+w.head
+    const notice=w=>w.head==null?'Outside baseline':w.noCanon?'No canon · selected v'+w.head:'Selected v'+w.head
     const notices=new Map(p.warnings.map(w=>[w.id+' '+w.version,notice(w)]))
     const row=r=>{
       const issue=notices.get(r.id+' '+r.version)

@@ -44,7 +44,7 @@ The workbench quickstart uses Glass Bay. Another [worked example](../samples/rev
 | `trace ID`, `guidance ID` | Which exact snapshots are cited, and which Protocol rules qualify? An immediate Protocol applies even without forwarding. For more distant guidance, every link before the final one must opt in. |
 | `packet ID --budget N` | Can the entire pinned closure fit within N canonical UTF-8 bytes? Increase the budget if required. No input is silently dropped. |
 
-Supply `--lock NAME` to a selection-based query to use a baseline. A lock is a selection and can contain older pins. It does **not** hide later history or provide access control. When a later version is explicitly inspected under a lock, its inputs may include concepts absent from that selection. In a packet this yields a null head. Summary and packet generation refer to the current workspace generation, including when a lock is selected. Locks do not preserve old workspace names. The browser follows the selected concept graph. Following an input inside the inspector opens its exact cited revision when its ID is in the current selection. For an ID outside the selected baseline, return to live or inspect its snapshot in a packet.
+Supply `--lock NAME` to a selection-based query to use a baseline. A lock is a selection and can contain older pins. It does **not** hide later history or provide access control. When a later version is explicitly inspected under a lock, its inputs may include concepts absent from that selection. In a packet this yields a null head. `summary` is a workspace query. It always reports live counts and does not accept `--lock`. A locked packet still names the current workspace generation. Locks do not preserve old workspace names. The browser follows the selected concept graph. Following an input inside the inspector opens its exact cited revision when its ID is in the current selection. For an ID outside the selected baseline, return to live or inspect its snapshot in a packet.
 
 In graph rows, `risk=0` means no detected input exposure. One means a direct change or missing target canon. Two and above are one plus the shortest distance to a direct warning. In edge rows, `drift` is 0 for equal versions, 1 for changed versions and 2 for changed versions on a Catalyst. Inspect `noCanon` independently. A record can itself be unsettled without a changed input.
 
@@ -59,7 +59,7 @@ Use the browser for one operation at a time or submit a [batch](../schemas/chang
 | select | Switches the selected head to an existing revision. Pins to a newer version now also show drift. |
 | canon | Sets the boolean chosen flag. Withdrawing canon keeps the selection available to inspect. |
 | repair | Updates all pins or a selected list of target IDs, requires drift and chosen target canon. It creates a successor with the same content. A repaired self-link points to that successor. |
-| reconcile | Allocates a group together and updates every selected member's links. Useful to align cyclic references. Check upstream canon first. |
+| reconcile | Requires at least one mismatch and a chosen canon for every target. Allocates all successors together and rebinds the group’s pins. Already aligned external pins stay unchanged. |
 | lock | Records the head map and canon states **at that point in the batch**. Use a new name for each lock. |
 | rename | Updates only the workspace name. |
 
@@ -87,12 +87,14 @@ Start the server with `./lattice --db PATH mcp`. The browser is independent. No 
 
 Use [stdio framing](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports) and the [initialization sequence](https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle). Tool names are the fourteen read command names prefixed with `lattice_`. Use a JSON object of named arguments from the advertised [tool input schemas](https://modelcontextprotocol.io/specification/2025-11-25/server/tools). Successful results convey the same generation and value in structured content and UTF-8 JSON text. Tool-level faults include `isError` and a JSON error in text. Invalid methods, framing or session state are protocol errors. The read tool response limit is 2 MiB for the encoded generation/value object. The 16 MiB input limit includes the JSON-RPC envelope. Packet budgets count the packet itself. Use CLI export when a client cannot transport a large result.
 
+The following calls use `./lattice --db rain.sqlite mcp` with the Rain study created above. The first four work in read-only mode. To try the last one, use a disposable copy at generation one with writes enabled. It creates a Review baseline and advances the generation.
+
 | Example tool | Arguments |
 | --- | --- |
 | lattice_summary | `{}` |
-| lattice_compare | `{"id":"gauge","version":1,"to":2}` |
-| lattice_why | `{"id":"gauge","target":"pack","reverse":true}` |
-| lattice_packet | `{"id":"pack","lock":"First survey","budget":65536}` |
+| lattice_compare | `{"id":"rain","version":1,"to":2}` |
+| lattice_why | `{"id":"units","target":"chart","reverse":true}` |
+| lattice_packet | `{"id":"chart","lock":"Draft","budget":65536}` |
 | lattice_apply | `{"expected":1,"changes":[{"op":"lock","name":"Review"}]}` |
 
 The JSON nesting limit is 32, starting at zero on a workspace, batch or tool argument object. In a create batch this permits 29 nested arrays around a scalar payload. The JSON-RPC method and parameter envelope has a separate structural check. The full line still counts against the message byte limit.
