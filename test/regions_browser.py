@@ -107,6 +107,55 @@ class Levels(browser.Browser):
         self.observe()
         return root
 
+    def test_keyboard_survives_row_replacement(self):
+        self.setup_data([record("discover", ["Coast", "Bay"])])
+        self.begin()
+        self.find("#items button").first.press("Enter")
+        expect(self.find("#depth")).to_have_text("Level 1")
+        expect(self.find("#graph")).to_be_focused()
+        self.p.keyboard.press("ArrowRight")
+        self.p.keyboard.press("Enter")
+        expect(self.find("#depth")).to_have_text("Level 2")
+        self.p.keyboard.press("Backspace")
+        expect(self.find("#depth")).to_have_text("Level 1")
+        expect(self.find("#graph")).to_be_focused()
+
+    def test_folded_and_literal_routes(self):
+        names = list("ABCDEFGHI")
+        self.setup_data([record("nested", names), record("literal", [" › ".join(names)]),
+                         record("top", [], body="Long excerpt " * 100)])
+        self.begin(width=320, height=600)
+        rows = self.find("#items button")
+        self.assertNotEqual(rows.nth(0).get_attribute("title"), rows.nth(1).get_attribute("title"))
+        headings = []
+        for index in (0, 1):
+            rows.nth(index).click()
+            expect(self.find("#depth")).to_have_text("Level 1")
+            headings.append(self.find("#title").get_attribute("title"))
+            self.click("#up")
+            expect(self.find("#depth")).to_have_text("Level 0")
+        self.assertNotEqual(*headings)
+
+    def test_reader_leaves_a_focusable_row(self):
+        self.setup_data([record("r"+str(i), [], body="Long excerpt " * 100) for i in range(6)])
+        self.begin(width=320, height=600)
+        self.find("#items button").first.click()
+        expect(self.find("#read")).to_be_visible()
+        for width, height in [(320,600), (390,640), (740,667), (1440,900)]:
+            self.p.set_viewport_size(dict(width=width, height=height))
+            self.observe()
+            self.find("#close").focus()
+            self.p.keyboard.press("Tab")
+            # Firefox focuses the scrollable list before its first row.
+            if self.p.evaluate("document.activeElement===document.getElementById('items')"):
+                self.p.keyboard.press("Tab")
+            row = self.find("#items button:focus")
+            expect(row).to_have_count(1)
+            self.assertTrue(row.evaluate("""button=>{
+              const b=button.getBoundingClientRect(), box=button.parentElement.getBoundingClientRect()
+              return b.top>=box.top-1 && b.bottom<=box.bottom+1
+            }"""), (width, height))
+
     def observe(self):
         return self.p.evaluate(SETTLE)
 

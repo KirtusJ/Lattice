@@ -4,9 +4,10 @@ Coordinates here are local diagram positions. Authored points can guide
 membership, but measured space belongs to Field, never to this diagram.
 """
 from collections import deque
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from functools import lru_cache
 from math import cos, pi, sin
+import json
 import unicodedata
 
 from .document import digest, require
@@ -14,7 +15,7 @@ from .placement import placement
 
 SECTION_TAG = "lattice/section/v1"
 # Bump before changing group membership, frame order or key assignment.
-PARTITION = "regions/1"
+PARTITION = "regions/3"
 FANOUT = 16
 DEPTH = 256
 _INVALID = object()
@@ -68,6 +69,8 @@ def _chunks(items, n):
 
 def _order(view):
     """One deterministic locality order, ignoring direction for packing only."""
+    if not view.edges:
+        return [0] * len(view.keys), {i: i for i in range(len(view.keys))}
     neighbors = [set() for _ in view.keys]
     for a, b in view.edges:
         if a != b:
@@ -112,8 +115,8 @@ class _Cell:
     count: int
     parent: str | None = None
     numbering: str = ""
-    children: list = field(default_factory=list)
-    records: list = field(default_factory=list)
+    children: list | tuple = ()
+    records: list | tuple = ()
 
 
 def _routes(paths):
@@ -122,20 +125,31 @@ def _routes(paths):
     for i, path in enumerate(paths):
         value = tuple(path) if isinstance(path, list) else path
         route = representatives.setdefault(value, i)
-        members.setdefault(route, []).append(i)
-    return members
+        if route != i:
+            members.setdefault(route, [route]).append(i)
+    return list(representatives.values()), members
+
+
+def _segment(name):
+    # A folded route must differ from a single authored name containing
+    # the same separator, or a literal name that resembles a missing label.
+    if name is None:
+        return "Unnamed section"
+    if "›" in name or '"' in name or name in ("Unnamed section", "No section", "Invalid section"):
+        return json.dumps(name, ensure_ascii=False)
+    return name
 
 
 def _prefix(paths, ids, at):
     """Fold long empty corridors only. Never skip records or sibling choices."""
     first = paths[ids[0]]
     stop = at + 1
-    title = first[at] or "Unnamed section"
+    title = _segment(first[at])
     kind = "authored" if first[at] else "unnamed"
     if len(first) - at > 8:
         while stop < len(first):
             name = first[stop]
-            extra = " › " + (name or "Unnamed section")
+            extra = " › " + _segment(name)
             if len(title) + len(extra) > 160 or any(
                     len(paths[i]) <= stop or paths[i][stop] != name for i in ids):
                 break
@@ -173,10 +187,9 @@ class Regions:
 
         authored = any(path is not None for path in paths)
         root = self._cell("Sections" if authored else "No sections", "root", len(rows))
-        members = _routes(paths) if authored else {}
         # With a path cursor, entries are route representatives. Once the
         # cursor is gone, entries are individual records for automatic splits.
-        entries = list(members) if authored else list(range(len(rows)))
+        entries, members = _routes(paths) if authored else (list(range(len(rows))), {})
         queue = deque([(root, entries, 0 if authored else None)])
         while queue:
             cell, ids, at = queue.popleft()
@@ -187,17 +200,24 @@ class Regions:
                 for i in ids:
                     path = paths[i]
                     if path is None:
-                        absent.extend(members[i])
+                        absent.extend(members.get(i, (i,)))
                     elif path is _INVALID:
-                        invalid.extend(members[i])
+                        invalid.extend(members.get(i, (i,)))
                     elif len(path) == at:
-                        direct.extend(members[i])
+                        direct.extend(members.get(i, (i,)))
                     else:
                         buckets.setdefault(path[at], []).append(i)
                 for name in sorted(buckets, key=lambda x: x or ""):
                     subset = buckets[name]
                     title, kind, stop = _prefix(paths, subset, at)
-                    count = sum(len(members[i]) for i in subset)
+                    if len(subset) == 1 and len(paths[subset[0]]) == stop:
+                        records = members.get(subset[0], subset)
+                        if len(records) <= FANOUT:
+                            child = self._cell(title, kind, len(records))
+                            child.records = sorted(records, key=priority) if len(records) > 1 else records
+                            children.append(child)
+                            continue
+                    count = sum(len(members.get(i, (i,))) for i in subset)
                     child = self._cell(title, kind, count)
                     children.append(child)
                     queue.append((child, subset, stop))
@@ -207,7 +227,8 @@ class Regions:
                         child = self._cell(title, kind, len(subset))
                         children.append(child)
                         queue.append((child, subset, None))
-                children = self._pages(children, FANOUT // 2 if direct else FANOUT)
+                if len(children) + len(direct) > FANOUT:
+                    children = self._pages(children, FANOUT // 2 if direct else FANOUT)
 
             free = FANOUT - len(children)
             direct.sort(key=priority)

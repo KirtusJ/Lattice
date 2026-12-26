@@ -82,7 +82,9 @@ Moving a record does not rename a group for everyone else.
   The optional metadata is interpreted at display time. The generic document
   validator does not enforce this convention or rewrite malformed data.
 * Long stretches without branches or direct records may share an outline
-  labelled with **›** between names. This is a display abbreviation. Read
+  labelled with **›** between names. Literal names containing that separator
+  or a double quote, and names matching a missing-section label, appear in
+  JSON quotes so that different paths remain distinguishable. Read
   the revision's components for its original path.
 
 ## Reading a frame

@@ -1,0 +1,9 @@
+# Local reader review
+
+Tested a clean archive of 401ee9c after `make all`, using Python Playwright 1.62.0 and Chromium 158.0.8127.0. Run each script from a built checkout with `python3 /path/to/<script>.py -v`. Set LATTICE_CHROMIUM if a custom executable is needed. The scripts reuse the repository's CLI and browser launch fixtures. Every database is temporary. Observers are local to the browser page. The logs reflect this revision only.
+
+* walk.py checks actual Regions frame contents, row labels, canvas geometry and labels, pointer hover targets, record coverage, parsed frame equality on every ascent and byte equality of exports. It uses a 60-record synthetic document with matching XYZ coordinates, 18 separate single-record sections, a dense 33-record branch and a chain with direct records at each depth. The two passes use desktop dark 3D and compact light 2D. The wire check counts non-loop curves against the directed local pairs, without inferring their exact endpoints.
+* field.py compares actual canvas RGBA pixels at fit with and without the aggregate draw call, keeping the selected individual and all other drawing operations identical. Zero differing channels with one suppressed tile exposes a fully occluded group. Only the comparison pass suppresses the tile. Shift-click is exercised on the unmodified rendering.
+* reader.py prints the accessible row titles for two distinct valid routes, the effective list height during a long excerpt, the browser's focus after keyboard entry, and the level restored by browser refresh after following a shared link.
+
+The latter two scripts assert that the review conditions have been reached. Read their printed diagnostics even on a green run. They allow a change in behavior after a fix. This is limited browser evidence, without a screen-reader or a human usability trial.

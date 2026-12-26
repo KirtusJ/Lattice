@@ -107,6 +107,7 @@ class Lattice {
       notify('Workspace changed. The previous baseline is unavailable. Live editing is enabled.')
     }
     if(seq!==this.counter)return
+    if(entrySnapshot&&!d.nodes.some(n=>n.id===prefer))throw Error('Record unavailable in this workspace.')
     if(this.lock)this.lostBaseline=false
     // A replacement may preserve generation, id and revision number.
     // Never resolve an exact time selection against a different opening.
@@ -245,6 +246,7 @@ class Lattice {
     }catch(e){if(e.status!==409)throw e}
     if(seq!==this.panelSeq)return
     if(!res||res.generation!==this.data.generation||res.snapshot!==this.data.snapshot){
+      if(this.opening)throw Error('Workspace changed during opening.')
       if(!retry){
         $('panel').textContent='Workspace changed repeatedly. Refresh before continuing.'
         $('panel').setAttribute('aria-busy','false')
@@ -496,7 +498,7 @@ class Lattice {
     })
     $('veil').onclick=()=>document.body.classList.remove('nav-on')
     document.addEventListener('keydown',e=>{
-      if($('modal').open||$('nearby').open||this.time.opened)return
+      if(!$('boot').hidden||$('modal').open||$('nearby').open||this.time.opened)return
       const k=e.key.toLowerCase()
       if((e.ctrlKey||e.metaKey)&&k==='k'){e.preventDefault();this.act('search');return}
       if(e.altKey||e.ctrlKey||e.metaKey)return
@@ -510,7 +512,7 @@ class Lattice {
     })
     matchMedia('(prefers-color-scheme: light)').onchange=()=>this.applySettings()
     setInterval(async()=>{
-      if(!this.data||this.time.opened||!this.settings.refresh||document.hidden||$('modal').open||$('nearby').open)return
+      if(!$('boot').hidden||!this.data||this.time.opened||!this.settings.refresh||document.hidden||$('modal').open||$('nearby').open)return
       try{
         const g=await this.api({action:'generation',withSnapshot:true})
         if((g.generation!==this.data.generation||g.snapshot!==this.data.snapshot)&&!this.time.opened&&!$('modal').open){
@@ -563,15 +565,28 @@ const app=new Lattice()
 document.fonts.load('500 12px Inter').catch(()=>{}).then(async()=>{
   const query=new URLSearchParams(location.search)
   const id=query.get('record')
-  if(!id)return app.load()
+  if(!query.has('record'))return app.load()
+  if(!id)throw Error('Record unavailable in this workspace.')
   const snapshot=query.get('snapshot')
   // Pin the initial state request itself. Never silently select the same
   // record id in a replacement workspace. Drop the guard on later reloads.
-  if(!/^[0-9a-f]{64}$/.test(snapshot||''))throw Error('Missing source snapshot. Open the workspace from / instead.')
+  if(!/^[0-9a-f]{64}$/.test(snapshot||''))throw Error('Missing source snapshot.')
   app.inspector=true
-  await app.load(id,false,false,null,{entrySnapshot:snapshot})
+  app.opening=true
+  try{await app.load(id,false,false,null,{entrySnapshot:snapshot,retry:false})}
+  finally{app.opening=false}
   if(app.data)history.replaceState(null,'','/?'+new URLSearchParams({space:app.space}))
 }).catch(e=>{
-  $('boot').textContent='Could not open the workspace. '+e.message
-  console.error(e)
+  const boot=$('boot')
+  if(boot.hidden)return fail(e)
+  const box=document.createElement('section'),link=document.createElement('a')
+  const fromRegion=new URLSearchParams(location.search).has('record')
+  box.textContent=(fromRegion?'Could not open this record. ':'Could not open the workspace. ')+e.message
+  link.textContent=fromRegion?'Open current workspace':'Try again'
+  link.href='/?'+new URLSearchParams({space:app.space})
+  box.append(link)
+  boot.replaceChildren(box)
+  for(const el of document.querySelectorAll('body > header,.work'))el.inert=true
+  link.focus()
+  if(!fromRegion)console.error(e)
 })

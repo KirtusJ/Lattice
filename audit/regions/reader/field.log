@@ -1,0 +1,14 @@
+Playwright 1.62.0 Chromium 158.0.8127.0
+test_near (__main__.Critic.test_near) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 1.963s
+
+OK
+Field 5 / 5 points in view · Grouped links hidden · 1 group · 1 single ['drawImage', -8, -8, 16, 16, 'rgba(109, 198, 248, 0.973)', 1] [['arc', 0, 0, 17.799999999999997, 0, 6.283185307179586, '#000000', 1], ['fill', '#000000', 1]]
+Omitted tiles for comparison, changed RGBA channels [1, 0]
+Center hover Center · v1
+Note · Seed
+0 inputs · 4 incoming links
+Fixed · X 0 · Y 0 · Z 0
+Exact group retrieved via Shift-click ['Quiet1', 'Quiet2', 'Quiet3', 'Quiet4']

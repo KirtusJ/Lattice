@@ -122,6 +122,50 @@ class Disclosure(browser.Browser):
         self.p.mouse.click(x + 19, y)
         expect(self.find("#nearCount")).to_contain_text("99 in group")
 
+    def test_visible_group_around_selection(self):
+        # The readout and hit surface can both be correct while the selected
+        # record's opaque disk obscures every pixel of the aggregate.
+        self.cli("init")
+        points = [[0, 0, 0], [.001, 0, 0], [-.001, 0, 0], [0, .001, 0], [0, -.001, 0]]
+        changes = [dict(op="create", id=f"p{i}", title=f"Point {i}",
+                        links=[dict(to="p0")] if i else [],
+                        components=[dict(type="lattice/placement/v1", xyz=xyz, featured=False)])
+                   for i, xyz in enumerate(points)]
+        self.cli("apply", "-", data=json.dumps(dict(expected=0, changes=changes)).encode())
+        self.start()
+        self.act("settings")
+        self.field("detail").select_option("always")
+        self.submit()
+        self.click("#fullField")
+        info = self.find("#fieldReadout")
+        expect(info).to_have_attribute("data-groups", "1")
+        self.p.evaluate("document.fonts.ready")
+        for zoom in [False, True]:
+            channels, x, y = self.p.evaluate("""zoom=>{
+              const c=spaceDust.getContext('2d'),old=c.drawImage
+              if(zoom){
+                const {e,f}=world.getScreenCTM()
+                for(let i=0;i<8;i++)canvas.dispatchEvent(new WheelEvent('wheel',
+                  {clientX:e,clientY:f,deltaY:-500,bubbles:true,cancelable:true}))
+              }
+              const shot=()=>{
+                peel.dispatchEvent(new Event('input'))
+                return c.getImageData(0,0,spaceDust.width,spaceDust.height).data
+              }
+              const full=shot()
+              c.drawImage=()=>{}
+              const missing=shot()
+              c.drawImage=old
+              shot()
+              const {e,f}=world.getScreenCTM()
+              return [full.reduce((n,v,i)=>n+Number(v!==missing[i]),0),e,f]
+            }""", zoom)
+            self.assertGreater(channels, 0, "Aggregate completely overpainted")
+            self.p.mouse.move(x + 24, y)
+            expect(self.find("#hint")).to_contain_text("4 records")
+        self.p.mouse.click(x + 24, y)
+        expect(self.find("#nearCount")).to_contain_text("4 in group")
+
     def test_caption_ink(self):
         self.cli("init")
         titles = ["x" + "\u0301" * 159, "\u200b", "\u2800",
@@ -136,6 +180,7 @@ class Disclosure(browser.Browser):
         for i, t in enumerate(titles[3:], 3):
             self.assertEqual(svg[f"z{i:02}"], t)
         self.click("#fullField")
+        expect(self.find("#fieldReadout")).to_have_attribute("data-resident", str(len(titles)))
         observed = self.p.evaluate("""()=>{
           const ctx=spaceDust.getContext('2d'),old=ctx.fillText,rows=[]
           ctx.fillText=function(s,...args){
@@ -163,7 +208,7 @@ class Disclosure(browser.Browser):
 
 def load_tests(loader, tests, pattern):
     return unittest.TestSuite([Disclosure("test_disclosure"), Disclosure("test_shared_center"),
-                               Disclosure("test_caption_ink")])
+                               Disclosure("test_caption_ink"), Disclosure("test_visible_group_around_selection")])
 
 
 if __name__ == "__main__":

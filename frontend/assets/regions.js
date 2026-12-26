@@ -170,9 +170,14 @@ function level(key='root',snapshot=frame?.snapshot){
     frame=presentation(next)
     items=[...frame.groups,...frame.nodes]
     focus=-1; drag=null
+    // Rebuilding the list removes a focused row. Capture intent first,
+    // leaving the initial document and an unrelated header control alone.
+    const active=document.activeElement
+    const navigating=active.closest('#items,#trail,#levels,#issue')||
+      [canvas,$('up'),$('depth'),$('refresh')].includes(active)
     paintLevel()
     draw()
-    if(document.activeElement!==document.body)canvas.focus({preventScroll:true})
+    if(navigating)canvas.focus({preventScroll:true})
   },()=>level(key,snapshot))
 }
 function up(){

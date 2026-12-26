@@ -1,6 +1,19 @@
 // A small screen-space label planner for a bounded local view. All geometry
 // is in CSS pixels. It never moves a record, index entry or pointer target.
 export class Captions {
+  // Advance width alone does not bound painted ink. A valid label can
+  // contain zero-width format characters or a tower of combining marks.
+  // Use the record ID in the graph only, preserving the authored title.
+  static title(ctx,text,id,size,limit){
+    if(/^[ -~]+$/.test(text))return text
+    const prefix=Array.from(text).slice(0,limit).join('')
+    const q=ctx.measureText(prefix)
+    const width=q.actualBoundingBoxLeft+q.actualBoundingBoxRight
+    const height=q.actualBoundingBoxAscent+q.actualBoundingBoxDescent
+    if(q.width===0||width<=0||height<=0||width>q.width+size*2||
+      q.actualBoundingBoxAscent>size*1.6||q.actualBoundingBoxDescent>size*.8)return '#'+id
+    return text
+  }
   constructor(w,h,points){
     this.w=w
     this.h=h

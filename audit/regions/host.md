@@ -110,3 +110,54 @@ locked selections and refused an emptied link list. See proofs/README.md
 for the assumptions. Numeric revision IDs are provided by Python.
 The browser, its asynchronous transitions and pixel visibility require
 separate tests.
+
+## R8 · failed handoff
+
+A valid leaf link selected the expected live record, but a replacement
+at the same generation produced an error with no usable way back. Supplying
+a missing ID on a current opening silently selected the default record.
+Both Bridge cases failed on Chromium before changing the entry behavior.
+The first also tripped the browser harness's console-error guard.
+
+Validate the requested ID against the initial bound state before picking
+any default. Keep stale openings out of automatic refresh and offer an
+explicit link to the current workspace. Retire the entry snapshot from
+the URL only after a successful handoff. Both tests passed in Chromium and
+Firefox after the change. Explicitly opening the live workbench exits the
+bounded reader. The restricted service does not offer that transition.
+
+## R7 · time to first data
+
+An early restricted launch decoded the whole document at startup and
+threw it away. The first request needed a second validated opening.
+R7 primes the root using the same workspace that serves the request.
+A call-count guard requires one SQLite load across launch and first
+request, followed by a successful external edit and fresh frame.
+Shorter time **after** announcement alone could be an accounting change.
+Measure subprocess launch through the first parsed HTTP body, with
+announcement and payload delivery also recorded separately.
+
+[Raw process runs](start.ndjson) from test/region_start.py, medians of
+two runs per arm, milliseconds. Compare clean 9743190 with 9af24ee on
+the same host with concurrent browser and endurance suites. Order within
+each row is control, candidate, candidate, control. Within each row all
+four payloads match byte-for-byte, including every one of the 24 warm
+follow-ups per process. Timings exclude database creation, browser
+execution and rendering. Startup includes compilation-independent
+process costs, imports, native execution, source validation and HTTP.
+
+| Case | Store | Before | After |
+| --- | --- | ---: | ---: |
+| Strata | JSON | 892 | 469 |
+| Strata | SQLite | 953 | 540 |
+| Thin top | JSON | 9,528 | 4,141 |
+| Thin top | SQLite | 9,273 | 4,423 |
+| 25,000 separate sections | JSON | 4,798 | 2,757 |
+| 25,000 separate sections | SQLite | 4,911 | 2,714 |
+| 200,000 links | JSON | 6,523 | 3,432 |
+| 200,000 links | SQLite | 7,413 | 4,043 |
+
+All eight observed medians improved, with too few trials to estimate a
+reliable speedup distribution. Seconds of cold time remain. Subsequent
+partition changes deliberately changed keys. These are R7 comparisons
+and cannot describe a later release byte for byte.

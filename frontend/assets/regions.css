@@ -113,7 +113,7 @@ dialog .indexHead{padding:5px 0 12px}
  .heading{padding-top:10px}
  .bar{padding-bottom:9px}
  .indexHead{padding:10px 16px}
- #read{max-height:80%}
+ #read{max-height:calc(100% - 124px)}
  #issue{flex-wrap:wrap}
  footer{height:auto;padding-block:10px}
  #status{white-space:normal}

@@ -1,0 +1,8 @@
+Playwright 1.62.0 Chromium 158.0.8127.0
+test_walk (__main__.Walk.test_walk) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 27.461s
+
+OK
+{'frames': 66, 'hits': 184, 'links': 330, 'returns': 64}

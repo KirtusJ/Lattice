@@ -1,6 +1,8 @@
 // Spatial planning only. A cell is a set of records, never a new record.
 // Ancestors contain contiguous ranges in a single immutable permutation.
 export class Detail {
+  // Outline clears the largest selected disk (20 CSS px).
+  static get halo(){return 28}
   constructor(points){
     this.frame=0
     this.size=0
@@ -30,7 +32,7 @@ export class Detail {
       if(minX===maxX&&minY===maxY&&minZ===maxZ&&rows.length>=4){
         cell.fixed=rows.filter(p=>p.landmark)
         cell.alerts=rows.reduce((n,p)=>n+Number(!p.landmark&&!!(p.node.risk>0||p.node.unsettled)),0)
-        cell.stack={xyz:cell.center,radius:0,radiusOnScreen:23}
+        cell.stack={xyz:cell.center,radius:0}
       }
       for(const p of rows){p.cell=cell;p.index=this.size++}
     }else{
@@ -69,6 +71,7 @@ export class Detail {
           if(p.node.unsettled||p.node.risk>0)g.flags++
           continue
         }
+        if(g&&p.landmark&&Math.hypot(a-g.x,b-g.y)<12)g.radiusOnScreen=Detail.halo
         p.x=a;p.y=b;p.d=v.d;p.mag=v.k;p.frame=frame
         p.inView=true;p.off=false
         marks.push(p)
@@ -102,7 +105,7 @@ export class Detail {
         const g=c.stack
         g.count=c.count-c.fixed.length-Number(!!extra)
         g.flags=c.alerts-Number(!!extra&&(selected.node.unsettled||selected.node.risk>0))
-        g.radiusOnScreen=active||c.landmarks?23:size(c)
+        g.radiusOnScreen=active||c.landmarks?Detail.halo:size(c)
         g.frame=frame;g.x=x;g.y=y;g.d=q.d
         groups.push(g)
         return
@@ -118,7 +121,8 @@ export class Detail {
         }else{
           // Keep the full cell anchor, clamped into view. A single surviving
           // member must not become a point at its own exact coordinate.
-          const g=c.fragment??={xyz:c.xyz,radius:c.radius,radiusOnScreen:size(c)}
+          const g=c.fragment??={xyz:c.xyz,radius:c.radius}
+          g.radiusOnScreen=size(c)
           g.count=g.flags=0
           g.frame=frame
           g.x=Math.max(left,Math.min(right,center.x*r))

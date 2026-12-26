@@ -9,7 +9,29 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from core.document import digest, validate
 from core.regions import Regions
 from core.workspace import View
-from test_regions import check, make, put
+if __package__:
+    from .test_regions import check, make, put
+else:
+    from test_regions import check, make, put
+
+
+def decode(title):
+    """Test oracle only. Consumers should retain the actual path metadata."""
+    parts = []
+    while title:
+        if title.startswith('"'):
+            segment, end = json.JSONDecoder().raw_decode(title)
+            title = title[end:]
+        else:
+            segment = title.partition(" › ")[0]
+            title = title[len(segment):]
+            if segment == "Unnamed section":
+                segment = None
+        parts.append(segment)
+        if title and not title.startswith(" › "):
+            raise ValueError(title)
+        title = title[3:]
+    return tuple(parts)
 
 
 def shape(doc):
@@ -27,8 +49,7 @@ def shape(doc):
         for group in f["groups"]:
             kind = group["kind"]
             if kind in ("authored", "unnamed"):
-                suffix = tuple(None if s == "Unnamed section" else s
-                               for s in group["title"].split(" › "))
+                suffix = decode(group["title"])
             elif kind in ("unsectioned", "invalid"):
                 suffix = (kind,)
             else:

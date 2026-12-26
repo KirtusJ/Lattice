@@ -1,5 +1,6 @@
 // Local SVG interaction surface. Native Humboldt supplies the ordered positions.
 import {Orbit} from './orbit.js'
+import {Captions} from './captions.js'
 const $ = id => document.getElementById(id)
 const sv = (name, props, parent) => {
   const el=document.createElementNS('http://www.w3.org/2000/svg', name)
@@ -37,8 +38,9 @@ function bend(a,b,points,extra) {
   return best
 }
 const measure=document.createElement('canvas').getContext('2d')
-function caption(text,selected,size=selected?13.5:12,width=108) {
+function caption(text,id,selected,size=selected?13.5:12,width=108) {
   measure.font=(selected?'680 ':'500 ')+size+'px Inter'
+  text=Captions.title(measure,text,id,size,30)
   const chars=Array.from(text).slice(0,30)
   let s=chars.join('')
   while(measure.measureText(s+(s===text?'':'…')).width>width&&s.length){chars.pop();s=chars.join('')}
@@ -246,7 +248,7 @@ export class Mesh {
         const y=(sel?41:32)+.7*(boost-12)
         const limit=boost>12?Math.min(128,...this.allPoints.filter(q=>q!==p&&Math.abs(q.y-p.y)<size+12)
           .map(q=>Math.max(66,Math.abs(q.x-p.x)-9))):108
-        const [title,width]=caption(p.node.title,sel,size,limit)
+        const [title,width]=caption(p.node.title,p.id,sel,size,limit)
         if(!this.spatial&&!p.metrics)for(const part of p.el.children)
           part.style.transform='scale(var(--flat-glyph))'
         p.metrics={width,y,size}
@@ -335,6 +337,7 @@ export class Mesh {
     if(p.moved)el.textContent+='\nUnsaved 2D position'
     else if(p.manual)el.textContent+='\nFixed · '+this.description(p)
     if(p.landmark)el.textContent+='\nKept outside groups'
+    el.style.overflow='hidden'
     el.hidden=false
     const r=this.el.getBoundingClientRect()
     const f=this.spatial?1:this.scale, x=p.x*f+this.x,y=p.y*f+this.y

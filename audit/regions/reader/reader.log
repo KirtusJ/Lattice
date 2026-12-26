@@ -1,0 +1,21 @@
+Playwright 1.62.0 Chromium 158.0.8127.0
+test_identity (__main__.Reader.test_identity) ... ok
+test_keyboard (__main__.Reader.test_keyboard) ... ok
+test_ancestor (__main__.Reader.test_ancestor) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 4.808s
+
+OK
+Distinct route keys 2 row labels ['A › B › C › D › E › F › G › H › I · Named section · 1 record', 'A › B › C › D › E › F › G › H › I · Named section · 1 record', 'Anchored · Seed · v1 · anchored']
+choice 0 A › B › C › D › E › F › G › H › I Seed · v1 · nested
+choice 1 A › B › C › D › E › F › G › H › I Seed · v1 · sibling
+size 320 600 aside header/reader/list/button heights [39, 166, 14, 57]
+size 390 640 aside header/reader/list/button heights [39, 166, 14, 57]
+size 740 667 aside header/reader/list/button heights [39, 166, 14, 57]
+size 1440 900 aside header/reader/list/button heights [57, 411, 185, 57]
+tabbed to A › B › C › D › E › F › G › H › I · Named section · 1 record can see middle of focus target False
+After Enter on root row BODY# 
+After Right Enter BODY#  Level 1
+Tab from here BUTTON# Interior · Named section · 1 record
+After level 8 → jump to 3 → browser reload Level 8

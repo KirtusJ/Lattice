@@ -1,0 +1,9 @@
+# Operator review
+
+Run from a built Linux checkout with Python 3 and assertions enabled. Use `python3 -B /path/to/replay.py` and `python3 -B /path/to/names.py`. Both scripts create disposable synthetic workspaces. Server traffic uses the actual CLI and loopback. The initial harness tried an unsupported init flag. The recorded run uses the positional name.
+
+**36c74f8, clean archive, make all.** In replay.log, JSON and SQLite each received a quiescent replacement at unchanged generation. SQLite WAL received a revision through a separate CLI process with a connection held open. For all three, a previously valid excerpt request sent up to its last byte, then completed after the change, returned HTTP 409. Stale roots and children also conflicted. Fresh excerpts contained the new body. Roots omitted the child identity and citation. Changing the baseline invalidated the child key.
+
+Six staggered CLI and HTTP writer pairs per store produced one winner each. Both paths won at least once per store. The 54 bound reads were either the intact prior frame or a conflict. A final accepted edit finished after SIGINT and its receipt matched verification and the reader snapshot. This tests orderly drain and observed schedules. It excludes active database file swaps, forced shutdown and durability under power loss.
+
+**Route challenge.** names.log shows four valid routes with four reachable keys but only two distinct title, kind and count combinations. Literal separators and literal placeholder names were ambiguous. A rerun against working tree core/regions.py blob e3ab884 (regions/3) produced four distinct descriptions and four reachable keys in names-fixed.log. This checks wire text only. The script reports description counts for comparison across both versions. Fresh timestamps change the snapshot and keys.

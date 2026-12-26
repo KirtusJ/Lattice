@@ -16,9 +16,12 @@ function hexagon(s,dpi,ink,bg,alert){
   c.moveTo(0,-s)
   c.lineTo(t,-s/2);c.lineTo(t,s/2);c.lineTo(0,s)
   c.lineTo(-t,s/2);c.lineTo(-t,-s/2);c.closePath()
-  c.fillStyle=bg;c.fill()
+  if(s!==Detail.halo){c.fillStyle=bg;c.fill()}
   c.strokeStyle=ink;c.lineWidth=alert?2:1.25;c.stroke()
-  const arm=Math.min(3,s*.4)
+  // On a shared center keep the middle clear. Shift the symbol into
+  // the gap between the record and the outer boundary.
+  if(s===Detail.halo)c.translate(0,-23.25)
+  const arm=s===Detail.halo?2.25:Math.min(3,s*.4)
   c.beginPath()
   if(alert){
     // An exclamation mark also distinguishes warnings without color.
@@ -311,7 +314,7 @@ export class Field {
     const adaptive=detail==='always'||(detail==='auto'&&large&&dense)
     // At maximum zoom only retain groups too small to distinguish.
     // Their next activation opens the exact list instead of zooming in place.
-    const threshold=adaptive?(m.scale>=48?3:clamp(Math.min(w,h)*.078,32,65)):0
+    const threshold=adaptive?(m.scale>=48?clamp(size*2,3,20):clamp(Math.min(w,h)*.078,32,65)):0
     const index=this.index
     const {marks,groups:cells,on,inDepth,visited,culled}=index.plan(project,r,-m.x,-m.y,w,h,cut,selected,threshold)
     this.visible=marks.concat(cells)
@@ -379,7 +382,8 @@ export class Field {
       const p=m.points.get(id),g=p&&index.marker(p)
       if(g?.count)changes.set(g,(changes.get(g)||0)+1)
     }
-    // Radius buckets 4–12 and 23, with or without an alert. At most
+    const ring=focused?Math.max(5,Math.max(8,selected.radiusOnScreen+4)*Math.min(1,Math.sqrt(m.scale))):0
+    // Radius buckets 4–12 and one halo, with or without an alert. At most
     // twenty backing tiles, discarded together on palette or DPI change.
     const dpi=Math.min(2,globalThis.devicePixelRatio||1)
     const palette=[accent,bg,warn,dpi].join('|')
@@ -388,6 +392,8 @@ export class Field {
     for(const g of cells){
       g.el=m.el
       g.changed=changes.get(g)||0
+      if(focused&&Math.hypot(g.x-selected.x,g.y-selected.y)+g.radiusOnScreen<ring+12)
+        g.radiusOnScreen=Detail.halo
       const s=Math.round(g.radiusOnScreen),u=s+2,key=g.flags?-s:s
       let tile=this.tiles.get(key)
       if(!tile){
@@ -428,7 +434,6 @@ export class Field {
       const x=p.x,y=p.y,s=p.radiusOnScreen+2.8
       ctx.beginPath();ctx.arc(x,y,s,0,2*Math.PI);ctx.stroke()
     }
-    const ring=focused?Math.max(5,Math.max(8,selected.radiusOnScreen+4)*Math.min(1,Math.sqrt(m.scale))):0
     if(focused){
       const p=selected,c=colors[p.node.role]
       ctx.fillStyle=c;ctx.strokeStyle=c;ctx.setLineDash([])
@@ -463,8 +468,9 @@ export class Field {
       if(occupied.length>=cap)break
       if(this.app.settings.labels==='none'&&p!==selected)continue
       if(p!==selected&&m.scale<1.8&&!related.has(p)&&!p.landmark&&occupied.length>=(large?6:12))break
-      const label=Array.from(p.node.title)
-      const title=label.length<=20?p.node.title:label.slice(0,18).join('')+'…'
+      const display=Captions.title(ctx,p.node.title,p.id,12,18)
+      const label=Array.from(display)
+      const title=label.length<=20?display:label.slice(0,18).join('')+'…'
       let width=ctx.measureText(title).width/2+4
       let x=p.x,y=p.y+p.radiusOnScreen+(p===selected?25:16)
       if(planner){
@@ -497,6 +503,7 @@ export class Field {
       }
       if(line){
         ctx.save();ctx.font='450 11px Inter';ctx.fillStyle=get('muted')||ink
+        ctx.beginPath();ctx.rect(x-width,y+3,width*2,20);ctx.clip()
         const chars=Array.from(line)
         let text=line
         if(ctx.measureText(line).width>width*2-6){

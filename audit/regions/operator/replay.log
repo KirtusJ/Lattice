@@ -1,0 +1,3 @@
+json ok race winners ['Web', 'CLI', 'Web', 'CLI', 'Web', 'CLI'] final generation 8
+sqlite ok race winners ['Web', 'Web', 'Web', 'CLI', 'Web', 'CLI'] final generation 8
+wal ok race winners ['Web', 'CLI', 'Web', 'CLI', 'Web', 'CLI'] final generation 9

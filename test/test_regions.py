@@ -149,6 +149,13 @@ class Index(unittest.TestCase):
             with self.assertRaises(Fault):
                 changed.frame(key)
 
+    def test_keep_authored_outlines_when_they_fit(self):
+        for count in (9, 11, 15):
+            changes = [put(f"n{i}", [f"Region {i}"]) for i in range(count)]
+            changes += [put(f"top{i}", []) for i in range(16 - count)]
+            f = self.run_index(make(changes)).frame()
+            self.assertEqual([g["kind"] for g in f["groups"]], ["authored"] * count)
+
     def test_dense_ends(self):
         changes = [put("ridge" + str(i), ["step"] * i) for i in range(257)]
         changes += [put("top" + str(i), ["group" + str(i)]) for i in range(290)]
@@ -224,6 +231,17 @@ class Index(unittest.TestCase):
                 return f
             with patch.object(tree, "frame", corrupt), self.assertRaises(AssertionError):
                 check(self, doc, tree)
+
+    def test_distinct_route_descriptions(self):
+        if __package__:
+            from .regions_routes import shape
+        else:
+            from regions_routes import shape
+        paths = [[None, "Unnamed section"], ["Unnamed section", None],
+                 ["A › B", "C"], ["A", "B › C"], ['"A"', 'Q"'], ["A", "B"]]
+        expected = {"case-"+str(i): tuple(path+["R"]*7) for i, path in enumerate(paths)}
+        doc = make([put(k, list(v)) for k, v in expected.items()])
+        self.assertEqual(shape(doc)[0], expected)
 
     def test_taylor(self):
         source = Path(__file__).resolve().parents[1] / "taylor/layers.csv"
