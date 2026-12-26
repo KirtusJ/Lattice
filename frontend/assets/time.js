@@ -10,6 +10,22 @@ const explanation={
   lock:'Saved selections in capture order, followed by live. A lock preserves pins and canon decisions.',
   tick:'Live selections in world time. Both endpoints count. Untimed records stay visible.'
 }
+// Only the browser requests this encoding. CLI, MCP and prebuilt tours keep
+// the same complete slice contract. Expand in place before any comparison.
+function expandSlice(d){
+  if(!d.pinRows)return d
+  const rows=d.pinRows
+  for(let i=0;i<rows.length;i++){
+    const [from,into,type,version,propagate,drift]=rows[i]
+    const a=d.nodes[from],b=d.nodes[into]
+    if(!a||!b)throw new Error('Missing frame endpoint')
+    rows[i]={source:a.id,to:b.id,type,version,propagate,drift,
+      head:b.version,noCanon:b.unsettled}
+  }
+  d.edges=rows
+  delete d.pinRows
+  return d
+}
 // One read-only session per opening. Cache exact native results, never images
 // or interpolated edges. Unit and entry limits also apply to background reads.
 class FrameStream{
@@ -34,6 +50,19 @@ class FrameStream{
   request(data){
     return this.app.api({...data,...this.identity},this.scope.signal)
   }
+  key(params){
+    if(params.tick==null)return JSON.stringify(params)
+    // Upper bound counts every entrance and first absence through this tick.
+    // Clock.lean proves that equal ranks preserve membership. Authored last
+    // ticks are extra stops to keep the displayed endpoints distinguishable.
+    let lo=0,hi=this.marks.length
+    while(lo<hi){
+      const mid=(lo+hi)>>>1
+      if(this.marks[mid]<=params.tick)lo=mid+1
+      else hi=mid
+    }
+    return 'tick@'+lo
+  }
   cache(key,d){
     // Each record and link is itself schema-bounded. A very large result
     // remains usable as the displayed frame without reserving another copy.
@@ -49,7 +78,7 @@ class FrameStream{
     this.units+=cost
   }
   async read(params,current){
-    const key=JSON.stringify(params)
+    const key=this.key(params)
     // One spare slot for the latest seek while a slow or speculative read
     // is pending. Coalesce identical requests and drop superseded waits.
     while(current()&&!this.scope.signal.aborted){
@@ -60,7 +89,8 @@ class FrameStream{
       }
       if(this.pending.has(key))return this.pending.get(key)
       if(this.pending.size<2){
-        const read=this.request({action:'query',request:{query:'slice',...params}})
+        const read=this.request({action:'query',compact:true,request:{query:'slice',...params}})
+          .then(expandSlice)
           .then(d=>{this.cache(key,d);return d})
           .finally(()=>this.pending.delete(key))
         this.pending.set(key,read)
@@ -181,6 +211,7 @@ export class TimeRoom{
     this.stream=new FrameStream(a)
     this.expected=a.data.generation
     this.confirmed=''
+    this.painted=false
     this.failed=false
     $('reelBody').removeAttribute('data-hold')
     $('map').inert=false
@@ -223,6 +254,7 @@ export class TimeRoom{
       this.edits=info.edits
       const spans=info.spans.flatMap(([v])=>v?[v]:[])
       const boundaries=unique(spans.flat())
+      this.stream.marks=unique(spans.flatMap(([x,y])=>[x,y,y+1]))
       const hi=boundaries.at(-1)??0,lo=boundaries[0]??0
       // Keep small integral ranges continuous. Jump over large unchanged gaps.
       this.continuous=hi-lo<=500
@@ -254,16 +286,17 @@ export class TimeRoom{
   }
   revalidate(stream){
     // A cache hit describes the current opening, explicitly identified by
-    // generation. Check freshness asynchronously after the gesture settles.
-    if(!stream.identity.snapshot)return // The portable tour is immutable.
-    clearTimeout(stream.verify)
+    // generation. Even continuous scrubs must eventually check freshness.
+    if(!stream.identity.snapshot||stream.verify)return // The tour is immutable.
     stream.verify=setTimeout(async()=>{
-      if(stream.checking||stream.scope.signal.aborted)return
+      stream.verify=null
+      if(stream.scope.signal.aborted)return
+      if(stream.checking)return this.revalidate(stream)
       stream.checking=true
       try{await stream.request({action:'generation'})}
       catch(e){if(this.stream===stream&&!stream.scope.signal.aborted)this.error(e)}
       finally{stream.checking=false}
-    },80)
+    },160)
   }
   busy(text,initial=false){
     $('reelStatus').hidden=!text
@@ -290,6 +323,7 @@ export class TimeRoom{
     if(!this.opened||!this.live||this.failed)return
     this.delta.clear()
     this.mode=mode
+    this.painted=false
     for(const b of this.room.querySelectorAll('[data-axis]'))b.setAttribute('aria-pressed',b.dataset.axis===mode)
     $('worldTick').hidden=mode!=='tick'
     this.ticks=this.stops
@@ -329,6 +363,7 @@ export class TimeRoom{
     $('frameInfo').textContent=explanation[mode]
     const input=$('frame')
     input.max=this.max;input.value=index
+    input.setAttribute('aria-valuetext',$('frameName').textContent)
     input.style.setProperty('--progress',this.max?(100*index/this.max)+'%':'0%')
     $('worldTick').value=world?tick:''
     $('earlier').disabled=index===0
@@ -340,16 +375,26 @@ export class TimeRoom{
         await new Promise(resolve=>requestAnimationFrame(resolve))
         if(ticket!==this.ticket)return
       }
-      const cached=stream.frames.has(JSON.stringify(params))
-      const d=await stream.read(params,()=>ticket===this.ticket)
+      const key=stream.key(params)
+      const same=world&&this.result?.mode==='tick'&&stream.key(this.result)===key
+      const cached=same||stream.frames.has(key)
+      const source=same?this.result:await stream.read(params,()=>ticket===this.ticket)
       if(ticket!==this.ticket)return
+      // Only the outer tick changes in a quiet interval. Never change the
+      // object in the cache or prior comparison. A renderer switch still draws.
+      const d=world&&source.tick!==tick?{...source,tick}:source
+      const redraw=!same||!this.painted||retain
       this.result=d
-      this.nodes=new Map(d.nodes.map(n=>[n.id,n]))
-      if(!this.nodes.has(this.key))this.key=d.nodes[0]?.id||null
-      if(step&&d.event&&!retain)this.key=d.event.id
-      this.delta.compare(d)
-      await this.plot(ticket)
-      if(ticket!==this.ticket)return
+      if(redraw){
+        this.painted=false
+        this.nodes=new Map(d.nodes.map(n=>[n.id,n]))
+        if(!this.nodes.has(this.key))this.key=d.nodes[0]?.id||null
+        if(step&&d.event&&!retain)this.key=d.event.id
+        this.delta.compare(d)
+        await this.plot(ticket)
+        if(ticket!==this.ticket)return
+        this.painted=true
+      }
       const name=step?(d.event?d.event.title+' · v'+d.event.version:'Before the first revision'):
         world?(this.hasTime?'World tick '+tick:'All records are untimed'):
         lock?lock.name:'Live selection'
@@ -363,7 +408,7 @@ export class TimeRoom{
       $('frameInfo').textContent=(time?stamp(time)+' · ':'')+explanation[mode]+
         (errors?' '+errors+' invalid spans treated as untimed.':'')+
         (world&&!this.hasTime?' Set a range under World time when revising a record.':'')
-      this.list()
+      if(redraw)this.list()
       this.delta.update(name)
       clearTimeout(this.pendingStatus)
       $('reelBody').removeAttribute('data-hold')
@@ -460,6 +505,7 @@ export class TimeRoom{
     if(!this.nodes?.has(id)||$('reelBody').getAttribute('aria-busy')==='true')return
     this.pause()
     this.key=id
+    this.painted=false
     this.inspection++
     $('frameDetail').replaceChildren()
     const ticket=++this.ticket
@@ -469,6 +515,8 @@ export class TimeRoom{
       if(!this.app.field.active&&(this.dense||!this.positions.has(id)))await this.plot(ticket,!this.positions.has(id))
       if(ticket!==this.ticket)return
       this.app.mesh.selected()
+      this.painted=true
+      this.revalidate(this.stream)
       this.inspect()
     }catch(e){if(ticket===this.ticket)this.error(e)}
   }
@@ -496,8 +544,10 @@ export class TimeRoom{
       // Inspect at most 100 links. Avoid serializing an entire dense field
       // merely to decide which of this one revision's pins are clickable.
       const visible=new Set()
-      for(const e of this.result.edges)if(e.source===n.id)
+      if(n.outgoing)for(const e of this.result.edges)if(e.source===n.id){
         visible.add(JSON.stringify([e.type,e.to,e.version]))
+        if(visible.size===n.outgoing)break
+      }
       const pin=e=>{
         const target=this.nodes.get(e.to)
         const here=visible.has(JSON.stringify([e.type,e.to,e.version]))

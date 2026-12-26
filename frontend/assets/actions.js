@@ -572,17 +572,24 @@ export class Actions{
   settings(){
     const a=this.app,s=a.settings,E=this.esc
     const sel=(k,title,values)=>`<label>${title}<select name="${k}">${options(values,s[k],E)}</select></label>`
-    this.modal('Settings',`<h3>Appearance</h3><div class="horizontal">${sel('theme','Theme',['dark','light','system'])}${sel('density','Density',['comfortable','compact'])}</div>
-      <label class="check"><input type="checkbox" name="motion" ${s.motion?'checked':''}>Animate connections</label>
-      <h3>Mesh</h3>
-      <label>Projection<select name="projection"><option value="3d" ${s.projection==='3d'?'selected':''}>3D volume</option><option value="2d" ${s.projection==='2d'?'selected':''}>2D plane</option></select></label>
-      <label class="check"><input type="checkbox" name="dust" ${s.dust?'checked':''}>Show spatial grain in the cube</label>
-      <div class="horizontal">${sel('labels','Labels',['auto','all','none'])}${sel('max','Visible records',[12,24,40,60,100,180])}${sel('depth','Focus depth',[1,2,3,4,5,8])}</div>
-      <p>Smaller views keep labels readable. All records remain available in Records.</p>
-      <h3>Editing</h3><label>Default author<input required name="author" value="${E(s.author)}" maxlength="160"></label>
-      <label class="check"><input type="checkbox" name="refresh" ${s.refresh?'checked':''}>Refresh after CLI and MCP changes</label>
+    const pick=(k,title,values)=>`<label>${title}<select name="${k}">${Object.entries(values).map(([id,label])=>`<option value="${id}" ${s[k]===id?'selected':''}>${label}</option>`).join('')}</select></label>`
+    const check=(k,title)=>`<label class="check"><input type="checkbox" name="${k}" ${s[k]?'checked':''}>${title}</label>`
+    this.modal('Settings',`<div class="preferences"><section><h3>Appearance</h3>
+      <div class="horizontal">${sel('theme','Theme',['dark','light','system'])}${sel('density','Density',['comfortable','compact'])}</div>
+      ${check('motion','Animate connections')}${check('dust','Show spatial grain in the cube')}
+      <p>Grain gives the cube depth. Only records are selectable.</p></section>
+      <section><h3>Navigation</h3>
+      <div class="horizontal">${pick('projection','Projection',{'3d':'3D volume','2d':'2D plane'})}${sel('labels','Labels',['auto','all','none'])}</div>
+      <div class="horizontal">${sel('max','Local records',[12,24,40,60,100,180])}${sel('depth','Focus depth',[1,2,3,4,5,8])}</div>
+      <p>Field uses all matching records. Focus and Impact follow the selected number of hops.</p></section>
+      <section><h3>Field detail</h3>
+      ${pick('detail','Spatial groups',{auto:'Automatic · dense fields',always:'Group at any size',off:'Off · individual points'})}
+      ${pick('rank','Label priority',{review:'Review warnings first',links:'Most connections first',role:'Catalysts first'})}
+      <p>Click a group to zoom. Turn grouping off to see individual points at any scale.</p></section>
+      <section><h3>Workspace</h3><label>Default author<input required name="author" maxlength="160" value="${E(s.author)}"></label>
+      ${check('refresh','Refresh after CLI and MCP changes')}
       <p>Preferences and pins stay in this browser. Lattice ${a.data.version} · ${a.data.driver}</p>
-      ${this.button('reset','Restore defaults','rotate-ccw')}`,'Save settings',async d=>{
+      ${this.button('reset','Restore defaults','rotate-ccw')}</section></div>`,'Save settings',async d=>{
         if(!d.author.trim())throw new Error('Enter an author name.')
         a.settings={...d,author:d.author.trim(),motion:!!d.motion,dust:!!d.dust,refresh:!!d.refresh,max:Number(d.max),depth:Number(d.depth)}
         this.close();a.applySettings()

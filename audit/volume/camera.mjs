@@ -17,12 +17,12 @@ for(const [w,h] of sizes)for(const hidden of [false,true]){
   const m={el:{clientWidth:w,clientHeight:h},scale:1}
   const camera=Object.assign(Object.create(Orbit.prototype),{mesh:m,paint(){}})
   const top=hidden?0:overflow.offsetHeight+14
-  const bottom=h<300?44:62
+  const bottom=h<300?44:32
   function box(p) {
     return [m.x+camera.radius*p.x,m.y+camera.radius*p.y]
   }
   function visible([x,y]){
-    return x>=18-eps&&x<=w-18+eps&&y>=top+15-eps&&y<=h-bottom-15+eps
+    return x>=9-eps&&x<=w-9+eps&&y>=top+9-eps&&y<=h-bottom-9+eps
   }
   camera.fit()
   assert.equal(peel.value,'0')

@@ -34,9 +34,15 @@ class Themes(Browser):
             self.p.screenshot(path=shots / (name + '.png'), animations='disabled')
 
     def set_theme(self, theme):
+        expect(self.find('.vertex')).to_have_count(17)
+        before = self.find('.vertex').first.element_handle()
         self.act('settings')
         self.field('theme').select_option(theme)
         self.submit()
+        # A modal closes before its requested layout arrives. Wait for replacement,
+        # otherwise Firefox can abort the in-flight response during the reload.
+        before.wait_for_element_state('hidden')
+        expect(self.find('.vertex')).to_have_count(17)
         expect(self.find('html')).to_have_attribute('data-theme', theme)
         self.p.reload()
         self.ready()
@@ -125,6 +131,10 @@ class Themes(Browser):
             self.shot(theme+'-time')
             self.click('#leaveTime')
             expect(self.find('#timeRoom')).to_be_hidden()
+            # Wait for the confirmed return to live mode before closing this page.
+            expect(self.find('#fieldReadout')).to_be_visible()
+            self.click('#fullField')
+            expect(self.find('.vertex')).to_have_count(17)
 
 
 if __name__=='__main__':

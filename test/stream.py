@@ -20,7 +20,11 @@ class Stream(browser.Browser):
     def begin(self, sample="archipelago"):
         if os.getenv("TIME_STORE") == "json":
             self.db = self.db.with_suffix(".json")
-        self.cli("init", "--sample", sample)
+        if isinstance(sample, str):
+            self.cli("init", "--sample", sample)
+        else:
+            self.cli("init")
+            self.cli("apply", "-", data=json.dumps(dict(expected=0,changes=sample)).encode())
         self.before = self.raw("export")
         self.start()
         self.p.evaluate("""() => {
@@ -34,6 +38,21 @@ class Stream(browser.Browser):
                 return old.call(this,url,options)
             }
         }""")
+        if not CONTROL:
+            self.p.evaluate("""async()=>{
+                const {TimeRoom}=await import('/time.js')
+                const inspect=TimeRoom.prototype.inspect
+                TimeRoom.prototype.inspect=function(...args){
+                    window.readback=()=>({
+                        frame:this.result,
+                        frames:this.stream.frames.size,
+                        units:this.stream.units,
+                        details:this.stream.details.size,
+                        pending:this.stream.pending.size,
+                    })
+                    return inspect.apply(this,args)
+                }
+            }""")
         self.click("#exploreTime")
         expect(self.find("#reelBody")).to_have_attribute("aria-busy","false")
         expect(self.find("#frameText [data-open]")).to_be_visible()
@@ -99,8 +118,156 @@ class Stream(browser.Browser):
         self.assertEqual(self.before,self.raw("export"))
 
 
+    def test_hold_out_of_order_and_cancel(self):
+        self.begin("nine-knocks")
+        # Hold actual completed server responses before the browser consumes
+        # their payloads. Never substitute a simulated success result.
+        self.p.evaluate("""() => {
+            const fetchBefore=window.fetch
+            window.release={}
+            window.signals={}
+            window.fetch=async(url,options)=>{
+                const tick=JSON.parse(options.body).request?.tick
+                const reply=await fetchBefore(url,options)
+                if([2,3,4].includes(tick)) {
+                    signals[tick]=options.signal
+                    await new Promise(resolve=>release[tick]=resolve)
+                }
+                return reply
+            }
+        }""")
+        for i in (2,3):
+            self.click("#later")
+            self.p.wait_for_function("i => !!release[i]",arg=i)
+        self.click("#later")
+        self.click("#later")
+        expect(self.find("#frameName")).to_contain_text("still showing World tick 1")
+        expect(self.find("#map")).to_be_visible()
+        self.assertTrue(self.find("#map").evaluate("el=>el.inert"))
+        self.assertTrue(self.find("#timePanel").evaluate("el=>el.inert"))
+        expect(self.find("#rememberFrame")).to_be_disabled()
+        self.assertEqual(self.p.evaluate("() => requests.filter(([a,p])=>p?.tick===4).length"),0)
+        self.p.evaluate("release[2]()")
+        expect(self.find("#frameName")).to_have_text("World tick 5")
+        self.p.evaluate("release[3]()")
+        expect(self.find("#frameName")).to_have_text("World tick 5")
+        self.click("#earlier")
+        self.p.wait_for_function("() => !!release[4]")
+        self.click("#leaveTime")
+        self.p.wait_for_function("() => signals[4].aborted")
+        self.p.evaluate("release[4]()")
+        expect(self.find("#exploreTime")).to_be_visible()
+        self.click("#exploreTime")
+        expect(self.find("#frameName")).to_have_text("World tick 1")
+        self.assertEqual(self.before,self.raw("export"))
+
+    def test_replaced_under_hot_selection(self):
+        self.begin("nine-knocks")
+        self.seek([2,3])
+        replacement = self.db.with_name("replacement"+self.db.suffix)
+        d=json.loads(self.before)
+        d["name"]="Replacement data"
+        d["revisions"][0]["body"]="Different at same generation"
+        self.cli("import","-",data=json.dumps(d).encode(),db=replacement)
+        os.replace(replacement,self.db)
+        self.click("#earlier")
+        expect(self.find("#frameName")).to_contain_text("Unavailable")
+        expect(self.find("#rememberFrame")).to_be_disabled()
+        expect(self.find("#frameDetail [data-open]")).to_have_count(0)
+        self.click("#leaveTime")
+        expect(self.find("#exploreTime")).to_be_visible()
+        self.click("#exploreTime")
+        expect(self.find("#timeTitle")).to_contain_text("Replacement data")
+        expect(self.find("#frameName")).to_have_text("World tick 1")
+
+    def test_same_generation_open_guard(self):
+        self.begin("nine-knocks")
+        # An opening may be stale without a seek or a periodic poll.
+        replacement = self.db.with_name("replacement"+self.db.suffix)
+        d=json.loads(self.before)
+        d["name"]="Second opening"
+        self.cli("import","-",data=json.dumps(d).encode(),db=replacement)
+        os.replace(replacement,self.db)
+        self.click("#frameText [data-open]")
+        expect(self.find("#exploreTime")).to_be_visible()
+        expect(self.find("#toast")).to_contain_text("Workspace changed")
+        self.click("#exploreTime")
+        expect(self.find("#timeTitle")).to_contain_text("Second opening")
+
+    def test_wheel(self):
+        self.begin("nine-knocks")
+        def wheel(delta,ctrl=False):
+            return self.find("#frame").evaluate("""(el,[deltaY,ctrlKey])=>el.dispatchEvent(
+                new WheelEvent('wheel',{deltaY,ctrlKey,cancelable:true}))""",[delta,ctrl])
+        self.assertTrue(wheel(100,True))  # leave page zoom to the browser
+        self.assertFalse(wheel(60))
+        expect(self.find("#frameName")).to_have_text("World tick 2")
+        self.assertFalse(wheel(-60))
+        expect(self.find("#frameName")).to_have_text("World tick 1")
+        self.assertEqual(self.before,self.raw("export"))
+
+    def test_preload(self):
+        self.begin("archipelago")
+        self.p.wait_for_function("() => requests.some(([a,p])=>p?.tick===16)")
+        start=self.p.evaluate("() => requests.length")
+        self.click("#later")
+        expect(self.find("#frameName")).to_have_text("World tick 16")
+        reads=self.p.evaluate("s => requests.slice(s).filter(([a,p])=>p?.tick===16).length",start)
+        self.assertEqual(reads,0)
+        self.assertEqual(self.before,self.raw("export"))
+
+    def test_entry_limit(self):
+        self.begin([dict(op="create",id=f"d{i}",title=f"Day {i}",
+                         components=[dict(type="lattice/time/v1",start=i,end=i)])
+                    for i in range(1,46)])
+        for batch in range(2,46,8):
+            frames=self.seek(list(range(batch,min(46,batch+8))))
+            self.assertTrue(all(row["label"]=="1 records · 0 links" for row in frames))
+        self.assertEqual(self.seek([1])[0]["reads"],1)
+        self.assertEqual(self.before,self.raw("export"))
+
+
+    def test_epoch_membership_and_compact_payload(self):
+        def card(key, a=None, b=None, links=None):
+            return dict(op="create",id=key,title="Record "+key,links=links or [],
+                        components=[] if a is None else [dict(type="lattice/time/v1",start=a,end=b)])
+        self.begin([
+            card("a",-10**9, -1),
+            card("b",-7,2,[dict(to="a",type="depicts"),dict(to="a",type="cites",propagate=True)]),
+            card("c",0,0,[dict(to="b")]),
+            card("d",3,1000,[dict(to="c")]),
+            card("e",None,None,[dict(to="b")]),
+            dict(op="lock",name="Previous"),
+            dict(op="revise",id="a",title="Correction"),
+            dict(op="canon",id="b",chosen=False),
+        ])
+        expect(self.find("#frameName")).to_have_text("World tick -1000000000")
+        def custom(t):
+            el=self.find("#worldTick")
+            el.fill(str(t)); el.press("Enter")
+            expect(self.find("#frameName")).to_have_text(f"World tick {t}")
+            self.assertEqual(self.p.evaluate("readback().frame"),self.cli("slice","--tick",str(t)))
+        self.p.evaluate("requests.length=0")
+        for t in [-999999999,-43,-8]:
+            custom(t)
+        self.assertEqual(self.p.evaluate("requests.filter(([a,p])=>p?.tick!=null).length"),0)
+        for t in [-7,-2,-1,0,1,2,3,4,999,1000,1001,10**9,0,-10**9]:
+            custom(t)
+        self.click("[data-axis=step]")
+        expect(self.find("#reelBody")).to_have_attribute("aria-busy","false")
+        self.assertEqual(self.p.evaluate("readback().frame"), self.cli("slice","--step","6"))
+        self.click("[data-axis=lock]")
+        expect(self.find("#reelBody")).to_have_attribute("aria-busy","false")
+        self.assertEqual(self.p.evaluate("readback().frame"), self.cli("slice","--lock","Previous"))
+        self.click("#later")
+        expect(self.find("#reelBody")).to_have_attribute("aria-busy","false")
+        self.assertEqual(self.p.evaluate("readback().frame"), self.cli("slice"))
+        self.assertEqual(self.before,self.raw("export"))
+
+
 def load_tests(loader, tests, pattern):
-    return unittest.TestSuite(Stream(name) for name in Stream.__dict__ if name.startswith("test_"))
+    cases = ["test_sweep","test_burst"] if CONTROL else [name for name in Stream.__dict__ if name.startswith("test_")]
+    return unittest.TestSuite(Stream(name) for name in cases)
 
 
 if __name__=="__main__":

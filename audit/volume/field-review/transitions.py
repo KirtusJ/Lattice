@@ -172,11 +172,11 @@ class Transitions(browser.Browser):
         x, y, width, height = box
         rows = [project(p) for p in product((-1, 1), repeat=3)]
         xs, ys = zip(*rows)
-        radius = min((width - 36) / (max(xs) - min(xs)),
-                     (height - 62 - 30) / (max(ys) - min(ys)))
+        radius = min((width - 18) / (max(xs) - min(xs)),
+                     (height - 32 - 18) / (max(ys) - min(ys)))
         u, v = project(xyz)
         return (x + width/2 + radius*(u - (max(xs)+min(xs))/2),
-                y + (height-62)/2 + radius*(v - (max(ys)+min(ys))/2))
+                y + (height-32)/2 + radius*(v - (max(ys)+min(ys))/2))
 
     def tree(self, mobile=False):
         self.cli("init")

@@ -71,7 +71,7 @@ def build():
     mesh = shell[shell.index("<section id='map'"):].split("</section>")[0] + "</section>"
     room = native("time", b"").decode()
     icons = (ASSETS / "icons.svg").read_text(encoding="utf-8").replace('<svg ', '<svg aria-hidden="true" style="display:none" ')
-    scripts = "".join(script(m) for m in ("orbit", "mesh", "field", "delta", "time"))
+    scripts = "".join(script(m) for m in ("orbit", "mesh", "detail", "field", "delta", "time"))
     credits = [ROOT / "LICENSE", *sorted(ASSETS.glob("LICENSE-*"))]
     notices = "\n\n".join(p.read_text(encoding="utf-8") for p in credits)
     parts = {"TITLE": "Lattice · "+VERSION, "STYLE": styles, "MESH": mesh, "TIME": room,

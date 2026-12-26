@@ -1,5 +1,5 @@
-// Whole-field level of detail. This is a display index, never a reachability
-// index. Every record gets a point. Large link sets are explicitly sampled.
+import {Detail} from './detail.js'
+// The overview groups positions without merging evidence identities.
 const $=id=>document.getElementById(id)
 const clamp=(n,lo,hi)=>Math.min(hi,Math.max(lo,n))
 const LIMIT=2100
@@ -27,7 +27,8 @@ export class Field {
   clear(){
     this.active=false
     this.edges=[]
-    this.incident=null
+    this.index=this.selection=null
+    this.links=this.visible=this.order=[]
     $('fieldReadout').hidden=true
   }
   async show(nodes,edges,reset,live=false){
@@ -56,29 +57,53 @@ export class Field {
       if(!xyz)throw new Error('Record outside the reference field')
       m.points.set(node.id,{id:node.id,xyz,node,el:m.el,radiusOnScreen:3,deg:node.incoming+node.outgoing})
     }
-    this.incident=new Map()
-    this.truncated=new Set()
-    this.edges=[]
     this.total=edges.length
+    this.selection=null
+    this.links=edges
+    this.edges=[]
     const stride=Math.max(1,edges.length/LIMIT)
-    let cursor=0
-    for(let i=0;i<edges.length;i++){
-      const e=edges[i],src=m.points.get(e.source),dst=m.points.get(e.to)
-      if(!src||!dst)continue
-      const w={a:src,b:dst,stale:e.noCanon||e.drift}
-      for(const p of src===dst?[src]:[src,dst]){
-        if(!this.incident.has(p.id))this.incident.set(p.id,[])
-        const rows=this.incident.get(p.id)
-        if(rows.length<SPOT)rows.push(w)
-        else this.truncated.add(p.id)
-      }
-      if(i===Math.floor(cursor)){this.edges.push(w);cursor+=stride}
+    for(let i=0;i<Math.min(LIMIT,edges.length);i++){
+      const e=edges[Math.floor(i*stride)]
+      this.edges.push({a:m.points.get(e.source),b:m.points.get(e.to)})
     }
+    const rank=a.settings.rank||'review'
+    const saved=new Set((a.pins||[]).map(s=>s.split('@')[0]))
+    const rows=Array.from(m.points.values())
+    for(const p of rows){
+      const n=p.node
+      const warning=n.unsettled||n.risk===1?2:n.risk>1?1:0
+      const level=rank==='review'?warning:rank==='role'?(n.role==='Catalyst'?2:n.role==='Active'?1:0):0
+      p.score=level*1e6+p.deg
+      p.landmark=saved.has(p.id)
+    }
+    this.order=rows.slice().sort((a,b)=>Number(b.landmark)-Number(a.landmark)||b.score-a.score)
+    this.index=new Detail(rows,p=>p.score)
     $('fieldReadout').hidden=false
     if(first||reset)m.fit()
     else m.transform()
   }
-  // The context already has the same DPR and translation as the grid.
+  // Build the bounded incident list only for the selected item. Changing the
+  // selection drops the previous list. A self-link consumes just one slot.
+  incidentFor(key){
+    if(this.selection?.key===key)return this.selection
+    const rows=[],m=this.app.mesh
+    let more=false
+    if(m.points.has(key))for(const e of this.links)if(e.source===key||e.to===key){
+      if(rows.length===SPOT){more=true;break}
+      rows.push({a:m.points.get(e.source),b:m.points.get(e.to),stale:e.noCanon||e.drift})
+    }
+    return this.selection={key,rows,more}
+  }
+  expand(cell){
+    const m=this.app.mesh
+    if(!this.active||cell.frame!==this.index.frame||!this.visible.includes(cell))return
+    m.orbit.pivot=null
+    const factor=Math.min(2.4,48/m.scale)
+    m.scale*=factor
+    m.x=m.el.clientWidth/2-cell.x*factor
+    m.y=(m.el.clientHeight-55)/2-cell.y*factor
+    m.transform()
+  }
   paint(ctx,project,r,cut){
     const m=this.app.mesh,w=m.el.clientWidth,h=m.el.clientHeight
     const css=getComputedStyle(document.documentElement)
@@ -88,35 +113,48 @@ export class Field {
     const count=m.points.size
     const large=count>650
     const size=clamp(28/Math.sqrt(count+5),.8,5.1)*Math.pow(m.scale,.40)
-    let on=0,inDepth=0
     const selected=m.points.get(m.key)
+    const detail=this.app.settings.detail||'auto'
+    // Sparse, disconnected records often need direct picking more than
+    // aggregation. Link density and a narrow viewport lower the threshold.
+    const dense=count+Math.min(this.total,count*3)*.5>Math.min(4000,Math.max(2400,w*h/182))
+    const adaptive=detail==='always'||(detail==='auto'&&large&&dense)
+    const threshold=adaptive&&m.scale<48?clamp(Math.min(w,h)*.078,32,65):0
+    const index=this.index
+    const {marks,groups:cells,on,inDepth,visited,culled}=index.plan(project,r,-m.x,-m.y,w,h,cut,selected,threshold)
+    this.visible=marks.concat(cells)
+    const focused=selected?.frame===index.frame
+    const peeled=selected&&project(selected.xyz).d>cut
     const candidates=[]
-    const queue=this.incident.get(m.key)||[]
+    const {rows:queue,more}=this.incidentFor(m.key)
     const related=new Set()
-    for(const e of queue){related.add(e.a);related.add(e.b)}
+    for(const e of queue){
+      if(e.a.frame===index.frame)related.add(e.a)
+      if(e.b.frame===index.frame)related.add(e.b)
+    }
     const groups=Array.from({length:12},()=>[])
-    for(const p of m.points.values()){
-      const q=project(p.xyz)
-      p.x=r*q.x;p.y=r*q.y;p.d=q.d
-      p.off=q.d>cut
-      if(p.off)continue
-      inDepth++
-      p.inView=p.x+m.x>=0&&p.y+m.y>=0&&p.x+m.x<=w&&p.y+m.y<=h
-      if(!p.inView)continue
-      on++
-      p.radiusOnScreen=clamp(size*q.k*(1+Math.min(1,Math.sqrt(p.deg)/6)),.85,9)
+    for(const p of marks){
+      p.radiusOnScreen=clamp(size*p.mag*(1+Math.min(1,Math.sqrt(p.deg)/6)),1.05,9)
       const role=p.node.role==='Active'?0:p.node.role==='Seed'?1:2
       const band=clamp(Math.floor(2+p.d*1.8),0,3)
       groups[role*4+band].push(p)
-      if(candidates.length<2000||related.has(p)||p===selected)candidates.push(p)
+    }
+    if(focused)candidates.push(selected)
+    for(const p of related)if(p!==selected)candidates.push(p)
+    for(const p of this.order){
+      if(candidates.length>=650)break
+      if(p.frame===index.frame&&p!==selected&&!related.has(p))candidates.push(p)
     }
     ctx.save()
     const draw=(e,arrows)=>{
-      const a=e.a,b=e.b
-      if(a.off||b.off)return
-      if(a===b){ctx.moveTo(a.x+7,a.y-7);ctx.arc(a.x,a.y-7,7,0,Math.PI*2);return}
+      const a=index.marker(e.a),b=index.marker(e.b)
+      if(!a||!b)return
+      if(a===b){
+        if(a.count)return
+        ctx.moveTo(a.x+7,a.y-7);ctx.arc(a.x,a.y-7,7,0,Math.PI*2);return
+      }
       ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y)
-      if(!arrows)return
+      if(!arrows||a.count||b.count)return
       const len=Math.hypot(b.x-a.x,b.y-a.y)
       if(len<26)return
       const x=(b.x-a.x)/len,y=(b.y-a.y)/len
@@ -141,7 +179,7 @@ export class Field {
       const points=groups[i]
       if(!points.length)continue
       ctx.fillStyle=colors[points[0].node.role]
-      ctx.globalAlpha=(.48+.16*(i%4))*(count>4000&&m.scale<3?.75:1)
+      ctx.globalAlpha=(.70+.10*(i%4))*(count>4000&&m.scale<3?.75:1)
       ctx.beginPath()
       for(const p of points){
         const s=p.radiusOnScreen
@@ -150,7 +188,7 @@ export class Field {
       ctx.fill()
     }
     ctx.globalAlpha=1
-    if(large&&selected&&!selected.off){
+    if(large&&focused){
       ctx.setLineDash([])
       ctx.lineWidth=1.6
       ctx.globalAlpha=clamp(7/Math.sqrt(queue.length+1),.32,1)
@@ -168,7 +206,60 @@ export class Field {
       ctx.beginPath();ctx.arc(p.x,p.y,p.radiusOnScreen+1.5,0,Math.PI*2)
       ctx.fillStyle=colors[p.node.role];ctx.fill()
     }
-    if(selected&&!selected.off&&selected.inView){
+    // Faint neighbors are a sample of actual positions inside a group.
+    // The ring is the selectable summary, not another record.
+    ctx.setLineDash([])
+    const accent=get('sky')
+    ctx.fillStyle=accent
+    ctx.globalAlpha=.56
+    for(const g of cells){
+      g.el=m.el
+      for(const p of g.samples){
+        const v=project(p.xyz)
+        ctx.fillRect(r*v.x-1,r*v.y-1,1.8,1.8)
+      }
+    }
+    const flags=m.viewer?.delta.flags,changes=new Map()
+    if(flags?.size)for(const [id,status] of flags){
+      const p=m.points.get(id),g=p&&index.marker(p)
+      if(g?.count)changes.set(g,(changes.get(g)||0)+1)
+    }
+    for(const alerts of [false,true]){
+      ctx.beginPath()
+      let any=false
+      for(const g of cells)if(!!g.flags===alerts){
+        const s=g.radiusOnScreen
+        ctx.moveTo(g.x+s,g.y)
+        ctx.arc(g.x,g.y,s,0,Math.PI*2)
+        any=true
+      }
+      if(!any)continue
+      ctx.globalAlpha=alerts?1:.75
+      ctx.fillStyle=bg;ctx.fill()
+      ctx.strokeStyle=alerts?warn:accent;ctx.lineWidth=alerts?2:1;ctx.stroke()
+    }
+    ctx.globalAlpha=1
+    for(const g of cells){
+      g.changed=changes.get(g)||0
+      const s=g.radiusOnScreen*.48
+      ctx.fillStyle=g.flags?warn:accent
+      ctx.fillRect(g.x-s/2,g.y-s/2,s,s)
+    }
+    if(changes.size){
+      ctx.setLineDash([2,3]);ctx.lineWidth=1.5;ctx.strokeStyle=get('lilac');ctx.beginPath()
+      for(const g of changes.keys()){
+        const s=g.radiusOnScreen+4
+        ctx.moveTo(g.x+s,g.y);ctx.arc(g.x,g.y,s,0,Math.PI*2)
+      }
+      ctx.stroke();ctx.setLineDash([])
+    }
+    for(const p of marks)if(p.landmark||p.node.risk===1||p.node.unsettled){
+      ctx.strokeStyle=p.node.risk===1||p.node.unsettled?warn:ink
+      ctx.lineWidth=1.25
+      const x=p.x,y=p.y,s=p.radiusOnScreen+2.8
+      ctx.beginPath();ctx.arc(x,y,s,0,2*Math.PI);ctx.stroke()
+    }
+    if(focused){
       const p=selected,c=colors[p.node.role]
       ctx.fillStyle=c;ctx.strokeStyle=c;ctx.setLineDash([])
       const s=Math.max(8,p.radiusOnScreen+4)
@@ -183,19 +274,22 @@ export class Field {
     const occupied=[]
     ctx.textAlign='center';ctx.font='530 12px Inter'
     ctx.lineWidth=4;ctx.lineJoin='round';ctx.strokeStyle=bg
-    const priority=p=>Number(p===selected)*1e7+Number(related.has(p))*1e6+p.deg*5+p.d
-    candidates.sort((a,b)=>priority(b)-priority(a))
-    const cap=this.app.settings.labels==='none'?1:Math.min(75,Math.max(4,w*h/31000)*Math.sqrt(m.scale))
+
+    const cap=this.app.settings.labels==='none'?1:Math.min(75,Math.max(4,w*h/42000)*Math.pow(m.scale,.3))
     for(const p of candidates){
       if(occupied.length>=cap)break
       if(this.app.settings.labels==='none'&&p!==selected)continue
+      if(p!==selected&&m.scale<1.8&&!related.has(p)&&!p.landmark&&occupied.length>=(large?6:12))break
       const label=Array.from(p.node.title)
       const title=label.length<=20?p.node.title:label.slice(0,18).join('')+'…'
       const width=ctx.measureText(title).width/2+4
       const x=p.x,y=p.y+p.radiusOnScreen+(p===selected?25:16)
-      if(x+m.x<width||x+m.x>w-width||y+m.y<15||y+m.y>h-36)continue
+      const sx=x+m.x,sy=y+m.y
+      if(sx<width||sx>w-width||sy<15||sy>h-40||
+        (sy<82&&(sx-width<360||sx+width>w-85))||
+        (sy>h-72&&(sx-width<175||sx+width>w-230)))continue
       if(occupied.some(([a,b,v])=>Math.abs(a-x)<width+v+6&&Math.abs(b-y)<21))continue
-      if(selected&&p!==selected&&!selected.off&&Math.abs(x-selected.x)<width+18&&Math.abs(y-selected.y)<24)continue
+      if(focused&&p!==selected&&Math.abs(x-selected.x)<width+18&&Math.abs(y-selected.y)<24)continue
       if(p!==selected&&m.scale<1.8&&!related.has(p)&&occupied.length>=(large?6:12))continue
       occupied.push([x,y,width])
       if(p===selected){
@@ -206,9 +300,12 @@ export class Field {
     }
     ctx.restore()
     $('layerCount').textContent=inDepth+' of '+count+' in depth'
-    m.viewer?.delta.marks(ctx,Array.from(m.points.values()))
-    const sampled=this.total>LIMIT||this.truncated.has(m.key)
-    $('fieldReadout').textContent=on+' / '+count+' points in view · '+(sampled?'Sampled links':'All links')+
-      (selected?.off?' · Selection peeled':'')
+    m.viewer?.delta.marks(ctx,marks)
+    const sampled=this.total>LIMIT||more
+    const info=$('fieldReadout')
+    info.textContent=on+' / '+count+' points in view · '+(sampled?'Sampled links':'All links')+
+      (cells.length?' · '+cells.length+' groups · '+marks.length+' singles':'')+
+      (peeled?' · Selection peeled':selected&&!focused?' · Selection off screen':'')
+    Object.assign(info.dataset,{drawn:this.visible.length,resident:marks.length,groups:cells.length,visited,culled})
   }
 }

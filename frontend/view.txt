@@ -93,7 +93,7 @@ fn shell() {
         "<svg id='canvas' tabindex='0' role='group' aria-label='Relationship graph' xmlns='http://www.w3.org/2000/svg'>",
         "<g id='world'><g id='threads'></g><g id='vertices'></g></g></svg>",
         "<div id='projection' role='group' aria-label='Projection'><button data-projection='3d' title='Orbit in three dimensions'>3D</button><button data-projection='2d' title='Flat layout'>2D</button></div>",
-        "<button id='fullField' hidden aria-pressed='false' title='Whole field · show every matching record as a point'>Field</button><div id='fieldReadout' hidden></div><div id='attitude'><button id='orientation' aria-label='Camera and depth controls' title='Camera and depth controls'><canvas width='156' height='156' aria-hidden='true'></canvas></button>",
+        "<button id='fullField' hidden aria-pressed='false' title='Whole field · ring markers group nearby records. Select a ring to zoom.'>Field</button><div id='fieldReadout' hidden></div><div id='attitude'><button id='orientation' aria-label='Camera and depth controls' title='Camera and depth controls'><canvas width='156' height='156' aria-hidden='true'></canvas></button>",
         "<div id='adjust' hidden><strong>Orbit</strong><div class='orbitSteps'>",
         "<button data-turn='left' aria-label='Orbit left'>←</button><button data-turn='up' aria-label='Orbit up'>↑</button>",
         "<button data-turn='down' aria-label='Orbit down'>↓</button><button data-turn='right' aria-label='Orbit right'>→</button></div>",

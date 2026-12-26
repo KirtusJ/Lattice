@@ -1,5 +1,6 @@
 """Single-user loopback UI. The browser never supplies a host filesystem path."""
 from __future__ import annotations
+from collections import OrderedDict
 import csv
 import json
 import re
@@ -14,16 +15,20 @@ from urllib.parse import urlsplit
 
 from .document import MAX_BYTES, VERSION, Fault, blank, digest, encoded, loads, number, require, validate
 from .query import overview, query
+from . import placement
 from .workspace import View
 from .storage import Store
-from .temporal import TIME_TAG, span
+from .temporal import TIME_TAG, span, compact_browser_slice
 from .render import ROOT, native, render, render_rows, panel, layout, volume
 from .sample import example, sample
 from .cli import read_command
 
 ASSETS = ROOT / "frontend" / "assets"
 MIME = {"css": "text/css", "js": "text/javascript", "svg": "image/svg+xml", "woff2": "font/woff2"}
-FILES = {"app.css", "app.js", "mesh.js", "editor.css", "volume.css", "orbit.js", "time.js", "delta.js", "field.js", "actions.js", "mark.svg", "icons.svg", "inter.woff2", "plex.woff2"}
+FILES = {"app.css", "app.js", "mesh.js", "editor.css", "volume.css", "orbit.js", "time.js", "delta.js", "field.js", "detail.js", "actions.js", "mark.svg", "icons.svg", "inter.woff2", "plex.woff2"}
+# Retain at most four immutable field replies per workspace. Across the
+# library's four resident workspaces the payload budget is at most 12 MiB.
+FIELD_REPLY_BUDGET = 3 * 1024 * 1024
 ID = re.compile(r"[0-9a-f]{16}\Z")
 
 
@@ -68,6 +73,7 @@ class Workspace:
         self.sql_key = None
         self.doc = None
         self.views = {}
+        self._field_replies = OrderedDict()
         self.mutex = threading.RLock()
 
     def current(self):
@@ -88,6 +94,7 @@ class Workspace:
         self.snapshot = digest(doc) if self.store.document else self.sql_key[1]
         self.doc = doc
         self.views.clear()
+        self._field_replies.clear()
         self.stamp = stamp
         return self.doc
 
@@ -100,7 +107,26 @@ class Workspace:
             self.views[lock] = v, v.graph()
         return self.views[lock]
 
-    def handle(self, p):
+    def _field(self, view, wire):
+        """Called under the mutex after checking document, lock and generation."""
+        from .field import field
+        replies = self._field_replies
+        if wire and view.lock in replies:
+            replies.move_to_end(view.lock)
+            return replies[view.lock]
+
+        points = list(zip(view.keys, field(view), strict=True))
+        if not wire:
+            # Direct callers can mutate this list without touching HTTP bytes.
+            return points
+        data = encoded(points)
+        if len(data) <= FIELD_REPLY_BUDGET:
+            while len(replies) >= 4 or sum(map(len, replies.values())) + len(data) > FIELD_REPLY_BUDGET:
+                replies.popitem(last=False)
+            replies[view.lock] = data
+        return data
+
+    def handle(self, p, *, field_wire=False):
         with self.mutex:
             op = p.get("action")
             if op == "apply":
@@ -117,6 +143,8 @@ class Workspace:
                             changes[0][field] = loads(text)
                         except Fault as exc:
                             raise Fault(f"{field.title()} · {exc}", field=exc.field) from None
+                    if "placement" in p:
+                        placement.update(changes[0], p["placement"])
                     if "worldSpan" in p:
                         record = changes[0]
                         items = record.get("components")
@@ -133,11 +161,13 @@ class Workspace:
                                                 "end": bounds[1]}] if bounds else [])
                         require(not span(record)[1], "Invalid world time. Enter whole ticks in order.")
                 else:
+                    require("placement" not in p, "Missing component data for placement")
                     require("worldSpan" not in p, "Missing component data for world time")
                 if "snapshot" in p:
                     require(type(p["snapshot"]) is str and len(p["snapshot"]) == 64, "Invalid snapshot")
                 result = self.store.commit(changes, p.get("expected"), snapshot=p.get("snapshot"))
                 self.stamp = None
+                self._field_replies.clear()
                 return result
             if op == "verify":
                 return self.store.verify()
@@ -166,7 +196,10 @@ class Workspace:
                             change[side] = (compact.decode() if len(compact) > 65_536 else
                                             json.dumps(value, indent=2, sort_keys=True, ensure_ascii=False))
                     return result
-                return query(doc, p.get("request"))
+                result = query(doc, p.get("request"))
+                if p.get("compact") is True and p["request"]["query"] == "slice":
+                    return compact_browser_slice(result)
+                return result
             v, default = self.view(p.get("lock"))
             if op == "editor":
                 r = v.get(p.get("id"), p.get("version"))
@@ -179,7 +212,7 @@ class Workspace:
                 if p.get("forwarding") is True:
                     extra["_forwarders"] = forwarders(v, r)
                     extra["_linkKinds"] = [v.index[e["to"], e["version"]]["kind"] for e in r["links"]]
-                return {**r, **extra, "_time": span(r), "_text": {k: formatted(k) for k in ("facts", "components", "payload")},
+                return {**r, **extra, "_time": span(r), "_placement": placement.placement(r), "_text": {k: formatted(k) for k in ("facts", "components", "payload")},
                         "_linkTitles": [v.index[e["to"], e["version"]]["title"] for e in r["links"]],
                         "_generation": doc["generation"]}
             if op == "timeDetail":
@@ -198,6 +231,7 @@ class Workspace:
                     # A lossless projection for the live canvas only. Server queries,
                     # time slices and exports continue to carry exact typed citations.
                     default = {**default}
+                    default["placements"] = placement.index(doc)
                     rows = default.pop("edges")
                     default["displayEdges"] = [
                         (i, j, e["drift"] | (4 if e["noCanon"] else 0))
@@ -207,10 +241,9 @@ class Workspace:
                         "lock": p.get("lock"), "templates": templates(),
                         "cli": "./lattice --db " + shlex.quote(str(self.store.path))}
             if op == "field":
-                from .field import field
                 require(number(p.get("expected"), "expected", 0) == doc["generation"],
                         "Refresh the field.", code="conflict")
-                return list(zip(v.keys, field(v), strict=True))
+                return self._field(v, field_wire)
             if op == "volume":
                 require(number(p.get("expected"), "expected", 0) == doc["generation"],
                         "Refresh to see the changed mesh.", code="conflict")
@@ -268,7 +301,7 @@ class Library:
         Store(path).init(doc)
         return {"key": key}
 
-    def task(self, p):
+    def task(self, p, *, field_wire=False):
         require(type(p) is dict and type(p.get("space", "main")) is str, "Invalid request")
         op = p.get("action")
         if op == "spaces":
@@ -276,7 +309,7 @@ class Library:
         if op == "new":
             doc = sample(p["sample"]) if "sample" in p else blank(p.get("name"))
             return self.create(doc, p.get("driver"))
-        return self.get(p.get("space", "main")).handle(p)
+        return self.get(p.get("space", "main")).handle(p, field_wire=field_wire)
 
 
 class Local(ThreadingHTTPServer):
@@ -380,6 +413,8 @@ class Handler(BaseHTTPRequestHandler):
             body = loads(self.rfile.read(int(raw)), limit)
             if self.path.startswith("/import/"):
                 data = s.library.create(validate(body), self.path.rsplit("/", 1)[-1])
+            elif type(body) is dict and body.get("action") == "field":
+                return self.reply(s.library.task(body, field_wire=True))
             else:
                 data = s.library.task(body)
             # Serialize once on the host so 1.0 and -0.0 survive copying

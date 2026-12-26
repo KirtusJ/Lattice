@@ -103,8 +103,8 @@ export class Mesh {
     if(!matrix)return null
     const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(matrix.inverse())
     let best=null,distance=Infinity
-    for(const p of this.points.values()){
-      if(p.off||!p.xyz||this.app.field.active&&!p.inView)continue
+    for(const p of this.app.field.active?this.app.field.visible:this.points.values()){
+      if(p.off||!p.xyz)continue
       const d=(p.x-q.x)**2+(p.y-q.y)**2
       if(d>Math.max(this.app.field.active?6:12,p.radiusOnScreen+4)**2)continue
       if(d<distance||(d===distance&&p.d>best?.d)){distance=d;best=p}
@@ -126,8 +126,8 @@ export class Mesh {
     this.hide()
     this.el.setPointerCapture(e.pointerId)
     this.pointers.set(e.pointerId,{x:e.clientX,y:e.clientY})
-    const id=this.pick(e)?.id
-    this.drag={id,yaw:this.orbit.yaw,pitch:this.orbit.pitch,pan:e.shiftKey||e.button===1,x:e.clientX,y:e.clientY,startX:this.x,startY:this.y,p:this.points.get(id),moved:false}
+    const picked=this.pick(e),id=picked?.id
+    this.drag={id,yaw:this.orbit.yaw,pitch:this.orbit.pitch,pan:e.shiftKey||e.button===1,x:e.clientX,y:e.clientY,startX:this.x,startY:this.y,p:picked,moved:false}
     if(this.spatial){
       // Do not let browser focus jump to a different vertex under the pointer.
       e.preventDefault()
@@ -173,6 +173,10 @@ export class Mesh {
     if(!this.spatial&&d?.p&&d.moved){
       for(const w of this.wires)if(w.a===d.p||w.b===d.p)this.drawWire(w)
       this.relabel(true)
+    }
+    if(e.type==='pointerup'&&d?.p?.count&&!d.moved&&!d.pan){
+      this.app.field.expand(d.p)
+      return
     }
     if(e.type==='pointerup'&&d?.id&&!d.moved&&!(this.spatial&&d.pan)&&this.points.get(d.id)===d.p&&!d.p.off)
       this.select(d.id)
@@ -239,7 +243,7 @@ export class Mesh {
   hint(p){
     if(this.drag)return
     const el=$('hint'),n=p.node
-    el.textContent=`${n.title} · v${n.version}\n${n.kind} · ${n.role}\n${n.outgoing} inputs · ${n.incoming} incoming links`
+    el.textContent=p.count?`${p.count} records · ${p.flags} with warnings or no canon\n${p.changed?p.changed+' comparison marks · ':''}Top · ${p.top.node.title}\nSelect to zoom into this group`:`${n.title} · v${n.version}\n${n.kind} · ${n.role}\n${n.outgoing} inputs · ${n.incoming} incoming links`
     el.hidden=false
     const r=this.el.getBoundingClientRect()
     const f=this.spatial?1:this.scale, x=p.x*f+this.x,y=p.y*f+this.y

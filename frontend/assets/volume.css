@@ -140,7 +140,10 @@
 #fullField[aria-pressed=true]{background:var(--mintbg);color:var(--mint)}
 #projection,#fullField,#exploreTime,#toggleDetails{box-shadow:var(--dock-shadow)}
 #fullField[aria-pressed=true],#rememberFrame[aria-pressed=true]{border-color:var(--mint)}
-#fieldReadout{position:absolute;left:24px;top:51px;font:11px var(--mono);color:var(--muted);pointer-events:none;background:color-mix(in srgb,var(--map) 83%,transparent);padding:4px;border-radius:4px}
+/* Keep long counts clear of the orientation control and the lower docks. */
+#fieldReadout{position:absolute;left:24px;top:51px;max-width:calc(100% - 118px);
+ font:500 11px/1.4 Inter,sans-serif;font-variant-numeric:tabular-nums;color:var(--muted);pointer-events:none;
+ background:color-mix(in srgb,var(--map) 90%,transparent);padding:3px 5px;border-radius:5px;text-wrap:balance}
 #timeRoom #fullField,#timeRoom #fieldReadout{left:15px}
 #frameAngle,#timeBounds{padding:0;font-size:12px;color:var(--mint)}
 #timeBounds{margin-bottom:5px}
@@ -149,11 +152,23 @@
 @media(max-width:1080px){#fullField{left:112px}#fieldReadout{left:13px}}
 @media(max-width:610px){
  #fullField{top:3px;left:89px;height:32px;padding:0 7px}
- #fieldReadout,#timeRoom #fieldReadout{left:8px;top:39px;font-size:10px}
+ #fieldReadout,#timeRoom #fieldReadout{left:8px;top:39px;font-size:10px;max-width:calc(100% - 80px)}
  #map #overflow{max-width:calc(100% - 198px);left:60%}
 }
 @media(max-width:389px){
  #map #overflow,#timeRoom #map #overflow{max-width:calc(100% - 15px);left:50%;top:47px;font-size:10px}
+}
+@media(max-height:510px) and (max-width:610px){
+ #fieldReadout,#timeRoom #fieldReadout{top:45px;max-width:calc(100% - 16px);padding:2px;line-height:1.22}
+}
+@media(max-height:299px){
+ #timeRoom #fullField{left:2px}
+ #timeRoom #attitude{right:2px}
+ #timeRoom #fieldReadout{left:48px;max-width:calc(100% - 97px);top:0;padding:1px;line-height:1.1}
+}
+@media(max-height:299px) and (min-width:611px){
+ #fieldReadout{left:180px;max-width:calc(100% - 246px);top:9px;font-size:10px;line-height:1.2}
+ #timeRoom #fieldReadout{left:57px;max-width:calc(100% - 106px);top:3px}
 }
 #locate{color:var(--mint)}
 @media(max-width:399px){#lens button{font-size:0;padding:0 8px;gap:0}}

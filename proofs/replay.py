@@ -22,7 +22,8 @@ PRINTS = {
     "Volume": {"tdivBound", "axisBound", "framed", "fieldBound", "fieldCentered",
                "nudged", "aperture", "fieldAperture", "fieldBins", "between",
                "corners", "coverage", "missingCorner", "tooClose"},
-    "Clock": {"untimed", "inclusive", "localStable", "stable", "linkStable", "endpointsAlone"},
+    "Clock": {"untimed", "inclusive", "localStable", "stable", "linkStable", "endpointsAlone",
+              "epochMono", "epochQuiet", "epochStable", "epochLinkStable"},
 }
 INPUTS = ["backend/build/liblattice.so", "backend/mesh.py", "core/document.py", "core/workspace.py",
           "core/sample.py", "core/temporal.py", "frontend/layout/volume.txt",

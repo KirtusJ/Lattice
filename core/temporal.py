@@ -102,3 +102,20 @@ def slice_graph(doc, *, step=None, tick=None, lock=None):
         node["risk"] = max(0, distances[i])
     return {"generation": doc["generation"], "mode": mode, "step": step, "tick": tick,
             "lock": lock, "event": event, "nodes": nodes, "edges": edges, "omitted": omitted}
+
+
+def compact_browser_slice(frame):
+    """Consume one fresh slice for the browser's optional indexed wire format.
+
+    Endpoint order is the native projection order. The target node already
+    supplies its exact head and its canon status (including null on a prefix).
+    Reuse the transient edge list to avoid two full edge arrays at capacity.
+    Neither the input document nor a cached view is passed here.
+    """
+    index = {node["id"]: i for i, node in enumerate(frame["nodes"])}
+    pins = frame.pop("edges")
+    for i, e in enumerate(pins):
+        pins[i] = [index[e["source"]], index[e["to"]], e["type"], e["version"],
+                   e["propagate"], e["drift"]]
+    frame["pinRows"] = pins
+    return frame

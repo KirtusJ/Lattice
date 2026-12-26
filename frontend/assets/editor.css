@@ -14,3 +14,49 @@ dialog :is(input,select,textarea):disabled{opacity:.7;cursor:wait}
 .forwardHint li{overflow-wrap:anywhere;padding:2px}
 .forwardHint small{color:var(--muted)}
 #modal .directRule{font-size:12px;color:var(--mint);margin:7px 0}
+
+/* Keep the save action reachable while a long list of preferences scrolls. */
+#modal:has(.preferences){width:min(790px,95vw);padding:0;overflow:hidden}
+#modal form:has(.preferences){
+ display:flex;flex-direction:column;max-height:calc(90dvh - 2px);
+}
+#modal form:has(.preferences)>:not(.preferences){flex:none}
+#modal form:has(.preferences)>.between{margin:0;padding:13px 19px 13px 23px;border-bottom:1px solid var(--line)}
+#modal form:has(.preferences)>.foot{margin:0;padding:14px 22px}
+#modal form:has(.preferences)>.err:not(:empty){margin:0;padding:7px 20px 11px}
+.preferences{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:30px;
+ padding:0 24px;overflow:auto;min-height:0;scroll-padding:12px;overscroll-behavior:contain;
+}
+.preferences>section{padding:18px 0;min-width:0}
+.preferences>section:nth-of-type(n+3){border-top:1px solid var(--line)}
+.preferences h3{margin:0 0 11px;font-size:15px;font-weight:630;letter-spacing:-.02em}
+.preferences label{line-height:1.4;margin:9px 0 0}
+.preferences :is(input:not([type=checkbox]),select){font-size:13px;padding:8px 9px;height:36px}
+.preferences :is([name=theme],[name=density],[name=labels]){text-transform:capitalize}
+.preferences :is(input,select,button){scroll-margin:6px 0}
+.preferences .horizontal{gap:0 12px;align-items:flex-end}
+.preferences h3+.horizontal label{margin-top:0}
+.preferences .horizontal label{min-width:min(132px,100%)}
+.preferences label.check{font-size:12.5px;min-height:26px}
+.preferences label.check+label.check{margin-top:3px}
+.preferences p{font-size:12px;line-height:1.58;margin:10px 0}
+.preferences [data-do=reset]{font-size:12px;margin:3px 0}
+.preferences>:not(section){grid-column:1/-1}
+@media(max-width:720px){
+ .preferences{grid-template-columns:minmax(0,1fr);padding:0 18px}
+ .preferences>section{padding:14px 0}
+ .preferences>section+section{border-top:1px solid var(--line)}
+ #modal form:has(.preferences)>.between{padding:9px 12px 9px 17px}
+ #modal form:has(.preferences)>.foot{padding:11px 16px}
+}
+@media(max-height:440px){
+ #modal:has(.preferences){max-height:96dvh}
+ #modal form:has(.preferences){max-height:calc(96dvh - 2px)}
+ #modal form:has(.preferences)>:is(.between,.foot){padding:5px 13px}
+}
+@media(max-height:250px){
+ #modal:has(.preferences){overflow:auto}
+ #modal form:has(.preferences){max-height:none}
+ .preferences{overflow:visible}
+}

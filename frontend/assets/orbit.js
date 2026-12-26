@@ -7,8 +7,8 @@ const origin=[0,0,0]
 function grain(){
   let state=328731
   const unit=()=>((state=Math.imul(state,1664525)+1013904223>>>0)/4294967296)*2-1
-  return Array.from({length:5400},(_,i)=>Array.from({length:3},
-    ()=>i<1900?unit():(unit()+unit()+unit())*(i<2800?.32:.17)))
+  return Array.from({length:7000},(_,i)=>Array.from({length:3},
+    ()=>i<4100?unit():(unit()+unit()+unit())*(i<5500?.33:.205)))
 }
 const dust=grain()
 const cube=Array.from({length:8},(_,i)=>axes.map((_,d)=>(i>>d)&1?1:-1))
@@ -105,13 +105,13 @@ export class Orbit{
     this.pivot=null
     if(reset){this.reset();m.scale=1}
     const top=$('overflow').hidden?0:$('overflow').offsetHeight+14
-    const bottom=h<300?44:62
+    const bottom=h<300?44:32
     // Fit the perspective hull, not the unprojected cube. Keep the calibrated
     // orbit radius while dragging so a turn never pumps the zoom.
     const hull=cube.map(this.frame())
     const xs=hull.map(p=>p.x),ys=hull.map(p=>p.y)
     const [l,u,t,v]=[Math.min(...xs),Math.max(...xs),Math.min(...ys),Math.max(...ys)]
-    this.radius=Math.max(15,Math.min((w-36)/(u-l),(h-top-bottom-30)/(v-t)))
+    this.radius=Math.max(15,Math.min((w-18)/(u-l),(h-top-bottom-18)/(v-t)))
     m.x=w/2-(l+u)*this.radius/2
     m.y=(h+top-bottom)/2-(t+v)*this.radius/2
     this.paint()
@@ -163,13 +163,13 @@ export class Orbit{
     if(m.app.settings.dust&&(!m.app.field.active||!m.points.size)){
       ctx.fillStyle='rgb('+tint+')'
       const empty=m.points.size===0
-      const total=empty?dust.length:2300
+      const total=empty?dust.length:2600
       for(let i=0;i<total;i++){
         const p=project(dust[i])
         if(p.d>this.cut)continue
         const size=p.k*(i%9===0?1.9:1.05)
-        if(empty&&i===2800)ctx.fillStyle=light?'#00775f':'#78f2d5'
-        ctx.globalAlpha=(empty?.48:i<1900?.34:.18)*p.k
+        if(empty&&i===5500)ctx.fillStyle=light?'#3047a3':'#a7c8ff'
+        ctx.globalAlpha=(empty?.52:i<1900?.30:.19)*p.k
         ctx.fillRect(p.x*r,p.y*r,size,size)
       }
       ctx.globalAlpha=1
@@ -198,7 +198,7 @@ export class Orbit{
     ctx.clearRect(-39,-39,78,78)
     ctx.font='500 10px Plex'
     ctx.textBaseline='middle';ctx.textAlign='center'
-    const colors=light?['#704bb4','#00775f','#1858a0']:['#c3abff','#61dfc2','#6ebeff']
+    const colors=light?['#704bb4','#855009','#1858a0']:['#c3abff','#ffc47e','#6ebeff']
     const tips=axes.flatMap((_,i)=>[1,-1].map(sign=>{
       const a=origin.slice()
       a[i]=sign
