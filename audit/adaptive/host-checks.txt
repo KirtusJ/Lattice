@@ -1,0 +1,272 @@
+Host QA · selected transcript lines from separate runs. Unselected output, paths and stack traces omitted.
+
+[8a88aea · ASCII demo build]
+UnicodeDecodeError: 'ascii' codec can't decode byte 0xc2 in position 39: ordinal not in range(128)
+
+[db955ec · loopback, fixture builder and resource controls]
+FAIL: test_equivalent_geometry_reuses_one_field_packet (test.test_host_contracts.HostContracts.test_equivalent_geometry_reuses_one_field_packet)
+AssertionError: 2 != 1
+FAIL: test_generation_is_a_json_integer (test.test_host_contracts.HostContracts.test_generation_is_a_json_integer) (generation=0)
+AssertionError: 200 != 400
+FAIL: test_generation_is_a_json_integer (test.test_host_contracts.HostContracts.test_generation_is_a_json_integer) (action='timeIndex', expected='True')
+AssertionError: 200 != 400
+FAIL: test_generation_is_a_json_integer (test.test_host_contracts.HostContracts.test_generation_is_a_json_integer) (action='timeIndex', expected='1.0')
+AssertionError: 200 != 400
+FAIL: test_generation_is_a_json_integer (test.test_host_contracts.HostContracts.test_generation_is_a_json_integer) (action='timeIndex', expected="'1'")
+AssertionError: 409 != 400
+FAIL: test_generation_is_a_json_integer (test.test_host_contracts.HostContracts.test_generation_is_a_json_integer) (action='timeIndex', expected='None')
+AssertionError: 409 != 400
+FAIL: test_generation_is_a_json_integer (test.test_host_contracts.HostContracts.test_generation_is_a_json_integer) (action='timeIndex', expected='-1')
+AssertionError: 409 != 400
+FAIL: test_generation_is_a_json_integer (test.test_host_contracts.HostContracts.test_generation_is_a_json_integer) (action='timeDetail', expected='True')
+AssertionError: 200 != 400
+FAIL: test_generation_is_a_json_integer (test.test_host_contracts.HostContracts.test_generation_is_a_json_integer) (action='timeDetail', expected='1.0')
+AssertionError: 200 != 400
+FAIL: test_generation_is_a_json_integer (test.test_host_contracts.HostContracts.test_generation_is_a_json_integer) (action='timeDetail', expected="'1'")
+AssertionError: 409 != 400
+FAIL: test_generation_is_a_json_integer (test.test_host_contracts.HostContracts.test_generation_is_a_json_integer) (action='timeDetail', expected='None')
+AssertionError: 409 != 400
+FAIL: test_generation_is_a_json_integer (test.test_host_contracts.HostContracts.test_generation_is_a_json_integer) (action='timeDetail', expected='-1')
+AssertionError: 409 != 400
+FAIL: test_generation_is_a_json_integer (test.test_host_contracts.HostContracts.test_generation_is_a_json_integer) (action='field', expected='True')
+AssertionError: 200 != 400
+FAIL: test_generation_is_a_json_integer (test.test_host_contracts.HostContracts.test_generation_is_a_json_integer) (action='field', expected='1.0')
+AssertionError: 200 != 400
+FAIL: test_generation_is_a_json_integer (test.test_host_contracts.HostContracts.test_generation_is_a_json_integer) (action='field', expected="'1'")
+AssertionError: 409 != 400
+FAIL: test_generation_is_a_json_integer (test.test_host_contracts.HostContracts.test_generation_is_a_json_integer) (action='field', expected='None')
+AssertionError: 409 != 400
+FAIL: test_generation_is_a_json_integer (test.test_host_contracts.HostContracts.test_generation_is_a_json_integer) (action='field', expected='-1')
+AssertionError: 409 != 400
+FAIL: test_generation_is_a_json_integer (test.test_host_contracts.HostContracts.test_generation_is_a_json_integer) (action='volume', expected='True')
+AssertionError: 200 != 400
+FAIL: test_generation_is_a_json_integer (test.test_host_contracts.HostContracts.test_generation_is_a_json_integer) (action='volume', expected='1.0')
+AssertionError: 200 != 400
+FAIL: test_generation_is_a_json_integer (test.test_host_contracts.HostContracts.test_generation_is_a_json_integer) (action='volume', expected="'1'")
+AssertionError: 409 != 400
+FAIL: test_generation_is_a_json_integer (test.test_host_contracts.HostContracts.test_generation_is_a_json_integer) (action='volume', expected='None')
+AssertionError: 409 != 400
+FAIL: test_generation_is_a_json_integer (test.test_host_contracts.HostContracts.test_generation_is_a_json_integer) (action='volume', expected='-1')
+AssertionError: 409 != 400
+FAIL: test_license_text_cannot_close_or_rewrite_template (test.test_host_contracts.HostContracts.test_license_text_cannot_close_or_rewrite_template)
+AssertionError: False is not true :
+FAIL: test_utf8_outside_locale (test.test_host_contracts.HostContracts.test_utf8_outside_locale)
+FAIL: test_diagnostics_utf8_limit_and_recovery (test.test_transports.TransportTests.test_diagnostics_utf8_limit_and_recovery)
+AssertionError: None != {'reason': 'resource_too_large', 'limitBytes': 2097152, 'retryable': False}
+Ran 10 tests in 0.977s
+FAILED (failures=25)
+
+[02613ad · failed schema helper refactoring]
+FAIL: test_cli_round_trip (__main__.Exchange.test_cli_round_trip) (store='sqlite')
+AssertionError: 3 != 0 : b'{"code": "conflict", "message": "Workspace exists. Choose a fresh path.", "field": "path"}\n'
+FAIL: test_cli_round_trip (__main__.Exchange.test_cli_round_trip) (store='json')
+AssertionError: 3 != 0 : b'{"code": "conflict", "message": "Destination exists. Choose a fresh path.", "field": "path"}\n'
+Ran 9 tests in 4.274s
+FAILED (failures=2)
+
+[9063bdb · corrected schema trial]
+Ran 9 tests in 4.669s
+OK
+
+[6bfda29 · writer interposition]
+FAIL: test_replacement_before_write_lock (test.test_restored.WriterSnapshot.test_replacement_before_write_lock) (driver='sqlite')
+AssertionError: Fault not raised
+FAIL: test_replacement_before_write_lock (test.test_restored.WriterSnapshot.test_replacement_before_write_lock) (driver='json')
+AssertionError: Fault not raised
+Ran 1 test in 0.008s
+FAILED (failures=2)
+
+[6bfda29 · browser replacement]
+Playwright 1.62.0 Chromium 158.0.8127.0
+FAIL: test_same_id_json (__main__.Restored.test_same_id_json)
+AssertionError: 200 != 409
+FAIL: test_same_id_sqlite (__main__.Restored.test_same_id_sqlite)
+AssertionError: 200 != 409
+FAIL: test_different_id_json (__main__.Restored.test_different_id_json)
+AssertionError: 400 != 409
+FAIL: test_different_id_sqlite (__main__.Restored.test_different_id_sqlite)
+AssertionError: 400 != 409
+Ran 4 tests in 5.817s
+FAILED (failures=4)
+
+[18d3b81 · HTTP Field reuse]
+FAIL: test_both_limits_and_lru (test.test_field_residency.FieldResidency.test_both_limits_and_lru) (limit=42)
+AssertionError: 5 != 3
+FAIL: test_both_limits_and_lru (test.test_field_residency.FieldResidency.test_both_limits_and_lru) (limit=420)
+AssertionError: 7 != 5
+FAIL: test_concurrent_reads_reuse_bytes_and_direct_results_are_isolated (test.test_field_residency.FieldResidency.test_concurrent_reads_reuse_bytes_and_direct_results_are_isolated)
+AssertionError: Tuples differ: (6, 6) != (1, 1)
+Ran 6 tests in 0.368s
+FAILED (failures=3)
+
+[a709e10 · proof replay in ASCII locale]
+UnicodeEncodeError: 'ascii' codec can't encode character '\xd7' in position 27: ordinal not in range(128)
+
+[a8cdf36 · launcher with ASCII pipes]
+FAIL: test_pretty_and_help (test.test_cli_encoding.TerminalEncoding.test_pretty_and_help) (command='help')
+FAIL: test_pretty_and_help (test.test_cli_encoding.TerminalEncoding.test_pretty_and_help) (command='pretty')
+FAIL: test_shell_invalid_line_does_not_consume_next_command (test.test_cli_encoding.TerminalEncoding.test_shell_invalid_line_does_not_consume_next_command)
+Ran 3 tests in 0.325s
+FAILED (failures=3)
+
+[02234d4 · native and application suites]
+Matched 1923 native code bytes across seven functions
+Ran 13 tests in 0.380s
+OK
+test_non_file_streams (test_cli_encoding.TerminalEncoding.test_non_file_streams) ... ok
+test_pretty_and_help (test_cli_encoding.TerminalEncoding.test_pretty_and_help) ... ok
+test_shell_invalid_line_does_not_consume_next_command (test_cli_encoding.TerminalEncoding.test_shell_invalid_line_does_not_consume_next_command) ... ok
+test_both_limits_and_lru (test_field_residency.FieldResidency.test_both_limits_and_lru) ... ok
+test_concurrent_reads_reuse_bytes_and_direct_results_are_isolated (test_field_residency.FieldResidency.test_concurrent_reads_reuse_bytes_and_direct_results_are_isolated) ... ok
+test_json_workspace_and_same_generation_restore (test_field_residency.FieldResidency.test_json_workspace_and_same_generation_restore) ... ok
+test_no_retention_of_errors_or_oversized_replies (test_field_residency.FieldResidency.test_no_retention_of_errors_or_oversized_replies) ... ok
+test_validation_and_distinct_locks (test_field_residency.FieldResidency.test_validation_and_distinct_locks) ... ok
+test_wal_commit_invalidates_live_and_lock (test_field_residency.FieldResidency.test_wal_commit_invalidates_live_and_lock) ... ok
+test_equivalent_geometry_reuses_one_field_packet (test_host_contracts.HostContracts.test_equivalent_geometry_reuses_one_field_packet) ... ok
+test_generation_is_a_json_integer (test_host_contracts.HostContracts.test_generation_is_a_json_integer) ... ok
+test_license_text_cannot_close_or_rewrite_template (test_host_contracts.HostContracts.test_license_text_cannot_close_or_rewrite_template) ... ok
+test_utf8_outside_locale (test_host_contracts.HostContracts.test_utf8_outside_locale) ... ok
+test_replacement_before_write_lock (test_restored.WriterSnapshot.test_replacement_before_write_lock) ... ok
+test_advertised_output_matches_each_tool (test_transports.TransportTests.test_advertised_output_matches_each_tool) ... ok
+test_check_timeout_cli (test_transports.TransportTests.test_check_timeout_cli) ... ok
+test_diagnostics_utf8_limit_and_recovery (test_transports.TransportTests.test_diagnostics_utf8_limit_and_recovery) ... ok
+test_injected_mcp_timeout_retains_id (test_transports.TransportTests.test_injected_mcp_timeout_retains_id) ... ok
+test_render_timeout_http_and_recovery (test_transports.TransportTests.test_render_timeout_http_and_recovery) ... ok
+test_shell_skips_blank_lines_until_exit_or_eof (test_transports.TransportTests.test_shell_skips_blank_lines_until_exit_or_eof) ... ok
+Ran 114 tests in 54.546s
+OK
+
+[02234d4 · schema tests]
+....58 exact packets checked
+....workspace · 32 structural cases · 11 runtime-only cases
+changes · 25 structural cases · 7 runtime-only cases
+packet · 15 structural cases · 9 runtime-only cases
+Ran 9 tests in 8.837s
+OK
+
+[02234d4 · proof rerun]
+Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
+rustc 1.101.0 (4fe83d837 2026-12-22)
+Camera: 729 native projections matched. Splendida accepted 15 states, 8 corners.
+343 native axis triples, 343 field projections, 323 tick observations
+Lean checked field and world-time observations and rejected both mutations
+Splendida checked 6 graphs × 4 states over 864 real transitions
+Group grid: {'no drift': 1664, 'success': 1104, 'no canon': 2416} with 1,296 order comparisons
+Lean correctly rejected the changed rollback observation
+Lean kernel checked all 864 observation statements
+Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
+Lean checked 64 guidance lists and rejected the altered direct depth
+
+[02234d4 · SDK tests]
+MCP Python SDK 1.29.0
+2025-11-25 15 tools. Write enabled False
+2025-11-25 16 tools. Write enabled True
+2025-11-25 15 tools. Write enabled False
+2025-11-25 16 tools. Write enabled True
+
+[02234d4 · Chromium replacement]
+Playwright 1.62.0 Chromium 158.0.8127.0
+test_same_id_json (__main__.Restored.test_same_id_json) ... ok
+test_same_id_sqlite (__main__.Restored.test_same_id_sqlite) ... ok
+test_different_id_json (__main__.Restored.test_different_id_json) ... ok
+test_different_id_sqlite (__main__.Restored.test_different_id_sqlite) ... ok
+Ran 4 tests in 11.142s
+OK
+
+[02234d4 · Firefox replacement]
+Playwright 1.62.0 Firefox 153.0
+test_same_id_json (__main__.Restored.test_same_id_json) ... ok
+test_same_id_sqlite (__main__.Restored.test_same_id_sqlite) ... ok
+test_different_id_json (__main__.Restored.test_different_id_json) ... ok
+test_different_id_sqlite (__main__.Restored.test_different_id_sqlite) ... ok
+Ran 4 tests in 22.829s
+OK
+
+[02234d4 · offline reader]
+nine-knocks 14 positions, 18 details checked
+archipelago 2068 positions, 2069 details checked
+chromium 158.0.8127.0
+Verified 61 offline frames, four sizes, theme, comparison and inspector
+
+[02234d4 · copied host_controls.py --reader]
+Explicit UTF-8 read_text/write_text calls {'core': 4, 'demo': 7, 'proofs': 13}
+Six targeted import checks passed
+MCP 2025-06-18 missing URI -32002 on ID 0, next ping passed
+MCP 2025-11-25 missing URI -32002 on ID 0, next ping passed
+test_generation_is_a_json_integer clean pass, expected assertion failures under mutation 9
+test_license_text_cannot_close_or_rewrite_template clean pass, expected assertion failures under mutation 1
+test_replacement_before_write_lock clean pass, expected assertion failures under mutation 2
+test_json_workspace_and_same_generation_restore clean pass, expected assertion failures under mutation 1
+test_wal_commit_invalidates_live_and_lock clean pass, expected assertion failures under mutation 1
+test_concurrent_reads_reuse_bytes_and_direct_results_are_isolated clean pass, expected assertion failures under mutation 1
+chromium 158.0.8127.0 fallback False notices 12025 code points
+chromium 158.0.8127.0 fallback True notices 12025 code points
+firefox 153.0 fallback False notices 12025 code points
+firefox 153.0 fallback True notices 12025 code points
+
+[02234d4 · process exit codes]
+demo 0
+sdk 0
+schemas 0
+chrome 0
+tour 0
+firefox 0
+tests 0
+proof 0
+
+[5216ca1 · local]
+Ran 26 tests in 2.116s
+OK
+
+[5216ca1 · proof]
+Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
+rustc 1.101.0 (4fe83d837 2026-12-22)
+Camera: 729 native projections matched. Splendida accepted 15 states, 8 corners.
+343 native axis triples, 343 field projections, 323 tick observations
+Lean checked field and world-time observations and rejected both mutations
+Splendida checked 6 graphs × 4 states over 864 real transitions
+Group grid: {'no drift': 1664, 'success': 1104, 'no canon': 2416} with 1,296 order comparisons
+Lean correctly rejected the changed rollback observation
+Lean kernel checked all 864 observation statements
+Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
+Lean checked 64 guidance lists and rejected the altered direct depth
+
+[5216ca1 · controls]
+Explicit UTF-8 read_text/write_text calls {'core': 4, 'demo': 7, 'proofs': 13}
+Six targeted import checks passed
+MCP 2025-06-18 missing URI -32002 on ID 0, next ping passed
+MCP 2025-11-25 missing URI -32002 on ID 0, next ping passed
+test_generation_is_a_json_integer clean pass, expected assertion failures under mutation 9
+test_license_text_cannot_close_or_rewrite_template clean pass, expected assertion failures under mutation 1
+test_replacement_before_write_lock clean pass, expected assertion failures under mutation 2
+test_json_workspace_and_same_generation_restore clean pass, expected assertion failures under mutation 1
+test_wal_commit_invalidates_live_and_lock clean pass, expected assertion failures under mutation 1
+test_concurrent_reads_reuse_bytes_and_direct_results_are_isolated clean pass, expected assertion failures under mutation 1
+chromium 158.0.8127.0 fallback False notices 12025 code points
+chromium 158.0.8127.0 fallback True notices 12025 code points
+firefox 153.0 fallback False notices 12025 code points
+firefox 153.0 fallback True notices 12025 code points
+
+[5216ca1 · chrome]
+Playwright 1.62.0 Chromium 158.0.8127.0
+test_same_id_json (__main__.Restored.test_same_id_json) ... ok
+test_same_id_sqlite (__main__.Restored.test_same_id_sqlite) ... ok
+test_different_id_json (__main__.Restored.test_different_id_json) ... ok
+test_different_id_sqlite (__main__.Restored.test_different_id_sqlite) ... ok
+Ran 4 tests in 5.743s
+OK
+
+[5216ca1 · firefox]
+Playwright 1.62.0 Firefox 153.0
+test_same_id_json (__main__.Restored.test_same_id_json) ... ok
+test_same_id_sqlite (__main__.Restored.test_same_id_sqlite) ... ok
+test_different_id_json (__main__.Restored.test_different_id_json) ... ok
+test_different_id_sqlite (__main__.Restored.test_different_id_sqlite) ... ok
+Ran 4 tests in 10.131s
+OK
+
+[5216ca1 · tour]
+nine-knocks 14 positions, 18 details checked
+archipelago 2068 positions, 2069 details checked
+chromium 158.0.8127.0
+Verified 61 offline frames, four sizes, theme, comparison and inspector

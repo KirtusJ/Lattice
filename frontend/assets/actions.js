@@ -173,13 +173,26 @@ export class Actions{
       body:'',rules:{use:t?[t.use]:[],avoid:t?[t.avoid]:[]},links:[]}
     const [position,badPlace]=initial._placement||[null,false]
     const current=r&&a.mesh.points.get(r.id)
-    const canUse=a.mesh.spatial&&current?.xyz&&current.node.version===r?.version
+    const canUse=current&&current.node.version===r?.version&&a.mesh.coordinates(current,position?.xyz)
+    const fillPoint=xyz=>{
+      xyz.forEach((x,i)=>this.box.querySelector('[name=coord'+i+']').value=x)
+      refreshPosition()
+    }
+    const refreshPosition=()=>{
+      const panel=this.box.querySelector('.positionPanel')
+      if(!panel)return
+      const entries=[...panel.querySelectorAll('[type=number]')].filter(e=>e.value!=='')
+      const hint=entries.length===3?'fixed':entries.length?'incomplete':
+        panel.querySelector('[name=featured]').checked?'featured':'automatic'
+      panel.querySelector('summary').textContent='Placement · '+hint
+    }
     const places=badPlace?'<p>Invalid placement. Using automatic layout. Repair the lattice/placement/v1 entry in Components.</p>':
       `<details class="positionPanel" ${position?'open':''}><summary>Placement · ${position?.xyz?'fixed':position?.featured?'featured':'automatic'}</summary>
       <p>Set all three coordinates from −1 to 1, or leave all blank for automatic layout. The flat view uses X and Y. Positive Y points down before rotation.</p>
       <div class="horizontal">${['X','Y','Z'].map((axis,i)=>`<label>${axis}${a.axes[i]?' · '+E(a.axes[i]):''}<input name="coord${i}" type="number" step="any" min="-1" max="1" value="${position?.xyz?.[i]??''}" placeholder="Auto"></label>`).join('')}</div>
       <label class="check"><input type="checkbox" name="featured" ${position?.featured?'checked':''}>Keep visible outside groups</label>
       <div class="horizontal">${canUse?this.button('usePoint','Use current point'):''}${this.button('clearPoint','Automatic position')}</div>
+      ${current&&!a.mesh.spatial?(canUse?'<p>Use current point copies X and Y from the flat view. Z keeps its value or starts at zero.</p>':current.moved?'<p>The flat point is outside the cube. Enter coordinates above.</p>':''):''}
       <p>Saved with this revision and included in exports. Other revisions keep their own placement.</p></details>`
     const [range,badTime]=initial._time||[null,false]
     const period=badTime?'<p>Invalid world time. Repair the lattice/time/v1 entry in Components.</p>':
@@ -253,9 +266,10 @@ export class Actions{
         }
         await a.edit([op],expected,id,null,jsonFields,worldSpan,placement)
       },{
-        clearPoint:()=>[0,1,2].forEach(i=>this.box.querySelector('[name=coord'+i+']').value=''),
-        usePoint:()=>current.xyz.forEach((x,i)=>this.box.querySelector('[name=coord'+i+']').value=x)
+        clearPoint:()=>fillPoint(['','','']),
+        usePoint:()=>fillPoint(canUse)
       })
+    this.box.querySelector('.positionPanel')?.addEventListener('input',refreshPosition)
     this.box.querySelector('[name=body]').value=initial.body
     const bounds=this.$('timeBounds')
     if(bounds)bounds.onclick=()=>{
@@ -612,6 +626,7 @@ export class Actions{
       <section><h3>Field detail</h3>
       ${pick('detail','Spatial groups',{auto:'Automatic · dense fields',always:'Group at any size',off:'Off · individual points'})}
       ${pick('rank','Label priority',{review:'Review warnings first',links:'Most connections first',role:'Catalysts first'})}
+      ${check('excerpts','Show note excerpts at 300% zoom')}
       <p>Click a group to zoom. Turn grouping off to see individual points at any scale.</p></section>
       <section><h3>Workspace</h3><label>Default author<input required name="author" maxlength="160" value="${E(s.author)}"></label>
       ${check('refresh','Refresh after CLI and MCP changes')}
@@ -624,7 +639,7 @@ export class Actions{
         const axes=[0,1,2].map(i=>d['meaning'+i].trim())
         for(let i=0;i<3;i++)delete d['meaning'+i]
         a.setAxes(axes)
-        a.settings={...d,placements:!!d.placements,author:d.author.trim(),motion:!!d.motion,dust:!!d.dust,refresh:!!d.refresh,max:Number(d.max),depth:Number(d.depth)}
+        a.settings={...d,excerpts:!!d.excerpts,placements:!!d.placements,author:d.author.trim(),motion:!!d.motion,dust:!!d.dust,refresh:!!d.refresh,max:Number(d.max),depth:Number(d.depth)}
         this.close();a.applySettings()
       },{reset:()=>{a.setAxes(['','','']);a.settings={...this.defaults};a.applySettings();this.settings()}})
   }
@@ -713,6 +728,7 @@ export class Actions{
       open:b=>{const s=items[Number(b.dataset.index)];if(!s.disabled)dest(s.key)},
       samples:()=>this.modal('Examples',`<label>Investigation<select name="sample" autofocus>
           <option value="nine-knocks">Nine Knocks · a city through five eras</option>
+          <option value="strata">Strata · a 3D cave survey</option>
           <option value="archipelago">Archipelago · 24 ports, 30 days</option>
           <option value="observatory">Glassfin Observatory · disputed calibration</option>
           <option value="review">Browser review · release evidence</option>

@@ -9,7 +9,7 @@ const mobile=()=>matchMedia('(max-width:800px)').matches
 const session=document.querySelector('meta[name="lattice-session"]').content
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const icon=name=>`<svg aria-hidden="true" class="ico"><use href="/icons.svg#${name}"/></svg>`
-const defaults={placements:true,detail:'auto',rank:'review',projection:'3d',dust:true,theme:'dark',motion:true,density:'comfortable',labels:'auto',max:40,depth:2,author:'Local',refresh:true}
+const defaults={excerpts:true,placements:true,detail:'auto',rank:'review',projection:'3d',dust:true,theme:'dark',motion:true,density:'comfortable',labels:'auto',max:40,depth:2,author:'Local',refresh:true}
 const pageNames={mesh:'Dependency mesh',records:'All records',review:'Review',protocols:'Protocols',locks:'Baselines'}
 const roles=['Catalyst','Active','Seed']
 function read(name,other){
@@ -101,7 +101,7 @@ class Lattice {
       this.field.enabled=d.nodes.length>180
       this.field.initialized=true
     }
-    const suggested=d.name==='Archipelago'?['moonwake','lamp-plan','landing-15-lantern-reach']:d.name==='Nine Knocks'?['vote','dives','jars']:d.name==='Glass Bay'?['camera','gauge','pack']:
+    const suggested=d.name==='Strata'?['arch-card','arch-tip','cu']:d.name==='Archipelago'?['moonwake','lamp-plan','landing-15-lantern-reach']:d.name==='Nine Knocks'?['vote','dives','jars']:d.name==='Glass Bay'?['camera','gauge','pack']:
       d.name==='Glassfin Observatory'?['paper','cal','sight']:
       d.name==='Browser review'?['action','run','c3']:[]
     const retain=passive&&this.byID.has(this.key)
@@ -109,7 +109,7 @@ class Lattice {
     if(!retain){this.requested=this.key===prefer?exact:null;this.tab=0}
     this.version=this.requested&&this.requested!==this.node?.version?this.requested:null
     this.axisKey='axes.'+d.preferenceKey
-    const axes=read(this.axisKey,[])
+    const axes=read(this.axisKey,d.name==='Strata'?['East × 80 m','South × 80 m','Depth × 45 + 45 m']:[])
     this.axes=[0,1,2].map(i=>typeof axes[i]==='string'?axes[i].slice(0,32):'')
     this.pinName='pins.'+d.preferenceKey
     this.pins=read(this.pinName,suggested)
@@ -488,7 +488,7 @@ class Lattice {
       case 'pin':{
         const key=this.pinKey()
         this.pins=this.pins.includes(key)?this.pins.filter(k=>k!==key):[key,...this.pins]
-        save(this.pinName,this.pins);this.navigation();return
+        save(this.pinName,this.pins);this.navigation();if(this.field.active&&this.page==='mesh')return this.draw();return
       }
       case 'next':case 'prev':this.offset+=(name==='next'?50:-50);$('table').scrollTop=0;return this.draw()
       default:return this.actions.run(name)

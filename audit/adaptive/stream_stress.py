@@ -2,6 +2,7 @@
 
 The content fingerprint is independent of JSON object key ordering. Copy this
 file under audit/adaptive on older trees for an identical driving sequence.
+Set LATTICE_STREAM_CONTROL=1 to omit new-cache assertions on old controls.
 """
 from hashlib import sha256
 from pathlib import Path
@@ -44,6 +45,15 @@ def signature(d):
 
 PROFILE="""async()=>{
     window.profile={}
+    window.ticks=[]
+    const fetchBefore=window.fetch
+    window.fetch=function(url,opts){
+        if(url==='/api'){
+            const p=JSON.parse(opts.body)
+            if(p.action==='query'&&p.request?.tick!=null)ticks.push(p.request.tick)
+        }
+        return fetchBefore.call(this,url,opts)
+    }
     for(const [module,name,methods] of [
         ['time','TimeRoom',['seek','plot','list','inspect']],
         ['field','Field',['show','paint']],
@@ -78,6 +88,7 @@ SEEK="""async tick=>{
     const settle=()=>new Promise(resolve=>requestAnimationFrame(resolve))
     await settle()
     profile={}
+    ticks.length=0
     performance.clearResourceTimings()
     const start=performance.now()
     const ready=new Promise((resolve,reject)=>{
@@ -103,7 +114,8 @@ SEEK="""async tick=>{
     const bytes=performance.getEntriesByType('resource').filter(e=>e.name.endsWith('/api'))
       .map(e=>e.decodedBodySize)
     return {tick,ms,next,spans,bytes,n:d.nodes.length,m:d.edges.length,
-        held:view.stream?.units,signature:await digestFrame()}
+        reads:[...ticks],held:view.stream?.units,packed:view.stream?.packedBytes,
+        entries:view.stream?.frames.size,signature:await digestFrame()}
 }"""
 
 
@@ -111,7 +123,7 @@ def trial(b,db,n,k):
     d=circuits(n,k)
     Store(db).init(d)
     receipt=sha256(db.read_bytes()).hexdigest()
-    truth={t:signature(slice_graph(d,tick=t)) for t in (1,7,16,17)}
+    truth={t:signature(slice_graph(d,tick=t)) for t in (1,7,16,17,18)}
     for tick in (8,12,15):truth[tick]=truth[7]
     del d
     gc.collect()
@@ -134,11 +146,20 @@ def trial(b,db,n,k):
             assert p.evaluate("digestFrame()")==truth[1]
             print(json.dumps(dict(records=n,links=k*n,open_ms=ms,api_bytes=p.evaluate(
                 "performance.getEntriesByType('resource').filter(e=>e.name.endsWith('/api')).map(e=>e.decodedBodySize)"))),flush=True)
-            for tick in (7,8,12,15,16,17,7,1):
+            seen=set()
+            for tick in (7,8,12,15,16,17,18,17,18,7,1):
                 row=p.evaluate(SEEK,tick)
                 assert row.pop("signature")==truth[tick],row
-                assert row.get("held") is None or row["held"]<=24000,row
                 print(json.dumps(row),flush=True)
+                if os.getenv("LATTICE_STREAM_CONTROL")!="1":
+                    assert row["held"]<=24000 and row["entries"]<=40,row
+                    if tick in (8,12,15,16):
+                        assert "Field.show" not in row["spans"] and "Mesh.show" not in row["spans"],row
+                    if tick in seen or 7<=tick<=16:
+                        assert tick not in row["reads"],row
+                    if row["packed"] is not None:
+                        assert row["packed"]<=2*1024*1024,row
+                seen.add(tick)
             p.click("#leaveTime")
             expect(p.locator("#exploreTime")).to_be_visible(timeout=90000)
             assert not errors,errors

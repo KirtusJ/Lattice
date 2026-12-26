@@ -215,10 +215,10 @@ export class Orbit{
     }
     ctx.globalAlpha=1
   }
-  paint(){
+  paint(keepHint=false){
     const m=this.mesh
     if(!m.spatial||!m.el.clientWidth||!this.radius)return
-    m.hide()
+    if(!keepHint)m.hide()
     const project=this.frame(),r=this.radius*m.scale
     this.cut=Math.sqrt(3)*(1-Number($('peel').value)/50)
     this.backdrop(project,r)

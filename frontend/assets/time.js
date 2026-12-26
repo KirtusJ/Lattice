@@ -26,6 +26,40 @@ function expandSlice(d){
   delete d.pinRows
   return d
 }
+// The world axis changes membership only. Keep the exact ordered pins from
+// this opening. Check membership and every degree before a frame can enter
+// the cache. Exposure comes from the induced Canary traversal on the host.
+function expandWorld(d,live,identity,tick){
+  const inconsistent=()=>{throw new Error('Inconsistent world frame. Close time and refresh.')}
+  if(!live||d.snapshot!==identity.snapshot||d.generation!==live.generation||
+    d.tick!==tick||!Array.isArray(d.activeRows))inconsistent()
+  const nodes=[],edges=[],visible=new Map()
+  for(let i=0;i<live.nodes.length;i++){
+    const n=live.nodes[i]
+    if(n.span&&(tick<n.span[0]||tick>n.span[1]))continue
+    const row=d.activeRows[nodes.length]
+    if(!Array.isArray(row)||row.length!==5||row[0]!==i||
+      !Number.isInteger(row[4])||row[4]<0||row[4]>d.activeRows.length)inconsistent()
+    const node={...n,incoming:0,outgoing:0,outside:0,risk:row[4]}
+    visible.set(n.id,node)
+    nodes.push(node)
+  }
+  if(nodes.length!==d.activeRows.length)inconsistent()
+  let omitted=0
+  for(const e of live.edges){
+    const source=visible.get(e.source)
+    if(!source)continue
+    const dest=visible.get(e.to)
+    if(!dest){source.outside++;omitted++;continue}
+    edges.push(e)
+    source.outgoing++;dest.incoming++
+  }
+  for(let i=0;i<nodes.length;i++){
+    const n=nodes[i],row=d.activeRows[i]
+    if(n.incoming!==row[1]||n.outgoing!==row[2]||n.outside!==row[3])inconsistent()
+  }
+  return {...live,mode:'tick',tick,nodes,edges,omitted}
+}
 // One read-only session per opening. Cache exact native results, never images
 // or interpolated edges. Unit and entry limits also apply to background reads.
 class FrameStream{
@@ -42,6 +76,7 @@ class FrameStream{
     clearTimeout(this.preload)
     clearTimeout(this.verify)
     this.scope.abort()
+    this.live=null
     this.frames.clear()
     this.details.clear()
     this.pending.clear()
@@ -89,8 +124,9 @@ class FrameStream{
       }
       if(this.pending.has(key))return this.pending.get(key)
       if(this.pending.size<2){
-        const read=this.request({action:'query',compact:true,request:{query:'slice',...params}})
-          .then(expandSlice)
+        const indexed=params.tick!=null&&!!this.identity.snapshot
+        const read=this.request({action:'query',compact:true,indexed,request:{query:'slice',...params}})
+          .then(d=>indexed?expandWorld(d,this.live,this.identity,params.tick):expandSlice(d))
           .then(d=>{this.cache(key,d);return d})
           .finally(()=>this.pending.delete(key))
         this.pending.set(key,read)
@@ -161,7 +197,7 @@ export class TimeRoom{
       }else{
         this.pause()
         if(!this.failed&&this.painted&&$('reelBody').getAttribute('aria-busy')==='false'){
-          this.list();this.inspect()
+          this.list();this.delta.update();this.inspect()
         }
       }
       // A fitted overview should use the space we just made available.
@@ -262,7 +298,7 @@ export class TimeRoom{
       // its own index. Live nodes carry the exact validated world spans.
       const count=a.data.revisions??(await this.stream.request({action:'timeIndex'})).edits.length
       if(ticket!==this.ticket)return
-      this.live=live
+      this.live=this.stream.live=live
       this.revisionCount=count
       const spans=live.nodes.flatMap(n=>n.span?[n.span]:[])
       this.fullStart=-Infinity;this.fullEnd=Infinity
@@ -351,7 +387,7 @@ export class TimeRoom{
     const selected=this.live.nodes.find(n=>n.id===this.app.key)
     const tick=selected?.span?.[0]
     this.seek(mode==='step'?this.max:mode==='lock'&&lock>=0?lock:
-      mode==='tick'&&this.app.data.name==='Archipelago'&&tick!==undefined?this.ticks.indexOf(tick):0)
+      mode==='tick'&&['Archipelago','Strata'].includes(this.app.data.name)&&tick!==undefined?this.ticks.indexOf(tick):0)
   }
   advance(delta){this.seek(clamp(this.index+delta,0,this.max))}
   async seek(index,auto=false,retain=false,scrub=false){

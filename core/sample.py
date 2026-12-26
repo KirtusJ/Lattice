@@ -7,11 +7,14 @@ from .workspace import apply
 SAMPLES = {"glass-bay":"glass-bay.json", "tide":"tide.json",
            "review":"review/browser.json", "observatory":"observatory.json",
            "nine-knocks":"nine-knocks.json"}
-SAMPLE_NAMES = (*SAMPLES, "archipelago")
+SAMPLE_NAMES = (*SAMPLES, "archipelago", "strata")
 
 
 def sample(name):
     require(type(name) is str and name in SAMPLE_NAMES, "Unknown example", "sample")
+    if name == "strata":
+        from .strata import build
+        return build()
     if name == "archipelago":
         from .archipelago import build
         return build()

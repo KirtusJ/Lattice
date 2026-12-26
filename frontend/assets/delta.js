@@ -11,7 +11,8 @@ export class FrameDelta{
       room.pause()
       if(this.base)this.clear()
       else{
-        this.base={nodes:room.nodes,pins:pins(room.result),name:$('frameName').textContent}
+        this.base={nodes:room.nodes,pins:room.mode==='tick'?null:pins(room.result),
+          count:room.result.edges.length,name:$('frameName').textContent}
         this.button.textContent='Clear comparison'
         this.button.setAttribute('aria-pressed','true')
         this.compare(room.result)
@@ -36,7 +37,6 @@ export class FrameDelta{
   compare(d){
     if(!this.base)return
     const now=this.room.nodes,then=this.base.nodes
-    const before=this.base.pins,after=pins(d)
     this.flags=new Map()
     let plus=0,minus=0,changed=0,added=0,lost=0
     for(const n of now.values()){
@@ -47,13 +47,24 @@ export class FrameDelta{
       }
     }
     for(const k of then.keys())if(!now.has(k)){this.flags.set(k,'−');minus++}
-    for(const p of after)if(!before.has(p))added++
-    for(const p of before)if(!after.has(p))lost++
+    if(this.base.pins){
+      const before=this.base.pins,after=pins(d)
+      for(const p of after)if(!before.has(p))added++
+      for(const p of before)if(!after.has(p))lost++
+    }else if(then!==now){
+      // On this one world axis every pin is fixed. It persists exactly
+      // when both endpoints belonged to the reference. Parallel types and
+      // self links each count, with no second serialized copy of all pins.
+      let shared=0
+      for(const e of d.edges)if(then.has(e.source)&&then.has(e.to))shared++
+      added=d.edges.length-shared
+      lost=this.base.count-shared
+    }
     this.label='+'+plus+' entered · −'+minus+' left · '+changed+' changed'
     this.summary='Visible pins  +'+added+' / −'+lost
   }
   update(){
-    if(!this.base)return
+    if(!this.base||$('timePanel').hidden)return
     const E=this.room.esc
     $('deltaNotes').hidden=false
     $('deltaTitle').textContent=this.label

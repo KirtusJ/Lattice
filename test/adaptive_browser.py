@@ -114,6 +114,91 @@ class Adaptive(browser.Browser):
         expect(info).to_contain_text('100 / 100')
 
 
+    def test_excerpts_arrive_and_unload(self):
+        self.cli('init','--sample','archipelago')
+        self.start()
+        before=self.raw('export')
+        info=self.find('#fieldReadout')
+        calls=[]
+        self.p.on('request',lambda r: calls.append(r.post_data_json) if r.url.endswith('/api') and r.post_data_json.get('action')=='captions' else None)
+        expect(info).to_have_attribute('data-excerpts','0')
+        self.click('#locate')
+        expect(info).not_to_have_attribute('data-excerpts','0')
+        self.assertEqual(len(calls),1)
+        req=calls[0]
+        keys=req['keys']
+        self.assertIn(['moonwake',1],keys)
+        self.assertEqual(len(keys),int(info.get_attribute('data-excerpts')))
+        self.assertLessEqual(len(keys),8)
+        self.assertEqual(len(req['snapshot']),64)
+        self.assertEqual(req['expected'],json.loads(before)['generation'])
+        self.click('#scale')
+        expect(info).to_have_attribute('data-excerpts','0')
+        self.click('#locate')
+        expect(info).not_to_have_attribute('data-excerpts','0')
+        self.assertEqual(len(calls),2)
+        self.go('records')
+        expect(info).to_have_attribute('data-excerpts','0')
+        self.go('mesh')
+        self.act('settings')
+        self.field('excerpts').uncheck()
+        self.submit()
+        self.click('#locate')
+        self.p.wait_for_timeout(350)
+        expect(info).to_have_attribute('data-excerpts','0')
+        self.assertEqual(self.raw('export'),before)
+
+    def test_stale_excerpts(self):
+        self.cli('init','--sample','archipelago')
+        self.start()
+        info=self.find('#fieldReadout')
+        # Delay the real response even if its fetch has already completed.
+        self.p.evaluate("""()=>{
+          const real=window.fetch
+          window.fetch=async(...args)=>{
+            const r=await real(...args)
+            if(JSON.parse(args[1].body).action==='captions'){
+              const rows=await r.json()
+              return {ok:true,json:()=>new Promise(res=>{document.body.dataset.held="yes";window.release=()=>res(rows)})}
+            }
+            return r
+          }
+        }""")
+        self.click('#locate')
+        expect(self.find('body')).to_have_attribute('data-held','yes')
+        self.click('#scale')
+        self.p.evaluate('window.release()')
+        self.p.evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))')
+        expect(info).to_have_attribute('data-excerpts','0')
+        expect(info).to_contain_text('2068 / 2068')
+
+    def test_keep_flat_drag(self):
+        self.cli('init')
+        placement=dict(type='lattice/placement/v1',xyz=[0,0,-.4],featured=True)
+        self.cli('apply','-',data=json.dumps(dict(expected=0,changes=[dict(op='create',id='a',title='First',components=[placement])])).encode())
+        self.start()
+        self.click('[data-projection="2d"]')
+        dot=self.find('[data-node=a]:not([data-xyz]) .core')
+        expect(dot).to_be_visible()
+        box=dot.bounding_box()
+        x,y=box['x']+box['width']/2,box['y']+box['height']/2
+        self.p.mouse.move(x,y)
+        self.p.mouse.down()
+        self.p.mouse.move(x+36,y-26,steps=3)
+        self.p.mouse.up()
+        self.act('edit')
+        self.menu('clearPoint')
+        expect(self.find('.positionPanel summary')).to_contain_text('featured')
+        self.menu('usePoint')
+        self.submit()
+        self.panel('First',2)
+        point=self.cli('show','a')['components'][0]
+        self.assertGreater(point['xyz'][0],0)
+        self.assertLess(point['xyz'][1],0)
+        self.assertEqual(point['xyz'][2],-.4)
+        self.assertTrue(point['featured'])
+
+
 def load_tests(loader,tests,pattern):
     return unittest.TestSuite(Adaptive(n) for n in Adaptive.__dict__ if n.startswith('test_'))
 

@@ -12,6 +12,7 @@ export class Field {
     this.active=false
     this.cache=null
     this.edges=[]
+    this.excerpts=new Map()
     this.button=$('fullField')
     this.button.onclick=()=>{
       this.enabled=!this.enabled
@@ -20,18 +21,70 @@ export class Field {
     }
   }
   toggle(allowed){
+    if(!allowed)this.unload()
     this.button.hidden=!allowed
     this.button.setAttribute('aria-pressed',this.enabled&&allowed)
     return this.enabled&&allowed
   }
+  unload(){
+    clearTimeout(this.wait)
+    this.pending?.abort()
+    this.pending=null
+    this.excerpts.clear()
+    this.signature=''
+    this.missed=false
+    $('fieldReadout').dataset.excerpts='0'
+  }
+  // Keep only what is captioned now. An exact-version excerpt never changes
+  // its box size, priority or hit target as the network responds.
+  enrich(points){
+    if(!points.length){
+      if(this.signature)this.unload()
+      return
+    }
+    const a=this.app
+    const keys=points.map(p=>[p.id,p.node.version])
+    const signature=JSON.stringify(keys)
+    if(signature===this.signature)return
+    this.signature=signature
+    clearTimeout(this.wait)
+    this.pending?.abort()
+    this.pending=null
+    this.missed=false
+    for(const p of this.excerpts.keys())if(!points.includes(p))this.excerpts.delete(p)
+    const missing=points.filter(p=>!this.excerpts.has(p))
+    if(!missing.length)return
+    const req={action:'captions',snapshot:a.data.snapshot,expected:a.data.generation,
+      space:a.space,lock:a.lock,keys:missing.map(p=>[p.id,p.node.version])}
+    const job=this.pending=new AbortController()
+    this.wait=setTimeout(async()=>{
+      try{
+        const rows=await a.api(req,job.signal)
+        if(this.pending!==job||!this.active||a.data.snapshot!==req.snapshot)return
+        if(!Array.isArray(rows)||rows.length!==missing.length||rows.some(x=>typeof x!=='string'))throw Error('Invalid captions')
+        missing.forEach((p,i)=>this.excerpts.set(p,rows[i].replace(/\s+/gu,' ').trim()))
+      }catch{
+        if(this.pending!==job)return
+        this.missed=true
+      }finally{
+        if(this.pending===job){
+          this.pending=null
+          if(this.active&&a.page==='mesh'&&!a.mesh.viewer&&a.data.snapshot===req.snapshot)a.mesh.orbit.paint(true)
+        }
+      }
+    },165)
+  }
   clear(){
+    this.unload()
     this.active=false
     this.edges=[]
     this.index=this.selection=null
     this.links=this.visible=this.order=[]
+    this.bySource=null
     $('fieldReadout').hidden=true
   }
   async show(nodes,edges,reset,live=false){
+    this.unload()
     const a=this.app,m=a.mesh
     const seq=++m.seq,lock=live?null:a.lock
     const stamp=JSON.stringify([a.space,a.data.generation,a.data.snapshot,lock])
@@ -60,6 +113,7 @@ export class Field {
     this.total=edges.length
     this.selection=null
     this.links=edges
+    this.bySource=null
     this.edges=[]
     const stride=Math.max(1,edges.length/LIMIT)
     for(let i=0;i<Math.min(LIMIT,edges.length);i++){
@@ -93,6 +147,32 @@ export class Field {
       rows.push({a:m.points.get(e.source),b:m.points.get(e.to),stale:e.noCanon||e.drift})
     }
     return this.selection={key,rows,more}
+  }
+  // Refine the background sample locally instead of trying to find a
+  // close-up in a stride sample taken at the scale of the entire cube.
+  localLinks(marks){
+    if(!this.bySource){
+      this.bySource=new Map()
+      for(const e of this.links){
+        let row=this.bySource.get(e.source)
+        if(!row)this.bySource.set(e.source,row=[])
+        row.push(e.to)
+      }
+    }
+    const inFrame=[],points=this.app.mesh.points
+    let checked=0
+    for(const a of marks){
+      const row=this.bySource.get(a.id)
+      if(!row)continue
+      for(const id of row){
+        if(++checked>12000)return inFrame
+        const b=points.get(id)
+        if(b.frame!==this.index.frame)continue
+        inFrame.push({a,b})
+        if(inFrame.length===LIMIT)return inFrame
+      }
+    }
+    return inFrame
   }
   expand(cell){
     const m=this.app.mesh
@@ -163,9 +243,11 @@ export class Field {
       ctx.lineTo(u,v);ctx.lineTo(u-4*x+2.5*y,v-4*y-2.5*x)
     }
     ctx.strokeStyle=get('sky');ctx.lineWidth=large?.72:.93
-    ctx.globalAlpha=clamp(11/Math.sqrt(this.edges.length+1),.115,.35)
+    const local=m.scale>=3&&this.total>LIMIT&&cells.length===0&&marks.length<count*.65
+    const links=local?this.localLinks(marks):this.edges
+    ctx.globalAlpha=clamp(11/Math.sqrt(links.length+1),.115,.35)
     ctx.beginPath()
-    for(const e of this.edges)draw(e,false)
+    for(const e of links)draw(e,false)
     ctx.stroke()
     ctx.lineWidth=1.4;ctx.globalAlpha=Math.min(.95,5/Math.sqrt(queue.length+1))
     for(const stale of [false,true]){
@@ -271,7 +353,9 @@ export class Field {
       ctx.fillStyle=bg;ctx.beginPath();ctx.arc(p.x,p.y,3,0,2*Math.PI);ctx.fill()
     }
     ctx.globalAlpha=1
-    const occupied=[]
+    const occupied=[],targets=[]
+    const close=m.scale>=3&&w>=390&&h>=235&&!m.viewer&&this.app.page==='mesh'&&
+      this.app.settings.excerpts&&this.app.data.snapshot
     ctx.textAlign='center';ctx.font='530 12px Inter'
     ctx.lineWidth=4;ctx.lineJoin='round';ctx.strokeStyle=bg
 
@@ -282,18 +366,39 @@ export class Field {
       if(p!==selected&&m.scale<1.8&&!related.has(p)&&!p.landmark&&occupied.length>=(large?6:12))break
       const label=Array.from(p.node.title)
       const title=label.length<=20?p.node.title:label.slice(0,18).join('')+'…'
-      const width=ctx.measureText(title).width/2+4
+      let width=ctx.measureText(title).width/2+4
       const x=p.x,y=p.y+p.radiusOnScreen+(p===selected?25:16)
       const sx=x+m.x,sy=y+m.y
       if(sx<width||sx>w-width||sy<15||sy>h-40||
         (sy<82&&(sx-width<360||sx+width>w-85))||
         (sy>h-72&&(sx-width<175||sx+width>w-230)))continue
-      if(occupied.some(([a,b,v])=>Math.abs(a-x)<width+v+6&&Math.abs(b-y)<21))continue
+      const conflict=(span,row)=>occupied.some(([a,b,v,t])=>Math.abs(a-x)<span+v+6&&b-y<21+row&&y-b<21+t)
+      if(conflict(width,0))continue
       if(focused&&p!==selected&&Math.abs(x-selected.x)<width+18&&Math.abs(y-selected.y)<24)continue
       if(p!==selected&&m.scale<1.8&&!related.has(p)&&occupied.length>=(large?6:12))continue
-      occupied.push([x,y,width])
-      if(p===selected){
-        ctx.fillStyle=bg;ctx.fillRect(x-width-3,y-14,width*2+6,20)
+      const span=Math.max(width,95)
+      const long=close&&targets.length<8&&sx>span+5&&sx<w-span-5&&sy>85&&sy<h-100&&
+        !conflict(span,16)&&(!focused||p===selected||Math.abs(x-selected.x)>span+18||Math.abs(y-selected.y)>40)
+      if(long){targets.push(p);width=span}
+      const line=long&&this.excerpts.get(p)
+      occupied.push([x,y,width,long?16:0])
+      if(p===selected||line){
+        ctx.fillStyle=bg;ctx.fillRect(x-width-3,y-14,width*2+6,line?37:20)
+      }
+      if(line){
+        ctx.save();ctx.font='450 11px Inter';ctx.fillStyle=get('muted')||ink
+        const chars=Array.from(line)
+        let text=line
+        if(ctx.measureText(line).width>width*2-6){
+          let low=0,high=chars.length
+          while(high>low+1){
+            const mid=(low+high)>>1
+            if(ctx.measureText(chars.slice(0,mid).join('')+'…').width>width*2-6)high=mid
+            else low=mid
+          }
+          text=chars.slice(0,low).join('')+'…'
+        }
+        ctx.fillText(text,x,y+16);ctx.restore()
       }
       ctx.fillStyle=p===selected?colors[p.node.role]:ink
       ctx.strokeText(title,x,y);ctx.fillText(title,x,y)
@@ -301,11 +406,13 @@ export class Field {
     ctx.restore()
     $('layerCount').textContent=inDepth+' of '+count+' in depth'
     m.viewer?.delta.marks(ctx,marks)
+    this.enrich(targets)
     const sampled=this.total>LIMIT||more
     const info=$('fieldReadout')
     info.textContent=on+' / '+count+' points in view · '+(sampled?'Sampled links':'All links')+
       (cells.length?' · '+cells.length+' groups · '+marks.length+' singles':'')+
+      (this.missed?' · Excerpts unavailable':'')+
       (peeled?' · Selection peeled':selected&&!focused?' · Selection off screen':'')
-    Object.assign(info.dataset,{drawn:this.visible.length,resident:marks.length,groups:cells.length,visited,culled})
+    Object.assign(info.dataset,{excerpts:this.excerpts.size,localLinks:local?links.length:0,drawn:this.visible.length,resident:marks.length,groups:cells.length,visited,culled})
   }
 }

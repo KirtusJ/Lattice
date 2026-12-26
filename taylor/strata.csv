@@ -1,0 +1,13 @@
+id,name,east,south,depth,feature
+cu,Crown Rim,-52,-39,15,quartz arch
+lu,Lantern Rim,41,-46,15,amber calcite
+mu,Mirror Rim,57,32,15,glassy ledge
+vu,Veil Rim,-40,47,15,gypsum curtain
+cm,Crown Gallery,-44,-33,45,bridge to Lantern
+lm,Lantern Gallery,33,-38,45,tunnel to Mirror
+mm,Mirror Gallery,49,27,45,ramp to Veil
+vm,Veil Gallery,-36,39,45,crawlway to Crown
+cl,Crown Basin,-38,-30,75,amethyst hollow
+ll,Lantern Basin,24,-35,75,honeycomb spars
+ml,Mirror Basin,42,21,75,still pool
+vl,Veil Basin,-29,31,75,selenite blades

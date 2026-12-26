@@ -54,6 +54,15 @@ export class Mesh {
     if(!p?.manual)return 'Automatic coordinates'
     return ['X','Y','Z'].map((k,i)=>(this.app.axes?.[i]||k)+' '+p.manual[i]).join(' · ')
   }
+  coordinates(p,original){
+    if(this.spatial)return p.xyz
+    // A flat drag is a draft. Never clamp an out-of-bounds position into a
+    // different statement or reset authored depth while capturing X and Y.
+    if(!p.moved&&p.manual)return p.manual
+    const xyz=[2*(p.x-80)/(clamp(this.el.clientWidth,400,3200)-160)-1,
+               2*(p.y-60)/(clamp(this.el.clientHeight-62,400,3200)-120)-1,original?.[2]??0]
+    return xyz.every(x=>x>=-1&&x<=1)?xyz:null
+  }
   get key(){return this.viewer?this.viewer.key:this.app.key}
   get spatial(){return !!this.viewer||this.app.settings.projection!=='2d'}
   select(id){return (this.viewer||this.app).select(id)}
@@ -166,6 +175,7 @@ export class Mesh {
       return
     }
     if(this.spatial||!d.p){this.x=d.startX+dx;this.y=d.startY+dy;this.transform();return}
+    d.p.moved=true
     d.p.x=d.px+dx/this.scale
     d.p.y=d.py+dy/this.scale
     d.p.el.setAttribute('transform',`translate(${d.p.x} ${d.p.y})`)
@@ -251,7 +261,8 @@ export class Mesh {
     if(this.drag)return
     const el=$('hint'),n=p.node
     el.textContent=p.count?`${p.count} records · ${p.flags} with warnings or no canon\n${p.changed?p.changed+' comparison marks · ':''}Top · ${p.top.node.title}\nSelect to zoom into this group`:`${n.title} · v${n.version}\n${n.kind} · ${n.role}\n${n.outgoing} inputs · ${n.incoming} incoming links`
-    if(p.manual)el.textContent+='\nFixed · '+this.description(p)
+    if(p.moved)el.textContent+='\nUnsaved 2D position'
+    else if(p.manual)el.textContent+='\nFixed · '+this.description(p)
     if(p.landmark)el.textContent+='\nKept outside groups'
     el.hidden=false
     const r=this.el.getBoundingClientRect()

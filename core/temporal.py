@@ -119,3 +119,43 @@ def compact_browser_slice(frame):
                    e["propagate"], e["drift"]]
     frame["pinRows"] = pins
     return frame
+
+
+def indexed_world(view, tick):
+    """Project an induced live subgraph against its opening, in live row order.
+
+    For every visible pin its role, pinned version, selected version and canon
+    state are unchanged, so its Canary pin verdict is already in view.links.
+    Exposure, degrees and omitted counts must be recomputed. Keep the original
+    ordinals and leave hidden rows isolated from the reverse traversal.
+    """
+    require(view.lock is None, "World time requires live selections")
+    require(_tick(tick), f"Expected an integer tick from {-TICK_MAX} to {TICK_MAX}", "tick")
+    count = len(view.keys)
+    active = [None] * count
+    for i, key in enumerate(view.keys):
+        interval, _ = span(view.get(key))
+        if interval is None or interval[0] <= tick <= interval[1]:
+            # Original row, incoming, outgoing, outside, exposure.
+            active[i] = [i, 0, 0, 0, 0]
+    direct, reverse = set(), []
+    for (i, j), edge in zip(view.edges, view.links, strict=True):
+        source = active[i]
+        if source is None:
+            continue
+        target = active[j]
+        if target is None:
+            source[3] += 1
+            continue
+        source[2] += 1
+        target[1] += 1
+        reverse.append((j, i))
+        if edge["drift"] or edge["noCanon"]:
+            direct.add(i)
+    rows = [r for r in active if r is not None]
+    if direct:
+        reverse.extend((count, i) for i in sorted(direct))
+        distances = mesh.propagate(count + 1, reverse, count)
+        for row in rows:
+            row[4] = max(0, distances[row[0]])
+    return {"generation": view.doc["generation"], "tick": tick, "activeRows": rows}

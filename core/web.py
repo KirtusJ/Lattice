@@ -196,11 +196,34 @@ class Workspace:
                             change[side] = (compact.decode() if len(compact) > 65_536 else
                                             json.dumps(value, indent=2, sort_keys=True, ensure_ascii=False))
                     return result
+                if p.get("indexed", False) is not False:
+                    # Only against the exact live opening, after both read
+                    # guards above. All other selectors use ordinary queries.
+                    from .temporal import indexed_world
+                    req = p.get("request")
+                    require(p["indexed"] is True and p.get("compact") is True
+                            and "snapshot" in p and "expected" in p and p.get("lock") is None
+                            and type(req) is dict and set(req) == {"query", "tick"}
+                            and req["query"] == "slice", "Expected a snapshot-bound world slice")
+                    return {**indexed_world(self.view(None)[0], req["tick"]), "snapshot": self.snapshot}
                 result = query(doc, p.get("request"))
                 if p.get("compact") is True and p["request"]["query"] == "slice":
                     return compact_browser_slice(result)
                 return result
             v, default = self.view(p.get("lock"))
+            if op == "captions":
+                # Ordered, exact revisions only. The caller must bind its
+                # viewport to the same document even after a file replacement.
+                require("snapshot" in p and number(p.get("expected"), "expected", 0) == doc["generation"],
+                        "Workspace changed. Refresh before reading captions.", code="conflict")
+                keys = p.get("keys")
+                require(type(keys) is list and 1 <= len(keys) <= 8, "Expected one to eight captions")
+                rows = []
+                for key in keys:
+                    require(type(key) is list and len(key) == 2, "Expected record ID and version")
+                    body = v.get(key[0], number(key[1], "version"))["body"]
+                    rows.append(body if len(body) <= 96 else body[:95] + "…")
+                return rows
             if op == "editor":
                 r = v.get(p.get("id"), p.get("version"))
                 def formatted(field):

@@ -227,6 +227,51 @@ class Stream(browser.Browser):
         self.assertEqual(self.before,self.raw("export"))
 
 
+    def test_mismatched_projection_fails_closed(self):
+        self.begin("nine-knocks")
+        # Damage one returned count after a real authorized response. A
+        # partial frame must never inherit valid pixels or open controls.
+        self.p.evaluate("""() => {
+            const fetchBefore=window.fetch
+            window.fetch=async(url,opts)=>{
+                const r=await fetchBefore(url,opts)
+                if(url!=='/api'||!JSON.parse(opts.body).indexed)return r
+                const d=await r.json()
+                d.activeRows[0][2]++
+                return new Response(JSON.stringify(d),{status:r.status})
+            }
+        }""")
+        self.click("#later")
+        expect(self.find("#reelStatus")).to_contain_text("Inconsistent world frame")
+        expect(self.find("#frameName")).to_contain_text("Unavailable")
+        expect(self.find("#rememberFrame")).to_be_disabled()
+        expect(self.find("#frameText [data-open]")).to_have_count(0)
+        self.assertEqual(self.p.evaluate("readback().frames"),0)
+        self.assertEqual(self.before,self.raw("export"))
+
+    def test_parallel_pin_delta(self):
+        self.begin([
+            dict(op="create",id="parent",title="Trace",links=[dict(to="parent")],
+                 components=[dict(type="lattice/time/v1",start=1,end=2)]),
+            dict(op="create",id="child",title="Comparison",
+                 links=[dict(to="parent",type="uses",propagate=True),
+                        dict(to="parent",type="cites")],
+                 components=[dict(type="lattice/time/v1",start=2,end=3)]),
+        ])
+        self.click("#rememberFrame")
+        self.seek([2])
+        expect(self.find("#deltaBody")).to_contain_text("Visible pins +2 / −0")
+        self.click("#toggleDetails")
+        self.seek([3])
+        self.click("#toggleDetails")
+        expect(self.find("#deltaBody")).to_contain_text("Visible pins +0 / −1")
+        self.seek([2])
+        self.click("#rememberFrame")
+        self.click("#rememberFrame")
+        self.seek([3])
+        expect(self.find("#deltaBody")).to_contain_text("Visible pins +0 / −3")
+        self.assertEqual(self.before,self.raw("export"))
+
     def test_full_coverage_is_live_graph(self):
         self.begin([
             dict(op="create",id="a",title="Anchor",
