@@ -35,14 +35,17 @@ def positions(data):
     return [list(map(int, line.split())) for line in native("layout", data).decode().splitlines()]
 
 
-def layout(view, ids, width, height):
+def layout(view, ids, width, height, hub=None):
     require(type(ids) is list and 1 <= len(ids) <= 180 and
             all(type(k) is str and k in view.pos for k in ids) and len(set(ids)) == len(ids), "Invalid visible records")
     w, h = number(width, "width", 400), number(height, "height", 400)
     require(max(w, h) <= 3200, "Layout dimensions exceed 3200")
     pos = {k: i for i, k in enumerate(ids)}
+    require(hub is None or type(hub) is str and hub in pos, "Invalid center")
     pairs = set()
     for e in view.links:
+        if hub is not None and hub not in (e["source"], e["to"]):
+            continue
         if e["source"] in pos and e["to"] in pos:
             pairs.add((pos[e["source"]], pos[e["to"]]))
     # The UI limits the visible set to fit the geometry budget. No edge

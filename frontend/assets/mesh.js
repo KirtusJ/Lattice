@@ -33,11 +33,11 @@ function bend(a,b,points,extra) {
   return best
 }
 const measure=document.createElement('canvas').getContext('2d')
-function caption(text,selected) {
-  measure.font=selected?'680 13.5px Inter':'500 12px Inter'
-  const chars=Array.from(text)
-  let s=chars.slice(0,30).join('')
-  while(measure.measureText(s+(s===text?'':'…')).width>108&&s.length){chars.pop();s=chars.join('')}
+function caption(text,selected,size=selected?13.5:12,width=108) {
+  measure.font=(selected?'680 ':'500 ')+size+'px Inter'
+  const chars=Array.from(text).slice(0,30)
+  let s=chars.join('')
+  while(measure.measureText(s+(s===text?'':'…')).width>width&&s.length){chars.pop();s=chars.join('')}
   if(s!==text)s+='…'
   return [s,measure.measureText(s).width]
 }
@@ -59,6 +59,9 @@ export class Mesh {
       this.zoom(Math.exp(clamp(-e.deltaY*.0016,-.6,.6)),e.clientX-r.x,e.clientY-r.y)
     },{passive:false})
     this.el.addEventListener('pointerdown',e=>this.down(e))
+    // Our pointer handler opens a sheet. Suppress the compatibility click
+    // which could land on a different control in that newly opened sheet.
+    this.el.addEventListener('touchend',e=>e.preventDefault(),{passive:false})
     this.el.addEventListener('pointermove',e=>this.move(e))
     for(const type of ['pointerup','pointercancel','lostpointercapture'])this.el.addEventListener(type,e=>this.up(e))
     this.el.addEventListener('dblclick', e=>{if(!e.target.closest('.vertex'))this.fit()})
@@ -113,6 +116,10 @@ export class Mesh {
     const d=this.drag
     this.drag=null
     this.el.classList.remove('grabbing')
+    if(d?.p&&d.moved){
+      for(const w of this.wires)if(w.a===d.p||w.b===d.p)this.drawWire(w)
+      this.relabel(true)
+    }
     if(e.type==='pointerup'&&d?.id&&!d.moved)this.app.select(d.id)
   }
   zoom(by,cx=this.el.clientWidth/2,cy=this.el.clientHeight/2) {
@@ -129,13 +136,33 @@ export class Mesh {
     const x=p.map(q=>q.x),y=p.map(q=>q.y)
     const left=Math.min(...x)-73,top=Math.min(...y)-45
     const width=Math.max(...x)+73-left,height=Math.max(...y)+55-top
-    this.scale=clamp(Math.min((w-10)/width,(h-77)/height),.07,1.4)
+    const banner=$('overflow').hidden?0:$('overflow').offsetHeight+9
+    this.scale=clamp(Math.min((w-10)/width,(h-77-banner)/height),.07,1.4)
     this.x=(w-width*this.scale)/2-left*this.scale
-    this.y=(h-65-height*this.scale)/2-top*this.scale
+    this.y=(h+banner-65-height*this.scale)/2-top*this.scale
     this.transform()
+  }
+  relabel(force=false){
+    const boost=clamp(Math.round(11.5/this.scale*10)/10,12,21)
+    if(!force&&this.boost===boost)return
+    this.boost=boost
+    for(const p of this.points.values()){
+      const sel=p.id===this.app.key
+      const size=boost+(sel?1.5:0)
+      const y=(sel?41:32)+.7*(boost-12)
+      const limit=boost>12?Math.min(128,...this.allPoints.filter(q=>q!==p&&Math.abs(q.y-p.y)<size+12)
+        .map(q=>Math.max(66,Math.abs(q.x-p.x)-9))):108
+      const [title,width]=caption(p.node.title,sel,size,limit)
+      p.width=width
+      p.label.style.fontSize=size+'px'
+      p.label.textContent=title
+      p.label.setAttribute('y',y)
+      p.hit.setAttribute('r',Math.max(sel?24:18,boost*1.28))
+    }
   }
   transform(){
     this.hide()
+    this.relabel()
     this.world.setAttribute('transform',`translate(${this.x} ${this.y}) scale(${this.scale})`)
     $('scale').textContent=Math.round(this.scale*100)+'%'
     for(const p of this.points.values()){
@@ -172,17 +199,15 @@ export class Mesh {
       const selected=p.id===this.app.key
       p.el.classList.toggle('selected',selected)
       p.el.setAttribute('aria-pressed',selected)
-      p.label.textContent=caption(p.node.title,selected)[0]
-      p.hit.setAttribute('r',selected?24:18)
       p.ring.setAttribute('r',selected?23:p.radius+6)
       p.outer.setAttribute('r',selected?17:p.radius)
       p.core.setAttribute('r',selected?11:p.radius-4)
       p.glow.setAttribute('r',selected?30:p.radius+5)
-      p.label.setAttribute('y',selected?41:32)
       p.flag.setAttribute('cx',selected?15:p.radius*.8)
       p.flag.setAttribute('cy',selected?-14:-p.radius*.8)
     }
     this.highlight(this.app.key)
+    this.relabel(true)
     this.transform()
   }
   makeNode(p){
@@ -245,7 +270,7 @@ export class Mesh {
       stroke=`url(#grad${i})`
     }
     const strokes=[sv('path',{'class':'fiber',stroke},group)]
-    if(this.allPoints.length<55){
+    if(this.allPoints.length<55&&this.edgeCount<=100){
       const anim=sv('path',{'class':'flow',stroke:target},group)
       anim.style.animationDelay=-(i%13)*.43+'s'
       strokes.push(anim)
@@ -255,7 +280,7 @@ export class Mesh {
     this.wires.push(w)
     this.drawWire(w)
   }
-  async show(nodes,edges,reset=false){
+  async show(nodes,edges,reset=false,hub=null){
     const seq=++this.seq
     const el=this.el
     const ids=nodes.map(n=>n.id)
@@ -268,19 +293,23 @@ export class Mesh {
     }
     const identity=JSON.stringify([nodes,Array.from(pairs)])
     if(this.identity===identity&&!reset){this.selected();return}
-    const xy=ids.length?await this.app.api({action:'layout',ids,
+    const xy=ids.length?await this.app.api({action:'layout',ids,hub,
         width:clamp(el.clientWidth,400,3200),height:clamp(el.clientHeight-62,400,3200)}):[]
     if(this.seq!==seq)return
     this.identity=identity
     this.points.clear();this.wires=[];this.hide()
     $('threads').replaceChildren();$('vertices').replaceChildren()
     this.defs=sv('defs',{},$('threads'))
+    const dx=Math.max(...xy.map(p=>p[0]))-Math.min(...xy.map(p=>p[0]))
+    const dy=Math.max(...xy.map(p=>p[1]))-Math.min(...xy.map(p=>p[1]))
+    const stretch=el.clientWidth<510&&dy&&dx?clamp((el.clientHeight-96)*(dx+146)/(el.clientWidth*(dy+100)),1,1.5):1
     nodes.forEach((n,i)=>{
       const [label,width]=caption(n.title,false)
-      const p={id:n.id,index:i,x:xy[i][0],y:xy[i][1],node:n,width,radius:9+Math.min(4,Math.sqrt(n.incoming+n.outgoing)*1.65)}
+      const p={id:n.id,index:i,x:xy[i][0],y:xy[i][1]*stretch,node:n,width,radius:9+Math.min(4,Math.sqrt(n.incoming+n.outgoing)*1.65)}
       this.points.set(n.id,p)
     })
     this.allPoints=Array.from(this.points.values())
+    this.edgeCount=pairs.size
     for(const e of pairs.values())this.makeWire(this.points.get(e.source),this.points.get(e.to),e.drift||e.noCanon,pairs.has(e.to+' '+e.source))
     for(const p of this.allPoints)this.makeNode(p)
     this.selected();this.fit()

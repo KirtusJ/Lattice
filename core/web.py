@@ -103,7 +103,7 @@ class Workspace:
                 return {**overview(doc), **default, "driver": self.store.driver, "version": VERSION,
                         "lock": p.get("lock"), "templates": templates()}
             if op == "layout":
-                return layout(v, p.get("ids"), p.get("width"), p.get("height"))
+                return layout(v, p.get("ids"), p.get("width"), p.get("height"), p.get("hub"))
             if op == "rows":
                 return {"html": render_rows(v, default, p.get("ids"))}
             if op == "panel":

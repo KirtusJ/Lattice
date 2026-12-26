@@ -153,7 +153,7 @@ class Lattice {
     this.mesh.selected()
     this.navigation()
     if(this.lens&&!same)await this.calculateLens()
-    if(this.page!=='mesh'||this.lens||!this.mesh.points.has(key))await this.draw()
+    if(this.page!=='mesh'||this.lens||this.hub||!this.mesh.points.has(key))await this.draw()
     await this.inspect()
     if(mobile())$('aside').querySelector('[data-a=close]').focus()
   }
@@ -202,7 +202,7 @@ class Lattice {
   }
   visible(nodes){
     const max=this.settings.max
-    if(nodes.length<=max&&this.data.edges.length<=2000)return nodes
+    if(nodes.length<=max)return nodes
     const allowed=new Set(nodes.map(n=>n.id))
     const links=new Map(nodes.map(n=>[n.id,new Set()]))
     for(const e of this.data.edges)if(allowed.has(e.source)&&allowed.has(e.to)){
@@ -222,12 +222,7 @@ class Lattice {
       }
       if(chosen.size===max)break
     }
-    const result=nodes.filter(n=>chosen.has(n.id))
-    if(this.data.edges.length>2000&&result.length>44){
-      const top=new Set(Array.from(chosen).slice(0,44))
-      return result.filter(n=>top.has(n.id))
-    }
-    return result
+    return nodes.filter(n=>chosen.has(n.id))
   }
   async draw(reset=false){
     const seq=++this.drawSeq
@@ -253,11 +248,25 @@ class Lattice {
       return
     }
     if(map){
-      const shown=this.visible(nodes)
-      $('overflow').hidden=nodes.length===shown.length
-      $('overflow').textContent=`Showing ${shown.length} of ${nodes.length}. Search or use Records.`
+      let shown=this.visible(nodes)
+      const region=new Set(shown.map(n=>n.id))
+      const pairs=new Set(links.filter(e=>region.has(e.source)&&region.has(e.to)).map(e=>e.source+' '+e.to))
+      this.hub=null
+      if(pairs.size>Math.min(350,Math.max(16,shown.length*3))){
+        const hub=region.has(this.key)?this.key:shown[0].id
+        const neighbors=new Set([hub])
+        for(const e of links){
+          if(neighbors.size>=Math.min(14,this.settings.max))break
+          if(e.source===hub)neighbors.add(e.to)
+          if(e.to===hub)neighbors.add(e.source)
+        }
+        shown=nodes.filter(n=>neighbors.has(n.id))
+        this.hub=hub
+      }
+      $('overflow').hidden=!this.hub&&nodes.length===shown.length
+      $('overflow').textContent=(this.hub?'Dense mesh · Center links only · ':'')+`Showing ${shown.length} of ${nodes.length}. Search or use Records.`
       for(const b of all('#lens button'))b.setAttribute('aria-pressed',b.dataset.a===this.lens)
-      await this.mesh.show(shown,links,reset)
+      await this.mesh.show(shown,this.hub?links.filter(e=>e.source===this.hub||e.to===this.hub):links,reset,this.hub)
       return
     }
     const head=this.page==='protocols'?`<div class="tile"><h3>Reusable guidance</h3><p>Link a protocol to a record. Choose which connections pass its guidance on.</p><button data-a="templates" class="thin">${icon('layers')}Browse templates</button></div>`:
