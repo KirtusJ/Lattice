@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 from copy import deepcopy
-from collections import deque
 from .document import (Fault, MUTABLE, ROLES, fields, require, label, slug, now,
                        number, validate, digest)
 from backend import mesh
@@ -75,6 +74,31 @@ def apply(doc, changes, expected, clock=now):
             draft["name"] = label(op["name"], "name")
             receipts.append(op)
             continue
+        if name == "reconcile":
+            fields(op, "op ids", optional="author")
+            ids = op["ids"]
+            require(type(ids) is list and 1 <= len(ids) <= 1000, "Select 1–1,000 records", "ids")
+            for key in ids:
+                get_version(draft, key)
+            require(len(set(ids)) == len(ids), "Repeated record", "ids")
+            future = {k: counters[k] + 1 for k in ids}
+            group = [index[k, heads[k]] for k in ids]
+            require(any(e["version"] != heads[e["to"]] for r in group for e in r["links"]),
+                    "All selected pins match", "ids", "conflict")
+            for r in group:
+                key = r["id"]
+                links = []
+                for e in r["links"]:
+                    dest = e["to"]
+                    require(dest not in draft["unsettled"], "Choose canon before reconciling", dest, "conflict")
+                    links.append(dict(e, version=future.get(dest, heads[dest])))
+                current = dict(r, links=links, parent=r["version"], version=future[key],
+                               created=clock(), author=op.get("author", "Local"))
+                counters[key] = heads[key] = future[key]
+                index[key, future[key]] = current
+                draft["revisions"].append(current)
+            receipts.append({"op": name, "versions": future})
+            continue
         key = slug(op.get("id"))
         if name == "create":
             fields(op, "op id title", optional=MUTABLE)
@@ -100,13 +124,15 @@ def apply(doc, changes, expected, clock=now):
                     targets = set(targets)
                     require(targets <= {x["to"] for x in current["links"]}, "Unknown repair target", "targets")
                 links = []
+                mismatch = False
                 for link in current["links"]:
                     dest = link["to"]
                     if targets is None or dest in targets:
                         require(dest not in draft["unsettled"], "Choose canon before repairing this pin", dest, "conflict")
-                        link = dict(link, version=heads[dest])
+                        mismatch |= link["version"] != heads[dest]
+                        link = dict(link, version=counters[key] + 1 if dest == key else heads[dest])
                     links.append(link)
-                require(links != current["links"], "No selected pins need repair", "targets", "conflict")
+                require(mismatch, "No selected pins need repair", "targets", "conflict")
                 current["links"] = links
         elif name == "select":
             fields(op, "op id version")

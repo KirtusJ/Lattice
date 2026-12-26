@@ -23,3 +23,7 @@ Tide gauge and Photo rule feed Camera. Shot list and Crew note depend on Camera.
 ### B1a · explicit absence of canon
 
 More of the original design surfaced during construction. A concept may lack a current canon. A document and each lock therefore include an unsettled array of concept IDs. The selected head remains available to explore. Pins to an unsettled concept carry a distinct warning even when the selected version matches. Repair must never infer canon in this case. A separate decision restores canon. Revision timestamps are bookkeeping. No domain object requires a date or a chronological workflow.
+
+### B2 · circular references
+
+The first implementation copied the current head on self-repair. A Catalyst pointing to itself went from version/pin 1/1 to 2/1 after an edit, then to 3/2 and 4/3 after two repairs. Both repairs left it stale. A selected self-link now targets the successor being built and a repair requires an existing mismatch. A single repair on a multi-record cycle can shift drift to another vertex. The explicit reconcile operation allocates all chosen successors together, then binds internal edges to that group. Records outside it may acquire warnings. Reconciliation creates a revision of every selected member and changes all its pins. No other record follows automatically.
