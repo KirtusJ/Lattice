@@ -70,6 +70,8 @@ nav button .ico{width:17px}
 #roles .dot{margin:0 4px;width:9px;height:9px}
 .rule{height:1px;background:var(--line);margin:18px 10px 21px;flex-shrink:0}
 #pinned button{height:34px;gap:10px}#pinned .ico{width:15px}
+#pinned small{margin-left:auto;font:11px var(--mono);color:var(--muted)}
+#pinned [data-version] :is(.ico,small){color:var(--mint)}
 #pinned p{margin:0 12px;font-size:12px;line-height:1.6;color:var(--muted)}
 .bottom{margin-top:auto;padding:36px 0 0}
 .bottom button{font-size:12px;height:34px}

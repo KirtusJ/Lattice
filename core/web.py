@@ -14,7 +14,7 @@ from functools import lru_cache
 import webbrowser
 from urllib.parse import urlsplit
 
-from .document import MAX_BYTES, VERSION, Fault, blank, encoded, loads, number, require, validate
+from .document import MAX_BYTES, VERSION, Fault, blank, digest, encoded, loads, number, require, validate
 from .query import overview, query
 from .workspace import View
 from .storage import Store
@@ -125,6 +125,7 @@ class Workspace:
                         "_generation": doc["generation"]}
             if op == "state":
                 return {**overview(doc), **default, "driver": self.store.driver, "version": VERSION,
+                        "preferenceKey": digest(str(self.store.path)),
                         "lock": p.get("lock"), "templates": templates(),
                         "cli": "./lattice --db " + shlex.quote(str(self.store.path))}
             if op == "layout":

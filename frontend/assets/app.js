@@ -74,7 +74,7 @@ class Lattice {
   query(query,params={}){
     return this.api({action:'query',expected:this.data?.generation,request:{query,...(this.lock&&!['diff','summary'].includes(query)?{lock:this.lock}:{}),...params}})
   }
-  async load(prefer,reset=false){
+  async load(prefer,reset=false,passive=false){
     const seq=++this.counter
     this.invalidatePanel()
     this.trail=null
@@ -85,10 +85,14 @@ class Lattice {
     const suggested=d.name==='Glass Bay'?['camera','gauge','pack']:
       d.name==='Glassfin Observatory'?['paper','cal','sight']:
       d.name==='Browser review'?['action','run','c3']:[]
+    const retain=passive&&this.byID.has(this.key)
     this.key=[prefer,this.key,suggested[0],d.nodes[0]?.id].find(k=>this.byID.has(k))||null
-    this.version=null
-    this.tab=0
-    this.pins=read('pins.'+this.space,suggested)
+    if(!retain){this.requested=null;this.tab=0}
+    this.version=this.requested&&this.requested!==this.node?.version?this.requested:null
+    this.pinName='pins.'+d.preferenceKey
+    this.pins=read(this.pinName,suggested)
+    if(!Array.isArray(this.pins))this.pins=suggested
+    this.pins=this.pins.filter(k=>typeof k==='string'&&/^[A-Za-z0-9._-]+(@[1-9][0-9]{0,4})?$/.test(k))
     document.title=d.name+' · Lattice'
     $('name').textContent=d.name
     $('local').innerHTML=`${d.driver==='sqlite'?'SQLite':'Document'} · Local<span class="mono">g${d.generation}</span>`
@@ -104,7 +108,13 @@ class Lattice {
   }
   async edit(changes,expected,prefer,toast,jsonFields){
     if(this.lock)throw new Error('Exit the baseline to edit the working mesh.')
+    const seq=this.actions.seq
     const result=await this.api({action:'apply',changes,expected,jsonFields})
+    if(seq!==this.actions.seq){
+      notify(`Earlier save completed at g${result.generation}. Review the new generation before saving another draft.`)
+      if(!$('modal').open)await this.load(null,false,true)
+      return
+    }
     this.actions.close()
     if(jsonFields){
       this.reset()
@@ -114,6 +124,10 @@ class Lattice {
     await this.load(prefer)
     notify(toast||`Saved generation ${result.generation}`)
   }
+  pinKey(){
+    const exact=this.key+'@'+(this.version||this.node?.version)
+    return this.pins.includes(exact)||this.version||!this.pins.includes(this.key)?exact:this.key
+  }
   navigation(){
     for(const b of all('[data-page]')){
       b.classList.toggle('active',b.dataset.page===this.page)
@@ -121,13 +135,22 @@ class Lattice {
       else b.removeAttribute('aria-current')
     }
     for(const b of all('[data-filter]'))b.setAttribute('aria-pressed',this.roles.has(b.dataset.filter))
-    $('pinned').innerHTML=this.pins.filter(k=>this.byID.has(k)).map(k=>
-      `<button data-id="${esc(k)}">${icon('pin')}<span class="truncate">${esc(this.byID.get(k).title)}</span></button>`).join('')||
-        '<p>Pin a record from the inspector.</p>'
+    $('pinned').innerHTML=this.pins.map(pin=>{
+      const [k,v]=pin.split('@'),n=this.byID.get(k)
+      if(!n)return ''
+      const hint=v?`Saved revision · ${k} v${v}`:`Follows selection · ${k} v${n.version}`
+      return `<button data-id="${esc(k)}" ${v?'data-version="'+v+'"':''} title="${esc(hint)}" aria-label="${esc(hint)}">
+        ${icon(v?'bookmark':'pin')}<span class="truncate">${esc(v?k:n.title)}</span><small>v${v||n.version}</small></button>`
+    }).join('')||'<p>Pin a revision from the inspector.</p>'
     all('[data-a="create"]').forEach(b=>b.disabled=!!this.lock)
     $('aside').hidden=!this.inspector||!this.key
     all('[data-a="inspect"]').forEach(b=>b.setAttribute('aria-pressed',this.inspector))
-    all('[data-a="pin"]').forEach(b=>b.setAttribute('aria-pressed',this.pins.includes(this.key)))
+    all('[data-a="pin"]').forEach(b=>{
+      const key=this.pinKey(),on=this.pins.includes(key)
+      b.setAttribute('aria-pressed',on)
+      b.title=on?(key===this.key?'Remove record shortcut':'Remove saved revision'):'Pin this exact revision'
+      b.setAttribute('aria-label',b.title)
+    })
   }
   invalidatePanel(){
     this.panelSeq++
@@ -143,7 +166,7 @@ class Lattice {
     else this.pages={}
     const res=await this.api({action:'panel',id:this.key,version:this.version,tab:this.tab,pages:this.pages})
     if(seq!==this.panelSeq)return
-    if(res.generation!==this.data.generation){await this.load();return}
+    if(res.generation!==this.data.generation){await this.load(null,false,true);return}
     $('panel').innerHTML=res.html
     $('panel').setAttribute('aria-busy','false')
     if(section){
@@ -170,6 +193,7 @@ class Lattice {
     const exiting=this.trail&&!this.trail.path.includes(key)
     if(exiting)this.trail=null
     this.key=key
+    this.requested=version
     this.version=version&&version!==this.node.version?version:null
     this.inspector=true
     this.tab=0
@@ -181,7 +205,8 @@ class Lattice {
     if(this.key!==key||$('modal').open)return
     if(mobile())$('aside').querySelector('[data-a=close]').focus()
     else if(origin&&document.activeElement===document.body){
-      const expected=origin==='panel'?'#panel [data-tab="0"]':`#${origin} [data-id="${CSS.escape(key)}"]`
+      const suffix=origin==='pinned'?(version?`[data-version="${version}"]`:':not([data-version])'):''
+      const expected=origin==='panel'?'#panel [data-tab="0"]':`#${origin} [data-id="${CSS.escape(key)}"]${suffix}`
       document.querySelector(expected)?.focus({preventScroll:true})
     }
   }
@@ -220,6 +245,7 @@ class Lattice {
     this.reset()
     this.page='mesh'
     this.trail=route
+    this.requested=null
     this.version=null
     this.tab=0
     this.key=route.path[0]
@@ -385,7 +411,7 @@ class Lattice {
       try{
         const g=await this.api({action:'generation'})
         if(g.generation!==this.data.generation&&!$('modal').open){
-          await this.load()
+          await this.load(null,false,true)
           notify('Workspace updated from another client.')
         }
       }catch{notify('Connection lost. Reload after restarting Lattice.')}
@@ -413,9 +439,11 @@ class Lattice {
         return this.inspect()
       case 'clear':this.reset();return this.draw(true)
       case 'live':this.lock=null;this.reset();return this.load(null,true)
-      case 'pin':
-        this.pins=this.pins.includes(this.key)?this.pins.filter(k=>k!==this.key):[this.key,...this.pins]
-        save('pins.'+this.space,this.pins);this.navigation();return
+      case 'pin':{
+        const key=this.pinKey()
+        this.pins=this.pins.includes(key)?this.pins.filter(k=>k!==key):[key,...this.pins]
+        save(this.pinName,this.pins);this.navigation();return
+      }
       case 'next':case 'prev':this.offset+=(name==='next'?50:-50);$('table').scrollTop=0;return this.draw()
       default:return this.actions.run(name)
     }

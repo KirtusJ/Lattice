@@ -31,14 +31,21 @@ export class Actions{
     this.seq=0
   }
   async safely(task,b){
+    const seq=this.seq
     if(this.$('error'))this.$('error').textContent=''
     if(b)b.disabled=true
     try{await task()}catch(e){
-      if(this.box.open&&this.$('error'))this.$('error').textContent=e.message
+      if(seq===this.seq&&this.box.open&&this.$('error'))this.$('error').textContent=e.message
       else this.notify(e.message)
     }finally{if(b)b.disabled=false}
   }
   close(){this.seq++;if(this.box.open)this.box.close()}
+  async copyAndClose(text,message='Copied JSON.'){
+    const seq=this.seq
+    await navigator.clipboard.writeText(text)
+    if(seq===this.seq)this.close()
+    this.notify(message)
+  }
   modal(title,body,submit,fn,handlers={}){
     this.seq++
     this.box.classList.remove('wide')
@@ -211,7 +218,7 @@ export class Actions{
       canon:()=>a.edit([{op:'canon',id:n.id,chosen:n.unsettled}],expected,n.id),
       handoff:()=>this.handoff(),packet:()=>this.packet(),trace:()=>this.result('Exact inputs',a.query('trace',{id:n.id,version})),
       guide:()=>this.result('Guidance',a.query('guidance',{id:n.id,version})),path:()=>this.path(),
-      command:async()=>{await navigator.clipboard.writeText(`${a.data.cli} show ${n.id} --version ${version}`);this.close();this.notify('Command copied for this workspace.')},
+      command:()=>this.copyAndClose(`${a.data.cli} show ${n.id} --version ${version}`,'Command copied for this workspace.'),
     })
   }
   choose(){
@@ -269,7 +276,7 @@ export class Actions{
     const data=await promise
     if(seq!==this.seq)return
     this.modal(title,`<pre>${this.esc(pretty(data))}</pre>`+this.button('copy','Copy JSON','copy'),null,null,
-      {copy:async()=>{await navigator.clipboard.writeText(pretty(data));this.close();this.notify('Copied JSON.')}})
+      {copy:()=>this.copyAndClose(pretty(data))})
   }
   async explain(){
     const a=this.app,seq=this.seq,panel=a.panelSeq
@@ -289,9 +296,21 @@ export class Actions{
     if(seq!==this.seq)return
     const visual=x.path.length<=180
     const cue=visual?this.button('follow','Show on mesh','route'):'<p>Paths over 180 records are available here as a list.</p>'
-    this.modal(reverse?'Impact path':'Dependency path',x.found?cue+x.path.map((k,i)=>this.opt('open',this.app.byID.get(k).title,
-      x.relations[i]?.map(e=>e.source+' '+e.type+' '+e.to+' v'+e.version).join(' · ')||'Destination','circle-dot',i)).join(''):'<p>No directed path in this view.</p>',
-      null,null,{open:b=>this.app.select(x.path[Number(b.dataset.index)]),follow:()=>this.app.follow(x)})
+    const a=this.app,nodes=a.byID,start=reverse?target:id
+    const version=start===a.key&&a.version||nodes.get(start).version
+    const source=a.lock?'Baseline':'Live'
+    const gaps=x.relations?.some(row=>row.some(e=>e.drift||e.noCanon))
+    const prompt=`<p>${source} path through selected records. Each step opens the selected version.</p>`+
+      (gaps?'<div class="alert"><div><strong>Check the citations</strong><p>A citation differs from the selection or has no canon. Follow the exact trace before using this path as evidence.</p></div></div>':'')+
+      `<div class="horizontal">${cue}${this.button('exact','Trace '+start+' v'+version,'git-branch')}</div>`
+    const label=e=>{
+      const jump=e.drift?` → selected v${e.head}`:''
+      return `${e.source} v${nodes.get(e.source).version} ${e.type} ${e.to} v${e.version}${jump}${e.noCanon?' · No canon':''}`
+    }
+    this.modal(reverse?'Impact path':'Dependency path',x.found?prompt+x.path.map((k,i)=>this.opt('open',
+      nodes.get(k).title+' · v'+nodes.get(k).version,x.relations[i]?.map(label).join(' · ')||'Destination','circle-dot',i)).join(''):'<p>No directed path in this view.</p>',
+      null,null,{open:b=>a.select(x.path[Number(b.dataset.index)]),follow:()=>a.follow(x),
+        exact:()=>this.result('Exact inputs',a.query('trace',{id:start,version}))})
   }
   report(){return this.result('Review report',this.app.query('diagnostics'))}
   async diff(before){
@@ -309,7 +328,7 @@ export class Actions{
       <div class="diff-list">${rows.slice(0,100).map(render).join('')}</div>
       ${rows.length>100?'<p>Showing the first 100. The complete list is below.</p>':''}
       <pre>${E(pretty(rows))}</pre>`+this.button('copy','Copy JSON','copy'),null,null,{
-        copy:async()=>{await navigator.clipboard.writeText(pretty(rows));this.close();this.notify('Copied JSON.')},
+        copy:()=>this.copyAndClose(pretty(rows)),
         pair:b=>{const r=rows[Number(b.dataset.index)];return this.compare(r.id,r.before,r.after,true)}
       })
   }
@@ -408,7 +427,7 @@ export class Actions{
   console(){
     const a=this.app
     this.modal('Lattice CLI',`<p>Read the live workspace with the same commands as the terminal. No shell or writes. Use a lock name explicitly for a baseline.</p>
-      <label>Command<input id="prompt" name="cmd" autofocus spellcheck="false" autocomplete="off" value="${a.key?'show '+a.key:'summary'}"></label>
+      <label>Command<input id="prompt" name="cmd" autofocus spellcheck="false" autocomplete="off" value="${a.key?'show '+a.key+(a.version?' --version '+a.version:''):'summary'}"></label>
       <div class="horizontal">${this.button('guide','Examples')}${this.button('copy','Copy command','copy')}</div>
       <pre id="answer" hidden tabindex="0"></pre>`,'Run command',async d=>{
         const out=this.$('answer')
@@ -432,6 +451,12 @@ export class Actions{
     if(this.seq!==seq)return
     const current=items.find(s=>s.key===a.space)
     const dest=key=>{location.href='/?space='+encodeURIComponent(key)}
+    const created=async promise=>{
+      const submit=this.seq
+      const {key}=await promise
+      if(submit===this.seq)dest(key)
+      else this.notify('Copy ready. Open Workspace data to find it.')
+    }
     this.modal('Workspace data',`<p>${E(current?.path||'Local data')} · ${a.data.records} records · ${a.data.revisions} revisions</p>
       <div class="horizontal">${this.button('new','New','plus')}${this.button('import','Import','upload')}${this.button('export','Export','download')}${this.button('verify','Verify','check-check')}</div>
       <h3>Explore</h3>${this.opt('samples','Examples','Try a calibration dispute or trace a real browser review.','layers')}
@@ -445,14 +470,17 @@ export class Actions{
           <option value="glass-bay">Glass Bay · complete survey</option>
           <option value="tide">Glass Bay · six records</option></select></label>
         ${this.driver()}<p>Each example opens in a new workspace. Your current work stays here.</p>`,
-        'Open copy',async d=>dest((await a.api({action:'new',sample:d.sample,driver:d.driver})).key)),
-      new:()=>this.modal('New workspace',`<label>Name<input name="name" autofocus required maxlength="160"></label>${this.driver()}`,'Create',async d=>dest((await a.api({action:'new',name:d.name.trim(),driver:d.driver})).key)),
+        'Open copy',d=>created(a.api({action:'new',sample:d.sample,driver:d.driver}))),
+      new:()=>this.modal('New workspace',`<label>Name<input name="name" autofocus required maxlength="160"></label>${this.driver()}`,'Create',d=>created(a.api({action:'new',name:d.name.trim(),driver:d.driver}))),
       import:()=>this.modal('Import workspace',`<label>Lattice JSON<input type="file" name="file" accept=".json,application/json" required></label>${this.driver()}<p>Import only complete lattice/v1 documents. A packet is a handoff that may omit history.</p>`,'Import',async d=>{
         if(d.file.size>16777216)throw new Error('Workspace is larger than 16 MiB.')
-        const result=await a.post('/import/'+d.driver,await d.file.arrayBuffer())
-        dest(result.key)
+        await created(d.file.arrayBuffer().then(bytes=>a.post('/import/'+d.driver,bytes)))
       }),
-      export:async()=>{download(await a.raw({action:'export'}),'lattice-g'+a.data.generation+'.json');this.close()},
+      export:async()=>{
+        const ticket=this.seq,raw=await a.raw({action:'export'})
+        download(raw,'lattice-g'+JSON.parse(raw).generation+'.json')
+        if(ticket===this.seq)this.close()
+      },
       verify:()=>this.result('Integrity check',a.api({action:'verify'})),
       rename:()=>{
         if(a.lock)throw new Error('Return to live to rename the workspace.')
@@ -462,7 +490,8 @@ export class Actions{
       },
       check:()=>this.modal('Check packet','<label>Packet JSON<input type="file" name="file" accept=".json,application/json" required></label><p>Check the receipt, revision closure and guidance locally without importing or editing the workspace.</p>','Check',async d=>{
         if(d.file.size>64*1024*1024)throw new Error('Packet exceeds 64 MiB.')
-        return this.handoff(await d.file.arrayBuffer())
+        const ticket=this.seq,bytes=await d.file.arrayBuffer()
+        if(ticket===this.seq)return this.handoff(bytes)
       }),
       reload:async()=>{this.close();await a.load(null,true)}
     })
