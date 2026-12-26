@@ -139,9 +139,9 @@ export class Actions{
   opt(key,title,desc='',ico='arrow-right',index=''){
     return `<button class="option" type="button" data-do="${key}" data-index="${index}">${this.icon(ico)}<span>${this.esc(title)}${desc?`<small>${this.esc(desc)}</small>`:''}</span></button>`
   }
-  async record(k=this.app.key,v=this.app.version){
+  async record(k=this.app.key,v=this.app.version,forwarding=false){
     const panel=this.app.panelSeq,seq=this.seq
-    const r=await this.app.api({action:'editor',id:k,version:v})
+    const r=await this.app.api({action:'editor',id:k,version:v,forwarding})
     if(this.seq!==seq||this.app.panelSeq!==panel)throw new Error('The selection changed. Open the record again.')
     if(r._generation!==this.app.data.generation)throw new Error('Workspace updated. Refresh before editing.')
     return r
@@ -249,23 +249,31 @@ export class Actions{
   }
   async links(){
     const {app:a,esc:E}=this
-    const expected=a.data.generation,r=await this.record()
-    const items=[...r.links]
+    const expected=a.data.generation,r=await this.record(a.key,a.version,true)
+    const items=[...r.links],reach=r._forwarders
+    const reachList=reach.examples.map(n=>`<li>${E(n.title)} · v${n.version} <small>${E(n.id)} · ${n.depth} hop${n.depth===1?'':'s'}</small></li>`).join('')
     const opts=a.data.nodes.map(n=>`<option value="${E(n.id)}">${E(n.title)} · ${E(n.id)} v${n.version}</option>`).join('')
-    this.modal('Edit inputs',`<p>Each link cites a specific revision. Removing a link keeps the original snapshot available.</p>
+    this.modal('Edit inputs',`<p>Each link cites a specific revision. Earlier citations are preserved.</p>
+      <section class="forwardHint"><strong>Forwarding is not a privacy setting</strong>
+      <p>A direct Protocol always applies here, even with Forward off. Records that forward through this revision also receive it. Forward controls only rules beyond the linked record. Packets include all cited inputs.</p>
+      ${reach.count?`<details id="forwarders" ${items.some((_,i)=>r._linkKinds[i]==='Protocol')?'open':''}>
+        <summary>${reach.count} selected ${reach.count===1?'record forwards':'records forward'} through saved v${r.version}</summary>
+        <ol>${reachList}</ol>${reach.count>10?'First ten shown. ':''}These paths stay on v${r.version} after you save.</details>`:
+        `<small>No selected record currently forwards through saved v${r.version}.</small>`}</section>
       <div id="existing"></div><h3>Add a dependency</h3>
       <label>Record<select id="dest" name="target"><option value="">Choose a record</option>${opts}</select></label>
       <div class="horizontal"><label>Relationship<input name="type" value="depends" list="relations"></label>
       <datalist id="relations">${options(['depends','uses','cites','includes','follows','supports','contradicts'],'',E)}</datalist>
       <label>Version<select name="version" id="link-v"><option value="">Selected</option></select></label></div>
       <label class="check"><input type="checkbox" name="propagate">Forward guidance from deeper inputs</label>
-      <p>Direct protocols always apply. Forwarding also includes protocols inherited by the linked record.</p>`,'Save revision',async d=>{
-        const links=items.filter((e,i)=>!d['remove'+i]).map(e=>({...e,propagate:!!d['forward'+items.indexOf(e)]}))
+      <p>Only link material that may travel with the complete evidence packet.</p>`,'Save revision',async d=>{
+        const links=items.flatMap((e,i)=>d['remove'+i]?[]:[{...e,propagate:!!d['forward'+i]}])
         if(d.target)links.push({to:d.target,type:d.type.trim(),version:Number(d.version)||a.byID.get(d.target).version,propagate:!!d.propagate})
         if(JSON.stringify(links)===JSON.stringify(r.links))throw new Error('Choose a target or edit an existing link first.')
         await a.edit([{op:'revise',id:r.id,links,author:a.settings.author}],expected,r.id)
       })
     this.$('existing').innerHTML=items.map((e,i)=>`<div class="tile"><strong>${E(r._linkTitles[i])} · v${e.version}</strong> <small>${E(e.type)} · ${E(e.to)}</small>
+      ${r._linkKinds[i]==='Protocol'?'<p class="directRule">Direct Protocol · Its own rules apply with Forward on or off.</p>':''}
       <div class="horizontal"><label class="check"><input type="checkbox" name="forward${i}" ${e.propagate?'checked':''}>Forward</label>
       <label class="check"><input type="checkbox" name="remove${i}">Remove</label></div></div>`).join('')
     this.$('dest').onchange=async e=>{
@@ -700,7 +708,7 @@ export class Actions{
   help(){
     this.modal('Working in Lattice',`<p>Each circle is a record. Arrows point toward its inputs. Amber dashed links need review. A dot marks a direct warning or a missing canon.</p>
       <h3>Explore time</h3><p>Revisions follow file order. Baselines preserve author selections. World ticks use optional inclusive ranges on live records. Set both ticks in the editor or leave both blank. Time playback uses the live layout to keep matching IDs in place. Points are records. The faint grain in the cube is a depth cue.</p>
-      <h3>Trace a decision</h3><p>Select a record, then choose <b>Focus</b> for its neighborhood or <b>Impact</b> for records that rely on it. Set the depth in Settings. Drag the cube to orbit. Shift-drag to pan. Use the axis compass for angle buttons and a depth cut, or switch to 2D to move individual nodes. Fit resets the camera. Use Records for the same data without dragging.</p>
+      <h3>Trace a decision</h3><p>Select a record, then choose <b>Focus</b> for its neighborhood or <b>Impact</b> for records that rely on it. Set the depth in Settings. Drag the cube to orbit. Locate a record to turn around it. Shift-drag to pan. Use the axis compass for angle buttons and a depth cut, or switch to 2D to move individual nodes. Fit resets the camera. Use Records for the same data without dragging.</p>
       <h3>Keep a version</h3><p>Seed is an idea. Active is work in progress. A Catalyst is a chosen reference. Every revision keeps its own pins. A warning leaves that decision in your hands.</p>
       <p>Use Baselines to save the current selections. A baseline opens read-only. Find an older snapshot on Versions and fork it if needed.</p>
       <h3>Keyboard</h3><p><kbd>Ctrl K</kbd> Search &nbsp; <kbd>N</kbd> Create &nbsp; <kbd>I</kbd> Inspector &nbsp; <kbd>F</kbd> Fit<br><kbd>&#96;</kbd> Command line &nbsp; <kbd>?</kbd> Guide &nbsp; <kbd>Esc</kbd> Dismiss</p>

@@ -69,7 +69,7 @@ export class Mesh {
     this.el.addEventListener('pointerdown',e=>this.down(e))
     // Our pointer handler opens a sheet. Suppress the compatibility click
     // which could land on a different control in that newly opened sheet.
-    this.el.addEventListener('touchend',e=>e.preventDefault(),{passive:false})
+    this.el.addEventListener('touchend',e=>{if(e.cancelable)e.preventDefault()},{passive:false})
     this.el.addEventListener('pointermove',e=>this.move(e))
     this.el.addEventListener('pointerleave',()=>{if(this.spatial)this.hide()})
     for(const type of ['pointerup','pointercancel','lostpointercapture'])this.el.addEventListener(type,e=>this.up(e))

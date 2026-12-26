@@ -222,3 +222,4 @@
 #timePanel[hidden]{display:none}
 @media(max-width:730px){#toggleDetails{right:8px;bottom:8px;height:34px}}
 @media(max-width:360px){#toggleDetails span{position:absolute;clip-path:inset(50%)}}
+@media(max-height:360px){#reelBody[aria-busy=false] #reelStatus{display:none}}

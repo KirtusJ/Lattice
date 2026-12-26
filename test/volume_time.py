@@ -260,6 +260,41 @@ class Volume(browser.Browser):
         expect(self.find('#fieldReadout')).to_contain_text('2068 / 2068')
         self.assertEqual(self.raw('export'),before)
 
+    def test_orbit_about_located_record_and_scrub(self):
+        self.example()
+        self.click('#locate')
+        def center():
+            box=self.find('.vertex.selected .core').bounding_box()
+            return [box['x']+box['width']/2,box['y']+box['height']/2]
+        start=center()
+        self.find('#canvas').focus()
+        for _ in range(10):self.p.keyboard.press('Shift+ArrowRight')
+        self.assertAlmostEqual(center()[0],start[0],delta=1)
+        self.assertAlmostEqual(center()[1],start[1],delta=1)
+        self.click('#exploreTime')
+        self.rendered()
+        requests=[]
+        def observe(req):
+            if req.url.endswith('/api') and req.post_data_json.get('action')=='query':
+                requests.append(req.post_data_json['request'])
+        self.p.on('request',observe)
+        self.find('#frame').evaluate("""e=>{
+          for(let i=0;i<100;i++){e.value=i%5;e.dispatchEvent(new Event('input'))}
+        }""")
+        self.rendered()
+        self.assertEqual([x['tick'] for x in requests if x['query']=='slice'],[5])
+        expect(self.find('#frameName')).to_have_text('World tick 5')
+        self.click('#toggleDetails')
+        expect(self.find('#timePanel')).to_be_hidden()
+        self.click('#toggleDetails')
+        expect(self.find('#timePanel')).to_be_visible()
+        self.click('#leaveTime')
+        self.panel('The Light Vote',3)
+        self.find('#canvas').focus()
+        self.p.keyboard.press('Shift+ArrowLeft')
+        self.assertAlmostEqual(center()[0],start[0],delta=1)
+        self.assertAlmostEqual(center()[1],start[1],delta=1)
+
 def load_tests(loader, tests, pattern):
     return unittest.TestSuite(Volume(name) for name in Volume.__dict__ if name.startswith('test_'))
 

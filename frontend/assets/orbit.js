@@ -28,6 +28,7 @@ export class Orbit{
     $('locate').onclick=()=>{
       const p=mesh.points.get(mesh.key)
       if(!p?.xyz)return
+      this.pivot=p.id
       $('peel').value='0'
       const q=this.frame()(p.xyz)
       mesh.scale=Math.max(mesh.scale,mesh.app.field.active?clamp(Math.sqrt(mesh.points.size)/10,2,13):1.6)
@@ -59,6 +60,7 @@ export class Orbit{
     $('orientation').setAttribute('aria-expanded',false)
   }
   reset(){
+    this.pivot=null
     this.yaw=-.54
     this.pitch=.32
     $('peel').value='0'
@@ -72,8 +74,18 @@ export class Orbit{
     if(!active)this.close()
   }
   turn(dx,dy){
+    // After Locate, orbit about the record instead of sending a close-up
+    // through the edge of the viewport. Translation stays in CSS pixels.
+    const m=this.mesh
+    const anchor=this.pivot&&this.pivot===m.key&&m.points.get(this.pivot)?.xyz
+    const before=anchor&&this.frame()(anchor)
     this.yaw+=dx
     this.pitch=clamp(this.pitch+dy,-Math.PI/2,Math.PI/2)
+    if(anchor){
+      const after=this.frame()(anchor)
+      m.x+=(before.x-after.x)*this.radius*m.scale
+      m.y+=(before.y-after.y)*this.radius*m.scale
+    }
     this.paint()
   }
   resize(){
@@ -90,6 +102,7 @@ export class Orbit{
     const m=this.mesh,w=m.el.clientWidth,h=m.el.clientHeight
     if(!w||!h)return
     this.lastSize=[w,h]
+    this.pivot=null
     if(reset){this.reset();m.scale=1}
     const top=$('overflow').hidden?0:$('overflow').offsetHeight+14
     const bottom=h<300?44:62
@@ -211,6 +224,7 @@ export class Orbit{
     this.backdrop(project,r)
     m.world.setAttribute('transform','translate('+m.x+' '+m.y+')')
     $('scale').textContent=Math.round(m.scale*100)+'%'
+    if(this.pivot!==m.key)this.pivot=null
     $('locate').disabled=!m.points.has(m.key)
     if(m.app.field.active)return m.app.field.paint(this.ctx,project,r,this.cut)
     const list=[]

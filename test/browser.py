@@ -27,11 +27,15 @@ class Browser(unittest.TestCase):
     def setUpClass(cls):
         api = sync_playwright().start()
         cls.addClassCleanup(api.stop)
-        cls.browser = api.chromium.launch(
-            executable_path=os.environ.get("LATTICE_CHROMIUM"),
-            args=["--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage"])
+        cls.firefox = os.getenv("LATTICE_ENGINE") == "firefox"
+        if cls.firefox:
+            cls.browser = api.firefox.launch()
+        else:
+            cls.browser = api.chromium.launch(
+                executable_path=os.environ.get("LATTICE_CHROMIUM"),
+                args=["--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage"])
         cls.addClassCleanup(cls.browser.close)
-        print("Playwright", version("playwright"), "Chromium", cls.browser.version, file=sys.stderr, flush=True)
+        print("Playwright", version("playwright"), "Firefox" if cls.firefox else "Chromium", cls.browser.version, file=sys.stderr, flush=True)
 
     def setUp(self):
         scratch = TemporaryDirectory()
@@ -62,9 +66,9 @@ class Browser(unittest.TestCase):
         self.addCleanup(stop)
         url = srv.stdout.readline().split()[-1]
         self.assertRegex(url, r"^http://127\.0\.0\.1:\d+/$")
+        opts = {} if self.firefox else dict(is_mobile=touch, permissions=["clipboard-read", "clipboard-write"])
         p = self.browser.new_page(viewport={"width": width, "height": height},
-                                  has_touch=touch, is_mobile=touch, reduced_motion="reduce",
-                                  permissions=["clipboard-read", "clipboard-write"])
+                                  has_touch=touch, reduced_motion="reduce", **opts)
         self.addCleanup(p.context.close)
         self.p, self.find = p, p.locator
         p.set_default_timeout(6000)
@@ -133,12 +137,13 @@ class Browser(unittest.TestCase):
     def delay(self, match):
         """Hold exactly one genuine request. Never synthesize an API response."""
         pending = []
+        blocking = True
 
         def choose(request):
             return request.url.endswith("/api") and match(request.post_data_json)
 
         def hold(route):
-            if choose(route.request):
+            if blocking and choose(route.request):
                 pending.append(route)
             else:
                 route.continue_()
@@ -147,12 +152,47 @@ class Browser(unittest.TestCase):
         try:
             yield
         finally:
+            blocking = False
             if pending:
                 with self.p.expect_response(lambda r: choose(r.request)):
                     for route in pending:
                         route.continue_()
-            self.p.unroute("**/api", hold)
+            # Firefox can still be streaming the response after headers arrive.
+            self.addCleanup(self.p.unroute, "**/api", hold)
             self.assertEqual(len(pending), 1)
+
+    def test_direct_rules_and_forwarded_prefix(self):
+        self.cli("init")
+        def make(key, kind, links):
+            self.cli("create", key, key.title(), "--kind", kind, "--data", json.dumps({"links": links}))
+        def pin(key, forward):
+            return dict(to=key, propagate=forward)
+        make("rule", "Protocol", [])
+        make("evidence", "Note", [pin("rule", False)])
+        make("middle", "Note", [pin("evidence", True)])
+        make("conclusion", "Note", [pin("middle", True)])
+        make("blocked", "Note", [pin("middle", False)])
+        self.assertEqual([(r["id"], r["depth"]) for r in self.cli("guidance", "conclusion")], [("rule",3)])
+        self.assertEqual(self.cli("guidance", "blocked"), [])
+        self.assertIn("rule", [r["id"] for r in self.cli("packet", "blocked")["inputs"]])
+        self.start()
+        self.act("search")
+        self.find("#term").fill("Evidence")
+        self.click("#results [data-index='0']")
+        self.panel("Evidence",1)
+        self.act("link")
+        expect(self.find("#forwarders li")).to_have_count(2)
+        expect(self.find("#forwarders")).to_contain_text("Conclusion")
+        expect(self.find("#forwarders")).not_to_contain_text("Blocked")
+        expect(self.find(".directRule")).to_contain_text("on or off")
+        expect(self.field("forward0")).not_to_be_checked()
+        self.field("forward0").check()
+        self.submit()
+        self.panel("Evidence",2)
+        self.act("link")
+        expect(self.find(".forwardHint")).to_contain_text("No selected record")
+        self.dismiss()
+        self.assertEqual(self.cli("guidance","conclusion")[0]["depth"],3)
 
     def test_decision_and_successive_repairs(self):
         self.start()

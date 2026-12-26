@@ -91,7 +91,7 @@ export class TimeRoom{
     a.counter++
     this.expected=a.data.generation
     this.locks=a.data.locks
-    this.previous={field:a.field.enabled,width:m.el.clientWidth,height:m.el.clientHeight,x:m.x,y:m.y,scale:m.scale,yaw:m.orbit.yaw,pitch:m.orbit.pitch,
+    this.previous={pivot:m.orbit.pivot,field:a.field.enabled,width:m.el.clientWidth,height:m.el.clientHeight,x:m.x,y:m.y,scale:m.scale,yaw:m.orbit.yaw,pitch:m.orbit.pitch,
       peel:$('peel').value,radius:m.orbit.radius,spatial:m.spatial}
     a.field.clear()
     m.points.clear();m.allPoints=[];m.wires=[]
@@ -387,6 +387,7 @@ export class TimeRoom{
     const p=this.previous
     if(m.spatial===p.spatial&&m.el.clientWidth===p.width&&m.el.clientHeight===p.height){
       m.x=p.x;m.y=p.y;m.scale=p.scale
+      m.orbit.pivot=p.pivot
       m.orbit.yaw=p.yaw;m.orbit.pitch=p.pitch;m.orbit.radius=p.radius
       $('peel').value=p.peel
       m.transform()

@@ -43,6 +43,25 @@ def fingerprint(path):
     return s.st_ino, s.st_mtime_ns, s.st_ctime_ns, s.st_size
 
 
+def forwarders(view, record):
+    """Selected revisions with an entirely opted-in path to this exact input.
+
+    Such a path carries every immediate protocol of this input. Shortest
+    distances are in the reverse version graph, including historical pins.
+    """
+    from backend import mesh
+    keys = list(view.index)
+    pos = {key: i for i, key in enumerate(keys)}
+    edges = [(pos[e["to"], e["version"]], i)
+             for i, r in enumerate(view.index.values()) for e in r["links"] if e["propagate"]]
+    start = pos[record["id"], record["version"]]
+    dist = mesh.propagate(len(keys), edges, start)
+    reached = sorted((dist[pos[k,v]], k, v) for k,v in view.heads.items() if dist[pos[k,v]] > 0)
+    return {"count": len(reached), "examples": [
+        {"id": k, "version": v, "title": view.index[k,v]["title"], "depth": d}
+        for d, k, v in reached[:10]]}
+
+
 class Workspace:
     """A cache of one coherent read, invalidated by external CLI commits."""
     def __init__(self, store):
@@ -148,7 +167,11 @@ class Workspace:
                     if len(encoded(value)) > 64 * 1024:
                         return encoded(value).decode()
                     return json.dumps(value, indent=2, ensure_ascii=False)
-                return {**r, "_time": span(r), "_text": {k: formatted(k) for k in ("facts", "components", "payload")},
+                extra = {}
+                if p.get("forwarding") is True:
+                    extra["_forwarders"] = forwarders(v, r)
+                    extra["_linkKinds"] = [v.index[e["to"], e["version"]]["kind"] for e in r["links"]]
+                return {**r, **extra, "_time": span(r), "_text": {k: formatted(k) for k in ("facts", "components", "payload")},
                         "_linkTitles": [v.index[e["to"], e["version"]]["title"] for e in r["links"]],
                         "_generation": doc["generation"]}
             if op == "timeDetail":
