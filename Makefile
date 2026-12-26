@@ -30,4 +30,4 @@ proofs: native
 clean:
 	$(MAKE) -C backend clean
 	$(MAKE) -C proofs clean
-	rm -rf build
+	rm -f build/humboldt build/humboldt.new build/layout.hb build/view.hb

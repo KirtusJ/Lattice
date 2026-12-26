@@ -55,8 +55,11 @@ export class Actions{
   opt(key,title,desc='',ico='arrow-right',index=''){
     return `<button class="option" type="button" data-do="${key}" data-index="${index}">${this.icon(ico)}<span>${this.esc(title)}${desc?`<small>${this.esc(desc)}</small>`:''}</span></button>`
   }
-  record(k=this.app.key,v=this.app.version){
-    return this.app.query('show',{id:k,...(v?{version:v}:{})})
+  async record(k=this.app.key,v=this.app.version){
+    const panel=this.app.panelSeq,seq=this.seq
+    const r=await this.app.query('show',{id:k,...(v?{version:v}:{})})
+    if(this.seq!==seq||this.app.panelSeq!==panel)throw new Error('The selection changed. Open the record again.')
+    return r
   }
   async run(name){
     const app=this.app
@@ -93,7 +96,7 @@ export class Actions{
       <label>Details<textarea rows="4" name="body" placeholder="What should a reader know?">${E(initial.body)}</textarea></label>
       <div id="guidanceFields"><label>Use · one rule per line<textarea name="use" rows="2">${E(initial.rules.use.join('\n'))}</textarea></label>
       <label>Avoid · one rule per line<textarea name="avoid" rows="2">${E(initial.rules.avoid.join('\n'))}</textarea></label></div>
-      ${changes.length?`<h3>Changed inputs</h3>${changes.map((e,i)=>`<label class="check"><input type="checkbox" name="update${i}" ${repins.has(e.to)?'checked':''}>Update ${E(e.to)} from v${e.version} to v${a.byID.get(e.to).version}</label>`).join('')}`:''}
+      ${changes.length?`<h3>Changed inputs</h3>${changes.map((e,i)=>`<label class="check"><input type="checkbox" name="update${i}" ${repins.has(e.to)?'checked':''}>Update ${E(e.to)} (${E(e.type)}) from v${e.version} to ${e.to===r.id?'the new revision':'v'+a.byID.get(e.to).version}</label>`).join('')}`:''}
       <details><summary>Facts, components and payload</summary>${text('Facts · JSON object','facts',initial.facts)}
       ${text('Components · array of objects','components',initial.components)}
       ${text('Payload · JSON value','payload',initial.payload,5)}</details>
@@ -109,10 +112,13 @@ export class Actions{
         if(r&&op.kind===r.kind&&['use','avoid'].every(k=>data[k]===r.rules[k].join('\n').replace(/\r\n?/g,'\n')))delete op.rules
         if(r){
           op.base=r.version
-          op.links=r.links.map(e=>data['update'+changes.indexOf(e)]?{...e,version:a.byID.get(e.to).version}:e)
+          op.links=r.links.map(e=>{
+            if(!data['update'+changes.indexOf(e)])return e
+            const next={...e,version:a.byID.get(e.to).version}
+            if(e.to===r.id)delete next.version
+            return next
+          })
         }
-        a.reset()
-        if(!r)a.page='mesh'
         await a.edit([op],expected,id,null,jsonFields)
       })
     this.box.querySelector('[name=body]').value=initial.body
@@ -156,7 +162,7 @@ export class Actions{
     const links=new Map(r.links.filter(e=>e.version!==a.byID.get(e.to).version||a.byID.get(e.to).unsettled).map(e=>[e.to,e]))
     this.modal('Review pinned inputs',`<p>Choose which records to cite at their selected versions. All link types to each checked record will update.</p>
       ${Array.from(links.values()).map(e=>`<label class="check"><input type="checkbox" name="${E(e.to)}" ${a.byID.get(e.to).unsettled?'disabled':'checked'}>
-        ${E(a.byID.get(e.to).title)} · v${e.version} → ${a.byID.get(e.to).unsettled?'No canon':'v'+a.byID.get(e.to).version}</label>`).join('')}
+        ${E(a.byID.get(e.to).title)} · v${e.version} → ${a.byID.get(e.to).unsettled?'No canon':e.to===r.id?'new revision':'v'+a.byID.get(e.to).version}</label>`).join('')}
       <div class="alert"><div><strong>Check the decision too</strong><p>Updating citations preserves the body, facts and payload. Revise them together if the conclusion has changed.</p>
       ${this.button('revise','Revise with inputs','pencil')}</div></div>`,'Update citations',async d=>{
         const targets=Array.from(links.keys()).filter(k=>Object.hasOwn(d,k))

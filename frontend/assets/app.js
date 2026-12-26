@@ -75,6 +75,7 @@ class Lattice {
   }
   async load(prefer,reset=false){
     const seq=++this.counter
+    this.invalidatePanel()
     const d=await this.api({action:'state'})
     if(seq!==this.counter)return
     this.data=d
@@ -100,6 +101,10 @@ class Lattice {
     if(this.lock)throw new Error('Exit the baseline to edit the working mesh.')
     const result=await this.api({action:'apply',changes,expected,jsonFields})
     this.actions.close()
+    if(jsonFields){
+      this.reset()
+      if(changes[0].op==='create')this.page='mesh'
+    }
     this.inspector=true
     await this.load(prefer)
     notify(toast||`Saved generation ${result.generation}`)
@@ -119,19 +124,27 @@ class Lattice {
     all('[data-a="inspect"]').forEach(b=>b.setAttribute('aria-pressed',this.inspector))
     all('[data-a="pin"]').forEach(b=>b.setAttribute('aria-pressed',this.pins.includes(this.key)))
   }
+  invalidatePanel(){
+    this.panelSeq++
+    $('panel').replaceChildren()
+    $('panel').setAttribute('aria-busy','true')
+  }
   async inspect(){
-    const seq=++this.panelSeq
+    this.invalidatePanel()
+    const seq=this.panelSeq
     this.navigation()
     if(!this.inspector||!this.key)return
     const res=await this.api({action:'panel',id:this.key,version:this.version,tab:this.tab})
     if(seq!==this.panelSeq)return
     if(res.generation!==this.data.generation){await this.load();return}
     $('panel').innerHTML=res.html
+    $('panel').setAttribute('aria-busy','false')
   }
   async select(key,version=null,fromMap=false){
     if(!this.byID.has(key))return
     if($('modal').open)this.actions.close()
     document.body.classList.remove('nav-on')
+    this.invalidatePanel()
     const same=this.key===key
     this.key=key
     this.version=version&&version!==this.node.version?version:null
@@ -225,8 +238,9 @@ class Lattice {
     const links=d.edges.filter(e=>ids.has(e.source)&&ids.has(e.to))
     $('counts').textContent=locks?`${d.locks.length} saved · ${d.revisions} revisions`:
       `${nodes.length} record${nodes.length===1?'':'s'}  ·  ${links.length} link${links.length===1?'':'s'}`
-    $('context').innerHTML=(this.lock?`<button data-a="live">${icon('lock')}${esc(this.lock)} · Return to live ${icon('x')}</button>`:'')+
-      (this.lens||this.kind||this.filter||this.roles.size!==3?`<button data-a="clear">${esc([this.kind,this.filter,this.lens&&this.lens+' · '+this.node?.title+' · '+this.settings.depth+' hops',this.roles.size!==3&&'Role filter'].filter(Boolean).join(' · '))} ${icon('x')}</button>`:'')
+    const filters=[this.kind,this.filter,this.lens&&this.lens+' · '+this.node?.title+' · '+this.settings.depth+' hops',this.roles.size!==3&&'Role filter'].filter(Boolean).join(' · ')
+    $('context').innerHTML=(this.lock?`<button data-a="live" title="${esc(this.lock)}">${icon('lock')}<span class="truncate">${esc(this.lock)}</span>Return to live ${icon('x')}</button>`:'')+
+      (filters?`<button data-a="clear" title="${esc(filters)}"><span class="truncate">${esc(filters)}</span> ${icon('x')}</button>`:'')
     const noData=!nodes.length&&!locks&&this.page!=='protocols'
     $('map').hidden=!map||noData
     $('table').hidden=map||noData
