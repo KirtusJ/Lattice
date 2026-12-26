@@ -224,7 +224,8 @@ fn details(c, risk, editable) {
         }
     }
     relations(c, "Inputs", "inputs")
-    relations(c, "Used by", "uses")
+    relations(c, "Uses this revision", "uses")
+    relations(c, "Uses other revisions", "elsewhere")
     total = num(c) offset = num(c) n = num(c)
     if n {
         section("Guidance", total)
@@ -239,6 +240,7 @@ fn details(c, risk, editable) {
 }
 fn relations(c, name, key) {
     total = num(c) offset = num(c) n = num(c)
+    if total == 0 and key == "elsewhere" { return 0 }
     section(name,total)
     pager(key, total, offset, n)
     if n == 0 { put("<p class='muted'>No links</p>") }

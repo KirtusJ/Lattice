@@ -71,6 +71,8 @@ def check_packet(obj, against=None, expected=None):
     if expected is not None:
         require(receipt == expected, "Packet differs from receipt", "sha256", "conflict")
     require(type(obj["inputs"]) is list and len(obj["inputs"]) < MAX_RECORDS, "Invalid input list")
+    # Output sits at depth one on the wire and depth two in a source document.
+    json_value(obj["output"], depth=2)
     records = [obj["output"], *obj["inputs"]]
     targets, pairs = [], []
     for i, r in enumerate(records):

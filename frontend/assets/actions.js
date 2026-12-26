@@ -111,7 +111,14 @@ export class Actions{
         const jsonFields={}
         for(const k of ['facts','components','payload'])if(!r||data[k]!==r._text[k])jsonFields[k]=data[k]
         if(r&&data.body===r.body.replace(/\r\n?/g,'\n'))delete op.body
-        if(r&&op.kind===r.kind&&['use','avoid'].every(k=>data[k]===r.rules[k].join('\n').replace(/\r\n?/g,'\n')))delete op.rules
+        if(r){
+          for(const k of ['title','kind'])if(data[k]===r[k])op[k]=r[k]
+          if(op.kind===r.kind){
+            for(const k of ['use','avoid']){
+              if(data[k]===r.rules[k].join('\n').replace(/\r\n?/g,'\n'))op.rules[k]=r.rules[k]
+            }
+          }
+        }
         if(r){
           op.base=r.version
           op.links=r.links.map(e=>{
@@ -147,7 +154,7 @@ export class Actions{
         if(JSON.stringify(links)===JSON.stringify(r.links))throw new Error('Choose a target or edit an existing link first.')
         await a.edit([{op:'revise',id:r.id,links,author:a.settings.author}],expected,r.id)
       })
-    this.$('existing').innerHTML=items.map((e,i)=>`<div class="tile"><strong>${E(a.byID.get(e.to).title)} · v${e.version}</strong> <small>${E(e.type)}</small>
+    this.$('existing').innerHTML=items.map((e,i)=>`<div class="tile"><strong>${E(r._linkTitles[i])} · v${e.version}</strong> <small>${E(e.type)} · ${E(e.to)}</small>
       <div class="horizontal"><label class="check"><input type="checkbox" name="forward${i}" ${e.propagate?'checked':''}>Forward</label>
       <label class="check"><input type="checkbox" name="remove${i}">Remove</label></div></div>`).join('')
     this.$('dest').onchange=async e=>{
@@ -161,10 +168,19 @@ export class Actions{
   async repair(){
     const {app:a,esc:E}=this
     const expected=a.data.generation,r=await this.record()
-    const links=new Map(r.links.filter(e=>e.version!==a.byID.get(e.to).version||a.byID.get(e.to).unsettled).map(e=>[e.to,e]))
+    const links=new Map()
+    r.links.forEach((e,i)=>{
+      const dest=a.byID.get(e.to)
+      if(e.version===dest.version&&!dest.unsettled)return
+      if(!links.has(e.to))links.set(e.to,[])
+      links.get(e.to).push(`${E(r._linkTitles[i])} · v${e.version} (${E(e.type)})`)
+    })
     this.modal('Review pinned inputs',`<p>Choose which records to cite at their selected versions. All link types to each checked record will update.</p>
-      ${Array.from(links.values()).map(e=>`<label class="check"><input type="checkbox" name="${E(e.to)}" ${a.byID.get(e.to).unsettled?'disabled':'checked'}>
-        ${E(a.byID.get(e.to).title)} · v${e.version} → ${a.byID.get(e.to).unsettled?'No canon':e.to===r.id?'new revision':'v'+a.byID.get(e.to).version}</label>`).join('')}
+      ${Array.from(links,([key,from])=>{
+        const dest=a.byID.get(key)
+        return `<label class="check"><input type="checkbox" name="${E(key)}" ${dest.unsettled?'disabled':'checked'}>
+          <span>${from.join('<br>')}<br>→ ${dest.unsettled?'No canon':key===r.id?'new revision':E(dest.title)+' · v'+dest.version}</span></label>`
+      }).join('')}
       <div class="alert"><div><strong>Check the decision too</strong><p>Updating citations preserves the body, facts and payload. Revise them together if the conclusion has changed.</p>
       ${this.button('revise','Revise with inputs','pencil')}</div></div>`,'Update citations',async d=>{
         const targets=Array.from(links.keys()).filter(k=>Object.hasOwn(d,k))
@@ -315,7 +331,7 @@ export class Actions{
       <pre id="answer" hidden tabindex="0"></pre>`,'Run command',async d=>{
         const out=this.$('answer')
         out.hidden=true
-        out.textContent=pretty(JSON.parse(await a.raw({action:'command',text:d.cmd})))
+        out.textContent=await a.raw({action:'command',text:d.cmd})
         out.hidden=false
       },{guide:()=>{
         const k=a.key||'camera'

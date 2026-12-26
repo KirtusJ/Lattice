@@ -76,7 +76,7 @@ def short(v, limit=500):
 def panel(view, graph, key, version=None, tab=0, pages=None):
     require(type(tab) is int and tab in range(3), "Unknown inspector tab")
     pages = {} if pages is None else pages
-    require(type(pages) is dict and pages.keys() <= {"history", "facts", "inputs", "uses", "rules"},
+    require(type(pages) is dict and pages.keys() <= {"history", "facts", "inputs", "uses", "elsewhere", "rules"},
             "Unknown inspector section")
 
     def window(name, rows):
@@ -124,11 +124,14 @@ def panel(view, graph, key, version=None, tab=0, pages=None):
             target = view.index[e["to"], e["version"]]
             parts.extend([e["to"], target["title"], ROLES.index(target["role"]), e["type"],
                           e["version"], int(stale(e))])
-        back = [e for e in view.links if e["to"] == key and e["version"] == v]
-        for e in window("uses", back):
-            src = view.get(e["source"])
-            parts.extend([src["id"], src["title"], ROLES.index(src["role"]),
-                          e["type"], src["version"], int(e["drift"] or e["noCanon"])])
+        back = [e for e in view.links if e["to"] == key]
+        for section in ("uses", "elsewhere"):
+            matching = [e for e in back if (e["version"] == v) == (section == "uses")]
+            for e in window(section, matching):
+                src = view.get(e["source"])
+                title = e["type"] if section == "uses" else f'{e["type"]} · cites v{e["version"]}'
+                parts.extend([src["id"], src["title"], ROLES.index(src["role"]),
+                              title, src["version"], int(e["drift"] or e["noCanon"])])
         rules = []
         for item in view.trace(key, v, True):
             for kind in ("use", "avoid"):

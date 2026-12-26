@@ -148,7 +148,10 @@ class Lattice {
     }
   }
   async select(key,version=null,fromMap=false){
-    if(!this.byID.has(key))return
+    if(!this.byID.has(key)){
+      notify(this.lock?'Outside this baseline. Return to live to inspect the record.':'This record is unavailable.')
+      return
+    }
     if($('modal').open)this.actions.close()
     document.body.classList.remove('nav-on')
     this.invalidatePanel()

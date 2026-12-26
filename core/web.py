@@ -108,6 +108,7 @@ class Workspace:
                         return encoded(value).decode()
                     return json.dumps(value, indent=2, ensure_ascii=False)
                 return {**r, "_text": {k: formatted(k) for k in ("facts", "components", "payload")},
+                        "_linkTitles": [v.index[e["to"], e["version"]]["title"] for e in r["links"]],
                         "_generation": doc["generation"]}
             if op == "state":
                 return {**overview(doc), **default, "driver": self.store.driver, "version": VERSION,
@@ -236,7 +237,13 @@ class Handler(BaseHTTPRequestHandler):
                 data = s.library.create(validate(body), self.path.rsplit("/", 1)[-1])
             else:
                 data = s.library.task(body)
-            self.reply(encoded(data))
+            # Serialize once on the host so 1.0 and -0.0 survive copying
+            # a packet out of the integrated console.
+            if self.path == "/api" and body.get("action") == "command":
+                self.reply(json.dumps(data, indent=2, ensure_ascii=False, sort_keys=True,
+                                      allow_nan=False).encode())
+            else:
+                self.reply(encoded(data))
         except Fault as exc:
             self.reply(encoded(exc.detail()), status=409 if exc.code == "conflict" else 400)
         except (sqlite3.Error, OSError, RuntimeError, TimeoutError) as exc:
