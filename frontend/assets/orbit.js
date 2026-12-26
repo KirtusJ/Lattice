@@ -78,7 +78,7 @@ export class Orbit{
   }
   resize(){
     const m=this.mesh,w=m.el.clientWidth,h=m.el.clientHeight
-    if(!this.lastSize||!m.viewer)return this.fit(false)
+    if(!this.lastSize||!m.viewer&&m.scale===1)return this.fit(false)
     const [pw,ph]=this.lastSize
     // A mobile caption can wrap as playback advances. A temporary resize
     // must not erase the user's pan or change the projected scale.
@@ -237,6 +237,7 @@ export class Orbit{
     }
     $('layerCount').textContent=list.length+' of '+m.points.size+' in depth'
     // Keep DOM order stable while rotating to preserve keyboard focus.
+    m.viewer?.delta.marks(this.ctx,list)
     this.labels(list)
     for(const w of m.wires){
       const {a,b}=w

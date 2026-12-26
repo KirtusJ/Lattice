@@ -160,3 +160,22 @@
 .pinNotice button.textbtn{height:auto;padding:4px 0}
 .verdict{display:flex;flex-wrap:wrap;justify-content:flex-start;font-size:12px;height:auto;width:100%;overflow-wrap:anywhere;text-align:left;border:1px solid var(--line);padding:9px 10px;margin:5px 0}
 .verdict strong{font-weight:590;color:var(--ink)}
+#rememberFrame{color:var(--mint);font-size:12px;border:1px solid var(--line2);height:28px}
+#rememberFrame[aria-pressed=true]{background:var(--mintbg)}
+#frameCount{margin-left:auto}
+#deltaNotes{margin:12px 0;background-color:var(--high);border-radius:8px;padding:11px 10px}
+#deltaTitle{font-size:12px;line-height:1.5;cursor:pointer;color:var(--mint)}
+#deltaBody p,#deltaBody small{font-size:11px;line-height:1.5;color:var(--muted);overflow-wrap:anywhere}
+#deltaBody{max-height:240px;overflow:auto}
+#reelFind{width:100%;margin-bottom:8px}
+@media(max-width:730px){
+ .timeTitleRow{position:relative}
+ #frameName{max-width:calc(100% - 130px)}
+ #frameCount{margin-left:0}
+ #rememberFrame{position:absolute;right:0;top:0;font-size:11px;padding:0 6px}
+}
+@media(max-height:510px){
+ #rememberFrame{position:static}
+ .timeTitleRow{align-items:center}
+ #frameName{max-width:28%}
+}

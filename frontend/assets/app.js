@@ -92,7 +92,11 @@ class Lattice {
     }
     this.data=d
     this.byID=new Map(d.nodes.map(n=>[n.id,n]))
-    const suggested=d.name==='Nine Knocks'?['vote','dives','jars']:d.name==='Glass Bay'?['camera','gauge','pack']:
+    if(!this.field.initialized&&!this.lock){
+      this.field.enabled=d.nodes.length>180
+      this.field.initialized=true
+    }
+    const suggested=d.name==='Archipelago'?['moonwake','lamp-plan','landing-15-lantern-reach']:d.name==='Nine Knocks'?['vote','dives','jars']:d.name==='Glass Bay'?['camera','gauge','pack']:
       d.name==='Glassfin Observatory'?['paper','cal','sight']:
       d.name==='Browser review'?['action','run','c3']:[]
     const retain=passive&&this.byID.has(this.key)
@@ -207,7 +211,7 @@ class Lattice {
     this.version=version&&version!==this.node.version?version:null
     this.inspector=true
     this.tab=0
-    this.mesh.selected()
+    if(this.page==='mesh')this.mesh.selected()
     this.navigation()
     if(this.lens&&!same)await this.calculateLens()
     if(this.page!=='mesh'||this.lens||this.hub||this.trail||exiting||!this.mesh.points.has(key))await this.draw()

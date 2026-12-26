@@ -13,10 +13,10 @@ fn main(p) {
         "<button data-axis='step'>Revisions</button><button data-axis='lock'>Baselines</button><button data-axis='tick'>World</button></div></div>",
         "<div id='reelBody'><div id='projector'><div id='reelStatus' hidden role='status'></div></div>",
         "<section id='timePanel' aria-label='Frame inspector'>",
-        "<div class='overline'>In this frame</div><select id='reelList' aria-label='Choose record in frame'></select>",
-        "<div id='frameDetail'></div></section></div>",
+        "<div class='overline'>In this frame</div><input id='reelFind' type='search' aria-label='Narrow frame picker' placeholder='Find by title or ID' hidden><select id='reelList' aria-label='Choose record in frame'></select>",
+        "<details id='deltaNotes' hidden><summary id='deltaTitle'></summary><div id='deltaBody'></div></details><div id='frameDetail'></div></section></div>",
         "<div id='transport'><div class='timeTitleRow'><strong id='frameName'></strong>",
-        "<span id='frameCount'></span></div><div class='seek'>",
+        "<span id='frameCount'></span><button id='rememberFrame' title='Compare other frames against this one'>Compare from here</button></div><div class='seek'>",
         "<button id='earlier' aria-label='Previous frame'>")
     ico("chevron-left")
     put("</button><button id='playTime' aria-label='Play'>▶</button><button id='later' aria-label='Next frame'>")

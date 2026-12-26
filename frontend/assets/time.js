@@ -1,3 +1,4 @@
+import {FrameDelta} from './delta.js'
 // Read-only temporal projections. This room borrows the SVG and camera;
 // the working selection, edit generation and exact packet source stay outside.
 const $=id=>document.getElementById(id)
@@ -14,12 +15,14 @@ export class TimeRoom{
     this.app=app
     Object.assign(this,tools)
     this.room=$('timeRoom')
+    this.delta=new FrameDelta(this)
     this.ticket=this.inspection=0
     $('leaveTime').onclick=()=>this.leave()
     $('cameraTools').addEventListener('click',e=>{
       const b=e.target.closest('[data-a]')
       if(this.opened&&b)this.app.act(b.dataset.a)
     })
+    $('reelFind').oninput=()=>{this.pause();this.list()}
     this.room.oncancel=e=>{e.preventDefault();this.leave()}
     this.room.onkeydown=e=>{
       if(e.target.closest('input,select,button,#canvas'))return
@@ -80,8 +83,11 @@ export class TimeRoom{
     a.counter++
     this.expected=a.data.generation
     this.locks=a.data.locks
-    this.previous={width:m.el.clientWidth,height:m.el.clientHeight,x:m.x,y:m.y,scale:m.scale,yaw:m.orbit.yaw,pitch:m.orbit.pitch,
+    this.previous={field:a.field.enabled,width:m.el.clientWidth,height:m.el.clientHeight,x:m.x,y:m.y,scale:m.scale,yaw:m.orbit.yaw,pitch:m.orbit.pitch,
       peel:$('peel').value,radius:m.orbit.radius,spatial:m.spatial}
+    a.field.clear()
+    m.points.clear();m.allPoints=[];m.wires=[]
+    $('threads').replaceChildren();$('vertices').replaceChildren()
     this.key=a.key
     this.positions=new Map()
     this.result=null
@@ -97,6 +103,7 @@ export class TimeRoom{
     m.seq++;m.identity=null;m.viewer=this;m.orbit.close()
     m.orbit.lastSize=null
     $('timeTitle').textContent=a.data.name
+    $('reelFind').value=''
     $('frameDetail').replaceChildren()
     $('reelList').replaceChildren()
     $('frameName').textContent='Opening time…'
@@ -139,15 +146,19 @@ export class TimeRoom{
   }
   axis(mode){
     if(!this.opened||!this.live)return
+    this.delta.clear()
     this.mode=mode
     for(const b of this.room.querySelectorAll('[data-axis]'))b.setAttribute('aria-pressed',b.dataset.axis===mode)
     $('worldTick').hidden=mode!=='tick'
     this.ticks=this.stops
     const lock=this.locks.findIndex(l=>l.name===this.app.lock)
-    this.seek(mode==='step'?this.max:mode==='lock'&&lock>=0?lock:0)
+    const selected=this.live.nodes.find(n=>n.id===this.app.key)
+    const tick=selected?.span?.[0]
+    this.seek(mode==='step'?this.max:mode==='lock'&&lock>=0?lock:
+      mode==='tick'&&this.app.data.name==='Archipelago'&&tick!==undefined?this.ticks.indexOf(tick):0)
   }
   advance(delta){this.seek(clamp(this.index+delta,0,this.max))}
-  async seek(index,auto=false){
+  async seek(index,auto=false,retain=false){
     if(!auto)this.pause()
     const ticket=++this.ticket,mode=this.mode
     this.inspection++
@@ -174,7 +185,8 @@ export class TimeRoom{
       this.nodes=new Map(d.nodes.map(n=>[n.id,n]))
       this.visiblePins=new Set(d.edges.map(e=>JSON.stringify([e.source,e.type,e.to,e.version])))
       if(!this.nodes.has(this.key))this.key=d.nodes[0]?.id||null
-      if(step&&d.event)this.key=d.event.id
+      if(step&&d.event&&!retain)this.key=d.event.id
+      this.delta.compare(d)
       await this.plot(ticket)
       if(ticket!==this.ticket)return
       const name=step?(d.event?d.event.title+' · v'+d.event.version:'Before the first revision'):
@@ -190,6 +202,7 @@ export class TimeRoom{
         (errors?' '+errors+' invalid spans treated as untimed.':'')+
         (world&&!this.hasTime?' Set a range under World time when revising a record.':'')
       this.list()
+      this.delta.update(name)
       this.inspect()
       $('reelStatus').hidden=!!d.nodes.length
       $('reelStatus').textContent=d.nodes.length?'':'No records at this point'
@@ -248,8 +261,19 @@ export class TimeRoom{
     select.disabled=!this.key
     select.replaceChildren()
     const frag=document.createDocumentFragment()
+    const find=$('reelFind'),many=this.nodes.size>300
+    find.hidden=!many
+    const needle=many?find.value.trim().toLowerCase():''
+    const add=n=>frag.append(new Option(n.title+' · v'+n.version+' / '+n.id,n.id))
+    if(many)add(this.nodes.get(this.key))
+    let matches=0
     for(const n of this.nodes.values()){
-      frag.append(new Option(n.title+' · v'+n.version+' / '+n.id,n.id))
+      if(many&&n.id===this.key)continue
+      if(needle&&!n.title.toLowerCase().includes(needle)&&!n.id.toLowerCase().includes(needle))continue
+      if(matches++<300)add(n)
+    }
+    if(matches>300){
+      const more=new Option('First 300 · refine search','');more.disabled=true;frag.append(more)
     }
     select.append(frag)
     select.value=this.key||''
@@ -261,6 +285,7 @@ export class TimeRoom{
     this.inspection++
     $('frameDetail').replaceChildren()
     const ticket=++this.ticket
+    if(this.nodes.size>300)this.list()
     $('reelList').value=id
     try{
       if(!this.app.field.active&&(this.dense||!this.positions.has(id)))await this.plot(ticket,!this.positions.has(id))
@@ -300,6 +325,8 @@ export class TimeRoom{
     const a=this.app,m=a.mesh
     m.seq++;m.viewer=null;m.identity=null;m.orbit.close()
     this.live=this.result=null
+    this.delta.clear()
+    a.field.enabled=this.previous.field
     // A stale, failed or delayed return must never leave a frame on the live canvas.
     $('threads').replaceChildren();$('vertices').replaceChildren()
     a.field.clear()

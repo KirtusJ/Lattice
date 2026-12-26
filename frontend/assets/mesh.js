@@ -104,7 +104,7 @@ export class Mesh {
     const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(matrix.inverse())
     let best=null,distance=Infinity
     for(const p of this.points.values()){
-      if(p.off||!p.xyz)continue
+      if(p.off||!p.xyz||this.app.field.active&&!p.inView)continue
       const d=(p.x-q.x)**2+(p.y-q.y)**2
       if(d>Math.max(this.app.field.active?6:12,p.radiusOnScreen+4)**2)continue
       if(d<distance||(d===distance&&p.d>best?.d)){distance=d;best=p}
@@ -261,7 +261,7 @@ export class Mesh {
     }
   }
   selected(){
-    if(this.app.field.active)return this.transform()
+    if(this.app.field.active)return this.spatial?this.transform():undefined
     for(const p of this.points.values()){
       const selected=p.id===this.key
       p.el.classList.toggle('selected',selected)
@@ -369,6 +369,7 @@ export class Mesh {
   }
   async show(nodes,edges,reset=false,hub=null,positions=null){
     if(this.app.field.active){
+      reset=true
       this.app.field.clear()
       this.points.clear();this.allPoints=[]
     }

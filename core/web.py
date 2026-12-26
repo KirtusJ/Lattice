@@ -25,7 +25,7 @@ from .cli import read_command
 
 ASSETS = ROOT / "frontend" / "assets"
 MIME = {"css": "text/css", "js": "text/javascript", "svg": "image/svg+xml", "woff2": "font/woff2"}
-FILES = {"app.css", "app.js", "mesh.js", "editor.css", "volume.css", "orbit.js", "time.js", "field.js", "actions.js", "mark.svg", "icons.svg", "inter.woff2", "plex.woff2"}
+FILES = {"app.css", "app.js", "mesh.js", "editor.css", "volume.css", "orbit.js", "time.js", "delta.js", "field.js", "actions.js", "mark.svg", "icons.svg", "inter.woff2", "plex.woff2"}
 ID = re.compile(r"[0-9a-f]{16}\Z")
 
 

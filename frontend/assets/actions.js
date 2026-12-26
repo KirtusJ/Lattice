@@ -591,6 +591,7 @@ export class Actions{
       open:b=>{const s=items[Number(b.dataset.index)];if(!s.disabled)dest(s.key)},
       samples:()=>this.modal('Examples',`<label>Investigation<select name="sample" autofocus>
           <option value="nine-knocks">Nine Knocks · a city through five eras</option>
+          <option value="archipelago">Archipelago · 24 ports, 30 days</option>
           <option value="observatory">Glassfin Observatory · disputed calibration</option>
           <option value="review">Browser review · release evidence</option>
           <option value="glass-bay">Glass Bay · complete survey</option>

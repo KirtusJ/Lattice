@@ -7,10 +7,14 @@ from .workspace import apply
 SAMPLES = {"glass-bay":"glass-bay.json", "tide":"tide.json",
            "review":"review/browser.json", "observatory":"observatory.json",
            "nine-knocks":"nine-knocks.json"}
+SAMPLE_NAMES = (*SAMPLES, "archipelago")
 
 
 def sample(name):
-    require(type(name) is str and name in SAMPLES, "Unknown example", "sample")
+    require(type(name) is str and name in SAMPLE_NAMES, "Unknown example", "sample")
+    if name == "archipelago":
+        from .archipelago import build
+        return build()
     if name in ("glass-bay", "tide"):
         return example(name == "tide")
     return validate(loads((Path(__file__).resolve().parents[1]/"samples"/SAMPLES[name]).read_bytes()))

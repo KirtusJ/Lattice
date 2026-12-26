@@ -15,7 +15,7 @@ export class Field {
     this.button=$('fullField')
     this.button.onclick=()=>{
       this.enabled=!this.enabled
-      if(this.app.time.opened)this.app.time.seek(this.app.time.index)
+      if(this.app.time.opened)this.app.time.seek(this.app.time.index,false,true)
       else this.app.draw(true)
     }
   }
@@ -57,6 +57,7 @@ export class Field {
       m.points.set(node.id,{id:node.id,xyz,node,el:m.el,radiusOnScreen:3,deg:node.incoming+node.outgoing})
     }
     this.incident=new Map()
+    this.truncated=new Set()
     this.edges=[]
     this.total=edges.length
     const stride=Math.max(1,edges.length/LIMIT)
@@ -69,6 +70,7 @@ export class Field {
         if(!this.incident.has(p.id))this.incident.set(p.id,[])
         const rows=this.incident.get(p.id)
         if(rows.length<SPOT)rows.push(w)
+        else this.truncated.add(p.id)
       }
       if(i===Math.floor(cursor)){this.edges.push(w);cursor+=stride}
     }
@@ -203,7 +205,8 @@ export class Field {
     }
     ctx.restore()
     $('layerCount').textContent=inDepth+' of '+count+' in depth'
-    const sampled=this.total>LIMIT||selected?.deg>SPOT
+    m.viewer?.delta.marks(ctx,Array.from(m.points.values()))
+    const sampled=this.total>LIMIT||this.truncated.has(m.key)
     $('fieldReadout').textContent=on+' / '+count+' points in view · '+(sampled?'Sampled links':'All links')+
       (selected?.off?' · Selection peeled':'')
   }

@@ -11,7 +11,7 @@ from .document import MAX_BYTES, VERSION, Fault, blank, encoded, fields, loads, 
 from .workspace import View
 from .storage import Store, publish
 from .query import READS, query
-from .sample import sample, SAMPLES
+from .sample import sample, SAMPLE_NAMES
 
 
 def default_path():
@@ -64,7 +64,7 @@ def parser():
     reads(sub)
     init = sub.add_parser("init", help="Create a new workspace. Existing files are protected.")
     init.add_argument("name", nargs="?", default="Untitled")
-    init.add_argument("--sample", choices=list(SAMPLES))
+    init.add_argument("--sample", choices=SAMPLE_NAMES)
     for name, desc in [("import", "Import a full workspace into a fresh database"),
                        ("validate", "Check an exchange file without installing it"),
                        ("apply", "Commit an atomic JSON change set with expected and changes")]:

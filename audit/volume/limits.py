@@ -43,7 +43,8 @@ def measure(browser,n,k,folder,shots):
         p.goto(url)
         expect(p.locator('#boot')).to_be_hidden(timeout=90000)
         launch=time.monotonic()-t
-        p.locator('#fullField').click()
+        if p.locator('#fullField').get_attribute('aria-pressed')!='true':
+            p.locator('#fullField').click()
         p.wait_for_function('n=>document.getElementById("fieldReadout").textContent.startsWith(n+" / "+n+" ")',arg=n)
         load=time.monotonic()-t-launch
         assert 'Sampled' in p.locator('#fieldReadout').inner_text() or n*k<=2100
