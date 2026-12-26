@@ -1,0 +1,150 @@
+{
+  "started_utc": "2026-12-26T13:32:45+00:00",
+  "python": "3.12.16",
+  "platform": [
+    "Linux",
+    "x86_64"
+  ],
+  "files": {
+    "lattice": "3cdc92f9c637d56509a83dbe06a56cd7015c0ddfc8ecdd9f97db028cf39bbb83",
+    "core/cli.py": "e34346d5419f30031ae75bba866f0ba71d343371ad888b01b9de795c30ec463f",
+    "core/document.py": "599d43b8a9b24c521b81af4478d707601c22b760284fbe73711d29532392893f",
+    "core/handoff.py": "e13af14395f22c1a2d3357b96d793d06e5042b2caa8c549c1ca3e6843d85fea5",
+    "core/query.py": "a66388bc2a121b19f269f4d862fe2f1d0e0cf043d63e498fae1404323e24267c",
+    "core/storage.py": "ddd4ddfea2df0b83222d244b2f3c02fa72951a221510cf6ca838035ae881f535",
+    "core/schema.sql": "a45ae2549bfe9fc6ebae3e0e2a69f795501c9c301eaf2653e2fcb2dc53877acf",
+    "core/workspace.py": "226d427bd1c9f34c28f303fb9c39b6d1b9ae4859ccdb5ce263556360d82c22e1",
+    "core/render.py": "4ec48dc887f37febaf3e9fe68af6a4f8fabf47cea74b0aa8c988f599272ee0ea",
+    "core/web.py": "a88230abac5b05e2d19e16563e9a3e4c8a0a4135f85ef0a81f8c02746db3da5e",
+    "core/mcp_stdio.py": "95c1ab9a2b2c6108eac0a35948832783c1b99114b5c72a7ecf24ef998af14853",
+    "backend/mesh.py": "90e0140816e206f638ecad7c66ae3276dc7f8ba550c06c9c4bdad96daa99e657",
+    "backend/build/liblattice.so": "3b95ea56b71899ed138157ecfd8321d2c069e511d141052b19cb80f5333335e6",
+    "build/humboldt": "c78645390d945f449e1641b918d857e2d8fd304234eccc57c333fe3386611294",
+    "build/depth.hb": "b08693d801511ad93e8bd8e75c77dcb0f7abffcc65bb7aba9f9713fb92830a24",
+    "taylor/Hops.hn": "b4f9ff5b75bc5c226cd2b010e51fc57ff006d90cd6fb507bb4f97d58cd578ac4",
+    "frontend/assets/actions.js": "06a6c833323a36ed237410bed1cd0c98a23bcef81186b3bc80928d187cc81272",
+    "schemas/examples/workspace.json": "02c08406b0cc242e5e7370c9c1f09bbecc84cf59eaee7559dc985d2ee63101ae",
+    "audit/packets/clients.py": "ae94566d198290e428dd1afb801d4bbba79a84ccbc59063c267e785522c8304e",
+    "audit/packets/replay.py": "1f2e1828b1e0a7c80b4db7d825c6e77f14988f69a3e785a07dd3f98613fd17b1"
+  },
+  "suites": {
+    "history": {
+      "details": {
+        "projections": 205,
+        "selected": 41,
+        "with_absent_input": 27,
+        "with_unsettled": 187,
+        "with_blocked_protocol": 146,
+        "with_longer_eligible_path": 20,
+        "with_several_versions": 147,
+        "seed": 64129,
+        "source_sha256": "f69a87dd623b5368663b33fadf5db0ea660cf8b88fdade32d5f1ac6017bbc49d"
+      },
+      "checks": {
+        "matched_histories": true,
+        "preserved_source": true
+      }
+    },
+    "cli": {
+      "details": {
+        "lock_missing_rain_exit": 2,
+        "lock_missing_units_exit": 2,
+        "depth_29_exits": [
+          0,
+          0
+        ],
+        "depth_30_exits": [
+          2,
+          2
+        ]
+      },
+      "checks": {
+        "json_A": true,
+        "json_q3": true,
+        "json_q2": true,
+        "json_unchanged": true,
+        "json_stale": true,
+        "sqlite_A": true,
+        "sqlite_q3": true,
+        "sqlite_q2": true,
+        "sqlite_unchanged": true,
+        "sqlite_stale": true,
+        "lock_missing_rain": true,
+        "lock_missing_units": true,
+        "depth_29": true,
+        "depth_30": true,
+        "no_install": true
+      }
+    },
+    "browser": {
+      "details": {
+        "playwright": "1.62.0",
+        "chromium": "158.0.8127.0",
+        "excerpt": {
+          "links": "April rainfall · v1 plots · rain\nForward Remove\nMay rainfall · v2 compares · rain\nForward Remove",
+          "review": " April rainfall · v1 (plots)\nMay rainfall · v2 (compares)\n→ June rainfall · v3"
+        },
+        "pasted_packet_exit": 0,
+        "displayed": 1,
+        "downloaded": "chart-v2.packet.json",
+        "clipboard_argument_version": 2
+      },
+      "checks": {
+        "exact_pin_titles": true,
+        "all_changed_pins": true,
+        "pasted_receipt": true,
+        "download_after_cli": false,
+        "copy_after_cli": false,
+        "edited_use": true,
+        "untouched_avoid": true,
+        "untouched_title": true,
+        "untouched_body": true,
+        "untouched_numbers": true
+      }
+    },
+    "sdk": {
+      "details": {
+        "mcp": "1.29.0",
+        "numeric_values": 5328
+      },
+      "checks": {
+        "sdk_text": true,
+        "sdk_structured": true,
+        "source_values": true,
+        "sdk_write": true
+      }
+    },
+    "limits": {
+      "details": {
+        "workspace_bytes": 16777216,
+        "guidance_packet_bytes": 33552060,
+        "oversized_citations_exit": 2,
+        "ring_25000": {
+          "inputs": 24999,
+          "links": 25000,
+          "maxDepth": 24999,
+          "bytes": 7078093,
+          "sha256": "c952ba8a9e0d2abd5c8725ec25d6638b9ab4cd61945f5cfe8316f48587377989"
+        },
+        "ring_2000": {
+          "inputs": 1999,
+          "links": 200000,
+          "maxDepth": 20,
+          "bytes": 11540203,
+          "sha256": "8d1bb98dcec039b5944130c337cb30ca918cd92462bfc698907f86be9088b94f"
+        }
+      },
+      "checks": {
+        "guidance_expansion": true,
+        "oversized_citations": true,
+        "ring_25000": true,
+        "ring_2000": true
+      }
+    }
+  },
+  "inputs_unchanged": true,
+  "failures": [
+    "browser/download_after_cli",
+    "browser/copy_after_cli"
+  ]
+}
