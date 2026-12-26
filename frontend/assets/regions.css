@@ -90,6 +90,7 @@ dialog .indexHead{padding:5px 0 12px}
  aside{border:0;border-top:1px solid var(--line)}
  header{height:50px;gap:3px}
  .divider{margin:0 6px}
+ nav{gap:4px}
  #editor{margin-right:0;padding:0 6px}
  #editor span,#stamp{display:none}
  .heading{padding-top:10px}
@@ -101,3 +102,8 @@ dialog .indexHead{padding:5px 0 12px}
  #status{white-space:normal}
 }
 @media(max-width:380px){header strong,.divider{display:none}}
+#address{width:100%;border:1px solid var(--line);background:var(--tool);color:var(--ink);border-radius:6px;font:13px var(--mono);padding:10px}
+#copy{margin-top:12px;padding:0 14px;background:var(--active-bg);color:var(--accent)}
+#copied{min-height:21px}
+.restricted{margin-left:auto;margin-right:10px;font-size:12px;color:var(--accent)}
+@media(max-width:460px){.restricted{font-size:11px;margin-right:0}}

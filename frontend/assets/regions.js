@@ -4,6 +4,7 @@ import {Captions} from './captions.js'
 
 const $=id=>document.getElementById(id)
 const token=document.querySelector('meta[name=lattice-session]').content
+const restricted=document.querySelector('meta[name=lattice-mode]')?.content==='regions-only'
 const params=new URLSearchParams(location.search)
 const space=params.get('space')??'main'
 const canvas=$('graph'), ctx=canvas.getContext('2d')
@@ -46,7 +47,10 @@ function editor(record){
   }
   return '/?'+q
 }
-$('editor').href=editor()
+if(restricted){
+  $('editor').hidden=$('live').hidden=true
+  $('editor').after(span('Read only','restricted'))
+}else $('editor').href=editor()
 function status(){
   if(pending){$('status').textContent=pending.detail?'Reading revision…':'Opening level…';return}
   $('status').textContent=frame?[frame.groups.length+' regions',frame.nodes.length+' records here',
@@ -77,6 +81,7 @@ function empty(){
     $(id).replaceChildren()
     $(id).removeAttribute('title')
   }
+  $('link').disabled=true
   $('up').disabled=true
   $('empty').hidden=true
   camera=fresh()
@@ -110,12 +115,12 @@ async function request(payload,accept,retry){
       return
     }
     if(!response.ok)throw Error(data.message||'Unable to open this level.')
-    pending=null
     accept(data)
   }catch(error){
-    if(pending!==ticket) return
+    if(pending!==ticket)return
+    pending=null
     if(ticket.detail)close()
-    issue(ticket.controller.signal.aborted&&!ticket.detail?'Request timed out.':error.message,retry)
+    issue(ticket.controller.signal.aborted?'Request timed out.':error.message,retry)
   }finally{
     clearTimeout(timer)
     if(pending===ticket)pending=null
@@ -143,7 +148,7 @@ function level(key='root',snapshot=frame?.snapshot){
     focus=-1; drag=null
     paintLevel()
     draw()
-    canvas.focus({preventScroll:true})
+    if(document.activeElement!==document.body)canvas.focus({preventScroll:true})
   },()=>level(key,snapshot))
 }
 function up(){
@@ -156,7 +161,7 @@ function activate(i){
   if(item.key!==undefined){level(item.key);return}
   close()
   const {snapshot,generation:expected}=frame
-  request({action:'timeDetail',regionExcerpt:true,expected,snapshot,id:item.id,version:item.version},d=>{
+  request({action:'timeDetail',regionExcerpt:true,key:frame.key,expected,snapshot,id:item.id,version:item.version},d=>{
     selected=i
     $('read').hidden=false
     $('role').textContent=describe(item)
@@ -164,7 +169,7 @@ function activate(i){
     $('identity').textContent=item.id+' · '+d.count+' pins'
     $('excerpt').textContent=(d.reviewInvalid?'Invalid assessment binding. ':'')+
       (d.body||'No body text.')+(d.long?'…':'')
-    $('live').href=editor(item.id)
+    if(!restricted)$('live').href=editor(item.id)
     $('items').children[i].setAttribute('aria-expanded','true')
     $('read').scrollTop=0
     $('close').focus({preventScroll:true})
@@ -193,6 +198,7 @@ function paintLevel(){
     $('trail').append(b)
   }
   $('trail').scrollLeft=$('trail').scrollWidth
+  $('link').disabled=false
   $('up').disabled=frame.parent===null
   $('depth').textContent='Level '+frame.trail.length
   $('kind').textContent=(frame.parent===null?frame.title:kinds[frame.kind])+' · Local layout'
@@ -223,11 +229,21 @@ function paintLevel(){
 function projection(w,h){
   const {yaw,pitch,x,y,scale}=camera
   const a=Math.cos(yaw),b=Math.sin(yaw),c=Math.cos(pitch),d=Math.sin(pitch)
-  const unit=Math.min(w,h)*scale*(spatial?.371:.439)
-  return ([u,v,z])=>{
+  const transform=([u,v,z])=>{
     const depth=a*z-b*u
     const m=spatial?6/(6-depth*c-v*d):1
-    return {x:w/2+x+unit*m*(spatial?a*u+b*z:u),y:h/2+y+unit*m*(spatial?c*v-d*depth:v),m}
+    return {x:m*(spatial?a*u+b*z:u),y:m*(spatial?c*v-d*depth:v),m}
+  }
+  const cube=Array.from({length:8},(_,i)=>transform([i&1?1:-1,i&2?1:-1,i&4?1:-1]))
+  const extent=axis=>{
+    const values=cube.map(q=>q[axis]),lo=Math.min(...values),hi=Math.max(...values)
+    return [(lo+hi)/2,hi-lo]
+  }
+  const [cx,dx]=extent('x'),[cy,dy]=extent('y')
+  const unit=.94*Math.min(w/dx,h/dy)*scale
+  return xyz=>{
+    const p=transform(xyz)
+    return {x:w/2+x+unit*(p.x-cx),y:h/2+y+unit*(p.y-cy),m:p.m}
   }
 }
 function path(points){
@@ -344,14 +360,9 @@ function label(p,plan,colors,w){
   let title=chars.slice(0,38).join('')
   while(title&&ctx.measureText(title).width>Math.min(176,w*.42))title=chars.slice(0,Array.from(title).length-1).join('')
   if(title.length<p.item.title.length)title+='…'
-  const spot=plan.place(p,ctx.measureText(title).width,p.hot)
+  const spot=plan.place(p,ctx.measureText(title).width)
   if(!spot)return
   p.label=spot
-  if(spot.leader){
-    ctx.strokeStyle=colors.edge
-    path([p,spot])
-    ctx.stroke()
-  }
   ctx.fillStyle=p.hot?colors.zone:colors.map
   ctx.beginPath()
   ctx.roundRect(spot.x-spot.w,spot.y-spot.h,2*spot.w,2*spot.h,5)
@@ -392,7 +403,7 @@ function draw(){
     for(const other of marks)if(other!==p)nearest=Math.min(nearest,Math.hypot(p.x-other.x,p.y-other.y))
     const radius=p.group?clamp(Math.min(w,h)*camera.scale*.046*p.m,10,49):clamp(camera.scale*6*p.m,4,12)
     p.radius=clamp(nearest*.45-4,3,radius)
-    p.r=p.radius+(p.hot?8:4)
+    p.r=p.radius+8
   }
   const local=marks.slice(frame.groups.length)
   for(const active of [false,true])for(const [a,b] of frame.edges){
@@ -402,7 +413,7 @@ function draw(){
   for(const p of order)marker(p,colors)
   const plan=new Captions(w,h,marks)
   plan.limit=marks.length
-  for(const p of order.reverse())label(p,plan,colors,w)
+  for(const p of marks)label(p,plan,colors,w)
 }
 
 function hit(x,y){
@@ -526,6 +537,22 @@ $('right').onclick=()=>{camera.yaw+=.25;schedule()}
 $('theme').onclick=()=>theme(!light)
 $('up').onclick=up
 $('close').onclick=()=>{close();canvas.focus()}
+$('link').onclick=()=>{
+  const {key,snapshot}=frame
+  $('address').value=location.origin+'/regions?'+new URLSearchParams({space,key,snapshot})
+  $('copied').textContent=''
+  $('sharing').showModal()
+  $('address').select()
+}
+$('dismiss').onclick=()=>$('sharing').close()
+$('sharing').onclose=()=>{$('address').value=''}
+$('copy').onclick=async()=>{
+  const value=$('address').value
+  let note='Copied'
+  try{await navigator.clipboard.writeText(value)}
+  catch{note='Select the link and copy it manually.'}
+  if(value===$('address').value)$('copied').textContent=note
+}
 $('help').onclick=()=>$('guide').showModal()
 $('done').onclick=()=>$('guide').close()
 $('refresh').onclick=$('reset').onclick=()=>{

@@ -6,12 +6,12 @@ import json
 import re
 import shlex
 import secrets
+import signal
 import sqlite3
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from functools import lru_cache
 import webbrowser
-from urllib.parse import urlsplit
 
 from .document import MAX_BYTES, VERSION, Fault, blank, digest, encoded, fields, loads, number, require, validate
 from .query import overview, query
@@ -128,6 +128,14 @@ class Workspace:
             replies[view.lock] = data
         return data
 
+    def _region(self, view, graph, key):
+        # A single cached selection per workspace. The mutex covers
+        # construction, replacement and projection of the frame.
+        from .regions import Regions
+        if self.regions is None or self.regions[0] is not view:
+            self.regions = (view, Regions(view, self.snapshot, graph))
+        return self.regions[1].frame(key)
+
     def handle(self, p, *, field_wire=False):
         with self.mutex:
             op = p.get("action")
@@ -214,17 +222,12 @@ class Workspace:
                     return compact_browser_slice(result)
                 return result
             if op == "region":
-                from .regions import Regions
                 fields(p, "action", optional="space lock snapshot key")
                 key = p.get("key", "root")
                 require(type(key) is str and 1 <= len(key) <= 64, "Invalid region key", "key")
                 require(key == "root" or "snapshot" in p, "Supply the root snapshot", "snapshot")
                 v, default = self.view(p.get("lock"))
-                # A single cached selection per workspace. The mutex covers
-                # construction, replacement and projection of the frame.
-                if self.regions is None or self.regions[0] is not v:
-                    self.regions = (v, Regions(v, self.snapshot, default))
-                return self.regions[1].frame(key)
+                return self._region(v, default, key)
             v, default = self.view(p.get("lock"))
             if op == "captions":
                 # Ordered, exact revisions only. The caller must bind its
@@ -257,6 +260,13 @@ class Workspace:
                 from .review import TAG, assessment
                 require(number(p.get("expected"), "expected", 0) == doc["generation"],
                         "Workspace changed. Close time and refresh.", code="conflict")
+                if "regionExcerpt" in p:
+                    fields(p, "action expected snapshot key id version regionExcerpt", optional="space lock")
+                    require(p["regionExcerpt"] is True, "Expected a bound excerpt")
+                    version = number(p["version"], "version", 1)
+                    frame = self._region(v, default, p["key"])
+                    require(any(n["id"] == p["id"] and n["version"] == version for n in frame["nodes"]),
+                            "Record outside this section frame", "id")
                 r = v.get(p.get("id"), p.get("version"))
                 detail = {"body": r["body"][:800], "long": len(r["body"]) > 800,
                           "links": r["links"][:100], "count": len(r["links"]), "parent": r["parent"]}
@@ -265,7 +275,6 @@ class Workspace:
                 if any(o.get("type") == TAG for o in r["components"]) and not assessment(v, r):
                     detail["reviewInvalid"] = True
                 if "regionExcerpt" in p:
-                    require(p["regionExcerpt"] is True and "snapshot" in p, "Expected a bound excerpt")
                     del detail["links"], detail["parent"]
                 return detail
             if op == "timeIndex":
@@ -374,26 +383,39 @@ class Library:
 
 
 class Local(ThreadingHTTPServer):
-    daemon_threads = True
-    def __init__(self, store, port):
-        self.workers = threading.BoundedSemaphore(12)
+    # Drain accepted work before the CLI returns. Never interrupt a writer
+    # between durable staging and publication during an ordinary stop.
+    daemon_threads = False
+    block_on_close = True
+
+    def __init__(self, store, port, *, workers=12, regions_only=False):
+        require(type(workers) is int and 1 <= workers <= 12, "Workers must be between 1 and 12")
+        self.regions_only = regions_only
+        self.workers = threading.BoundedSemaphore(workers)
         self.readers = threading.BoundedSemaphore(2)
         self.library = Library(store)
         self.token = secrets.token_urlsafe(32)
         self._shell_gate = threading.Lock()
         self._regions_page = None
-        shell = render("shell").replace("</body>", native("time", b"").decode() + "</body>")
-        self.page = shell.replace("<head>", '<head><meta name="lattice-session" content="' + self.token + '">').encode()
+        if regions_only:
+            self.regions_page()
+        else:
+            shell = render("shell").replace("</body>", native("time", b"").decode() + "</body>")
+            self.page = self._session(shell)
         super().__init__(("127.0.0.1", port), Handler)
         self.host = f"127.0.0.1:{self.server_port}"
+
+    def _session(self, shell):
+        mode = "regions-only" if self.regions_only else "workbench"
+        metadata = (f'<meta name="lattice-session" content="{self.token}">'
+                    f'<meta name="lattice-mode" content="{mode}">')
+        return shell.replace("<head>", "<head>" + metadata, 1).encode()
 
     def regions_page(self):
         with self._shell_gate:
             if self._regions_page is None:
                 shell = native("regions", b"").decode()
-                self._regions_page = shell.replace(
-                    "<head>", '<head><meta name="lattice-session" content="' + self.token + '">'
-                ).encode()
+                self._regions_page = self._session(shell)
             return self._regions_page
 
     def process_request(self, request, client_address):
@@ -448,7 +470,13 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.headers.get_all("Host") != [self.server.host]:
             return self.reply(b"{}", status=403)
-        path = urlsplit(self.path).path
+        path = self.path.partition("?")[0]
+        if self.server.regions_only:
+            if path == "/":
+                path = "/regions"
+            if path not in ("/regions", "/regions.js", "/regions.css", "/captions.js",
+                            "/icons.svg", "/mark.svg", "/inter.woff2", "/plex.woff2"):
+                return self.reply(b"{}", status=404)
         if path == "/":
             return self.reply(self.server.page, "text/html")
         if path == "/regions":
@@ -474,12 +502,17 @@ class Handler(BaseHTTPRequestHandler):
             or self.headers.get_content_type() != "application/json"
             or self.path not in ("/api", "/import/sqlite", "/import/document", "/report", "/check-packet")):
             return self.reply(b'{"message":"Session expired. Reload this tab."}', status=403)
+        restricted = getattr(s, "regions_only", False)
+        if restricted and self.path != "/api":
+            return self.reply(b'{"message":"Regions only"}', status=403)
         try:
             lengths = self.headers.get_all("Content-Length", [])
             require(len(lengths) == 1 and "Transfer-Encoding" not in self.headers, "Invalid request framing")
             raw = lengths[0]
             from .handoff import check_packet, MAX_PACKET
             limit = MAX_PACKET if self.path in ("/report", "/check-packet") else MAX_BYTES
+            if restricted:
+                limit = 8192
             require(raw.isascii() and raw.isdigit() and len(raw) <= 9 and int(raw) <= limit, "Invalid or oversized body")
             if self.path in ("/report", "/check-packet"):
                 if not s.readers.acquire(blocking=False):
@@ -493,6 +526,12 @@ class Handler(BaseHTTPRequestHandler):
                 finally:
                     s.readers.release()
             body = self.read_json(int(raw), limit)
+            if restricted:
+                allowed = (type(body) is dict and body.get("space", "main") == "main"
+                           and (body.get("action") == "region" or
+                                (body.get("action") == "timeDetail" and body.get("regionExcerpt") is True)))
+                if not allowed:
+                    return self.reply(b'{"message":"Regions only"}', status=403)
             if self.path.startswith("/import/"):
                 data = s.library.create(validate(body), self.path.rsplit("/", 1)[-1])
             elif type(body) is dict and body.get("action") == "field":
@@ -514,16 +553,38 @@ class Handler(BaseHTTPRequestHandler):
             self.reply(encoded({"message": f"{exc}. Reload and verify before retrying."}), status=500)
 
 
-def serve(store, port, auto_open):
+def serve(store, port, auto_open, *, workers=12, regions_only=False, announce=False):
     require(0 <= port <= 65535, "Invalid port")
-    if not store.path.exists():
+    require(1 <= workers <= 12, "Workers must be between 1 and 12")
+    if regions_only:
+        store.read()  # never seed an absent reader source
+    elif not store.path.exists():
         store.init(example())
-    with Local(store, port) as server:
-        url = "http://" + server.host + "/"
-        print(f"Lattice {VERSION}   {url}\n{store.path}\nCtrl+C to stop", flush=True)
-        if auto_open:
-            webbrowser.open(url)
-        try:
-            server.serve_forever()
-        except KeyboardInterrupt:
-            pass
+    stopping = False
+
+    def stop(signum, frame):
+        # A signal can arrive while the accept loop owns the semaphore.
+        # Avoid raising or acquiring locks from the handler.
+        nonlocal stopping
+        stopping = True
+
+    previous = {}
+    try:
+        if threading.current_thread() is threading.main_thread():
+            for sig in (signal.SIGINT, signal.SIGTERM):
+                previous[sig] = signal.signal(sig, stop)
+        with Local(store, port, workers=workers, regions_only=regions_only) as server:
+            mode = "regions-only" if regions_only else "workbench"
+            url = "http://" + server.host + ("/regions" if regions_only else "/")
+            if announce:
+                print(json.dumps(dict(version=VERSION, url=url, mode=mode, workers=workers)), flush=True)
+            else:
+                print(f"Lattice {VERSION}   {url}\n{store.path}\n{mode} · {workers} workers · Ctrl+C to stop", flush=True)
+            if auto_open:
+                webbrowser.open(url)
+            server.timeout = .2
+            while not stopping:
+                server.handle_request()
+    finally:
+        for sig, handler in previous.items():
+            signal.signal(sig, handler)

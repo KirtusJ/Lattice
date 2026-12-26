@@ -46,3 +46,30 @@ The first navigation addition exceeded Humboldt's view template data
 limit at line 316. Shortening the hint alone still failed. Combining
 adjacent static HTML strings freed literal entries. The rebuilt program
 is 9,778 bytes at this checkpoint.
+
+## R4 · CLI operation
+
+A dedicated reader must never initialize a missing source, execute edits,
+open siblings or expose an editor response. Check a valid, session-bound
+write as a negative control, plus import, export, packet, command, ordinary
+detail and sibling reads. Confirm an excerpt is limited to a selected
+revision present in the requested frame. Ordinary mode can still inspect
+other versions through normal actions. The scope is application behavior.
+SQLite may recover a hot journal. Anyone with local filesystem access can
+read workspace data.
+
+The initial integration helper was accidentally named operator.py and
+shadowed a standard library module in scratch. It failed at import before
+applying the operator changes. Renamed and reran, then checked the actual
+CLI help and output. Eight tests passed in test.test_region_host, including
+an occupied one-worker server giving 503 then recovering. In two real CLI
+processes a second completed request witnessed acceptance of a first
+unfinished request. SIGINT or SIGTERM then stopped intake. The earlier
+request finished with the complete HTML shell before exit 0.
+
+[ThreadingMixIn](https://docs.python.org/3/library/socketserver.html#socketserver.ThreadingMixIn)
+waits for non-daemon worker threads at close. The handler sets a flag and
+leaves semaphore operations to the accept loop. A stop is not a deadline
+or protection against forced termination. Slow clients, long tasks and
+external file locks can delay shutdown. The [standard HTTP server](https://docs.python.org/3/library/http.server.html)
+is intended for a trusted local user. There is no hardened network service.

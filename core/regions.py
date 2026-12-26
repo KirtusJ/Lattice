@@ -105,6 +105,7 @@ class _Cell:
     kind: str
     count: int
     parent: str | None = None
+    numbering: str = ""
     children: list = field(default_factory=list)
     records: list = field(default_factory=list)
 
@@ -205,8 +206,10 @@ class Regions:
                     rest.sort(key=order.get)
                     groups = _chunks(rest, n)
                 for j, subset in enumerate(groups, 1):
-                    title = ("Area " if spatial else "Set ") + f"{j:02}"
+                    number = cell.numbering + f"{j:02}"
+                    title = ("Area " if spatial else "Set ") + number
                     child = self._cell(title, "derived", len(subset))
+                    child.numbering = number + "."
                     children.append(child)
                     queue.append((child, subset, None))
             self._attach(cell, children)

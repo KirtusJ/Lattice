@@ -36,3 +36,24 @@ purposes. A smaller payload without global context has costs.
   unique parent. Every selected head appears once. A round trip must recover
   identical bytes. Measure cold construction separately from hot frame costs.
   Retain limitations of adversarial workloads and of an eager server index.
+
+## R1 · Topology lost under equal positions
+
+[Visual Groups in Graph View](https://forum.obsidian.md/t/visual-groups-in-graph-view/19093)
+describes an intermediate layer between a topic and individual ideas. This is
+one request, not evidence that adjacency is the correct grouping. The
+[METIS manual](https://raw.githubusercontent.com/KarypisLab/METIS/master/manual/manual.pdf)
+motivates counting links cut by a partition. Here the proxy is distinct directed
+ID pairs with both ends in one actual frame. There is no METIS dependency or
+claim of optimizing this metric. A projection can preserve **every record**
+without surfacing useful relationships.
+
+At 1ffe6e9, 256 disjoint cycles of 16 interleaved records retained all 4,096
+pairs over the complete walk. Adding the **same** position to each revision
+eliminated every visible edge because a tie used the lexical ID. See
+[index-red.ndjson](index-red.ndjson), generated with
+`python3 test/regions_stress.py --case cycles --case coincident`.
+The minimal test with two chains cut only two links (28/30). Using 16
+independent pairs on opposite sides of the median gives **0/16**.
+Address this by using link order when there is no geometry to discriminate.
+Keep the actual measured coordinates unchanged.

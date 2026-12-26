@@ -7,7 +7,7 @@ export class Detail {
     this.root=points.length?this.build(points,0,null):null
   }
   build(rows,depth,parent){
-    const cell={parent,start:this.size,count:rows.length,flags:0,landmark:false,depth}
+    const cell={parent,start:this.size,count:rows.length,flags:0,landmarks:0,depth}
     let minX=Infinity,minY=Infinity,minZ=Infinity,maxX=-Infinity,maxY=-Infinity,maxZ=-Infinity
     let sx=0,sy=0,sz=0
     for(const p of rows){
@@ -17,7 +17,7 @@ export class Detail {
       minZ=Math.min(minZ,z);maxZ=Math.max(maxZ,z)
       sx+=x;sy+=y;sz+=z
       if(p.node.unsettled||p.node.risk>0)cell.flags++
-      if(p.landmark)cell.landmark=true
+      if(p.landmark)cell.landmarks++
     }
     const x=(minX+maxX)/2,y=(minY+maxY)/2,z=(minZ+maxZ)/2
     cell.center=[x,y,z]
@@ -27,7 +27,7 @@ export class Detail {
       cell.rows=rows
       // Only exactly coincident positions can share a single cut test.
       // Even a 1e-12 separation can straddle a viewport or peel boundary.
-      if(minX===maxX&&minY===maxY&&minZ===maxZ&&rows.length>=6){
+      if(minX===maxX&&minY===maxY&&minZ===maxZ&&rows.length>=4){
         cell.fixed=rows.filter(p=>p.landmark)
         cell.alerts=rows.reduce((n,p)=>n+Number(!p.landmark&&!!(p.node.risk>0||p.node.unsettled)),0)
         cell.stack={xyz:cell.center,radius:0,radiusOnScreen:23}
@@ -48,6 +48,32 @@ export class Detail {
     const frame=++this.frame,marks=[],groups=[]
     let on=0,inDepth=0,visited=0,culled=0
     const right=left+w,bottom=top+h
+    const size=c=>Math.min(12,4+Math.log2(c.count)*.65)
+    // A cut or an edge may change the visible subset, never its detail
+    // level. Only individually selected or featured rows bypass the group.
+    const scan=(c,g)=>{
+      if(c.children){
+        for(const child of c.children){visited++;scan(child,g)}
+        return
+      }
+      for(const p of c.rows){
+        const v=project(p.xyz)
+        if(v.d>cut){culled++;continue}
+        inDepth++
+        const a=v.x*r,b=v.y*r
+        if(a<left||a>right||b<top||b>bottom){culled++;continue}
+        on++
+        if(g&&p!==selected&&!p.landmark){
+          p.fragment=g;p.fragmentFrame=frame
+          g.count++
+          if(p.node.unsettled||p.node.risk>0)g.flags++
+          continue
+        }
+        p.x=a;p.y=b;p.d=v.d;p.mag=v.k;p.frame=frame
+        p.inView=true;p.off=false
+        marks.push(p)
+      }
+    }
     const visit=c=>{
       visited++
       const q=project(c.center),radius=c.radius+1e-10
@@ -60,7 +86,7 @@ export class Detail {
       }
       const active=selected&&selected.index>=c.start&&selected.index<c.start+c.count
       const extra=active&&!selected.landmark
-      if(threshold&&c.stack&&(active||c.landmark)&&c.count-c.fixed.length-Number(!!extra)>=4){
+      if(threshold&&c.stack&&c.count-c.fixed.length-Number(!!extra)>0){
         // Every position is bitwise equal. A boundary point belongs in the
         // view exactly when the exhaustive center test admits it.
         if(q.d>cut){culled+=c.count;return}
@@ -76,32 +102,35 @@ export class Detail {
         const g=c.stack
         g.count=c.count-c.fixed.length-Number(!!extra)
         g.flags=c.alerts-Number(!!extra&&(selected.node.unsettled||selected.node.risk>0))
+        g.radiusOnScreen=active||c.landmarks?23:size(c)
         g.frame=frame;g.x=x;g.y=y;g.d=q.d
         groups.push(g)
         return
       }
-      if(threshold&&whole&&!active&&!c.landmark&&c.count>=4&&bound<threshold&&
-          x-bound>=left&&x+bound<=right&&y-bound>=top&&y+bound<=bottom){
-        inDepth+=c.count;on+=c.count
+      if(threshold&&c.count>=4&&bound<threshold){
         const center=project(c.xyz)
-        c.x=center.x*r;c.y=center.y*r;c.d=center.d
-        c.radiusOnScreen=Math.min(12,4+Math.log2(c.count)*.65)
-        c.frame=frame
-        groups.push(c)
+        if(whole&&!active&&!c.landmarks&&x-bound>=left&&x+bound<=right&&y-bound>=top&&y+bound<=bottom){
+          inDepth+=c.count;on+=c.count
+          c.x=center.x*r;c.y=center.y*r;c.d=center.d
+          c.radiusOnScreen=size(c)
+          c.frame=frame
+          groups.push(c)
+        }else{
+          // Keep the full cell anchor, clamped into view. A single surviving
+          // member must not become a point at its own exact coordinate.
+          const g=c.fragment??={xyz:c.xyz,radius:c.radius,radiusOnScreen:size(c)}
+          g.count=g.flags=0
+          g.frame=frame
+          g.x=Math.max(left,Math.min(right,center.x*r))
+          g.y=Math.max(top,Math.min(bottom,center.y*r))
+          g.d=center.d
+          scan(c,g)
+          if(g.count)groups.push(g)
+        }
         return
       }
-      if(c.children){for(const child of c.children)visit(child);return}
-      for(const p of c.rows){
-        const v=project(p.xyz)
-        if(v.d>cut){culled++;continue}
-        inDepth++
-        const a=v.x*r,b=v.y*r
-        if(a<left||a>right||b<top||b>bottom){culled++;continue}
-        p.x=a;p.y=b;p.d=v.d;p.mag=v.k;p.frame=frame
-        p.inView=true;p.off=false
-        marks.push(p)
-        on++
-      }
+      if(c.children){for(const child of c.children)visit(child)}
+      else scan(c,null)
     }
     if(this.root)visit(this.root)
     return {on,inDepth,marks,groups,visited,culled}
@@ -109,6 +138,7 @@ export class Detail {
   // An old coordinate never counts as a current hit or wire endpoint.
   marker(p){
     if(p.frame===this.frame)return p
+    if(p.fragmentFrame===this.frame)return p.fragment
     if(p.cell.stack?.frame===this.frame)return p.cell.stack
     for(let c=p.cell;c;c=c.parent)if(c.frame===this.frame)return c
     return null

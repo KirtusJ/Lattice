@@ -153,17 +153,29 @@ export class Field {
     if(first||reset)m.fit()
     else m.transform()
   }
-  // Build the bounded incident list only for the selected item. Changing the
-  // selection drops the previous list. A self-link consumes just one slot.
+  // Keep references only for this selection. Group by opposite endpoint
+  // so even many parallel links to a hidden record cost one frame check.
   incidentFor(key){
-    if(this.selection?.key===key)return this.selection
-    const rows=[],m=this.app.mesh
-    let more=false
-    if(m.points.has(key))for(const e of this.links)if(e.source===key||e.to===key){
-      if(rows.length===SPOT){more=true;break}
-      rows.push({a:m.points.get(e.source),b:m.points.get(e.to),stale:e.noCanon||e.drift})
+    const m=this.app.mesh
+    if(this.selection?.key!==key){
+      const neighbors=new Map()
+      for(const e of this.links)if(e.source===key||e.to===key){
+        const p=m.points.get(e.source===key?e.to:e.source)
+        let list=neighbors.get(p)
+        if(!list)neighbors.set(p,list=[])
+        list.push(e)
+      }
+      this.selection={key,neighbors}
     }
-    return this.selection={key,rows,more}
+    const rows=[]
+    for(const [p,list] of this.selection.neighbors){
+      if(p.frame!==this.index.frame)continue
+      for(const e of list){
+        if(rows.length===SPOT)return {rows,more:true}
+        rows.push({a:m.points.get(e.source),b:m.points.get(e.to),stale:e.noCanon||e.drift})
+      }
+    }
+    return {rows,more:false}
   }
   // Refine the background sample locally instead of trying to find a
   // close-up in a stride sample taken at the scale of the entire cube.
@@ -279,11 +291,9 @@ export class Field {
     const focused=selected?.frame===index.frame
     const peeled=selected&&project(selected.xyz).d>cut
     const candidates=[]
-    const {rows:queue,more}=this.incidentFor(m.key)
+    // Budget only wires between current individual markers.
+    const {rows:incident,more}=focused?this.incidentFor(m.key):{rows:[],more:false}
     const related=new Set()
-    // Only current individual markers can support a wire or a caption.
-    // Membership in a spatial summary carries no assertion of a link.
-    const incident=focused?queue.filter(e=>e.a.frame===index.frame&&e.b.frame===index.frame):[]
     for(const e of incident){related.add(e.a);related.add(e.b)}
     const groups=Array.from({length:12},()=>[])
     for(const p of marks){

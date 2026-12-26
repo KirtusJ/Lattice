@@ -89,3 +89,25 @@ field.total=field.links.length
 calls.splice(0,calls.length,...trial())
 console.log({exposed,afterHidden:lines(a,b)})
 assert.deepEqual({exposed,afterHidden:lines(a,b)},{exposed:0,afterHidden:1})
+
+// Tiny is not equal. Walk a peel in both directions, including endpoints,
+// and compare each row against an independent depth predicate. The selected
+// row stays separate. A featured record may be clipped too.
+for(const step of [0,1e-12,1e-4]){
+  const rows=Array.from({length:101},(_,i)=>({
+    id:String(i),xyz:[0,0,(i-50)*step],landmark:i===48,node:{risk:i%2}
+  }))
+  const index=new Detail(rows)
+  const selected=rows[52]
+  const cuts=rows.map(p=>p.xyz[2])
+  for(const cut of [...cuts,...cuts.reverse()]){
+    const result=index.plan(project,300,-300,-300,600,600,cut,selected,50)
+    for(const p of rows){
+      const marker=index.marker(p)
+      if(p.xyz[2]>cut)assert.equal(marker,null)
+      else if(p===selected||p.landmark)assert.equal(marker,p)
+      else assert.ok(marker?.count)
+    }
+    assert.equal(result.on,rows.filter(p=>p.xyz[2]<=cut).length)
+  }
+}

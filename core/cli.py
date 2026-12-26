@@ -121,6 +121,10 @@ def parser():
     regions.add_argument("--lock", help="Named baseline, identical across the walk")
     web = sub.add_parser("serve", help="Start the loopback web interface for this database")
     web.add_argument("--port", type=int, default=7331)
+    web.add_argument("--workers", type=int, default=12, help="Maximum concurrent requests (1–12)")
+    web.add_argument("--regions-only", action="store_true",
+                     help="Expose only section frames and their excerpts for this existing workspace")
+    web.add_argument("--announce", action="store_true", help="Print a single JSON startup line")
     web.add_argument("--open", action="store_true", help="Launch the system browser")
     return p
 
@@ -216,7 +220,8 @@ def main():
             return 0
         if cmd == "serve":
             from .web import serve
-            serve(store, opts["port"], opts["open"])
+            serve(store, opts["port"], opts["open"], workers=opts["workers"],
+                  regions_only=opts["regions_only"], announce=opts["announce"])
             return 0
         if cmd == "shell":
             print("Read-only · " + "  ".join(READS), file=sys.stderr)

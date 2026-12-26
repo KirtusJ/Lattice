@@ -111,7 +111,7 @@ class FrameWire(unittest.TestCase):
             self.assertEqual(post(server, dict(child, lock="First"))[0], 400)
             self.assertEqual(post(server, dict(child, extra=True))[0], 400)
             self.assertEqual(loads(post(server, child)[1])["nodes"][0]["id"], "hidden")
-            excerpt = dict(action="timeDetail", expected=1, version=1, id="surface",
+            excerpt = dict(action="timeDetail", expected=1, version=1, key="root", id="surface",
                            snapshot=root["snapshot"], regionExcerpt=True)
             status, data = post(server, excerpt)
             self.assertEqual(status, 200, data)
@@ -150,3 +150,119 @@ class FrameWire(unittest.TestCase):
             self.assertEqual(build.call_count, 1)
             self.assertEqual(len(set(responses)), 1)
             self.assertEqual(responses[0][0], 200)
+
+
+def get(server, path):
+    client = http.client.HTTPConnection(server.host, timeout=6)
+    try:
+        client.request("GET", path)
+        result = client.getresponse()
+        return result.status, result.read()
+    finally:
+        client.close()
+
+
+class Operator(unittest.TestCase):
+    def test_reader_scope(self):
+        from core.document import loads
+        with running(regions_only=True) as (server, store):
+            store.commit([{"op": "create", "title": "Top", "id": "head"},
+                          {"op": "create", "title": "Deep", "id": "leaf",
+                           "components": [{"type": "lattice/section/v1", "path": ["Sea"]}]}], 0)
+            before = store.read()
+            status, shell = get(server, "/")
+            self.assertEqual(status, 200)
+            self.assertIn(b'content="regions-only"', shell)
+            self.assertEqual(get(server, "/regions"), (status, shell))
+            self.assertEqual(get(server, "/app.js")[0], 404)
+            status, data = post(server, {"action": "region"})
+            self.assertEqual(status, 200)
+            root = loads(data)
+            child = {"action": "region", "snapshot": root["snapshot"], "key": root["groups"][0]["key"]}
+            status, data = post(server, child)
+            self.assertEqual(status, 200, data)
+            excluded = [dict(action=op) for op in ("state", "export", "new", "command", "spaces", "field")]
+            excluded.append(dict(action="apply", snapshot=root["snapshot"], expected=1,
+                                 changes=[{"op": "rename", "name": "Changed"}]))
+            excluded.append(dict(child, space="aaaaaaaaaaaaaaaa"))
+            detail = dict(action="timeDetail", snapshot=root["snapshot"], expected=1, version=1, id="leaf")
+            for op in [*excluded, detail]:
+                self.assertEqual(post(server, op)[0], 403)
+            for route in ("/import/document", "/import/sqlite", "/report", "/check-packet"):
+                self.assertEqual(post(server, before, path=route)[0], 403)
+            excerpt = dict(detail, regionExcerpt=True, key=child["key"])
+            self.assertEqual(post(server, excerpt)[0], 200)
+            for bad in ({"key": "root"}, {"version": True}, {"id": "head"}, {"version": None}):
+                self.assertEqual(post(server, {**excerpt, **bad})[0], 400)
+            self.assertEqual(post(server, {"action": "region", "key": "a"*8200})[0], 400)
+            self.assertEqual(before, store.read())
+            self.assertFalse(server.library.folder.exists())
+
+    def test_overload_recovers(self):
+        with running(workers=1) as (server, store):
+            self.assertTrue(server.workers.acquire(timeout=1))
+            try:
+                self.assertEqual(get(server, "/")[0], 503)
+            finally:
+                server.workers.release()
+            self.assertEqual(get(server, "/")[0], 200)
+
+    def test_real_cli(self):
+        import json
+        import subprocess
+        import signal
+        import time
+        executable = str(Path(__file__).resolve().parents[1] / "lattice")
+        with tempfile.TemporaryDirectory() as root:
+            db = Path(root) / "operator.sqlite"
+            cmd = [executable, "--db", str(db)]
+            serve = [*cmd, "serve", "--announce", "--port", "0", "--workers", "2"]
+            for extra in (["--regions-only"], ["--workers", "13"], ["--workers", "0"]):
+                proc = subprocess.run(serve+extra, capture_output=True, timeout=5)
+                self.assertEqual(proc.returncode, 2, proc.stderr)
+                self.assertFalse(db.exists())
+            store = Store(db)
+            store.init(blank("Reader"))
+            store.commit([{"op": "create", "id": "test", "title": "Child",
+                           "components": [{"type": "lattice/section/v1", "path": ["Nested"]}]}], 0)
+            frame = json.loads(subprocess.check_output(cmd+["regions"], timeout=5))
+            key = frame["groups"][0]["key"]
+            walk = cmd + ["regions", key]
+            self.assertEqual(subprocess.run(walk, capture_output=True, timeout=5).returncode, 2)
+            walk += ["--snapshot", frame["snapshot"]]
+            self.assertEqual(json.loads(subprocess.check_output(walk, timeout=5))["nodes"][0]["id"], "test")
+            store.commit([{"op": "rename", "name": "Replaced"}], 1)
+            self.assertEqual(subprocess.run(walk, capture_output=True, timeout=5).returncode, 3)
+            for sig in (signal.SIGTERM, signal.SIGINT):
+                with subprocess.Popen(serve+["--regions-only"], stdout=subprocess.PIPE,
+                                      stderr=subprocess.PIPE) as proc:
+                    try:
+                        import select
+                        self.assertTrue(select.select([proc.stdout], [], [], 5)[0])
+                        ready = json.loads(proc.stdout.readline())
+                        self.assertEqual(set(ready), {"mode", "url", "version", "workers"})
+                        self.assertEqual((ready["workers"], ready["mode"]), (2, "regions-only"))
+                        self.assertRegex(ready["url"], r"^http://127\.0\.0\.1:[0-9]+/regions$")
+                        host = ready["url"].split("/")[2]
+                        # Keep an accepted request mid-header. Stop intake,
+                        # then finish that request and require the full shell.
+                        with socket.create_connection(("127.0.0.1", int(host.split(":")[1])), 4) as client:
+                            client.sendall(f"GET /regions HTTP/1.0\r\nHost: {host}\r\n".encode())
+                            # A response on a second connection witnesses the accept loop advancing.
+                            barrier = http.client.HTTPConnection(host, timeout=4)
+                            barrier.request("GET", "/mark.svg")
+                            self.assertEqual(barrier.getresponse().status, 200)
+                            barrier.close()
+                            proc.send_signal(sig)
+                            time.sleep(.35)
+                            self.assertIsNone(proc.poll())
+                            client.sendall(b"\r\n")
+                            with http.client.HTTPResponse(client) as response:
+                                response.begin()
+                                self.assertEqual(response.status, 200)
+                                self.assertIn(b"</html>", response.read())
+                        self.assertEqual(proc.wait(timeout=4), 0)
+                        self.assertEqual(proc.stderr.read(), b"")
+                    finally:
+                        if proc.poll() is None:
+                            proc.kill()

@@ -15,7 +15,7 @@ fn main(p) {
         "<link rel='stylesheet' href='/regions.css'><script type='module' src='/regions.js'></script>",
         "</head><body><header><img alt='' src='/mark.svg' width='28' height='28'>",
         "<strong>Lattice</strong><span class='divider'></span><span>Regions</span>",
-        "<a id='editor'>")
+        "<a id='editor' aria-label='Open workbench'>")
     icon("arrow-left")
     put("<span>Workbench</span></a>")
     tool("refresh","refresh-cw","Reload from root")
@@ -23,7 +23,9 @@ fn main(p) {
     tool("help","circle-help","Navigation help")
     put("</header><nav aria-label='Section path'>")
     tool("up","arrow-up","Up one level")
-    put("<div id='trail'></div><span id='depth'></span></nav>",
+    put("<div id='trail'></div><span id='depth'></span>")
+    tool("link","link-2","Link to this level")
+    put("</nav>",
         "<div id='issue' role='alert' hidden><span id='error'></span>",
         "<button id='retry'>Retry</button><button id='reset'>Reload from root</button></div>",
         "<main><section aria-label='Region map'><div class='heading'><div>",
@@ -48,12 +50,18 @@ fn main(p) {
     icon("arrow-up-right")
     put("</a></div><div id='items'></div></aside></main><footer>",
         "<span id='status' role='status'></span><span id='stamp'></span></footer>",
+        "<dialog id='sharing'><div class='indexHead'><h2>Link to this level</h2>")
+    tool("dismiss","x","Close link")
+    put("</div><p>Local to this running server and snapshot. The link expires when the workspace changes.</p>",
+        "<input id='address' readonly aria-label='Local section link'><button id='copy'>Copy link</button>",
+        "<p id='copied' role='status'></p></dialog>",
         "<dialog id='guide'><div class='indexHead'><h2>Explore regions</h2>")
     tool("done","x","Close help")
     put("</div><p>Each outline holds a count. Click it or zoom in over it to open a new local map. ",
         "Zoom out past fit to go up. Use the section path to return to any ancestor.</p>",
         "<p>Named and unnamed sections come from record metadata. No section marks records without it. ",
-        "Derived regions and pages are navigation aids. Distances here do not measure physical space.</p>",
+        "Invalid section marks malformed data. Area groups by position and Set groups by graph traversal. ",
+        "Pages divide wide levels. Distances here do not measure physical space.</p>",
         "<p>Dots are individual records. Select one to see a revision excerpt. Lines connect IDs on this level. ",
         "A line does not verify a pin. Other pins are counted separately. Use the workbench for the full evidence.</p>",
         "<p>Drag to orbit in 3D or pan in 2D. Shift and drag to pan in either view. ",
