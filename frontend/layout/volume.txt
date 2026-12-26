@@ -82,20 +82,19 @@ fn coefficient(x, y, z, spring) {
     a = max(x, max(y, z))
     b = min(x, min(y, z))
     d = a + (3 * (x + y + z - a - b) + 2 * b) / 8
-    k = 2048000000 / (120000 + d * d * d)
+    k = 1800000000 / (120000 + d * d * d)
     if spring { k -= spring - spring * 64 / max(32, d) }
     return k
 }
 
 fn forces(p, seed, stiffness, f) {
-
     fx = f[0] fy = f[1] fz = f[2]
     for i in 0 .. len(fx) {
         # Keep an identity tether so local topology edits need not rotate
         # the whole graph. A weaker central force limits outliers.
-        fx[i] = 112 * seed[0][i] - 154 * p[0][i]
-        fy[i] = 112 * seed[1][i] - 154 * p[1][i]
-        fz[i] = 112 * seed[2][i] - 154 * p[2][i]
+        fx[i] = 960 * seed[0][i] - 1002 * p[0][i]
+        fy[i] = 960 * seed[1][i] - 1002 * p[1][i]
+        fz[i] = 960 * seed[2][i] - 1002 * p[2][i]
         for j in 0 .. i {
             dx = p[0][i] - p[0][j]
             dy = p[1][i] - p[1][j]
@@ -115,7 +114,7 @@ fn forces(p, seed, stiffness, f) {
 fn move(p, velocity, f, bound) {
     for a in 0 .. 3 {
         for i in 0 .. len(p[a]) {
-            v = (velocity[a][i] * 10 + f[a][i] / 510) / 16
+            v = (velocity[a][i] * 10 + f[a][i] / 920) / 16
             v = clamp(v, bound)
             p[a][i] += v
             velocity[a][i] = v
@@ -190,7 +189,7 @@ fn spread(p) {
     # Aim for room for a short caption at the initial camera orientation.
     # Reduce clearance in crowded scenes. Final labels belong to the viewer.
     gap = min(606, 18400 / isqrt(n * 100))
-    for step in 0 .. 22 {
+    for step in 0 .. 48 {
         if relax(p, q, gap) == 0 { break }
     }
 }
@@ -229,7 +228,7 @@ fn solve(seed, links) {
     for a in 0 .. 3 {
         for i in 0 .. n { p[a][i] = seed[a][i] }
     }
-    for step in 0 .. 68 {
+    for step in 0 .. 54 {
         forces(p, seed, stiffness, f)
         move(p, velocity, f, 36 - step / 2)
     }

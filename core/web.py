@@ -18,13 +18,13 @@ from .document import MAX_BYTES, VERSION, Fault, blank, digest, encoded, loads, 
 from .query import overview, query
 from .workspace import View
 from .storage import Store
-from .render import ROOT, render, render_rows, panel, layout
+from .render import ROOT, render, render_rows, panel, layout, volume
 from .sample import example, sample
 from .cli import read_command
 
 ASSETS = ROOT / "frontend" / "assets"
 MIME = {"css": "text/css", "js": "text/javascript", "svg": "image/svg+xml", "woff2": "font/woff2"}
-FILES = {"app.css", "app.js", "mesh.js", "actions.js", "mark.svg", "icons.svg", "inter.woff2", "plex.woff2"}
+FILES = {"app.css", "app.js", "mesh.js", "editor.css", "volume.css", "orbit.js", "time.js", "actions.js", "mark.svg", "icons.svg", "inter.woff2", "plex.woff2"}
 ID = re.compile(r"[0-9a-f]{16}\Z")
 
 
@@ -128,6 +128,9 @@ class Workspace:
                         "preferenceKey": digest(str(self.store.path)),
                         "lock": p.get("lock"), "templates": templates(),
                         "cli": "./lattice --db " + shlex.quote(str(self.store.path))}
+            if op == "volume":
+                require(p.get("expected") == doc["generation"], "Refresh to see the changed mesh.", code="conflict")
+                return volume(v, p.get("ids"), p.get("hub"), p.get("trail", False))
             if op == "layout":
                 return layout(v, p.get("ids"), p.get("width"), p.get("height"), p.get("hub"), p.get("trail", False))
             if op == "rows":

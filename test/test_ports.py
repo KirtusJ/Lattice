@@ -148,6 +148,7 @@ class PortTests(unittest.TestCase):
             ("trace", ["pack"], {"id": "pack"}),
             ("guidance", ["pack"], {"id": "pack"}),
             ("graph", ["--id", "shots"], {"id": "shots"}),
+            ("slice", ["--step", "0"], {"step": 0}),
             ("impact", ["gauge"], {"id": "gauge"}),
             ("dependencies", ["pack"], {"id": "pack"}),
             ("why", ["gauge", "pack", "--reverse"], {"id": "gauge", "target": "pack", "reverse": True}),

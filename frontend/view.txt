@@ -51,7 +51,7 @@ fn nav(key, icon, text) {
 fn shell() {
     put("<!doctype html><html lang='en' data-theme='dark'><head><meta charset='utf-8'>",
         "<meta name='viewport' content='width=device-width,initial-scale=1'>",
-        "<title>Lattice</title><link rel='icon' href='/mark.svg'><link rel='stylesheet' href='/app.css'>",
+        "<title>Lattice</title><link rel='icon' href='/mark.svg'><link rel='stylesheet' href='/app.css'><link rel='stylesheet' href='/volume.css'>",
         "<script src='/app.js' type='module'></script></head><body>",
         "<a class='skip' href='#stage'>Skip to workspace</a>",
         "<header><div class='brand'><button data-a='menu' class='ib' aria-label='Navigation' title='Navigation'>")
@@ -89,8 +89,16 @@ fn shell() {
     btn("filters","sliders-horizontal","Filters","thin")
     btn("inspect","panel-right","Inspector","ib")
     put("</div></div><div id='context'></div><section id='map' aria-label='Interactive dependency graph'>",
-        "<svg id='canvas' role='group' aria-label='Relationship graph' xmlns='http://www.w3.org/2000/svg'>",
+        "<canvas id='spaceDust' aria-hidden='true'></canvas>",
+        "<svg id='canvas' tabindex='0' role='group' aria-label='Relationship graph' xmlns='http://www.w3.org/2000/svg'>",
         "<g id='world'><g id='threads'></g><g id='vertices'></g></g></svg>",
+        "<div id='projection' role='group' aria-label='Projection'><button data-projection='3d' title='Orbit in three dimensions'>3D</button><button data-projection='2d' title='Flat layout'>2D</button></div>",
+        "<div id='attitude'><button id='orientation' aria-label='Camera and depth controls' title='Camera and depth controls'><canvas width='156' height='156' aria-hidden='true'></canvas></button>",
+        "<div id='adjust' hidden><strong>Orbit</strong><div class='orbitSteps'>",
+        "<button data-turn='left' aria-label='Orbit left'>←</button><button data-turn='up' aria-label='Orbit up'>↑</button>",
+        "<button data-turn='down' aria-label='Orbit down'>↓</button><button data-turn='right' aria-label='Orbit right'>→</button></div>",
+        "<label>Peel near layers<input id='peel' type='range' min='0' max='100' value='0'></label>",
+        "<span id='layerCount'></span><button id='resetOrbit'>Reset camera</button></div></div>",
         "<div id='hint' role='tooltip' hidden></div><div id='cameraTools' class='dock'>")
     btn("minus","minus","Zoom out","ib")
     put("<button data-a='fit' id='scale' title='Fit mesh'>100%</button>")
@@ -100,7 +108,7 @@ fn shell() {
     btn("focus","focus","Focus","plain")
     btn("impact","git-fork","Impact","plain")
     put("</div><div id='overflow' hidden></div></section><section id='table' hidden></section>",
-        "<div id='empty' hidden></div></main>",
+        "<div id='empty' hidden></div><div id='timeRail' hidden></div></main>",
         "<aside id='aside' aria-label='Record inspector'><div class='caption'>Inspector")
     btn("pin","pin","Pin to sidebar","ib")
     btn("close","x","Close inspector","ib")

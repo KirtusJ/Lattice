@@ -1,4 +1,5 @@
 // Local SVG interaction surface. Native Humboldt supplies the ordered positions.
+import {Orbit} from './orbit.js'
 const $ = id => document.getElementById(id)
 const sv = (name, props, parent) => {
   const el=document.createElementNS('http://www.w3.org/2000/svg', name)
@@ -46,11 +47,15 @@ function caption(text,selected,size=selected?13.5:12,width=108) {
 }
 
 export class Mesh {
+  get key(){return this.viewer?this.viewer.key:this.app.key}
+  get spatial(){return !!this.viewer||this.app.settings.projection!=='2d'}
+  select(id){return (this.viewer||this.app).select(id)}
   constructor(host) {
     this.app=host
     this.el=$('canvas')
     this.world=$('world')
     this.points=new Map()
+    this.orbit=new Orbit(this)
     this.wires=[]
     this.seq=0
     this.scale=1
@@ -69,26 +74,33 @@ export class Mesh {
     for(const type of ['pointerup','pointercancel','lostpointercapture'])this.el.addEventListener(type,e=>this.up(e))
     this.el.addEventListener('dblclick', e=>{if(!e.target.closest('.vertex'))this.fit()})
     this.el.addEventListener('keydown',e=>{
+      if(e.key==='Escape')this.orbit.close()
       if(['+','=','-','0'].includes(e.key)){
         e.preventDefault()
         if(e.key==='0')this.fit()
         else this.zoom(e.key==='-'?.8:1.25)
       }
       const v={ArrowLeft:[1,0],ArrowRight:[-1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key]
+      if(v&&this.spatial&&!e.shiftKey){
+        e.preventDefault()
+        this.orbit.turn(-v[0]*.18,-v[1]*.18)
+        return
+      }
       if(v){e.preventDefault();this.x+=v[0]*48;this.y+=v[1]*48;this.transform()}
     })
     new ResizeObserver(()=>{
-      if(!this.el.clientWidth||!this.points.size)return
-      this.fit()
+      if(!this.el.clientWidth||!this.points.size&&!this.spatial)return
+      if(this.spatial)this.orbit.fit(false)
+      else this.fit()
     }).observe(this.el)
   }
   down(e){
-    if(e.button!==0)return
+    if(e.button!==0&&!(this.spatial&&e.button===1))return
     this.hide()
     this.el.setPointerCapture(e.pointerId)
     this.pointers.set(e.pointerId,{x:e.clientX,y:e.clientY})
     const id=e.target.closest('.vertex')?.dataset.node
-    this.drag={id,x:e.clientX,y:e.clientY,startX:this.x,startY:this.y,p:this.points.get(id),moved:false}
+    this.drag={id,yaw:this.orbit.yaw,pitch:this.orbit.pitch,pan:e.shiftKey||e.button===1,x:e.clientX,y:e.clientY,startX:this.x,startY:this.y,p:this.points.get(id),moved:false}
     if(this.drag.p){this.drag.px=this.drag.p.x;this.drag.py=this.drag.p.y}
     this.el.classList.add('grabbing')
     if(this.pointers.size>1){this.drag=null;this.pinch=gap(...this.pointers.values())}
@@ -107,7 +119,11 @@ export class Mesh {
     const dx=e.clientX-d.x,dy=e.clientY-d.y
     if(!d.moved&&Math.hypot(dx,dy)<5)return
     d.moved=true
-    if(!d.p){this.x=d.startX+dx;this.y=d.startY+dy;this.transform();return}
+    if(this.spatial&&!d.pan){
+      this.orbit.turn(d.yaw-this.orbit.yaw+dx*.008,d.pitch-this.orbit.pitch-dy*.008)
+      return
+    }
+    if(this.spatial||!d.p){this.x=d.startX+dx;this.y=d.startY+dy;this.transform();return}
     d.p.x=d.px+dx/this.scale
     d.p.y=d.py+dy/this.scale
     d.p.el.setAttribute('transform',`translate(${d.p.x} ${d.p.y})`)
@@ -119,20 +135,21 @@ export class Mesh {
     const d=this.drag
     this.drag=null
     this.el.classList.remove('grabbing')
-    if(d?.p&&d.moved){
+    if(!this.spatial&&d?.p&&d.moved){
       for(const w of this.wires)if(w.a===d.p||w.b===d.p)this.drawWire(w)
       this.relabel(true)
     }
-    if(e.type==='pointerup'&&d?.id&&!d.moved)this.app.select(d.id)
+    if(e.type==='pointerup'&&d?.id&&!d.moved)this.select(d.id)
   }
   zoom(by,cx=this.el.clientWidth/2,cy=this.el.clientHeight/2) {
-    const next=clamp(this.scale*by,.07,4.5)
+    const next=this.spatial?clamp(this.scale*by,.16,12):clamp(this.scale*by,.07,4.5)
     this.x=cx-(cx-this.x)*next/this.scale
     this.y=cy-(cy-this.y)*next/this.scale
     this.scale=next
     this.transform()
   }
   fit() {
+    if(this.spatial)return this.orbit.fit()
     const p=[...this.points.values()]
     const w=this.el.clientWidth,h=this.el.clientHeight
     if(!p.length||!w||!h)return
@@ -146,11 +163,11 @@ export class Mesh {
     this.transform()
   }
   relabel(force=false){
-    const boost=clamp(Math.round(11.5/this.scale*10)/10,12,21)
+    const boost=this.spatial?12:clamp(Math.round(11.5/this.scale*10)/10,12,21)
     if(!force&&this.boost===boost)return
     this.boost=boost
     for(const p of this.points.values()){
-      const sel=p.id===this.app.key
+      const sel=p.id===this.key
       const size=boost+(sel?1.5:0)
       const y=(sel?41:32)+.7*(boost-12)
       const limit=boost>12?Math.min(128,...this.allPoints.filter(q=>q!==p&&Math.abs(q.y-p.y)<size+12)
@@ -165,13 +182,14 @@ export class Mesh {
     for(const w of this.wires)if(w.c)this.positionArrow(w)
   }
   transform(){
+    if(this.spatial)return this.orbit.paint()
     this.hide()
     this.relabel()
     this.world.setAttribute('transform',`translate(${this.x} ${this.y}) scale(${this.scale})`)
     $('scale').textContent=Math.round(this.scale*100)+'%'
     for(const p of this.points.values()){
-      p.label.style.display=this.app.settings.labels==='none'&&p.id!==this.app.key?'none':''
-      if(this.scale<.66&&this.app.settings.labels==='auto'&&this.points.size>29&&p.id!==this.app.key&&!p.near)p.label.style.display='none'
+      p.label.style.display=this.app.settings.labels==='none'&&p.id!==this.key?'none':''
+      if(this.scale<.66&&this.app.settings.labels==='auto'&&this.points.size>29&&p.id!==this.key&&!p.near)p.label.style.display='none'
     }
   }
   hide(){$('hint').hidden=true}
@@ -181,7 +199,7 @@ export class Mesh {
     el.textContent=`${n.title} · v${n.version}\n${n.kind} · ${n.role}\n${n.outgoing} inputs · ${n.incoming} incoming links`
     el.hidden=false
     const r=this.el.getBoundingClientRect()
-    const x=p.x*this.scale+this.x,y=p.y*this.scale+this.y
+    const f=this.spatial?1:this.scale, x=p.x*f+this.x,y=p.y*f+this.y
     el.style.left=clamp(x+18,5,r.width-el.offsetWidth-4)+'px'
     el.style.top=clamp(y-el.offsetHeight-15,4,r.height-el.offsetHeight-4)+'px'
   }
@@ -190,17 +208,17 @@ export class Mesh {
     for(const w of this.wires){
       const lit=w.a.id===id||w.b.id===id
       w.el.classList.toggle('lit',lit)
-      w.el.classList.toggle('faint',!!id&&id!==this.app.key&&!lit)
+      w.el.classList.toggle('faint',!!id&&id!==this.key&&!lit)
       if(lit){near.add(w.a.id);near.add(w.b.id)}
     }
     for(const p of this.points.values()){
       p.near=near.has(p.id)
-      p.el.classList.toggle('faint',!!id&&id!==this.app.key&&!p.near)
+      p.el.classList.toggle('faint',!!id&&id!==this.key&&!p.near)
     }
   }
   selected(){
     for(const p of this.points.values()){
-      const selected=p.id===this.app.key
+      const selected=p.id===this.key
       p.el.classList.toggle('selected',selected)
       p.el.setAttribute('aria-pressed',selected)
       p.ring.setAttribute('r',selected?23:p.radius+6)
@@ -210,7 +228,7 @@ export class Mesh {
       p.flag.setAttribute('cx',selected?15:p.radius*.8)
       p.flag.setAttribute('cy',selected?-14:-p.radius*.8)
     }
-    this.highlight(this.app.key)
+    this.highlight(this.key)
     this.relabel(true)
     this.transform()
   }
@@ -232,21 +250,21 @@ export class Mesh {
     el.addEventListener('pointerenter',e=>{
       if(e.pointerType!=='touch'&&!this.drag){this.highlight(n.id);this.hint(p)}
     })
-    el.addEventListener('pointerleave',()=>{this.highlight(this.app.key);this.hide()})
+    el.addEventListener('pointerleave',()=>{this.highlight(this.key);this.hide()})
     el.addEventListener('focus',()=>{
-      const x=p.x*this.scale+this.x,y=p.y*this.scale+this.y
+      const f=this.spatial?1:this.scale, x=p.x*f+this.x,y=p.y*f+this.y
       if(x<55||y<30||x>this.el.clientWidth-55||y>this.el.clientHeight-95){
-        this.x=this.el.clientWidth/2-p.x*this.scale
-        this.y=this.el.clientHeight/2-p.y*this.scale
+        this.x=this.el.clientWidth/2-p.x*f
+        this.y=this.el.clientHeight/2-p.y*f
         this.transform()
       }
       this.hint(p)
     })
     el.addEventListener('blur',()=>this.hide())
     el.addEventListener('keydown',e=>{
-      if(e.key==='Enter'||e.key===' '){e.preventDefault();this.app.select(n.id)}
+      if(e.key==='Enter'||e.key===' '){e.preventDefault();this.select(n.id)}
     })
-    el.addEventListener('click',e=>{if(!e.detail)this.app.select(n.id)})
+    el.addEventListener('click',e=>{if(!e.detail)this.select(n.id)})
   }
   positionArrow(w,fast=false){
     const {a,b,c,arrow}=w
@@ -260,7 +278,7 @@ export class Mesh {
         const p=curve(a,b,c,s)
         if(this.allPoints.some(q=>
           nearCaption(p,q)||
-          gap(p,q)<(q.id===this.app.key?29:q.radius+7)))continue
+          gap(p,q)<(q.id===this.key?29:q.radius+7)))continue
         t=s;break
       }
     }
@@ -268,9 +286,9 @@ export class Mesh {
     const angle=Math.atan2((1-t)*(c.y-a.y)+t*(b.y-c.y),(1-t)*(c.x-a.x)+t*(b.x-c.x))*180/Math.PI
     arrow.setAttribute('transform',`translate(${pos.x} ${pos.y}) rotate(${angle})`)
   }
-  drawWire(w,fast=false){
+  drawWire(w,fast=false,control=null){
     const {a,b,el,grad}=w
-    let c=fast?{x:(a.x+b.x)/2,y:(a.y+b.y)/2}:bend(a,b,this.allPoints,w.twin)
+    let c=control?control:fast?{x:(a.x+b.x)/2,y:(a.y+b.y)/2}:bend(a,b,this.allPoints,w.twin)
     let path=`M${a.x} ${a.y} Q${c.x} ${c.y} ${b.x} ${b.y}`
     w.c=c
     if(a===b)path=`M${a.x+6} ${a.y-7} c55 -62 -55 -62 -12 0`
@@ -302,7 +320,8 @@ export class Mesh {
     const w={a,b,strokes,arrow,grad,twin,el:group}
     this.wires.push(w)
   }
-  async show(nodes,edges,reset=false,hub=null){
+  async show(nodes,edges,reset=false,hub=null,positions=null){
+    this.orbit.mode()
     const seq=++this.seq
     const el=this.el
     const ids=nodes.map(n=>n.id)
@@ -313,10 +332,12 @@ export class Mesh {
       const k=edge.source+' '+edge.to
       if(!pairs.has(k)||edge.drift||edge.noCanon)pairs.set(k,edge)
     }
-    const identity=JSON.stringify([nodes,Array.from(pairs)])
+    const identity=JSON.stringify([this.spatial,nodes,Array.from(pairs),positions])
     if(this.identity===identity&&!reset){this.selected();return}
-    const xy=ids.length?await this.app.api({action:'layout',ids,hub,trail:!!this.app.trail,
-        width:clamp(el.clientWidth,400,3200),height:clamp(el.clientHeight-62,400,3200)}):[]
+    const xy=positions||(ids.length&&this.spatial?
+      await this.app.api({action:'volume',expected:this.app.data.generation,ids,hub,trail:!!this.app.trail}):
+      ids.length?await this.app.api({action:'layout',ids,hub,trail:!!this.app.trail,
+        width:clamp(el.clientWidth,400,3200),height:clamp(el.clientHeight-62,400,3200)}):[])
     if(this.seq!==seq)return
     this.identity=identity
     this.points.clear();this.wires=[];this.hide()
@@ -326,13 +347,18 @@ export class Mesh {
     const dy=Math.max(...xy.map(p=>p[1]))-Math.min(...xy.map(p=>p[1]))
     const stretch=el.clientWidth<510&&dy&&dx?clamp((el.clientHeight-96)*(dx+146)/(el.clientWidth*(dy+100)),1,1.5):1
     nodes.forEach((n,i)=>{
-      const p={id:n.id,index:i,x:xy[i][0],y:xy[i][1]*stretch,node:n,radius:9+Math.min(4,Math.sqrt(n.incoming+n.outgoing)*1.65)}
+      const p={id:n.id,xyz:this.spatial?xy[i]:null,index:i,x:xy[i][0],y:xy[i][1]*stretch,node:n,radius:9+Math.min(4,Math.sqrt(n.incoming+n.outgoing)*1.65)}
       this.points.set(n.id,p)
     })
     this.allPoints=Array.from(this.points.values())
     this.edgeCount=pairs.size
     for(const e of pairs.values())this.makeWire(this.points.get(e.source),this.points.get(e.to),e.drift||e.noCanon,pairs.has(e.to+' '+e.source))
     for(const p of this.allPoints)this.makeNode(p)
+    if(this.spatial){
+      if(reset||!this.orbit.radius||!positions)this.orbit.fit(!positions||reset)
+      this.selected()
+      return
+    }
     this.selected();this.fit()
     // Route against the fitted captions, which can grow when the mesh scales down.
     for(const w of this.wires)this.drawWire(w)

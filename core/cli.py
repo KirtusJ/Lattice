@@ -33,12 +33,13 @@ def reads(parent, help_enabled=True):
         p = parent.add_parser(name, help=desc, description=desc, add_help=help_enabled, allow_abbrev=False)
         for k in mandatory.split():
             p.add_argument(k, type=int if k == "version" else str)
+        flags = p.add_mutually_exclusive_group() if name == "slice" else p
         for k in extra.split():
             if k == "reverse":
-                p.add_argument("--reverse", action="store_true", default=argparse.SUPPRESS)
+                flags.add_argument("--reverse", action="store_true", default=argparse.SUPPRESS)
             else:
-                p.add_argument("--" + k, type=int if k in ("version", "offset", "budget", "limit", "to") else str,
-                               default=argparse.SUPPRESS)
+                numeric = k in ("version", "offset", "budget", "limit", "to", "step", "tick")
+                flags.add_argument("--" + k, type=int if numeric else str, default=argparse.SUPPRESS)
 
 
 def read_command(text):

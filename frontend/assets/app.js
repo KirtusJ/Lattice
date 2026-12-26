@@ -7,7 +7,7 @@ const mobile=()=>matchMedia('(max-width:800px)').matches
 const session=document.querySelector('meta[name="lattice-session"]').content
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const icon=name=>`<svg aria-hidden="true" class="ico"><use href="/icons.svg#${name}"/></svg>`
-const defaults={theme:'dark',motion:true,density:'comfortable',labels:'auto',max:40,depth:2,author:'Local',refresh:true}
+const defaults={projection:'3d',dust:true,theme:'dark',motion:true,density:'comfortable',labels:'auto',max:40,depth:2,author:'Local',refresh:true}
 const pageNames={mesh:'Dependency mesh',records:'All records',review:'Review',protocols:'Protocols',locks:'Baselines'}
 const roles=['Catalyst','Active','Seed']
 function read(name,other){
@@ -313,14 +313,19 @@ class Lattice {
         <button data-a="nextStep" ${i===p.length-1?'disabled':''} aria-label="Next step">›</button></div>`)
     }
     const noData=!nodes.length&&!locks&&this.page!=='protocols'
-    $('map').hidden=!map||noData
+    $('map').hidden=!map||(noData&&!this.mesh.spatial)
     $('table').hidden=map||noData
     $('empty').hidden=!noData
+    $('empty').classList.toggle('inCube',map&&this.mesh.spatial)
     all('[data-a="filters"]').forEach(b=>b.hidden=locks)
     if(noData){
       const blank=!d.nodes.length,review=this.page==='review'&&this.counts.review===0
       $('empty').innerHTML=`<h2>${review?'No open checks':blank?'Start a mesh':'No matching records'}</h2><p>${review?'No direct drift, unchosen canon, cycles or orphans in this selection.':blank?'Create a record, then pin it as an input to another record.':'Change the filters to expand this view.'}</p>`+
-        (review?'':`<button class="thin" data-a="${blank?'create':'clear'}">${blank?'New record':'Clear filters'}</button>`)
+        (review||blank&&this.lock?'':`<button class="thin" data-a="${blank?'create':'clear'}">${blank?'New record':'Clear filters'}</button>`)
+      if(map){
+        $('overflow').hidden=true
+        if(this.mesh.spatial)await this.mesh.show([],[],reset)
+      }
       return
     }
     if(map){

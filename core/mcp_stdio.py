@@ -3,8 +3,9 @@ import sqlite3
 import sys
 import json
 from pathlib import Path
-from .document import MAX_BYTES, VERSION, Fault, encoded, fields, json_value, loads, require
+from .document import MAX_BYTES, MAX_RECORDS, VERSION, Fault, encoded, fields, json_value, loads, require
 from .query import READS, query, overview
+from .temporal import TICK_MAX
 
 PROTOCOL = "2025-11-25"
 CAPS = {"tools": {"listChanged": False}, "resources": {"subscribe": False, "listChanged": False}}
@@ -20,6 +21,9 @@ TYPES = {
     "reverse": {"type": "boolean", "default": False},
     "limit": {"type": "integer", "minimum": 1, "maximum": 500},
     "offset": {"type": "integer", "minimum": 0},
+    "step": {"type": "integer", "minimum": 0, "maximum": MAX_RECORDS,
+             "description": "Revision prefix length, at most summary.revisions."},
+    "tick": {"type": "integer", "minimum": -TICK_MAX, "maximum": TICK_MAX},
     "budget": {"type": "integer", "minimum": 1, "description": "Maximum complete packet size in UTF-8 bytes."},
     "expected": {"type": "integer", "minimum": 0},
     "changes": {"type": "array", "minItems": 1, "maxItems": 1000, "items": {"type": "object"}},
@@ -38,6 +42,8 @@ def tools(writable):
         schema = {"type": "object", "properties": props, "required": required.split(), "additionalProperties": False}
         if key == "apply":
             schema = loads(SCHEMAS["lattice://schemas/v1/changes"].read_bytes())
+        if key == "slice":
+            schema["maxProperties"] = 1
         result.append({"name": "lattice_" + key, "description": description, "inputSchema": schema,
                        "annotations": {"readOnlyHint": key != "apply", "destructiveHint": key == "apply",
                                        "idempotentHint": key != "apply", "openWorldHint": False}})

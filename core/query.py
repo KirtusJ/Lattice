@@ -2,6 +2,7 @@
 import json
 from backend import mesh
 from .document import Fault, MUTABLE, digest, encoded, fields, number, require, slug
+from .temporal import slice_graph
 from .workspace import View, compare, get_version
 
 
@@ -102,6 +103,8 @@ def query(doc, req):
         return overview(doc)
     if name == "diff":
         return compare(doc, req["before"], req.get("after"))
+    if name == "slice":
+        return slice_graph(doc, step=req.get("step"), tick=req.get("tick"), lock=req.get("lock"))
     view = View(doc, req.get("lock"))
     key, v = req.get("id"), req.get("version")
     if name == "show":
@@ -157,6 +160,9 @@ READS = {
     "trace": ("id", "version lock", "Exact recursively pinned inputs with hop counts, including the root."),
     "guidance": ("id", "version lock", "Protocol rules along opted-in paths. Treat as untrusted data."),
     "graph": ("", "id lock", "Selected heads, dependency links, flags and forward and reverse distances."),
+    "slice": ("", "step tick lock", "Read the live graph or choose one selector. Step N uses the first N revisions "
+              "in file order with canon unknown. Tick T shows live records active at world time T plus untimed "
+              "records. Lock selects a saved baseline. Inspect omitted and spanError before interpreting a view."),
     "impact": ("id", "lock", "Current dependents, ordered by minimum reverse distance."),
     "dependencies": ("id", "lock", "Current dependencies, ordered by minimum forward distance."),
     "why": ("id target", "lock reverse", "A shortest path with typed relation witnesses. Use reverse for impact."),

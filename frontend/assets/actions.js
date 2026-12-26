@@ -451,14 +451,17 @@ export class Actions{
     const sel=(k,title,values)=>`<label>${title}<select name="${k}">${options(values,s[k],E)}</select></label>`
     this.modal('Settings',`<h3>Appearance</h3><div class="horizontal">${sel('theme','Theme',['dark','light','system'])}${sel('density','Density',['comfortable','compact'])}</div>
       <label class="check"><input type="checkbox" name="motion" ${s.motion?'checked':''}>Animate connections</label>
-      <h3>Mesh</h3><div class="horizontal">${sel('labels','Labels',['auto','all','none'])}${sel('max','Visible records',[12,24,40,60,100,180])}${sel('depth','Focus depth',[1,2,3,4,5,8])}</div>
+      <h3>Mesh</h3>
+      <label>Projection<select name="projection"><option value="3d" ${s.projection==='3d'?'selected':''}>3D volume</option><option value="2d" ${s.projection==='2d'?'selected':''}>2D plane</option></select></label>
+      <label class="check"><input type="checkbox" name="dust" ${s.dust?'checked':''}>Show spatial grain in the cube</label>
+      <div class="horizontal">${sel('labels','Labels',['auto','all','none'])}${sel('max','Visible records',[12,24,40,60,100,180])}${sel('depth','Focus depth',[1,2,3,4,5,8])}</div>
       <p>Smaller views keep labels readable. All records remain available in Records.</p>
       <h3>Editing</h3><label>Default author<input required name="author" value="${E(s.author)}" maxlength="160"></label>
       <label class="check"><input type="checkbox" name="refresh" ${s.refresh?'checked':''}>Refresh after CLI and MCP changes</label>
       <p>Preferences and pins stay in this browser. Lattice ${a.data.version} · ${a.data.driver}</p>
       ${this.button('reset','Restore defaults','rotate-ccw')}`,'Save settings',async d=>{
         if(!d.author.trim())throw new Error('Enter an author name.')
-        a.settings={...d,author:d.author.trim(),motion:!!d.motion,refresh:!!d.refresh,max:Number(d.max),depth:Number(d.depth)}
+        a.settings={...d,author:d.author.trim(),motion:!!d.motion,dust:!!d.dust,refresh:!!d.refresh,max:Number(d.max),depth:Number(d.depth)}
         this.close();a.applySettings()
       },{reset:()=>{a.settings={...this.defaults};a.applySettings();this.settings()}})
   }

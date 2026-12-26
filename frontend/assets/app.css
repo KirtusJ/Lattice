@@ -1,3 +1,4 @@
+@import url('/editor.css');
 /* Lattice · application surfaces and the SVG mesh */
 @font-face{font-family:Inter;src:url(/inter.woff2) format('woff2');font-weight:100 900;font-display:swap}
 @font-face{font-family:Plex;src:url(/plex.woff2) format('woff2');font-weight:500;font-display:swap}

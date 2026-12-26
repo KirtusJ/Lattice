@@ -30,6 +30,13 @@ async def check(db, write):
                 assert doc["$id"] == str(resource.uri)
         delta = await s.call_tool("lattice_compare", {"id":"gauge", "version":1})
         assert delta.structuredContent["value"]["changes"]["payload"]["after"]["cm"] == 103
+        for selector in [{}, {"tick": -42}, {"step": 0}, {"step": 7}, {"lock": "First survey"}]:
+            frame = await s.call_tool("lattice_slice", selector)
+            flags = [item for k, v in selector.items() for item in ("--" + k, str(v))]
+            cli = json.loads(subprocess.check_output([BIN, "--db", db, "slice", *flags]))
+            assert not frame.isError and frame.structuredContent["value"] == cli
+            assert json.loads(frame.content[0].text) == frame.structuredContent
+        assert (await s.call_tool("lattice_slice", {"step": 0, "tick": 0})).isError
         result = await s.call_tool("lattice_packet", {"id": "pack"})
         packet = result.structuredContent["value"]
         assert not result.isError and packet["output"]["id"] == "pack"
