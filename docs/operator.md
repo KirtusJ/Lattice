@@ -61,6 +61,17 @@ The CLI also supports saved selections in [regions](sections.md).
 The separate time viewer shows the revision sequence, named baselines
 and world intervals. A section depth has no time meaning.
 
+## When to leave the reader
+
+Choose a path when following a single lead. If you need every record,
+use the CLI export from the original workspace. A complete crawl repeats
+breadcrumbs and frame metadata. In a [512-level example](../audit/regions/census.md)
+the first response body was 451 bytes. Fetching every level once cost
+70.5 MB for a 3.45 MB input. Following every outline still misses the
+identities of pins that cross boundaries. Use the workbench or the
+[CLI trace](sections.md#read-the-warning-before-tracing) to
+check exact citations. The section reader has no export endpoint.
+
 ## Operator contract
 
 | Option | Behavior |

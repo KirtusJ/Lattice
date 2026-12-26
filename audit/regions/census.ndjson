@@ -1,0 +1,6 @@
+{"case": "nested-pages", "heads": 4352, "frames": 4865, "depth": 512, "local": 0, "omitted": 0, "sourceBytes": 3445784, "rootBytes": 451, "maxBytes": 29291, "traversalBytes": 70511330, "coldSeconds": 1.41, "wallSeconds": 8.838}
+{"case": "thin-top", "heads": 11256, "frames": 1297, "depth": 259, "local": 10232, "omitted": 1023, "sourceBytes": 15154261, "rootBytes": 447, "maxBytes": 15215, "traversalBytes": 17154764, "coldSeconds": 4.969, "wallSeconds": 7.632}
+{"case": "thin-bottom", "heads": 25000, "frames": 2192, "depth": 256, "local": 23063, "omitted": 1936, "sourceBytes": 8520271, "rootBytes": 2118, "maxBytes": 13731, "traversalBytes": 5912588, "coldSeconds": 2.873, "wallSeconds": 6.448}
+{"case": "hub", "heads": 25000, "frames": 2065, "depth": 3, "local": 12, "omitted": 24987, "sourceBytes": 7413935, "rootBytes": 2118, "maxBytes": 2217, "traversalBytes": 4073314, "coldSeconds": 2.91, "wallSeconds": 6.74}
+{"case": "dense", "heads": 1000, "frames": 81, "depth": 2, "local": 7320, "omitted": 192680, "sourceBytes": 11637993, "rootBytes": 2087, "maxBytes": 3062, "traversalBytes": 203728, "coldSeconds": 4.481, "wallSeconds": 5.012}
+{"case": "wide", "heads": 25000, "frames": 26669, "depth": 4, "local": 0, "omitted": 0, "sourceBytes": 7188992, "rootBytes": 1005, "maxBytes": 2344, "traversalBytes": 18896761, "coldSeconds": 2.789, "wallSeconds": 34.431}
