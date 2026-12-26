@@ -83,6 +83,10 @@ view. JavaScript garbage collection, browser history, network logs and
 physical memory reclamation are outside that claim. The workbench's
 ordinary Field view and the offline tour retain structural data.
 
+For JSON output, see [the warning legend and worked trace](sections.md#read-the-warning-before-tracing).
+The region API uses the complete selection for warnings even when an
+input is outside the local diagram.
+
 ## Failure and recovery
 
 * **409** means the requested opening no longer matches. Keep any draft

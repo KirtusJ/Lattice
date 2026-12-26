@@ -87,6 +87,37 @@ Moving a record does not rename a group for everyone else.
   JSON quotes so that different paths remain distinguishable. Read
   the revision's components for its original path.
 
+## Read the warning before tracing
+
+`risk` is computed across the selected graph **before** it is divided
+into frames. A record can have zero local links and still be affected.
+
+| Value | Meaning |
+| --- | --- |
+| 0 | No exposure to a changed input or missing target canon was found. This does not establish that the conclusion is correct. |
+| 1 | At least one direct pin differs from its selected input version or the target has no chosen canon. |
+| 2 or greater | Subtract one for the shortest dependency distance to a direct warning. |
+
+Check `unsettled` separately. It concerns this record's own canon.
+Use the stable record ID and version for comparisons. Edge indices refer
+only to the current `nodes` list and can change between frames or locks.
+
+In Coast, compare the current graph with the historical chain.
+
+```sh
+./lattice --db examples/Coast.json --pretty regions --locate summary
+./lattice --db examples/Coast.json --pretty show summary
+./lattice --db examples/Coast.json --pretty dependencies summary
+./lattice --db examples/Coast.json --pretty trace summary
+./lattice --db examples/Coast.json --pretty diff 'First survey'
+```
+
+The summary's third direct input, Canopy recovery, lives outside the
+root frame. It still counts. Dependencies reaches the selected counting
+rule at v2. Trace follows the versions actually cited, reaching v1.
+A corrected method does not supply a missing observation. Use the
+[integration guide](integration.md) for the complete graph contract.
+
 ## Reading a frame
 
 At most 16 records and outlines combined appear in one frame. Large sibling
