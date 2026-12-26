@@ -1,0 +1,7 @@
+{
+  "started": "2026-12-26T12:34:22.987+00:00",
+  "deadline": "2026-12-26T15:34:22.987+00:00",
+  "limit_seconds": 10800,
+  "trigger": "Send first project wish to Taylor",
+  "timebase": "host monotonic, including guest pauses"
+}
