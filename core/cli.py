@@ -1,7 +1,6 @@
 """Terminal interface, embedded read-only command line, and host entry point."""
 from __future__ import annotations
 import argparse
-import copy
 import json
 import os
 from pathlib import Path
@@ -20,6 +19,10 @@ def default_path():
 
 
 class Parser(argparse.ArgumentParser):
+    def __init__(self, *args, **kwargs):
+        kwargs["allow_abbrev"] = False
+        super().__init__(*args, **kwargs)
+
     def error(self, message):
         raise Fault(message, "usage")
 
@@ -194,7 +197,9 @@ def main():
                 except Fault as exc:
                     print(str(exc), file=sys.stderr)
         result = execute(store, cmd, opts)
-        if pretty:
+        if cmd == "export" and opts["file"] == "-":
+            sys.stdout.buffer.write(encoded(result))
+        elif pretty:
             print(json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True))
         else:
             sys.stdout.buffer.write(encoded(result) + b"\n")

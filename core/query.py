@@ -63,6 +63,8 @@ def query(doc, req):
     require(type(name) is str and name in READS, "Unknown query", "query")
     required, extras, _ = READS[name]
     fields(req, "query " + required, optional=extras)
+    for k, val in req.items():
+        require(val is not None, "Omit unused fields instead of passing null", k)
     if name == "summary":
         return overview(doc)
     if name == "diff":

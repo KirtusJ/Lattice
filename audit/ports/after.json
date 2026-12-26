@@ -1,0 +1,71 @@
+{
+  "started_utc": "2026-12-26T13:02:23+00:00",
+  "python": "3.12.16",
+  "sqlite": "3.55.0",
+  "system": "Linux",
+  "architecture": "x86_64",
+  "sha256": {
+    "lattice": "3cdc92f9c637d56509a83dbe06a56cd7015c0ddfc8ecdd9f97db028cf39bbb83",
+    "core/cli.py": "f2e32826639a8ecace427f874972eeb672091ce80e5f4a3402d3852161677e85",
+    "core/document.py": "09a74c224e6bc68983a50bd2233ef1238fc1a106468ea388f26131228809f3b0",
+    "core/mcp_stdio.py": "95c1ab9a2b2c6108eac0a35948832783c1b99114b5c72a7ecf24ef998af14853",
+    "core/query.py": "aa58777189682c09cad6adaf122263f1dafff23af6894c00b4ce561a92cfa88a",
+    "core/sample.py": "c695e6ae53f43954ae45c73c3f181338a015530478986bbcd3d4cddc3d995ab6",
+    "core/schema.sql": "a45ae2549bfe9fc6ebae3e0e2a69f795501c9c301eaf2653e2fcb2dc53877acf",
+    "core/storage.py": "ddd4ddfea2df0b83222d244b2f3c02fa72951a221510cf6ca838035ae881f535",
+    "core/workspace.py": "226d427bd1c9f34c28f303fb9c39b6d1b9ae4859ccdb5ce263556360d82c22e1",
+    "backend/mesh.py": "90e0140816e206f638ecad7c66ae3276dc7f8ba550c06c9c4bdad96daa99e657",
+    "backend/build/liblattice.so": "3b95ea56b71899ed138157ecfd8321d2c069e511d141052b19cb80f5333335e6",
+    "test/test_ports.py": "915d284d43056d8c5d121bb06cf6ebe74ea23627f920142ebdc30ccf2722ef67",
+    "audit/ports/replay.py": "cd086fdb22ac2c075b2664a7f14baef3426858f9e288ce2dd68b5516a3d216bc",
+    "core/web.py": "0c19291a373220560a298ec52b63764feb283c70a93ba46b8155c6b9077d5efd",
+    "core/render.py": "b663e45ab1c743a589bfa3fd0de380cb536e177e2a3488e7c33324f2ffe39548",
+    "taylor/protocols.csv": "3ad59fbc65352e960f7da92a38573f9692ea18138e2159a1e502a6221fd65eab",
+    "frontend/view.txt": "c410fc3096056a4cad3cfb8792c91a8086a6f8b0c3592de6d2d9b7231b0c0fd8",
+    "build/view.hb": "02f9c9c163bce94162db7b517ff5e1184e296844a0bbcf1d642a933663124be9",
+    "build/humboldt": "c78645390d945f449e1641b918d857e2d8fd304234eccc57c333fe3386611294",
+    "audit/ports/loopback.py": "11d17db0ee5ae56a092945bd4716434aaa413ec6153be6174ff1c8f12ba86e76",
+    "test/sdk_client.py": "ec3f8cd720e54809d13a9c2bda6007653d53c43cefff870a08c5fe85470e32d0"
+  },
+  "stdio": {
+    "selected": [
+      "test.test_ports.PortTests.test_abbreviations_do_not_enable_writes",
+      "test.test_ports.PortTests.test_all_reads_cli_mcp_and_resources",
+      "test.test_ports.PortTests.test_cli_payload_paths_and_exchange",
+      "test.test_ports.PortTests.test_exact_packet_branches_and_bytes",
+      "test.test_ports.PortTests.test_handshake_and_fault_recovery",
+      "test.test_ports.PortTests.test_invalid_import_and_cli_shell",
+      "test.test_ports.PortTests.test_mcp_result_ceiling_and_frame_recovery",
+      "test.test_ports.PortTests.test_null_arguments_never_select_defaults",
+      "test.test_ports.PortTests.test_packet_cycle_and_parallel_pins",
+      "test.test_ports.PortTests.test_stdio_writes_atomic_and_visible_to_cli",
+      "test.test_ports.PortTests.test_workspace_byte_limit_pipes"
+    ],
+    "ran": 11,
+    "failed_assertions": [],
+    "errors": [],
+    "skips": [],
+    "ok": true
+  },
+  "loopback": {
+    "selected": [
+      "loopback.Crossover.test_open_web_session"
+    ],
+    "ran": 1,
+    "failed_assertions": [],
+    "errors": [],
+    "skips": [],
+    "ok": true
+  },
+  "sdk": {
+    "status": 0,
+    "checks": [
+      "MCP Python SDK 1.29.0",
+      "2025-11-25 13 tools. Write enabled False",
+      "2025-11-25 14 tools. Write enabled True",
+      "2025-11-25 13 tools. Write enabled False",
+      "2025-11-25 14 tools. Write enabled True"
+    ]
+  },
+  "inputs_unchanged": true
+}

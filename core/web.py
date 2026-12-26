@@ -1,0 +1,236 @@
+"""Single-user loopback UI. The browser never supplies a host filesystem path."""
+from __future__ import annotations
+import csv
+import os
+from pathlib import Path
+import re
+import secrets
+import sqlite3
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from functools import lru_cache
+import webbrowser
+from urllib.parse import urlsplit
+
+from .document import MAX_BYTES, VERSION, Fault, blank, encoded, loads, number, require, validate
+from .query import overview, query
+from .workspace import View
+from .storage import Store
+from .render import ROOT, render, render_rows, panel, layout
+from .sample import example
+from .cli import read_command
+
+ASSETS = ROOT / "frontend" / "assets"
+MIME = {"css": "text/css", "js": "text/javascript", "svg": "image/svg+xml", "woff2": "font/woff2"}
+FILES = {"app.css", "app.js", "mesh.js", "actions.js", "mark.svg", "icons.svg", "inter.woff2", "plex.woff2"}
+ID = re.compile(r"[0-9a-f]{16}\Z")
+
+
+def templates():
+    with (ROOT / "taylor/protocols.csv").open(newline="", encoding="utf-8") as f:
+        data = list(csv.DictReader(f))
+    for row in data:
+        if row["id"] == "handoff":
+            row["avoid"] = "Passing on an unresolved warning without naming who will act and what they should do next."
+    return data
+
+
+def fingerprint(path):
+    s = path.stat()
+    return s.st_ino, s.st_mtime_ns, s.st_ctime_ns, s.st_size
+
+
+class Workspace:
+    """A cache of one coherent read, invalidated by external CLI commits."""
+    def __init__(self, store):
+        self.store = store
+        self.stamp = None
+        self.doc = None
+        self.views = {}
+        self.mutex = threading.RLock()
+
+    def current(self):
+        stamp = fingerprint(self.store.path)
+        if self.stamp != stamp:
+            # Keep the first stamp, so a concurrent change forces a reread.
+            self.doc = self.store.read()
+            self.views.clear()
+            self.stamp = stamp
+        return self.doc
+
+    def view(self, lock):
+        require(lock is None or type(lock) is str, "Invalid lock")
+        if lock not in self.views:
+            if len(self.views) >= 4:
+                self.views.clear()
+            v = View(self.doc, lock)
+            self.views[lock] = v, v.graph()
+        return self.views[lock]
+
+    def handle(self, p):
+        with self.mutex:
+            op = p.get("action")
+            if op == "apply":
+                require(p.get("lock") is None, "A baseline is read-only")
+                result = self.store.commit(p.get("changes"), p.get("expected"))
+                self.stamp = None
+                return result
+            if op == "verify":
+                return self.store.verify()
+            doc = self.current()
+            if op == "generation":
+                return {"generation": doc["generation"]}
+            if op == "export":
+                return doc
+            if op == "command":
+                return query(doc, read_command(p.get("text")))
+            if op == "query":
+                return query(doc, p.get("request"))
+            v, default = self.view(p.get("lock"))
+            if op == "state":
+                return {**overview(doc), **default, "driver": self.store.driver, "version": VERSION,
+                        "lock": p.get("lock"), "templates": templates()}
+            if op == "layout":
+                return layout(v, p.get("ids"), p.get("width"), p.get("height"))
+            if op == "rows":
+                return {"html": render_rows(v, default, p.get("ids"))}
+            if op == "panel":
+                key, version = p.get("id"), p.get("version")
+                record = v.get(key, version)
+                return {"html": panel(v, default, key, version, p.get("tab", 0)),
+                        "version": record["version"], "generation": doc["generation"]}
+            raise Fault("Unknown action")
+
+
+class Library:
+    def __init__(self, store):
+        self.primary = store
+        self.folder = store.path.with_name(store.path.name + ".workspaces")
+        self.get = lru_cache(maxsize=4)(self._open)
+
+    def _open(self, key):
+        if key == "main":
+            return Workspace(self.primary)
+        require(type(key) is str and ID.fullmatch(key), "Invalid workspace key")
+        for suffix in (".sqlite", ".json"):
+            store = Store(self.folder / (key + suffix))
+            if store.path.is_file() and not store.path.is_symlink():
+                return Workspace(store)
+        raise Fault("Unknown workspace", "missing")
+
+    def list(self):
+        keys = ["main"]
+        if self.folder.exists():
+            keys += sorted(p.stem for p in self.folder.iterdir() if ID.fullmatch(p.stem)
+                           and p.suffix in (".sqlite", ".json") and not p.is_symlink())
+        items = []
+        for key in keys:
+            try:
+                ws = self.get(key)
+                with ws.mutex:
+                    d = ws.current()
+                    items.append({"key": key, "name": d["name"], "records": len(d["heads"]),
+                                  "driver": ws.store.driver, "path": ws.store.path.name})
+            except (Fault, sqlite3.Error, OSError):
+                items.append({"key": key, "name": "Unreadable workspace", "disabled": True})
+        return items
+
+    def create(self, doc, driver):
+        require(driver in ("sqlite", "document"), "Unknown storage driver")
+        require(not self.folder.is_symlink(), "Use a local data directory directly")
+        key = secrets.token_hex(8)
+        path = self.folder / (key + (".json" if driver == "document" else ".sqlite"))
+        Store(path).init(doc)
+        return {"key": key}
+
+    def task(self, p):
+        require(type(p) is dict and type(p.get("space", "main")) is str, "Invalid request")
+        op = p.get("action")
+        if op == "spaces":
+            return self.list()
+        if op == "new":
+            doc = example() if p.get("sample") else blank(p.get("name"))
+            return self.create(doc, p.get("driver"))
+        return self.get(p.get("space", "main")).handle(p)
+
+
+class Local(ThreadingHTTPServer):
+    daemon_threads = True
+    def __init__(self, store, port):
+        self.library = Library(store)
+        self.token = secrets.token_urlsafe(32)
+        self.page = render("shell").replace("<head>", '<head><meta name="lattice-session" content="' + self.token + '">').encode()
+        super().__init__(("127.0.0.1", port), Handler)
+        self.host = f"127.0.0.1:{self.server_port}"
+
+
+class Handler(BaseHTTPRequestHandler):
+    server_version = "Lattice"
+    sys_version = ""
+    def log_message(self, *args):
+        pass
+
+    def setup(self):
+        super().setup()
+        self.connection.settimeout(15)
+
+    def reply(self, data, kind="application/json", status=200):
+        self.send_response(status)
+        self.send_header("Content-Type", kind + ("; charset=utf-8" if kind.startswith("text/") else ""))
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+                         "object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; connect-src 'self'")
+        self.end_headers()
+        try:
+            self.wfile.write(data)
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+
+    def do_GET(self):
+        if self.headers.get("Host") != self.server.host:
+            return self.reply(b"{}", status=403)
+        path = urlsplit(self.path).path
+        if path == "/":
+            return self.reply(self.server.page, "text/html")
+        if path.startswith("/") and path[1:] in FILES:
+            return self.reply((ASSETS / path[1:]).read_bytes(), MIME[path.split(".")[-1]])
+        return self.reply(b"{}", status=404)
+
+    def do_POST(self):
+        s = self.server
+        if (self.headers.get("Host") != s.host or self.headers.get("Origin") != "http://" + s.host
+            or self.headers.get("X-Lattice") != s.token or self.headers.get_content_type() != "application/json"
+            or self.path not in ("/api", "/import/sqlite", "/import/document")):
+            return self.reply(b'{"message":"Session expired. Reload this tab."}', status=403)
+        try:
+            raw = self.headers.get("Content-Length", "")
+            require(raw.isdecimal() and len(raw) <= 9 and int(raw) <= MAX_BYTES, "Invalid or oversized body")
+            body = loads(self.rfile.read(int(raw)))
+            if self.path.startswith("/import/"):
+                data = s.library.create(validate(body), self.path.rsplit("/", 1)[-1])
+            else:
+                data = s.library.task(body)
+            self.reply(encoded(data))
+        except Fault as exc:
+            self.reply(encoded(exc.detail()), status=409 if exc.code == "conflict" else 400)
+        except (sqlite3.Error, OSError, RuntimeError, TimeoutError) as exc:
+            self.reply(encoded({"message": f"{exc}. Reload and verify before retrying."}), status=500)
+
+
+def serve(store, port, auto_open):
+    require(0 <= port <= 65535, "Invalid port")
+    if not store.path.exists():
+        store.init(example())
+    with Local(store, port) as server:
+        url = "http://" + server.host + "/"
+        print(f"Lattice {VERSION}   {url}\n{store.path}\nCtrl+C to stop", flush=True)
+        if auto_open:
+            webbrowser.open(url)
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            pass

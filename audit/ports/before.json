@@ -1,0 +1,55 @@
+{
+  "started_utc": "2026-12-26T13:02:17+00:00",
+  "python": "3.12.16",
+  "sqlite": "3.55.0",
+  "system": "Linux",
+  "architecture": "x86_64",
+  "sha256": {
+    "lattice": "3cdc92f9c637d56509a83dbe06a56cd7015c0ddfc8ecdd9f97db028cf39bbb83",
+    "core/cli.py": "e0b727a26c705c3c97903c2782c8c85eb7e01ff136d537c845b49329fd6007b6",
+    "core/document.py": "09a74c224e6bc68983a50bd2233ef1238fc1a106468ea388f26131228809f3b0",
+    "core/mcp_stdio.py": "6edae14d1c6e9cd782efeb59d54ca79dcdeedb040df6da4b5b5923f112837e3e",
+    "core/query.py": "9cf3905fcf25b6baf224d484ca460a150cfadb5e000eb16f78943d2b1eb7b326",
+    "core/sample.py": "c695e6ae53f43954ae45c73c3f181338a015530478986bbcd3d4cddc3d995ab6",
+    "core/schema.sql": "a45ae2549bfe9fc6ebae3e0e2a69f795501c9c301eaf2653e2fcb2dc53877acf",
+    "core/storage.py": "ddd4ddfea2df0b83222d244b2f3c02fa72951a221510cf6ca838035ae881f535",
+    "core/workspace.py": "170b7c4885e19fdc9e375f0194c34e00b3cfeb5537f9773b7875aae2e672a68e",
+    "backend/mesh.py": "90e0140816e206f638ecad7c66ae3276dc7f8ba550c06c9c4bdad96daa99e657",
+    "backend/build/liblattice.so": "3b95ea56b71899ed138157ecfd8321d2c069e511d141052b19cb80f5333335e6",
+    "test/test_ports.py": "915d284d43056d8c5d121bb06cf6ebe74ea23627f920142ebdc30ccf2722ef67",
+    "audit/ports/replay.py": "cd086fdb22ac2c075b2664a7f14baef3426858f9e288ce2dd68b5516a3d216bc"
+  },
+  "stdio": {
+    "selected": [
+      "test.test_ports.PortTests.test_abbreviations_do_not_enable_writes",
+      "test.test_ports.PortTests.test_all_reads_cli_mcp_and_resources",
+      "test.test_ports.PortTests.test_cli_payload_paths_and_exchange",
+      "test.test_ports.PortTests.test_exact_packet_branches_and_bytes",
+      "test.test_ports.PortTests.test_handshake_and_fault_recovery",
+      "test.test_ports.PortTests.test_invalid_import_and_cli_shell",
+      "test.test_ports.PortTests.test_mcp_result_ceiling_and_frame_recovery",
+      "test.test_ports.PortTests.test_null_arguments_never_select_defaults",
+      "test.test_ports.PortTests.test_packet_cycle_and_parallel_pins",
+      "test.test_ports.PortTests.test_stdio_writes_atomic_and_visible_to_cli",
+      "test.test_ports.PortTests.test_workspace_byte_limit_pipes"
+    ],
+    "ran": 11,
+    "failed_assertions": [
+      "test_abbreviations_do_not_enable_writes (test.test_ports.PortTests.test_abbreviations_do_not_enable_writes)",
+      "test_cli_payload_paths_and_exchange (test.test_ports.PortTests.test_cli_payload_paths_and_exchange)",
+      "test_handshake_and_fault_recovery (test.test_ports.PortTests.test_handshake_and_fault_recovery)",
+      "test_null_arguments_never_select_defaults (test.test_ports.PortTests.test_null_arguments_never_select_defaults) (id=1)",
+      "test_null_arguments_never_select_defaults (test.test_ports.PortTests.test_null_arguments_never_select_defaults) (id=2)",
+      "test_null_arguments_never_select_defaults (test.test_ports.PortTests.test_null_arguments_never_select_defaults) (id=3)",
+      "test_null_arguments_never_select_defaults (test.test_ports.PortTests.test_null_arguments_never_select_defaults) (id=4)",
+      "test_null_arguments_never_select_defaults (test.test_ports.PortTests.test_null_arguments_never_select_defaults) (id=5)",
+      "test_null_arguments_never_select_defaults (test.test_ports.PortTests.test_null_arguments_never_select_defaults) (id=6)",
+      "test_workspace_byte_limit_pipes (test.test_ports.PortTests.test_workspace_byte_limit_pipes) (flags=())",
+      "test_workspace_byte_limit_pipes (test.test_ports.PortTests.test_workspace_byte_limit_pipes) (flags=('--pretty',))"
+    ],
+    "errors": [],
+    "skips": [],
+    "ok": false
+  },
+  "inputs_unchanged": true
+}

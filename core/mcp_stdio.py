@@ -58,7 +58,7 @@ class Server:
             return error(None, -32600, "Invalid JSON-RPC request")
         method = msg["method"]
         if "id" not in msg:
-            if method == "notifications/initialized" and self.phase == 1:
+            if method == "notifications/initialized" and self.phase == 1 and type(msg.get("params", {})) is dict:
                 self.phase = 2
             return
         ident = msg["id"]
@@ -82,7 +82,8 @@ class Server:
         if method == "initialize":
             require(self.phase == 0, "Already initialized")
             require(type(p.get("capabilities")) is dict and type(p.get("clientInfo")) is dict and
-                    type(p.get("protocolVersion")) is str, "Missing initialization parameters")
+                    all(type(p["clientInfo"].get(k)) is str and p["clientInfo"][k] for k in ("name","version")) and
+                    type(p.get("protocolVersion")) is str and p["protocolVersion"], "Missing initialization parameters")
             version = p["protocolVersion"]
             self.phase = 1
             return {"protocolVersion": version if version in (PROTOCOL, "2025-06-18") else PROTOCOL,

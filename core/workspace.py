@@ -60,6 +60,8 @@ def apply(doc, changes, expected, clock=now):
     receipts = []
     for op in changes:
         require(type(op) is dict and type(op.get("op")) is str, "Expected operation", "op")
+        for field in ("base", "targets"):
+            require(field not in op or op[field] is not None, "Omit unused fields instead of passing null", field)
         name = op["op"]
         if name == "lock":
             fields(op, "op name")
