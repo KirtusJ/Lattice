@@ -149,7 +149,13 @@ class Lattice {
       pager?.querySelector('button:last-child')?.focus({preventScroll:true})
     }
   }
-  async select(key,version=null,fromMap=false){
+  focusStep(direction='nextStep'){
+    if(!this.trail)return
+    const active=document.querySelector(`#context [data-a="${direction}"]:enabled`)
+    const fallback=document.querySelector('.trail button:enabled:not([data-a=clear]),.trail button:only-child')
+    ;(active||fallback||document.querySelector('.trail [data-a=clear]'))?.focus({preventScroll:true})
+  }
+  async select(key,version=null,origin=''){
     if(!this.byID.has(key)){
       notify(this.lock?'Outside this baseline. Return to live to inspect the record.':'This record is unavailable.')
       return
@@ -169,7 +175,12 @@ class Lattice {
     if(this.lens&&!same)await this.calculateLens()
     if(this.page!=='mesh'||this.lens||this.hub||this.trail||exiting||!this.mesh.points.has(key))await this.draw()
     await this.inspect()
+    if(this.key!==key||$('modal').open)return
     if(mobile())$('aside').querySelector('[data-a=close]').focus()
+    else if(origin&&document.activeElement===document.body){
+      const expected=origin==='panel'?'#panel [data-tab="0"]':`#${origin} [data-id="${CSS.escape(key)}"]`
+      document.querySelector(expected)?.focus({preventScroll:true})
+    }
   }
   async calculateLens(){
     if(!this.lens||!this.key)return
@@ -211,6 +222,7 @@ class Lattice {
     this.key=route.path[0]
     if(mobile())this.inspector=false
     await Promise.all([this.draw(true),this.inspect()])
+    this.focusStep()
   }
   filtered(){
     if(this.trail)return this.trail.path.map(k=>this.byID.get(k))
@@ -332,7 +344,7 @@ class Lattice {
       const b=e.target.closest('button')
       if(!b)return
       const d=b.dataset
-      if(d.id)return this.select(d.id,Number(d.version)||null)
+      if(d.id)return this.select(d.id,Number(d.version)||null,b.closest('#table,#pinned,#panel')?.id)
       if(d.page)return this.go(d.page)
       if(d.list)return this.inspect(d.list,Number(d.index))
       if(d.filter){
@@ -345,7 +357,7 @@ class Lattice {
         this.tab=Number(d.tab)
         return this.inspect().then(()=>$('panel').querySelector(`[data-tab="${d.tab}"]`)?.focus({preventScroll:true}))
       }
-      if(d.v){this.version=Number(d.v)===this.node.version?null:Number(d.v);this.tab=0;return this.inspect()}
+      if(d.v)return this.select(this.key,Number(d.v),'panel')
       if(d.lock!==undefined){this.lock=this.data.locks[Number(d.lock)].name;this.reset();this.page='mesh';this.navigation();return this.load(null,true)}
       if(d.diff!==undefined)return this.actions.diff(this.data.locks[Number(d.diff)].name)
       if(d.a)this.act(d.a)
@@ -386,7 +398,9 @@ class Lattice {
       case 'priorStep':case 'nextStep':{
         if(!this.trail)return
         const path=this.trail.path
-        return this.select(path[path.indexOf(this.key)+(name==='nextStep'?1:-1)])
+        return this.select(path[path.indexOf(this.key)+(name==='nextStep'?1:-1)]).then(()=>{
+          if(!mobile()&&document.activeElement===document.body)this.focusStep(name)
+        })
       }
       case 'focus':case 'impact':return this.changeLens(name)
       case 'inspect':case 'close':
