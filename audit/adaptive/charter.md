@@ -30,3 +30,18 @@ During the run the commissioner added 600 seconds and supplied a third-party Lat
 In a second construction exchange Taylor proposed 12 stations across three levels in [strata.csv](../../taylor/strata.csv). After review the disposable guest installed a table of 13 lines and 518 bytes. The local relay request SHA-256 was b6cf3065602e9b4c33890247c09fba1dd5c95a17e548850e54b3ced55e809442, reply 9188b1630dc7e0d09efdbb16261a10b16ff4ee07d9bb221f26c81ba13f2525aa. We adopted the table, constructed the survey history separately and tested drift, orientation and recovery. No guest executable entered the project.
 
 Additional principles come from [OGC 3D Tiles 1.1 §6.7](https://docs.ogc.org/cs/22-025r4/22-025r4.pdf), [WAI slider interaction](https://www.w3.org/WAI/ARIA/apg/patterns/slider/), [wheel event units](https://developer.mozilla.org/en-US/docs/Web/API/WheelEvent/deltaMode), [HTTP caching](https://www.rfc-editor.org/rfc/rfc9111.html) and [target size and equivalent controls](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html). We test hierarchical bounds, the distinction between logical and rendered membership, explicit temporal labels, separate keyboard paths, and in-memory application caches distinct from browser HTTP reuse. This project is not a 3D Tiles implementation. Dense point picking alone is insufficient for equal access.
+
+## Third challenge set and scope decisions
+
+The extension reopened G1 to fix the deadline and include a separately supplied workbench as a compatibility case. G2 and G3 retain the parent claims. A deliberately compressed view is useful as a counterexample to a size-only rule. It cannot establish how the workbench looks on first launch, typical use, or whether this camera is best.
+
+In a third exchange a fresh Taylor participant returned the [audit challenges](../../taylor/audit.csv). Request SHA-256 `5801ca4f8033674572302ed1b7a0aedf3ff3d5b7ea4ddd7f9d9eb5fe324a2fe6`, response `5828e2ed23cac8a6fe35decddd17aa9ac63e55acb134cbaef2a4ea318c780645`. Checkweighman accepted the five-line, 438-byte table in the guest. The director made the following decisions after implementation and examination.
+
+| Proposed check | Adopted interpretation or outstanding limit |
+| --- | --- |
+| Return to one ring | Shift-click that ring for the exact group. G means all centers in view at opening, including group members. A13 through A18 covered a delayed close, reopened lists and scoped selection. |
+| Move a station by ±8 metres | Strata uses a scale of 80 m in X. Test −0.1 and +0.1 in normalized coordinates. Each frame uses its displayed revision. Inspecting an old revision in the live sidebar does not select that version on the graph. |
+| Rapid requests | At most two active reads and one replaceable waiting consumer per queue for temporal slices, inspector detail and native layouts. These are separate queues. They are not a global limit on all host requests. |
+| Obsolete approval | A broken historical binding is flagged in the selected frame detail. The title remains authored text, including any misleading wording. The program does not infer whether a decision was sound. |
+
+The first exchange also suggested an edge arrow for every offscreen outlier, semantic cluster sizes, automatic retraction explanations and a corner marker. We kept Locate, the count, an exhaustive in-view list and a return to Fit. We did not extend the schema with inferred groups or academic retractions. A fixed 4×20 partition cannot generally be inferred from proximity, and a view may legitimately contain no centers.
