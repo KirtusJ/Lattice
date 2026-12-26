@@ -53,6 +53,10 @@ def exercise(group, matrix, heads, missing, doc, submit=apply):
         after, receipt = submit(doc, [op], 9, tick)
     except Fault as fault:
         demand((not changed or blocked) and fault.code == "conflict", fault.detail())
+        expected = "Choose canon before reconciling" if changed else "All selected pins match"
+        demand(str(fault) == expected, "incorrect conflict reason")
+        demand(fault.field in {dest for state, dest in slots if state and dest in missing}
+               if changed else fault.field == "ids", "incorrect conflict field")
         demand(before == encoded(doc), "failed publication modified the workspace")
         return "no drift" if not changed else "no canon", None
 
@@ -133,7 +137,17 @@ def sensitivity():
             demand(str(exc) == reason, (mutant.__name__, str(exc)))
         else:
             raise AssertionError(f"Missed {mutant.__name__}")
-    print("Group sensitivity: clean cycle accepted, stale internal pin, edited past and moved lock detected")
+    def stale_generation(*args):
+        raise Fault("Workspace changed", "conflict", "expected")
+
+    for grid, missing in [(matrix, ["A"]), ((0, 0, 0, 0), [])]:
+        try:
+            exercise("AB", grid, heads, missing, fixture(grid, heads, missing), submit=stale_generation)
+        except AssertionError as exc:
+            demand(str(exc) == "incorrect conflict reason", str(exc))
+        else:
+            raise AssertionError("Missed unrelated conflict code")
+    print("Group sensitivity: clean cycle accepted, stale internal pin, edited past, moved lock and two substituted conflicts detected")
 
 
 def boundaries():

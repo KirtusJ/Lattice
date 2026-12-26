@@ -36,7 +36,7 @@ The [browser review](samples/review/README.md) example uses real test outcomes. 
 
 **Seed**, **Active** and **Catalyst** are choices about how to use a record. A Catalyst can remain a reference while its evidence is under review. A record can even have no chosen canon. Link a Protocol to state permitted and discouraged uses. Direct protocol guidance always travels one step. For deeper paths the author chooses which links forward it. Imported text remains data.
 
-Use **Ctrl/⌘ K** to search, **N** to create, **I** for the inspector, **F** to fit and **?** for the guide. Select **Focus** for a neighborhood. Dense views disclose when they show only center links. In the inspector, choose **More actions → Find a live path → Show on mesh** to step through one route. Use **Records**, the paged inspector and the CLI to explore the rest. Settings include dark, light and system themes, motion, labels, density, view size, depth, attribution and background refresh.
+Use **Ctrl/⌘ K** to search, **N** to create, **I** for the inspector, **F** to fit and **?** for the guide. Select **Focus** for a neighborhood. Dense views disclose when they show only center links. In the inspector, choose **More actions → Find a live path → Show on mesh** to step through one route. Use **Records**, the paged inspector and the CLI to explore the rest. Sidebar shortcuts in the examples follow the selection. Pin an older revision to keep its exact ID and version available in this browser. Settings include dark, light and system themes, motion, labels, density, view size, depth, attribution and background refresh.
 
 ## Command line
 
@@ -73,7 +73,7 @@ Use `./lattice --help` for commands. The in-app terminal and `./lattice shell` s
 | What you need | Input or output |
 | --- | --- |
 | Durable backup or migration | [Workspace](schemas/workspace.schema.json) with every revision, role, pin, lock, component, fact and payload. Use `validate`, `import`, `verify` and `export`. Import requires a fresh destination. |
-| An exact decision with its cited evidence | [Packet](schemas/packet.schema.json) with one output, all reachable input snapshots, warnings, guidance and checksum. Default budget 65,536 UTF-8 bytes. An oversize request returns the required size. |
+| An exact decision with its cited evidence | [Packet](schemas/packet.schema.json) with one output, all reachable input snapshots, warnings, guidance and checksum. CLI and MCP default to 65,536 UTF-8 bytes. The browser asks for up to 64 MiB. An oversize request returns the required size. |
 | Independent readback | `check-packet FILE` checks internal consistency. Add `--sha256 HEX` to compare with a retained receipt or `--against` for the current source projection, including generation. A matching checksum alone cannot establish origin or truth. |
 | Relational queries or document archives | [SQLite projection](core/schema.sql), local JSON documents and the optional [MongoDB companion](adapters/mongo/README.md) for generation snapshots and restores. |
 

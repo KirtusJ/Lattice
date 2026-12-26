@@ -300,7 +300,8 @@ export class Actions{
     const version=start===a.key&&a.version||nodes.get(start).version
     const source=a.lock?'Baseline':'Live'
     const gaps=x.relations?.some(row=>row.some(e=>e.drift||e.noCanon))
-    const prompt=`<p>${source} path through selected records. Each step opens the selected version.</p>`+
+    const other=a.version&&a.key===id?`<p class="warn">Inspecting ${this.esc(id)} v${a.version}. This path starts at the selected v${nodes.get(id).version}.</p>`:''
+    const prompt=other+`<p>${source} path through selected records. Each step opens the selected version.</p>`+
       (gaps?'<div class="alert"><div><strong>Check the citations</strong><p>A citation differs from the selection or has no canon. Follow the exact trace before using this path as evidence.</p></div></div>':'')+
       `<div class="horizontal">${cue}${this.button('exact','Trace '+start+' v'+version,'git-branch')}</div>`
     const label=e=>{
@@ -493,7 +494,7 @@ export class Actions{
         const ticket=this.seq,bytes=await d.file.arrayBuffer()
         if(ticket===this.seq)return this.handoff(bytes)
       }),
-      reload:async()=>{this.close();await a.load(null,true)}
+      reload:async()=>{this.close();await a.load(null,true,true)}
     })
   }
   driver(){return '<label>Storage<select name="driver"><option value="sqlite">SQLite · relational</option><option value="document">JSON · local document</option></select></label>'}

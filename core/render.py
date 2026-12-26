@@ -98,7 +98,7 @@ def panel(view, graph, key, version=None, tab=0, pages=None):
     warnings = [e for e in r["links"] if stale(e)]
     risk = node["risk"] if current else int(bool(warnings))
     parts = ["panel", r["title"], r["kind"], ROLES.index(r["role"]), v, risk,
-             int(key not in view.unsettled), editable, tab]
+             int(key not in view.unsettled), editable, tab, view.heads[key]]
     if tab == 1:
         history = versions(view, key)
         for row in window("history", history[::-1]):

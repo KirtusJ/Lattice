@@ -154,11 +154,15 @@ fn tabs(t) {
 fn panel(c) {
     title = take(c) kindName = take(c) state = num(c)
     v = num(c) risk = num(c) chosen = num(c) editable = num(c) tab = num(c)
+    head = num(c)
     put("<div class='phead'><div class='meta'>")
     badge(state)
     put("<span class='kind'>") esc(kindName)
     put("</span><span class='mono'>v", decimal(v), "</span></div><h2>")
     esc(title) put("</h2>")
+    if v != head {
+        put("<button class='textbtn revision' data-a='openSelected'>Mesh uses v", decimal(head), " · Open selected</button>")
+    }
     if chosen == 0 { put("<p class='warn'>No current canon</p>") }
     put("</div>")
     tabs(tab)

@@ -741,6 +741,28 @@ class Browser(unittest.TestCase):
         self.assertEqual(payload["output"]["version"], 1)
         self.assertEqual(payload["output"]["payload"]["cm"], 82)
 
+    def test_manual_refresh_keeps_snapshot_and_tab(self):
+        self.start()
+        self.click('.rel[data-id="gauge"]')
+        self.panel("Tide gauge", 1)
+        self.click('[data-tab="2"]')
+        self.click("header [data-a=workspace]")
+        self.menu("reload")
+        expect(self.find("#panel[aria-busy=false]")).to_be_visible()
+        self.panel("Tide gauge", 1)
+        expect(self.find('[data-tab="2"]')).to_have_attribute("aria-pressed", "true")
+        expect(self.find(".phead")).to_contain_text("Mesh uses v2")
+        self.click('[data-tab="0"]')
+        self.act("more")
+        self.menu("path")
+        self.field("target").select_option("camera")
+        self.field("reverse").check()
+        self.click("#modal .primary")
+        expect(self.find("#modal")).to_contain_text("Inspecting gauge v1")
+        self.dismiss()
+        self.act("openSelected")
+        self.panel("Tide gauge", 2)
+
     def test_live_path_is_not_a_citation_chain(self):
         self.cli("init", "--sample", "tide")
         self.cli("revise", "rule", "--data", '{"title":"New rule"}')

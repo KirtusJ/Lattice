@@ -439,6 +439,7 @@ class Lattice {
         return this.inspect()
       case 'clear':this.reset();return this.draw(true)
       case 'live':this.lock=null;this.reset();return this.load(null,true)
+      case 'openSelected':return this.select(this.key,null,'panel')
       case 'pin':{
         const key=this.pinKey()
         this.pins=this.pins.includes(key)?this.pins.filter(k=>k!==key):[key,...this.pins]

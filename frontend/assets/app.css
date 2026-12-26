@@ -147,6 +147,7 @@ aside{width:var(--ins);border-left:1px solid var(--line);position:relative;z-ind
 .badge .dot{width:6px;height:6px}
 h2{font-size:23px;font-weight:625;letter-spacing:-.042em;line-height:1.22;overflow-wrap:anywhere}
 .phead h2{margin-top:13px;max-height:3.7em;overflow:auto}
+.phead .revision{margin-top:6px;color:var(--warn);font-size:12px}
 .tabs{gap:20px;padding:0 22px;border-bottom:1px solid var(--line);flex-shrink:0}
 .tabs button{height:36px;border-radius:0;border:none;border-bottom:2px solid transparent;padding:0;font-size:12px}
 .tabs button[aria-pressed=true]{border-bottom-color:var(--mint);color:var(--mint)}
