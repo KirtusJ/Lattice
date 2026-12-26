@@ -64,3 +64,28 @@ const result={
 }
 console.log(result)
 assert.deepEqual(result,{samples:0,caption:false,tooltip:false,groupWires:0,incidentStrokes:1})
+
+// A screen edge or peel is not a zoom. A clipped subset must still be
+// represented by a summary, even if only one of the centers remains.
+const cloud=Array.from({length:101},(_,i)=>({
+  id:String(i),xyz:[-.1+i*.002,0,0],node:{risk:i%2}
+}))
+const idx=new Detail(cloud)
+let exposed=0
+for(let i=0;i<=100;i++){
+  const left=cloud[i].xyz[0]*300
+  const plan=idx.plan(project,300,left,-300,600,600,2,null,50)
+  assert.equal(plan.on,101-i)
+  for(const [j,p] of cloud.entries()){
+    assert.equal(!!idx.marker(p),j>=i)
+    exposed+=Number(idx.marker(p)===p)
+  }
+}
+// A visible selected wire survives hundreds of earlier collapsed contacts.
+field.selection=null
+field.links=children.map(p=>({source:a.id,to:p.id}))
+field.links.push({source:a.id,to:b.id})
+field.total=field.links.length
+calls.splice(0,calls.length,...trial())
+console.log({exposed,afterHidden:lines(a,b)})
+assert.deepEqual({exposed,afterHidden:lines(a,b)},{exposed:0,afterHidden:1})

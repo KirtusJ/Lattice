@@ -28,3 +28,21 @@ the result before retrying. This change makes no claim of Windows support.
 [HTTP framing and incomplete messages](https://www.rfc-editor.org/rfc/rfc9112.html#section-8)
 and [Python named temporary files](https://docs.python.org/3/library/tempfile.html#tempfile.NamedTemporaryFile)
 motivate the controls. No live database was used.
+
+## R3 · replacement frames
+
+A six-reader cold start delays the open inside a real LRU cache. Require
+one index construction and identical successful responses. Baseline and live
+selections with the same heads must reject each other's keys. Replace a
+SQLite store at unchanged generation. Both navigation and a previously
+valid detail excerpt must yield HTTP 409. A related but different test
+keeps one root record visible with its only citation in a child. Assert
+that neither the target ID nor its title nor an edge is in the frame,
+and that the excerpt returns no citation fields. Record text is authored
+content and can mention another record. This is rendering scope, never
+access control.
+
+The first navigation addition exceeded Humboldt's view template data
+limit at line 316. Shortening the hint alone still failed. Combining
+adjacent static HTML strings freed literal entries. The rebuilt program
+is 9,778 bytes at this checkpoint.

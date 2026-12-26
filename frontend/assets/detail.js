@@ -1,17 +1,15 @@
 // Spatial planning only. A cell is a set of records, never a new record.
 // Ancestors contain contiguous ranges in a single immutable permutation.
 export class Detail {
-  constructor(points,score){
+  constructor(points){
     this.frame=0
-    this.score=score
     this.size=0
     this.root=points.length?this.build(points,0,null):null
   }
   build(rows,depth,parent){
     const cell={parent,start:this.size,count:rows.length,flags:0,landmark:false,depth}
-    let minX=1,minY=1,minZ=1,maxX=-1,maxY=-1,maxZ=-1
+    let minX=Infinity,minY=Infinity,minZ=Infinity,maxX=-Infinity,maxY=-Infinity,maxZ=-Infinity
     let sx=0,sy=0,sz=0
-    let top=rows[0]
     for(const p of rows){
       const [x,y,z]=p.xyz
       minX=Math.min(minX,x);maxX=Math.max(maxX,x)
@@ -20,24 +18,19 @@ export class Detail {
       sx+=x;sy+=y;sz+=z
       if(p.node.unsettled||p.node.risk>0)cell.flags++
       if(p.landmark)cell.landmark=true
-      if(this.score(p)>this.score(top)||this.score(p)===this.score(top)&&p.id<top.id)top=p
     }
     const x=(minX+maxX)/2,y=(minY+maxY)/2,z=(minZ+maxZ)/2
     cell.center=[x,y,z]
     cell.xyz=[sx/rows.length,sy/rows.length,sz/rows.length]
     cell.radius=Math.hypot(maxX-x,maxY-y,maxZ-z)
-    cell.top=top
-    cell.samples=rows.length<4?[]:[top,rows[0],rows[rows.length>>1],rows[rows.length-1]]
     if(rows.length<=6||depth>=14||cell.radius<1e-8){
       cell.rows=rows
-      if(!cell.radius&&rows.length>=6){
-        // One cell may contain the entire workspace at the same coordinate.
-        // Keep the two best ordinary rows to replace a selected representative.
+      // Only exactly coincident positions can share a single cut test.
+      // Even a 1e-12 separation can straddle a viewport or peel boundary.
+      if(minX===maxX&&minY===maxY&&minZ===maxZ&&rows.length>=6){
         cell.fixed=rows.filter(p=>p.landmark)
-        const ordinary=rows.filter(p=>!p.landmark).sort((p,q)=>this.score(q)-this.score(p))
-        cell.pair=ordinary.slice(0,2)
-        cell.alerts=ordinary.filter(p=>p.node.risk>0||p.node.unsettled).length
-        cell.stack={samples:[],xyz:cell.center,radius:0,radiusOnScreen:23}
+        cell.alerts=rows.reduce((n,p)=>n+Number(!p.landmark&&!!(p.node.risk>0||p.node.unsettled)),0)
+        cell.stack={xyz:cell.center,radius:0,radiusOnScreen:23}
       }
       for(const p of rows){p.cell=cell;p.index=this.size++}
     }else{
@@ -83,7 +76,6 @@ export class Detail {
         const g=c.stack
         g.count=c.count-c.fixed.length-Number(!!extra)
         g.flags=c.alerts-Number(!!extra&&(selected.node.unsettled||selected.node.risk>0))
-        g.top=extra&&selected===c.pair[0]?c.pair[1]:c.pair[0]
         g.frame=frame;g.x=x;g.y=y;g.d=q.d
         groups.push(g)
         return
@@ -93,7 +85,7 @@ export class Detail {
         inDepth+=c.count;on+=c.count
         const center=project(c.xyz)
         c.x=center.x*r;c.y=center.y*r;c.d=center.d
-        c.radiusOnScreen=Math.min(10,2.25+Math.log2(c.count)*.70)
+        c.radiusOnScreen=Math.min(12,4+Math.log2(c.count)*.65)
         c.frame=frame
         groups.push(c)
         return

@@ -85,7 +85,7 @@ class FieldResidency(TestCase):
         for limit, keys in ((one*2, "ABC"), (one*20, "ABCDE")):
             with (self.subTest(limit=limit), patch.object(web, "FIELD_REPLY_BUDGET", limit, create=True),
                   patch.object(field, "field", wraps=field.field) as solve):
-                self.server.library.get.cache_clear()
+                self.server.library._cached.cache_clear()
                 for key in keys[:-1]:
                     self.read(lock=key)
                 self.read(lock="A")

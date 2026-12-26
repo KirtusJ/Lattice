@@ -319,6 +319,7 @@ export class Mesh {
   }
   hide(){
     $('hint').hidden=true
+    $('hint').textContent=''
     if(this.hovered){
       this.hovered.el.classList.remove('picked')
       this.hovered=null
@@ -328,7 +329,7 @@ export class Mesh {
   hint(p){
     if(this.drag)return
     const el=$('hint'),n=p.node
-    el.textContent=p.count?`${p.count} records · ${p.flags} with warnings or no canon\n${p.changed?p.changed+' comparison marks · ':''}Top · ${p.top.node.title}\nSelect to zoom · Shift-click to list members`:`${n.title} · v${n.version}\n${n.kind} · ${n.role}\n${n.outgoing} inputs · ${n.incoming} incoming links`
+    el.textContent=p.count?`Unnamed spatial group · ${p.count} records\n${p.flags} with warnings or no canon${p.changed?' · '+p.changed+' comparison marks':''}\n${this.scale>=48||this.scale>2&&p.radius<1e-8?'Select to list members':'Select to zoom · Shift-click to list members'}`:`${n.title} · v${n.version}\n${n.kind} · ${n.role}\n${n.outgoing} inputs · ${n.incoming} incoming links`
     if(p.moved)el.textContent+='\nUnsaved 2D position'
     else if(p.manual)el.textContent+='\nFixed · '+this.description(p)
     if(p.landmark)el.textContent+='\nKept outside groups'

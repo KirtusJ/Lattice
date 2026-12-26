@@ -13,7 +13,7 @@ from functools import lru_cache
 import webbrowser
 from urllib.parse import urlsplit
 
-from .document import MAX_BYTES, VERSION, Fault, blank, digest, encoded, loads, number, require, validate
+from .document import MAX_BYTES, VERSION, Fault, blank, digest, encoded, fields, loads, number, require, validate
 from .query import overview, query
 from . import placement
 from .workspace import View
@@ -25,7 +25,7 @@ from .cli import read_command
 
 ASSETS = ROOT / "frontend" / "assets"
 MIME = {"css": "text/css", "js": "text/javascript", "svg": "image/svg+xml", "woff2": "font/woff2"}
-FILES = {"app.css", "app.js", "mesh.js", "editor.css", "volume.css", "orbit.js", "captions.js", "time.js", "delta.js", "field.js", "detail.js", "actions.js", "mark.svg", "icons.svg", "inter.woff2", "plex.woff2"}
+FILES = {"regions.js", "regions.css", "app.css", "app.js", "mesh.js", "editor.css", "volume.css", "orbit.js", "captions.js", "time.js", "delta.js", "field.js", "detail.js", "actions.js", "mark.svg", "icons.svg", "inter.woff2", "plex.woff2"}
 # Retain at most four immutable field replies per workspace. Across the
 # library's four resident workspaces the payload budget is at most 12 MiB.
 FIELD_REPLY_BUDGET = 3 * 1024 * 1024
@@ -73,6 +73,7 @@ class Workspace:
         self.sql_key = None
         self.doc = None
         self.views = {}
+        self.regions = None
         self._field_replies = OrderedDict()
         self.mutex = threading.RLock()
 
@@ -94,6 +95,7 @@ class Workspace:
         self.snapshot = digest(doc) if self.store.document else self.sql_key[1]
         self.doc = doc
         self.views.clear()
+        self.regions = None
         self._field_replies.clear()
         self.stamp = stamp
         return self.doc
@@ -167,6 +169,7 @@ class Workspace:
                     require(type(p["snapshot"]) is str and len(p["snapshot"]) == 64, "Invalid snapshot")
                 result = self.store.commit(changes, p.get("expected"), snapshot=p.get("snapshot"))
                 self.stamp = None
+                self.regions = None
                 self._field_replies.clear()
                 return result
             if op == "verify":
@@ -210,6 +213,18 @@ class Workspace:
                 if p.get("compact") is True and p["request"]["query"] == "slice":
                     return compact_browser_slice(result)
                 return result
+            if op == "region":
+                from .regions import Regions
+                fields(p, "action", optional="space lock snapshot key")
+                key = p.get("key", "root")
+                require(type(key) is str and 1 <= len(key) <= 64, "Invalid region key", "key")
+                require(key == "root" or "snapshot" in p, "Supply the root snapshot", "snapshot")
+                v, default = self.view(p.get("lock"))
+                # A single cached selection per workspace. The mutex covers
+                # construction, replacement and projection of the frame.
+                if self.regions is None or self.regions[0] is not v:
+                    self.regions = (v, Regions(v, self.snapshot, default))
+                return self.regions[1].frame(key)
             v, default = self.view(p.get("lock"))
             if op == "captions":
                 # Ordered, exact revisions only. The caller must bind its
@@ -249,6 +264,9 @@ class Workspace:
                 # judgments on a subject depend on the frame's own selection.
                 if any(o.get("type") == TAG for o in r["components"]) and not assessment(v, r):
                     detail["reviewInvalid"] = True
+                if "regionExcerpt" in p:
+                    require(p["regionExcerpt"] is True and "snapshot" in p, "Expected a bound excerpt")
+                    del detail["links"], detail["parent"]
                 return detail
             if op == "timeIndex":
                 require(number(p.get("expected"), "expected", 0) == doc["generation"],
@@ -300,7 +318,14 @@ class Library:
     def __init__(self, store):
         self.primary = store
         self.folder = store.path.with_name(store.path.name + ".workspaces")
-        self.get = lru_cache(maxsize=4)(self._open)
+        self._cached = lru_cache(maxsize=4)(self._open)
+        self._gate = threading.Lock()
+
+    def get(self, key):
+        # lru_cache alone permits simultaneous misses to publish distinct
+        # Workspace objects, bypassing cold index coalescing.
+        with self._gate:
+            return self._cached(key)
 
     def _open(self, key):
         if key == "main":
@@ -355,10 +380,21 @@ class Local(ThreadingHTTPServer):
         self.readers = threading.BoundedSemaphore(2)
         self.library = Library(store)
         self.token = secrets.token_urlsafe(32)
+        self._shell_gate = threading.Lock()
+        self._regions_page = None
         shell = render("shell").replace("</body>", native("time", b"").decode() + "</body>")
         self.page = shell.replace("<head>", '<head><meta name="lattice-session" content="' + self.token + '">').encode()
         super().__init__(("127.0.0.1", port), Handler)
         self.host = f"127.0.0.1:{self.server_port}"
+
+    def regions_page(self):
+        with self._shell_gate:
+            if self._regions_page is None:
+                shell = native("regions", b"").decode()
+                self._regions_page = shell.replace(
+                    "<head>", '<head><meta name="lattice-session" content="' + self.token + '">'
+                ).encode()
+            return self._regions_page
 
     def process_request(self, request, client_address):
         # Bound threads before creation. Leave the accept loop free to stop.
@@ -415,6 +451,11 @@ class Handler(BaseHTTPRequestHandler):
         path = urlsplit(self.path).path
         if path == "/":
             return self.reply(self.server.page, "text/html")
+        if path == "/regions":
+            try:
+                return self.reply(self.server.regions_page(), "text/html")
+            except (OSError, RuntimeError, UnicodeError):
+                return self.reply(b'{"message":"Rebuild the Regions shell with make ui."}', status=500)
         if path.startswith("/") and path[1:] in FILES:
             return self.reply((ASSETS / path[1:]).read_bytes(), MIME[path.split(".")[-1]])
         return self.reply(b"{}", status=404)

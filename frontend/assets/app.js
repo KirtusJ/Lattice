@@ -86,14 +86,14 @@ class Lattice {
   query(query,params={}){
     return this.api({action:'query',expected:this.data?.generation,request:{query,...(this.lock&&!['diff','summary'].includes(query)?{lock:this.lock}:{}),...params}})
   }
-  async load(prefer,reset=false,passive=false,exact=null,{source,retry=true}={}){
+  async load(prefer,reset=false,passive=false,exact=null,{source,retry=true,entrySnapshot}={}){
     if(this.time.opened)return
     const seq=++this.counter
     this.invalidatePanel()
     this.trail=null
     const panel=this.panelSeq
     let d
-    try{d=await this.api({action:'state',compact:true})}
+    try{d=await this.api({action:'state',compact:true,snapshot:entrySnapshot})}
     catch(e){
       if(seq!==this.counter)return
       if(!this.lock||e.code!=='missing'||e.field!=='lock')throw e
@@ -130,6 +130,9 @@ class Lattice {
     // let a new revision capture, pick or annotate a previous source's point.
     if(this.data&&(this.data.snapshot!==d.snapshot||this.renderLock!==this.lock))
       this.mesh.detach()
+    const regions=document.querySelector('nav [data-a="regions"]')
+    regions.disabled=!!this.lock
+    regions.title=this.lock?'Return to live to browse regions':'Browse one section at a time'
     this.renderLock=this.lock
     this.data=d
     this.byID=new Map(d.nodes.map(n=>[n.id,n]))
@@ -547,13 +550,28 @@ class Lattice {
         this.pins=this.pins.includes(key)?this.pins.filter(k=>k!==key):[key,...this.pins]
         save(this.pinName,this.pins);this.navigation();if(this.field.active&&this.page==='mesh')return this.draw();return
       }
+      case 'regions':
+        if(this.lock||!this.data||this.time.opened)return notify('Return to the live mesh to browse regions.')
+        location.href='/regions?'+new URLSearchParams({space:this.space,snapshot:this.data.snapshot})
+        return
       case 'next':case 'prev':this.offset+=(name==='next'?50:-50);$('table').scrollTop=0;return this.draw()
       default:return this.actions.run(name)
     }
   }
 }
 const app=new Lattice()
-document.fonts.load('500 12px Inter').catch(()=>{}).then(()=>app.load()).catch(e=>{
+document.fonts.load('500 12px Inter').catch(()=>{}).then(async()=>{
+  const query=new URLSearchParams(location.search)
+  const id=query.get('record')
+  if(!id)return app.load()
+  const snapshot=query.get('snapshot')
+  // Pin the initial state request itself. Never silently select the same
+  // record id in a replacement workspace. Drop the guard on later reloads.
+  if(!/^[0-9a-f]{64}$/.test(snapshot||''))throw Error('Missing source snapshot. Open the workspace from / instead.')
+  app.inspector=true
+  await app.load(id,false,false,null,{entrySnapshot:snapshot})
+  if(app.data)history.replaceState(null,'','/?'+new URLSearchParams({space:app.space}))
+}).catch(e=>{
   $('boot').textContent='Could not open the workspace. '+e.message
   console.error(e)
 })

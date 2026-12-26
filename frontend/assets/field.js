@@ -148,7 +148,7 @@ export class Field {
       p.landmark=saved.has(p.id)||saved.has(p.id+'@'+n.version)||!!m.placement(n)?.featured
     }
     this.order=rows.slice().sort((a,b)=>Number(b.landmark)-Number(a.landmark)||b.score-a.score)
-    this.index=new Detail(rows,p=>p.score)
+    this.index=new Detail(rows)
     $('fieldReadout').hidden=false
     if(first||reset)m.fit()
     else m.transform()
@@ -247,7 +247,7 @@ export class Field {
   expand(cell){
     const m=this.app.mesh
     if(!this.active||cell.frame!==this.index.frame||!this.visible.includes(cell))return
-    if(m.scale>2&&cell.radius<1e-8)return this.browse(cell)
+    if(m.scale>=48||m.scale>2&&cell.radius<1e-8)return this.browse(cell)
     m.orbit.pivot=null
     const factor=Math.min(2.4,48/m.scale)
     m.scale*=factor
@@ -270,7 +270,9 @@ export class Field {
     // aggregation. Link density and a narrow viewport lower the threshold.
     const dense=count+Math.min(this.total,count*3)*.5>Math.min(4000,Math.max(2400,w*h/182))
     const adaptive=detail==='always'||(detail==='auto'&&large&&dense)
-    const threshold=adaptive&&m.scale<48?clamp(Math.min(w,h)*.078,32,65):0
+    // At maximum zoom only retain groups too small to distinguish.
+    // Their next activation opens the exact list instead of zooming in place.
+    const threshold=adaptive?(m.scale>=48?3:clamp(Math.min(w,h)*.078,32,65)):0
     const index=this.index
     const {marks,groups:cells,on,inDepth,visited,culled}=index.plan(project,r,-m.x,-m.y,w,h,cut,selected,threshold)
     this.visible=marks.concat(cells)
@@ -279,10 +281,10 @@ export class Field {
     const candidates=[]
     const {rows:queue,more}=this.incidentFor(m.key)
     const related=new Set()
-    for(const e of queue){
-      if(e.a.frame===index.frame)related.add(e.a)
-      if(e.b.frame===index.frame)related.add(e.b)
-    }
+    // Only current individual markers can support a wire or a caption.
+    // Membership in a spatial summary carries no assertion of a link.
+    const incident=focused?queue.filter(e=>e.a.frame===index.frame&&e.b.frame===index.frame):[]
+    for(const e of incident){related.add(e.a);related.add(e.b)}
     const groups=Array.from({length:12},()=>[])
     for(const p of marks){
       p.radiusOnScreen=clamp(size*p.mag*(1+Math.min(1,Math.sqrt(p.deg)/6)),1.05,9)
@@ -298,14 +300,12 @@ export class Field {
     }
     ctx.save()
     const draw=(e,arrows)=>{
-      const a=index.marker(e.a),b=index.marker(e.b)
-      if(!a||!b)return
+      const {a,b}=e
       if(a===b){
-        if(a.count)return
         ctx.moveTo(a.x+7,a.y-7);ctx.arc(a.x,a.y-7,7,0,Math.PI*2);return
       }
       ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y)
-      if(!arrows||a.count||b.count)return
+      if(!arrows)return
       const len=Math.hypot(b.x-a.x,b.y-a.y)
       if(len<26)return
       const x=(b.x-a.x)/len,y=(b.y-a.y)/len
@@ -318,15 +318,61 @@ export class Field {
     const links=local?this.localLinks(marks):this.edges
     ctx.globalAlpha=clamp(11/Math.sqrt(links.length+1),.115,.35)
     ctx.beginPath()
-    for(const e of links)draw(e,false)
+    for(const e of links){
+      if(e.a.frame!==index.frame||e.b.frame!==index.frame||e.a===selected||e.b===selected)continue
+      draw(e,false)
+    }
     ctx.stroke()
-    ctx.lineWidth=1.4;ctx.globalAlpha=Math.min(.95,5/Math.sqrt(queue.length+1))
+    ctx.lineWidth=large?1.6:1.4
+    ctx.globalAlpha=clamp(7/Math.sqrt(incident.length+1),.32,1)
     for(const stale of [false,true]){
       ctx.strokeStyle=stale?warn:get('mint')
       ctx.setLineDash(stale?[3,4]:[])
       ctx.beginPath()
-      for(const e of queue)if(!!e.stale===stale)draw(e,queue.length<=60)
+      for(const e of incident)if(!!e.stale===stale)draw(e,incident.length<=60)
       ctx.stroke()
+    }
+    ctx.setLineDash([])
+    const accent=get('sky')
+    const flags=m.viewer?.delta.flags,changes=new Map()
+    if(flags?.size)for(const [id] of flags){
+      const p=m.points.get(id),g=p&&index.marker(p)
+      if(g?.count)changes.set(g,(changes.get(g)||0)+1)
+    }
+    // A hollow hexagon is a spatial summary. Never project child samples.
+    ctx.globalAlpha=1
+    for(const g of cells){
+      g.el=m.el
+      g.changed=changes.get(g)||0
+    }
+    for(const alerts of [false,true]){
+      ctx.beginPath()
+      let any=false
+      for(const g of cells)if(!!g.flags===alerts){
+        const s=g.radiusOnScreen,t=s*.866,x=g.x,y=g.y
+        ctx.moveTo(x,y-s)
+        ctx.lineTo(x+t,y-s/2);ctx.lineTo(x+t,y+s/2);ctx.lineTo(x,y+s)
+        ctx.lineTo(x-t,y+s/2);ctx.lineTo(x-t,y-s/2);ctx.closePath()
+        any=true
+      }
+      if(!any)continue
+      ctx.fillStyle=bg;ctx.fill()
+      ctx.strokeStyle=alerts?warn:accent;ctx.lineWidth=alerts?2:1.25;ctx.stroke()
+      ctx.beginPath()
+      for(const g of cells)if(!!g.flags===alerts){
+        const {x,y}=g,s=Math.min(3,g.radiusOnScreen*.4)
+        ctx.moveTo(x-s,y);ctx.lineTo(x+s,y)
+        ctx.moveTo(x,y-s);ctx.lineTo(x,y+s)
+      }
+      ctx.stroke()
+    }
+    if(changes.size){
+      ctx.setLineDash([2,3]);ctx.lineWidth=1.5;ctx.strokeStyle=get('lilac');ctx.beginPath()
+      for(const g of changes.keys()){
+        const s=g.radiusOnScreen+4
+        ctx.moveTo(g.x+s,g.y);ctx.arc(g.x,g.y,s,0,Math.PI*2)
+      }
+      ctx.stroke();ctx.setLineDash([])
     }
     for(let i=0;i<groups.length;i++){
       const points=groups[i]
@@ -341,70 +387,10 @@ export class Field {
       ctx.fill()
     }
     ctx.globalAlpha=1
-    if(large&&focused){
-      ctx.setLineDash([])
-      ctx.lineWidth=1.6
-      ctx.globalAlpha=clamp(7/Math.sqrt(queue.length+1),.32,1)
-      for(const stale of [false,true]){
-        ctx.strokeStyle=stale?warn:get('mint')
-        ctx.setLineDash(stale?[4,4]:[])
-        ctx.beginPath()
-        for(const e of queue)if(!!e.stale===stale)draw(e,queue.length<=60)
-        ctx.stroke()
-      }
-      ctx.setLineDash([]);ctx.globalAlpha=1
-    }
     for(const p of related){
       if(p.off||!p.inView)continue
       ctx.beginPath();ctx.arc(p.x,p.y,p.radiusOnScreen+1.5,0,Math.PI*2)
       ctx.fillStyle=colors[p.node.role];ctx.fill()
-    }
-    // Faint neighbors are a sample of actual positions inside a group.
-    // The ring is the selectable summary, not another record.
-    ctx.setLineDash([])
-    const accent=get('sky')
-    ctx.fillStyle=accent
-    ctx.globalAlpha=.56
-    for(const g of cells){
-      g.el=m.el
-      for(const p of g.samples){
-        const v=project(p.xyz)
-        ctx.fillRect(r*v.x-1,r*v.y-1,1.8,1.8)
-      }
-    }
-    const flags=m.viewer?.delta.flags,changes=new Map()
-    if(flags?.size)for(const [id,status] of flags){
-      const p=m.points.get(id),g=p&&index.marker(p)
-      if(g?.count)changes.set(g,(changes.get(g)||0)+1)
-    }
-    for(const alerts of [false,true]){
-      ctx.beginPath()
-      let any=false
-      for(const g of cells)if(!!g.flags===alerts){
-        const s=g.radiusOnScreen
-        ctx.moveTo(g.x+s,g.y)
-        ctx.arc(g.x,g.y,s,0,Math.PI*2)
-        any=true
-      }
-      if(!any)continue
-      ctx.globalAlpha=alerts?1:.75
-      ctx.fillStyle=bg;ctx.fill()
-      ctx.strokeStyle=alerts?warn:accent;ctx.lineWidth=alerts?2:1;ctx.stroke()
-    }
-    ctx.globalAlpha=1
-    for(const g of cells){
-      g.changed=changes.get(g)||0
-      const s=g.radiusOnScreen*.48
-      ctx.fillStyle=g.flags?warn:accent
-      ctx.fillRect(g.x-s/2,g.y-s/2,s,s)
-    }
-    if(changes.size){
-      ctx.setLineDash([2,3]);ctx.lineWidth=1.5;ctx.strokeStyle=get('lilac');ctx.beginPath()
-      for(const g of changes.keys()){
-        const s=g.radiusOnScreen+4
-        ctx.moveTo(g.x+s,g.y);ctx.arc(g.x,g.y,s,0,Math.PI*2)
-      }
-      ctx.stroke();ctx.setLineDash([])
     }
     for(const p of marks)if(p.landmark||p.node.risk===1||p.node.unsettled){
       ctx.strokeStyle=p.node.risk===1||p.node.unsettled?warn:ink
@@ -503,7 +489,7 @@ export class Field {
     this.enrich(targets)
     const sampled=this.total>LIMIT||more
     const info=$('fieldReadout')
-    info.textContent=on+' / '+count+' points in view · '+(sampled?'Sampled links':cells.length?'Grouped links':on<count?'Visible links':'All links')+
+    info.textContent=on+' / '+count+' points in view · '+(cells.length?(sampled?'Sampled · Grouped links hidden':'Grouped links hidden'):sampled?'Sampled links':on<count?'Visible links':'All links')+
       (cells.length?' · '+cells.length+(cells.length===1?' group · ':' groups · ')+marks.length+(marks.length===1?' single':' singles'):'')+
       (this.missed?' · Excerpts unavailable':'')+
       (peeled?' · Selection peeled':selected&&!focused?' · Selection off screen':'')

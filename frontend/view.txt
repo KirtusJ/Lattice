@@ -49,12 +49,7 @@ fn nav(key, icon, text) {
     put(text, "<span class='count' id='count-", key, "'></span></button>")
 }
 fn shell() {
-    put("<!doctype html><html lang='en' data-theme='dark'><head><meta charset='utf-8'>",
-        "<meta name='viewport' content='width=device-width,initial-scale=1'>",
-        "<title>Lattice</title><link rel='icon' href='/mark.svg'><link rel='stylesheet' href='/app.css'><link rel='stylesheet' href='/volume.css'>",
-        "<script src='/app.js' type='module'></script></head><body>",
-        "<a class='skip' href='#stage'>Skip to workspace</a>",
-        "<header><div class='brand'><button data-a='menu' class='ib' aria-label='Navigation' title='Navigation'>")
+    put("<!doctype html><html lang='en' data-theme='dark'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Lattice</title><link rel='icon' href='/mark.svg'><link rel='stylesheet' href='/app.css'><link rel='stylesheet' href='/volume.css'><script src='/app.js' type='module'></script></head><body><a class='skip' href='#stage'>Skip to workspace</a><header><div class='brand'><button data-a='menu' class='ib' aria-label='Navigation' title='Navigation'>")
     ico("menu")
     put("</button><img src='/mark.svg' width='29' height='29' alt=''>Lattice</div>",
         "<button class='workspace truncate' data-a='workspace' title='Workspace and data'>")
@@ -69,6 +64,7 @@ fn shell() {
     put("</div></header><div class='work'><div id='veil'></div><nav id='nav' aria-label='Workspace views'>",
         "<div class='overline'>Workspace</div>")
     nav("mesh", "waypoints", "Mesh")
+    btn("regions", "boxes", "Regions", "plain")
     nav("records", "list", "Records")
     nav("review", "circle-alert", "Review")
     nav("protocols", "shield-check", "Protocols")
@@ -93,7 +89,7 @@ fn shell() {
         "<svg id='canvas' tabindex='0' role='group' aria-label='Relationship graph' xmlns='http://www.w3.org/2000/svg'>",
         "<g id='world'><g id='threads'></g><g id='vertices'></g></g></svg>",
         "<div id='projection' role='group' aria-label='Projection'><button data-projection='3d' title='Orbit in three dimensions'>3D</button><button data-projection='2d' title='Flat layout'>2D</button></div>",
-        "<button id='fullField' hidden aria-pressed='false' title='Whole field · ring markers group nearby records. Select a ring to zoom.'>Field</button><div id='fieldReadout' hidden></div><div id='attitude'><button id='orientation' aria-label='Camera and depth controls' title='Camera and depth controls'><canvas width='156' height='156' aria-hidden='true'></canvas></button>",
+        "<button id='fullField' hidden aria-pressed='false' title='Field · zoom into hexagons'>Field</button><div id='fieldReadout' hidden></div><div id='attitude'><button id='orientation' aria-label='Camera and depth controls' title='Camera and depth controls'><canvas width='156' height='156' aria-hidden='true'></canvas></button>",
         "<div id='adjust' hidden><strong>Orbit</strong><div class='orbitSteps'>",
         "<button data-turn='left' aria-label='Orbit left'>←</button><button data-turn='up' aria-label='Orbit up'>↑</button>",
         "<button data-turn='down' aria-label='Orbit down'>↓</button><button data-turn='right' aria-label='Orbit right'>→</button></div>",

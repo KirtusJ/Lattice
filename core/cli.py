@@ -115,6 +115,10 @@ def parser():
             cmd.add_argument("targets", nargs="*")
     mcp = sub.add_parser("mcp", help="Run the local MCP stdio server")
     mcp.add_argument("--allow-write", action="store_true", help="Enable the generation-checked apply tool")
+    regions = sub.add_parser("regions", help="Read one section frame. Start at the root.")
+    regions.add_argument("key", nargs="?", default="root", help="Opaque child key from a frame")
+    regions.add_argument("--snapshot", help="Root snapshot, required below the root")
+    regions.add_argument("--lock", help="Named baseline, identical across the walk")
     web = sub.add_parser("serve", help="Start the loopback web interface for this database")
     web.add_argument("--port", type=int, default=7331)
     web.add_argument("--open", action="store_true", help="Launch the system browser")
@@ -129,6 +133,12 @@ def from_file(name, limit=MAX_BYTES):
 
 
 def execute(store, cmd, a):
+    if cmd == "regions":
+        from .web import Workspace
+        request = {"action": "region", "key": a["key"], "lock": a["lock"]}
+        if a["snapshot"] is not None:
+            request["snapshot"] = a["snapshot"]
+        return Workspace(store).handle(request)
     if cmd == "report":
         from .handoff import MAX_PACKET
         from .report import report

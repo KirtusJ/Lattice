@@ -83,3 +83,70 @@ class Publication(unittest.TestCase):
                 with self.assertRaisesRegex(Fault, "directory sync"):
                     Store(target).init(blank("Untouched"))
             self.assertEqual(list(Path(root).iterdir()), [])
+
+
+class FrameWire(unittest.TestCase):
+    def test_selection_and_replacement(self):
+        from core.document import digest, loads
+
+        with running() as (server, store):
+            ops = [dict(op="create", id="hidden", title="Submerged", components=[
+                {"type": "lattice/section/v1", "path": ["Deep"]}]),
+                   dict(op="create", id="surface", title="Shown", components=[
+                       {"type": "lattice/section/v1", "path": []}], links=[{"to": "hidden", "type": "uses"}]),
+                   dict(op="lock", name="First")]
+            store.commit(ops, 0)
+            request = {"action": "region"}
+            status, data = post(server, request)
+            self.assertEqual(status, 200, data)
+            self.assertNotIn(b"hidden", data)
+            self.assertNotIn(b"Submerged", data)
+            root = loads(data)
+            self.assertEqual(root['snapshot'], digest(store.read()))
+            self.assertEqual(root['omitted'], 1)
+            self.assertEqual(root['edges'], [])
+            child = dict(request, key=root["groups"][0]["key"])
+            self.assertEqual(post(server, child)[0], 400)
+            child["snapshot"] = root["snapshot"]
+            self.assertEqual(post(server, dict(child, lock="First"))[0], 400)
+            self.assertEqual(post(server, dict(child, extra=True))[0], 400)
+            self.assertEqual(loads(post(server, child)[1])["nodes"][0]["id"], "hidden")
+            excerpt = dict(action="timeDetail", expected=1, version=1, id="surface",
+                           snapshot=root["snapshot"], regionExcerpt=True)
+            status, data = post(server, excerpt)
+            self.assertEqual(status, 200, data)
+            self.assertEqual(set(loads(data)), {"count", "body", "long"})
+            self.assertNotIn(b"hidden", data)
+            other = Store(store.path.with_name("other.sqlite"))
+            other.init(blank("Other"))
+            other.commit(ops, 0)
+            other.path.replace(store.path)
+            for stale in (child, excerpt):
+                self.assertEqual(post(server, stale)[0], 409)
+            self.assertEqual(loads(post(server, request)[1])["name"], "Other")
+
+    def test_simultaneous_open(self):
+        from concurrent.futures import ThreadPoolExecutor
+        from unittest.mock import patch
+        import time
+        from core.regions import Regions
+
+        with running() as (server, store):
+            start = threading.Barrier(6)
+            from functools import lru_cache
+            original = server.library._open
+
+            def delayed(key):
+                time.sleep(.02)
+                return original(key)
+
+            def read(_):
+                start.wait(4)
+                return post(server, {"action": "region"})
+
+            with patch.object(server.library, "_cached", lru_cache(maxsize=4)(delayed)), \
+                    patch("core.regions.Regions", wraps=Regions) as build, ThreadPoolExecutor(6) as pool:
+                responses = list(pool.map(read, range(6)))
+            self.assertEqual(build.call_count, 1)
+            self.assertEqual(len(set(responses)), 1)
+            self.assertEqual(responses[0][0], 200)
