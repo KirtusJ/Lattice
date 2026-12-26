@@ -1,0 +1,239 @@
+# Lattice spatial mesh · Humboldt
+# n LF, n rows of identity seeds x y z LF (0..9999), then zero or more
+# endpoint pairs i j LF. Only geometry travels on this channel.
+# Return n lines of signed thousandths of a cube half-edge in input order.
+
+const LIMIT = 180
+const EDGES = 2000
+const WALL = 932
+
+fn main(input) {
+    if kind(input) != 2 { stop("expected mesh bytes") }
+    if len(input) > 18800 { stop("mesh input too large") }
+    cursor = bytes(4)
+    n = field(input, cursor, '\n', LIMIT)
+    if n < 1 { stop("expected vertices") }
+    if count(input, '\n') > EDGES + n + 1 { stop("too many links") }
+    seed = space(n)
+    radius = 118 + 23 * isqrt(n)
+    for i in 0 .. n {
+        seed[0][i] = (field(input, cursor, ' ', 9999) - 5000) * radius / 5000
+        seed[1][i] = (field(input, cursor, ' ', 9999) - 5000) * radius / 5000
+        seed[2][i] = (field(input, cursor, '\n', 9999) - 5000) * radius / 5000
+    }
+    links = graph(input, cursor, n)
+    p = solve(seed, links)
+    for i in 0 .. n {
+        put(decimal(p[0][i]), " ", decimal(p[1][i]), " ", decimal(p[2][i]), "\n")
+    }
+}
+
+fn field(input, cursor, sep, upper) {
+    a = get4(cursor, 0)
+    b = find(input, sep, a)
+    if b == len(input) or b == a or b - a > 4 { stop("missing or invalid field") }
+    token = input[a:b]
+    set4(cursor, 0, b + 1)
+    value = number(token)
+    if value < 0 or value > upper or decimal(value) != token { stop("out of range or noncanonical integer") }
+    return value
+}
+
+fn graph(input, cursor, n) {
+    rows = list(n)
+    for i in 0 .. n { rows[i] = bytes(n) }
+    while get4(cursor, 0) < len(input) {
+        i = field(input, cursor, ' ', n - 1)
+        j = field(input, cursor, '\n', n - 1)
+        if i != j {
+            rows[i][j] = 1
+            rows[j][i] = 1
+        }
+    }
+    return rows
+}
+
+fn abs(x) { if x < 0 { return 0 - x } return x }
+fn min(a, b) { if a < b { return a } return b }
+fn max(a, b) { if a > b { return a } return b }
+fn clamp(a, b) { return max(0 - b, min(b, a)) }
+fn isqrt(q) {
+    if q < 2 { return q }
+    a = q
+    b = (a + 1) / 2
+    while a > b { a = b b = (a + q / a) / 2 }
+    return a
+}
+
+fn space(n) {
+    p = list(3)
+    for a in 0 .. 3 {
+        values = list(n)
+        for i in 0 .. n { values[i] = 0 }
+        p[a] = values
+    }
+    return p
+}
+
+# Softened inverse-square repulsion. Approximate a 3D norm by a weighted
+# sum of sorted components. Reduce spring strength for crowded endpoints.
+fn coefficient(x, y, z, spring) {
+    x = abs(x) y = abs(y) z = abs(z)
+    a = max(x, max(y, z))
+    b = min(x, min(y, z))
+    d = a + (3 * (x + y + z - a - b) + 2 * b) / 8
+    k = 2048000000 / (120000 + d * d * d)
+    if spring { k -= spring - spring * 64 / max(32, d) }
+    return k
+}
+
+fn forces(p, seed, stiffness, f) {
+
+    fx = f[0] fy = f[1] fz = f[2]
+    for i in 0 .. len(fx) {
+        # Keep an identity tether so local topology edits need not rotate
+        # the whole graph. A weaker central force limits outliers.
+        fx[i] = 112 * seed[0][i] - 154 * p[0][i]
+        fy[i] = 112 * seed[1][i] - 154 * p[1][i]
+        fz[i] = 112 * seed[2][i] - 154 * p[2][i]
+        for j in 0 .. i {
+            dx = p[0][i] - p[0][j]
+            dy = p[1][i] - p[1][j]
+            dz = p[2][i] - p[2][j]
+            if dx == 0 and dy == 0 and dz == 0 { dx = 5 dy = -4 dz = 3 }
+            k = coefficient(dx, dy, dz, stiffness[i][j])
+            fx[i] += k * dx
+            fx[j] -= k * dx
+            fy[i] += k * dy
+            fy[j] -= k * dy
+            fz[i] += k * dz
+            fz[j] -= k * dz
+        }
+    }
+}
+
+fn move(p, velocity, f, bound) {
+    for a in 0 .. 3 {
+        for i in 0 .. len(p[a]) {
+            v = (velocity[a][i] * 10 + f[a][i] / 510) / 16
+            v = clamp(v, bound)
+            p[a][i] += v
+            velocity[a][i] = v
+        }
+    }
+}
+
+fn springs(links) {
+    n = len(links)
+    degrees = list(n)
+    out = list(n)
+    for i in 0 .. n {
+        degrees[i] = count(links[i], 1)
+        row = list(i)
+        for j in 0 .. i {
+            row[j] = 0
+            if links[i][j] {
+                row[j] = 5400 / isqrt(12 + 4 * min(degrees[i], degrees[j]))
+            }
+        }
+        out[i] = row
+    }
+    return out
+}
+
+# Frame uniformly when possible, with limited extra spread on narrow axes.
+fn frame(p) {
+    n = len(p[0])
+    spans = list(3)
+    longest = 0
+    for a in 0 .. 3 {
+        lo = p[a][0] hi = lo
+        for i in 1 .. n {
+            lo = min(lo, p[a][i])
+            hi = max(hi, p[a][i])
+        }
+        spans[a] = hi - lo
+        longest = max(longest, hi - lo)
+        for i in 0 .. n { p[a][i] = p[a][i] * 2 - lo - hi }
+    }
+    extent = min(828, 488 + n * 32)
+    for a in 0 .. 3 {
+        size = max(1, max(longest * 2 / 3, spans[a]))
+        for i in 0 .. n { p[a][i] = p[a][i] * extent / size }
+    }
+}
+
+# Default camera yaw -0.54, pitch 0.32, focal distance 5. Orthogonal
+# depth and screen axes, with rounded integer coefficients. Use camera
+# coordinates only to nudge crowded pairs. Never replace world depth.
+fn project(p, q, i) {
+    x = p[0][i] y = p[1][i] z = p[2][i]
+    d = 5000 - (488 * x + 315 * y + 814 * z) / 1000
+    q[0][i] = (858 * x - 514 * z) * 5 / d
+    q[1][i] = (-162 * x + 949 * y - 270 * z) * 5 / d
+    q[2][i] = d
+}
+
+fn nudge(p, q, i, offset) {
+    dx = offset[0] dy = offset[1]
+    d = q[2][i]
+    p[0][i] = clamp(p[0][i] + (858 * dx - 162 * dy) * d / 5000000, WALL)
+    p[1][i] = clamp(p[1][i] + 949 * dy * d / 5000000, WALL)
+    p[2][i] = clamp(p[2][i] - (514 * dx + 270 * dy) * d / 5000000, WALL)
+    project(p, q, i)
+}
+
+fn spread(p) {
+    n = len(p[0])
+    q = space(n)
+    for i in 0 .. n { project(p, q, i) }
+    # Aim for room for a short caption at the initial camera orientation.
+    # Reduce clearance in crowded scenes. Final labels belong to the viewer.
+    gap = min(606, 18400 / isqrt(n * 100))
+    for step in 0 .. 22 {
+        if relax(p, q, gap) == 0 { break }
+    }
+}
+
+fn relax(p, q, gap) {
+    offset = list(2)
+    hits = 0
+    for i in 1 .. len(p[0]) {
+        for j in 0 .. i {
+            dx = q[0][i] - q[0][j]
+            if abs(dx) >= gap { continue }
+            dy = (q[1][i] - q[1][j]) * 4 / 3
+            if abs(dy) >= gap { continue }
+            if dx == 0 and dy == 0 { dx = 1 }
+            dist = isqrt(dx * dx + dy * dy)
+            if dist >= gap { continue }
+            amount = gap - dist + 5
+            offset[0] = amount * dx / (2 * dist)
+            offset[1] = amount * dy * 3 / (8 * dist)
+            nudge(p, q, i, offset)
+            offset[0] = 0 - offset[0] offset[1] = 0 - offset[1]
+            nudge(p, q, j, offset)
+            hits += 1
+        }
+    }
+    return hits
+}
+
+fn solve(seed, links) {
+    n = len(links)
+    p = space(n)
+    if n == 1 { return p }
+    stiffness = springs(links)
+    f = space(n)
+    velocity = space(n)
+    for a in 0 .. 3 {
+        for i in 0 .. n { p[a][i] = seed[a][i] }
+    }
+    for step in 0 .. 68 {
+        forces(p, seed, stiffness, f)
+        move(p, velocity, f, 36 - step / 2)
+    }
+    frame(p)
+    spread(p)
+    return p
+}

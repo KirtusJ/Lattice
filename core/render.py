@@ -92,11 +92,35 @@ def panel(view, graph, key, version=None, tab=0, pages=None):
     node = graph["nodes"][view.pos[key]]
     current = v == view.heads[key]
     editable = 0 if view.lock is not None else (1 if current else 2)
+
     def stale(e):
         return e["to"] in view.unsettled or view.heads.get(e["to"]) != e["version"]
 
+    def describe(e):
+        k, version = e["to"], e["version"]
+        t = view.index[k, version]["title"]
+        if k not in view.heads:
+            return f"{t} v{version} is outside this baseline."
+        if k in view.unsettled:
+            return t + " has no chosen canon."
+        return f"{t} is pinned at v{version}. Selected version is v{view.heads[k]}."
+
     warnings = [e for e in r["links"] if stale(e)]
     risk = node["risk"] if current else int(bool(warnings))
+    upstream = None
+    if not current and tab == 0 and r["links"] and not warnings:
+        # The selected branch may have completely different dependencies.
+        # Follow exact pins in depth order, checking edges even on re-entry
+        # to this old revision. The old root alone is not an input change.
+        for entry in view.trace(key, v):
+            if not entry["depth"]:
+                continue
+            source = view.index[entry["id"], entry["version"]]
+            changed = next((e for e in source["links"] if stale(e)), None)
+            if changed:
+                risk = entry["depth"] + 1
+                upstream = (describe(changed), source["id"], source["version"], source["title"])
+                break
     parts = ["panel", r["title"], r["kind"], ROLES.index(r["role"]), v, risk,
              int(key not in view.unsettled), editable, tab, view.heads[key]]
     if tab == 1:
@@ -113,16 +137,12 @@ def panel(view, graph, key, version=None, tab=0, pages=None):
     else:
         parts.append(short(r["body"], 4000))
         if warnings:
-            e = warnings[0]
-            k = e["to"]
-            t = view.index[k, e["version"]]["title"]
-            if k in view.unsettled:
-                text = t + " has no chosen canon."
-            else:
-                text = f"{t} is pinned at v{e['version']}. Selected version is v{view.heads.get(k, '—')}."
+            text = describe(warnings[0])
             if len(warnings) > 1:
                 text += f" And {len(warnings)-1} more."
             parts.append(text)
+        elif upstream:
+            parts.extend(upstream)
         facts = list(r["facts"].items())
         for k, x in window("facts", facts):
             parts.extend([short(k, 120), short(x, 300)])
@@ -147,3 +167,43 @@ def panel(view, graph, key, version=None, tab=0, pages=None):
             parts.extend(item)
         parts.append(f"{r['author']} · {r['created'][:10]} · {key}")
     return render(*parts)
+
+
+@lru_cache(maxsize=64)
+def _volume_positions(data):
+    rows = native("volume", data).splitlines()
+    return tuple(tuple(map(int, row.split())) for row in rows)
+
+
+def volume(view, ids, hub=None, trail=False):
+    """Return native world-space points in request order, each axis in [-1, 1]."""
+    import hashlib
+    require(type(ids) is list and 1 <= len(ids) <= 180 and
+            all(type(k) is str and k in view.pos for k in ids) and len(set(ids)) == len(ids), "Invalid visible records")
+    require(hub is None or type(hub) is str and hub in ids, "Invalid center")
+    require(type(trail) is bool, "Invalid path display")
+    # Invariance to row order matters when a scrub changes only revision,
+    # role, status or labels. Path adjacency still uses the original order.
+    path = {k: i for i, k in enumerate(ids)}
+    index = {k: i for i, k in enumerate(sorted(ids))}
+    pairs = set()
+    for e in view.links:
+        a, b = e["source"], e["to"]
+        if a not in index or b not in index or a == b:
+            continue
+        if hub is not None and hub not in (a, b):
+            continue
+        if trail and abs(path[a] - path[b]) != 1:
+            continue
+        pairs.add(tuple(sorted((index[a], index[b]))))
+        require(len(pairs) <= 2000, "Too many links. Focus the mesh or reduce its size.")
+    # Geometry receives no titles, IDs, editable values or clock readings.
+    parts = [str(len(ids))]
+    for key in index:
+        seed = struct.unpack(">3H", hashlib.sha256(key.encode()).digest()[:6])
+        parts.append(" ".join(str(v * 10000 // 65536) for v in seed))
+    parts.extend(f"{i} {j}" for i, j in sorted(pairs))
+    pts = _volume_positions(("\n".join(parts) + "\n").encode("ascii"))
+    require(len(pts) == len(ids) and all(len(pt) == 3 and
+            all(-1000 <= n <= 1000 for n in pt) for pt in pts), "Invalid volume response")
+    return [[v / 1000 for v in pts[index[k]]] for k in ids]

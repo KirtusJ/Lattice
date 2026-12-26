@@ -167,7 +167,7 @@ fn panel(c) {
     put("</div>")
     tabs(tab)
     put("<div class='details'>")
-    if tab == 0 { details(c, risk, editable) }
+    if tab == 0 { details(c, risk, editable, v == head) }
     if tab == 1 { history(c, editable) }
     if tab == 2 {
         put("<pre>") esc(take(c)) put("</pre>")
@@ -202,7 +202,7 @@ fn pager(key, total, offset, n) {
         put("</div>")
     }
 }
-fn details(c, risk, editable) {
+fn details(c, risk, editable, selected) {
     body = take(c)
     if len(body) {
         put("<p class='body'>") esc(body) put("</p>")
@@ -215,8 +215,17 @@ fn details(c, risk, editable) {
     }
     if risk > 1 {
         put("<div class='alert soft'>") ico("route")
-        put("<div><strong>Indirect change</strong><p>An upstream record needs review.</p>")
-        btn("explain","","Trace change","textbtn")
+        put("<div><strong>Indirect change</strong><p>")
+        if selected {
+            put("An upstream record needs review.</p>")
+            btn("explain","","Trace change","textbtn")
+        } else {
+            esc(take(c)) put("</p><p>Via ")
+            id = take(c) v = num(c)
+            esc(take(c)) put(" · v", decimal(v), "</p>")
+            put("<button class='textbtn' data-id='") esc(id)
+            put("' data-version='", decimal(v), "'>Review source</button>")
+        }
         put("</div></div>")
     }
     total = num(c) offset = num(c) n = num(c)

@@ -7,7 +7,7 @@ from pathlib import Path
 import shlex
 import sqlite3
 import sys
-from .document import MAX_BYTES, VERSION, Fault, blank, encoded, fields, loads, require, validate
+from .document import MAX_BYTES, VERSION, Fault, blank, encoded, fields, loads, number, require, validate
 from .workspace import View
 from .storage import Store, publish
 from .query import READS, query
@@ -174,6 +174,11 @@ def execute(store, cmd, a):
         require(not set(data) & set(a), "Field supplied twice")
         a.update(data)
     if cmd in ("link", "unlink"):
+        # We build a replacement list from this read. An anticipated generation
+        # could otherwise arrive before commit and allow a stale replacement.
+        if expected is not None:
+            require(number(expected, "expected", 0) == doc["generation"],
+                    "The workspace changed. Reload before editing.", "expected", "conflict")
         links = View(doc).get(a["id"])["links"]
         edge = {"to": a["target"], "type": a["type"]}
         if cmd == "link":
