@@ -2,8 +2,6 @@
 from __future__ import annotations
 import csv
 import json
-import os
-from pathlib import Path
 import re
 import shlex
 import secrets
@@ -175,12 +173,14 @@ class Workspace:
                         "_linkTitles": [v.index[e["to"], e["version"]]["title"] for e in r["links"]],
                         "_generation": doc["generation"]}
             if op == "timeDetail":
-                require(p.get("expected") == doc["generation"], "Workspace changed. Close time and refresh.", code="conflict")
+                require(number(p.get("expected"), "expected", 0) == doc["generation"],
+                        "Workspace changed. Close time and refresh.", code="conflict")
                 r = v.get(p.get("id"), p.get("version"))
                 return {"body": r["body"][:800], "long": len(r["body"]) > 800,
                         "links": r["links"][:100], "count": len(r["links"]), "parent": r["parent"]}
             if op == "timeIndex":
-                require(p.get("expected") == doc["generation"], "Workspace changed. Close time and refresh.", code="conflict")
+                require(number(p.get("expected"), "expected", 0) == doc["generation"],
+                        "Workspace changed. Close time and refresh.", code="conflict")
                 return {"spans": [span(v.get(k)) for k in v.keys],
                         "edits": [[r["id"], r["version"], r["role"]] for r in doc["revisions"]]}
             if op == "state":
@@ -190,10 +190,12 @@ class Workspace:
                         "cli": "./lattice --db " + shlex.quote(str(self.store.path))}
             if op == "field":
                 from .field import field
-                require(p.get("expected") == doc["generation"], "Refresh the field.", code="conflict")
+                require(number(p.get("expected"), "expected", 0) == doc["generation"],
+                        "Refresh the field.", code="conflict")
                 return list(zip(v.keys, field(v), strict=True))
             if op == "volume":
-                require(p.get("expected") == doc["generation"], "Refresh to see the changed mesh.", code="conflict")
+                require(number(p.get("expected"), "expected", 0) == doc["generation"],
+                        "Refresh to see the changed mesh.", code="conflict")
                 return volume(v, p.get("ids"), p.get("hub"), p.get("trail", False))
             if op == "layout":
                 return layout(v, p.get("ids"), p.get("width"), p.get("height"), p.get("hub"), p.get("trail", False))

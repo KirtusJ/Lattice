@@ -1,9 +1,9 @@
 """Read models for people, JSON callers, and bounded agent handoff packets."""
 import json
 from backend import mesh
-from .document import Fault, MUTABLE, digest, encoded, fields, number, require, slug
+from .document import Fault, MUTABLE, digest, encoded, fields, number, require
 from .temporal import slice_graph
-from .workspace import View, compare, get_version
+from .workspace import View, compare
 
 
 def witness(view, start, end, reverse=False):

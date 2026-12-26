@@ -62,8 +62,8 @@ class Lattice {
     document.body.classList.toggle('compact',s.density==='compact')
     if(this.data){save('settings',s);this.draw(true)}
   }
-  async post(path,payload,asText=false){
-    const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-Lattice':session},body:payload})
+  async post(path,payload,asText=false,signal){
+    const r=await fetch(path,{method:'POST',signal,headers:{'Content-Type':'application/json','X-Lattice':session},body:payload})
     if(asText&&r.ok)return r.text()
     const data=await r.json()
     if(!r.ok)throw new Error([data.message,data.field].filter(Boolean).join(' · '))
@@ -74,7 +74,7 @@ class Lattice {
     if(!r.ok)throw new Error((await r.json()).message)
     return r.text()
   }
-  api(p){return this.post('/api',JSON.stringify({lock:this.lock,space:this.space,...p}))}
+  api(p,signal){return this.post('/api',JSON.stringify({lock:this.lock,space:this.space,...p}),false,signal)}
   query(query,params={}){
     return this.api({action:'query',expected:this.data?.generation,request:{query,...(this.lock&&!['diff','summary'].includes(query)?{lock:this.lock}:{}),...params}})
   }

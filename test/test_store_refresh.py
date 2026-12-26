@@ -49,7 +49,7 @@ class StoreRefresh(unittest.TestCase):
             for generation in range(1, 20, 2):
                 writer.commit([dict(op="rename", name="First")], generation - 1)
 
-                def interleave(db):
+                def interleave(db, generation=generation):
                     writer.commit([dict(op="rename", name="Second")], generation)
                     return Store._load(db)
 

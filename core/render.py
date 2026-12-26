@@ -5,10 +5,9 @@ import struct
 import subprocess
 from functools import lru_cache
 
-from .document import ROLES, Fault, encoded, number, require
+from .document import ROLES, encoded, number, require
 from .query import versions
 from .review import notes, repinned, assessment, TAG
-from .workspace import View
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build"

@@ -22,7 +22,7 @@ def field(view):
     # and loops for geometry only. Keep each pair in one little-endian u32.
     pairs = {i | j << 16 if i < j else j | i << 16 for i, j in view.edges if i != j}
     seeds = b"".join(sha256(key.encode()).digest()[:6] for key in view.keys)
-    packet = pack("<II", n, len(pairs)) + seeds + pack(f"<{len(pairs)}I", *pairs)
+    packet = pack("<II", n, len(pairs)) + seeds + pack(f"<{len(pairs)}I", *sorted(pairs))
     data = _positions(packet)
     require(len(data) == 6 * n, "Invalid field size")
     points = [[x / 10000, y / 10000, z / 10000] for x, y, z in iter_unpack("<hhh", data)]

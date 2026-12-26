@@ -1,0 +1,7 @@
+case,view,keep,reveal,avoid
+dense hub,Zoom into H with 80 papers in 4 groups of 20,H and four counts of 20,Open group A to see its 20 titles and links to H,Drawing all 80 labels over H
+outlier,Zoom into a cluster of 30 while P31 sits alone at the far corner,Edge marker pointing to P31 once offscreen,P31 title and sole link to P4 when centered,Pulling P31 into the cluster to fit the view
+risk,Zoom into group B with 1 retraction among 50 papers,Retraction count of 1 on B,Flag paper B17 and show the retraction reason,Marking all 50 papers as retracted
+manual placement,Pin M at cube coordinates (2 7 3) then zoom in and back out,Pin symbol and unchanged cube coordinates,Show M's notes and adjacent links,Moving M to avoid a label collision
+time,Filter to 2023-2024 then zoom into 2024,Active date range and year counts of 3 and 5,Show the five 2024 papers with publication dates,Restoring excluded 2022 papers on zoom
+empty,Zoom into a corner containing no papers,Cube outline and overview marker for the corner,Show zero papers here and a return to overview action,Moving nearby papers into the empty corner

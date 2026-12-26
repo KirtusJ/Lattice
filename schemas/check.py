@@ -300,7 +300,7 @@ class Exchange(unittest.TestCase):
             for suffix in ("sqlite", "json"):
                 db = Path(tmp) / f"rain.{suffix}"
 
-                def run(*args, data=None, status=0):
+                def run(*args, data=None, status=0, db=db):
                     outcome = subprocess.run(
                         [sys.executable, "-B", str(ROOT / "lattice"), "--db", str(db), *args],
                         input=encoded(data) if data is not None else b"", capture_output=True,

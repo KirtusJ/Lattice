@@ -126,6 +126,8 @@ class TransportTests(unittest.TestCase):
                 self.assertNotIn("result", reply)
                 self.assertEqual(reply["error"]["code"], -32010)
                 self.assertIn("2 MiB", reply["error"]["message"])
+                self.assertEqual(reply["error"].get("data"), {
+                    "reason": "resource_too_large", "limitBytes": limit, "retryable": False})
 
     def test_advertised_output_matches_each_tool(self):
         inputs = dict(id="gauge", target="pack", version=1, before="First survey", text="Pier",
