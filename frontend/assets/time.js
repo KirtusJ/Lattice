@@ -16,6 +16,10 @@ export class TimeRoom{
     this.room=$('timeRoom')
     this.ticket=this.inspection=0
     $('leaveTime').onclick=()=>this.leave()
+    $('cameraTools').addEventListener('click',e=>{
+      const b=e.target.closest('[data-a]')
+      if(this.opened&&b)this.app.act(b.dataset.a)
+    })
     this.room.oncancel=e=>{e.preventDefault();this.leave()}
     this.room.onkeydown=e=>{
       if(e.target.closest('input,select,button,#canvas'))return
@@ -73,6 +77,7 @@ export class TimeRoom{
     const a=this.app,m=a.mesh
     this.pause()
     const ticket=++this.ticket
+    a.counter++
     this.expected=a.data.generation
     this.locks=a.data.locks
     this.previous={x:m.x,y:m.y,scale:m.scale,yaw:m.orbit.yaw,pitch:m.orbit.pitch,
@@ -149,6 +154,9 @@ export class TimeRoom{
     const tick=this.ticks[index],lock=this.locks[index]
     const params=step?{step:index}:world?{tick}:lock?{lock:lock.name}:{}
     this.busy('Reading frame…')
+    $('frameName').textContent='Reading frame…'
+    $('frameCount').textContent=''
+    $('frameInfo').textContent=explanation[mode]
     const input=$('frame')
     input.max=this.max;input.value=index
     input.style.setProperty('--progress',this.max?(100*index/this.max)+'%':'0%')
@@ -192,6 +200,10 @@ export class TimeRoom{
   // bound only what is drawn. Every visible frame record remains in the picker.
   async plot(ticket,recenter=false){
     const a=this.app,m=a.mesh,d=this.result
+    if(a.field.toggle(true)){
+      this.dense=false
+      return a.field.show(d.nodes,d.edges,false,true)
+    }
     const first=!this.ids.length
     if(first||recenter){
       const max=a.settings.max
@@ -244,10 +256,12 @@ export class TimeRoom{
     if(!this.nodes?.has(id)||$('reelBody').getAttribute('aria-busy')==='true')return
     this.pause()
     this.key=id
+    this.inspection++
+    $('frameDetail').replaceChildren()
     const ticket=++this.ticket
     $('reelList').value=id
     try{
-      if(this.dense||!this.positions.has(id))await this.plot(ticket,!this.positions.has(id))
+      if(!this.app.field.active&&(this.dense||!this.positions.has(id)))await this.plot(ticket,!this.positions.has(id))
       if(ticket!==this.ticket)return
       this.app.mesh.selected()
       this.inspect()
@@ -279,18 +293,35 @@ export class TimeRoom{
     }catch(e){if(token===this.inspection)this.error(e)}
   }
   async leave(id,version){
+    if(!this.opened)return
     this.pause();this.ticket++;this.inspection++
     const a=this.app,m=a.mesh
     m.seq++;m.viewer=null;m.identity=null;m.orbit.close()
     this.live=this.result=null
+    // A stale, failed or delayed return must never leave a frame on the live canvas.
+    $('threads').replaceChildren();$('vertices').replaceChildren()
+    a.field.clear()
+    m.points.clear();m.wires=[];m.allPoints=[]
+    m.orbit.ctx.clearRect(-10000,-10000,20000,20000)
     this.placeholder.replaceWith($('map'))
     this.room.close()
     if(id){
-      a.lock=null;a.reset();await a.load(id,true)
-      return a.select(id,version)
+      a.lock=null;a.inspector=true;a.reset()
+      return a.load(id,true,false,version)
     }
-    await a.draw(true)
-    if(this.opened)return
+    const next=this.ticket
+    const g=await a.api({action:'generation'})
+    if(next!==this.ticket||this.opened)return
+    if(g.generation!==this.expected){
+      await a.load(null,true,true)
+      this.notify('Workspace changed during playback. Showing the refreshed selection.')
+      return
+    }
+    try{await a.draw(true)}catch(e){
+      if(!this.opened)await a.load(null,true,true)
+      return
+    }
+    if(next!==this.ticket||this.opened)return
     const p=this.previous
     if(m.spatial===p.spatial){
       m.x=p.x;m.y=p.y;m.scale=p.scale

@@ -26,6 +26,7 @@ export class Orbit{
     }
     $('peel').oninput=()=>this.paint()
     $('resetOrbit').onclick=()=>mesh.fit()
+    $('frameAngle').onclick=()=>{mesh.scale=1;this.fit(false)}
     for(const b of document.querySelectorAll('[data-turn]')){
       b.onclick=()=>{
         const [x,y]={left:[-1,0],right:[1,0],up:[0,-1],down:[0,1]}[b.dataset.turn]
@@ -125,7 +126,7 @@ export class Orbit{
         }
       }
     }
-    if(m.app.settings.dust){
+    if(m.app.settings.dust&&!m.app.field.active){
       ctx.fillStyle='rgb('+tint+')'
       for(let i=0;i<dust.length;i++){
         const p=project(dust[i])
@@ -186,6 +187,7 @@ export class Orbit{
     this.backdrop(project,r)
     m.world.setAttribute('transform','translate('+m.x+' '+m.y+')')
     $('scale').textContent=Math.round(m.scale*100)+'%'
+    if(m.app.field.active)return m.app.field.paint(this.ctx,project,r,this.cut)
     const list=[]
     for(const p of m.points.values()){
       if(!p.xyz)continue

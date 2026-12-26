@@ -1,0 +1,116 @@
+# Whole-workspace geometry · unit cube in signed ten-thousandths.
+# u32 vertex count, u32 edge count, n six-byte ID seeds, m u16 index
+# pairs. Little endian. Return n triples of i16 in the original order.
+const LIMIT = 25000
+const EDGES = 200000
+const HALF = 32768
+
+fn main(input) {
+    if kind(input) != 2 or len(input) < 8 { stop("expected geometry") }
+    n = get4(input, 0)
+    m = get4(input, 4)
+    if n < 1 or n > LIMIT or m > EDGES { stop("geometry limit exceeded") }
+    end = 8 + 6 * n
+    if len(input) != end + 4 * m { stop("wrong geometry length") }
+    g = graph(input[end:len(input)], n)
+    out = bytes(6 * n)
+    for a in 0 .. 3 {
+        p = axis(input, g, a)
+        for i in 0 .. n { set2(out, 6 * i + 2 * a, p[i]) }
+    }
+    put(out)
+}
+
+fn zeros(n) {
+    values = list(n)
+    for i in 0 .. n { values[i] = 0 }
+    return values
+}
+
+fn graph(raw, n) {
+    m = len(raw) / 4
+    d = zeros(n)
+    left = list(m)
+    right = list(m)
+    for e in 0 .. m {
+        i = get2(raw, 4 * e)
+        j = get2(raw, 4 * e + 2)
+        if i >= n or j >= n or i >= j { stop("invalid pair") }
+        left[e] = i
+        right[e] = j
+        d[i] += 1
+        d[j] += 1
+    }
+    g = list(3)
+    g[0] = d
+    g[1] = left
+    g[2] = right
+    return g
+}
+
+# A lazy walk smooths the identity coordinates along links. A sweep
+# reads the previous positions throughout, so integer sums commute.
+fn smooth(p, g, sums) {
+    d = g[0] left = g[1] right = g[2]
+    for e in 0 .. len(left) {
+        i = left[e] j = right[e]
+        sums[i] += p[j]
+        sums[j] += p[i]
+    }
+    for i in 0 .. len(p) {
+        if d[i] {
+            p[i] = (p[i] + sums[i] / d[i]) / 2
+            sums[i] = 0
+        }
+    }
+}
+
+# Without redistribution, hubs can collect a whole component into a
+# single spot. Blend with an interpolated cumulative histogram. Exclude
+# isolates to let them keep their original identities throughout.
+fn expand(p, d) {
+    hist = zeros(1025)
+    for i in 0 .. len(d) {
+        if d[i] { hist[1 + (p[i] + HALF) / 64] += 1 }
+    }
+    for b in 1 .. 1025 { hist[b] += hist[b - 1] }
+    n = hist[1024]
+    for i in 0 .. len(d) {
+        if d[i] {
+            x = p[i] + HALF
+            b = x / 64
+            rank = 64 * hist[b] + (x % 64) * (hist[b + 1] - hist[b])
+            q = rank * 1024 / n - HALF
+            p[i] = (p[i] + 3 * q) / 4
+        }
+    }
+}
+
+fn axis(input, g, a) {
+    d = g[0]
+    seed = list(len(d))
+    p = list(len(d))
+    for i in 0 .. len(d) {
+        seed[i] = get2(input, 8 + 6 * i + 2 * a) - HALF
+        p[i] = seed[i]
+    }
+    if len(g[1]) {
+        sums = zeros(len(d))
+        for pass in 0 .. 4 {
+            for step in 0 .. 3 { smooth(p, g, sums) }
+            expand(p, d)
+        }
+    }
+    lo = HALF hi = 0 - HALF
+    for i in 0 .. len(p) {
+        # Break ties among structurally interchangeable vertices.
+        p[i] = (15 * p[i] + seed[i]) / 16
+        if p[i] < lo { lo = p[i] }
+        if p[i] > hi { hi = p[i] }
+    }
+    if lo == hi { return zeros(len(p)) }
+    for i in 0 .. len(p) {
+        p[i] = (2 * p[i] - lo - hi) * 9200 / (hi - lo)
+    }
+    return p
+}

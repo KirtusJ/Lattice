@@ -172,9 +172,9 @@ export class Actions{
       body:'',rules:{use:t?[t.use]:[],avoid:t?[t.avoid]:[]},links:[]}
     const [range,badTime]=initial._time||[null,false]
     const period=badTime?'<p>Invalid world time. Repair the lattice/time/v1 entry in Components.</p>':
-      `<details class="worldInput" ${range?'open':''}><summary>World time · ${range?'ticks '+range.join(' – '):'optional'}</summary>
+      `<div class="worldInput"><button id="timeBounds" type="button" aria-controls="timeInputs" aria-expanded="${!!range}">World time · ${range?'ticks '+range.join(' – '):'optional'} ${this.icon('chevron-down')}</button><div id="timeInputs" ${range?'':'hidden'}>
       <p>When this object exists in your project. Use whole ticks, including both endpoints. Leave both blank for an untimed record.</p>
-      <div class="horizontal">${['Start','End'].map((name,i)=>`<label>${name}<input name="tick${i}" type="number" min="-1000000000" max="1000000000" step="1" value="${range?.[i]??''}" placeholder="Untimed"></label>`).join('')}</div></details>`
+      <div class="horizontal">${['Start','End'].map((name,i)=>`<label>${name}<input name="tick${i}" type="number" min="-1000000000" max="1000000000" step="1" value="${range?.[i]??''}" placeholder="Untimed"></label>`).join('')}</div></div></div>`
     const old=r&&r.version!==a.byID.get(r.id).version
     const changes=initial.links.filter(e=>a.byID.get(e.to).version!==e.version&&!a.byID.get(e.to).unsettled)
     const text=(label,name,value,n=3)=>`<label>${label}<textarea name="${name}" rows="${n}" class="code" spellcheck="false">${E(initial._text?.[name]??pretty(value))}</textarea></label>`
@@ -229,6 +229,12 @@ export class Actions{
         await a.edit([op],expected,id,null,jsonFields,worldSpan)
       })
     this.box.querySelector('[name=body]').value=initial.body
+    const bounds=this.$('timeBounds')
+    if(bounds)bounds.onclick=()=>{
+      const fields=this.$('timeInputs')
+      fields.hidden=!fields.hidden
+      bounds.setAttribute('aria-expanded',!fields.hidden)
+    }
     const readUse=ruleList(this.$('useRules'),'use',initial.rules.use)
     const readAvoid=ruleList(this.$('avoidRules'),'avoid',initial.rules.avoid)
     const kind=this.box.querySelector('[name=kind]')
@@ -602,10 +608,11 @@ export class Actions{
   driver(){return '<label>Storage<select name="driver"><option value="sqlite">SQLite · relational</option><option value="document">JSON · local document</option></select></label>'}
   help(){
     this.modal('Working in Lattice',`<p>Each circle is a record. Arrows point toward its inputs. Amber dashed links need review. A dot marks a direct warning or a missing canon.</p>
-      <h3>Trace a decision</h3><p>Select a record, then choose <b>Focus</b> for its neighborhood or <b>Impact</b> for records that rely on it. Set the depth in Settings. Drag to move a node or pan the view. Fit resets the camera. Use Records for the same data without dragging.</p>
+      <h3>Explore time</h3><p>Revisions follow file order. Baselines preserve author selections. World ticks use optional inclusive ranges on live records. Set both ticks in the editor or leave both blank. Time playback uses the live layout to keep matching IDs in place. Points are records. The faint grain in the cube is a depth cue.</p>
+      <h3>Trace a decision</h3><p>Select a record, then choose <b>Focus</b> for its neighborhood or <b>Impact</b> for records that rely on it. Set the depth in Settings. Drag the cube to orbit. Shift-drag to pan. Use the axis compass for angle buttons and a depth cut, or switch to 2D to move individual nodes. Fit resets the camera. Use Records for the same data without dragging.</p>
       <h3>Keep a version</h3><p>Seed is an idea. Active is work in progress. A Catalyst is a chosen reference. Every revision keeps its own pins. A warning leaves that decision in your hands.</p>
       <p>Use Baselines to save the current selections. A baseline opens read-only. Find an older snapshot on Versions and fork it if needed.</p>
       <h3>Keyboard</h3><p><kbd>Ctrl K</kbd> Search &nbsp; <kbd>N</kbd> Create &nbsp; <kbd>I</kbd> Inspector &nbsp; <kbd>F</kbd> Fit<br><kbd>&#96;</kbd> Command line &nbsp; <kbd>?</kbd> Guide &nbsp; <kbd>Esc</kbd> Dismiss</p>
-      <p>Tab to any vertex. Use Enter to inspect, arrow keys to pan, + or − to zoom and 0 to fit.</p>`,null,null)
+      <p>Tab to any vertex. Use Enter to inspect, arrow keys to pan, Shift + arrows to orbit, + or − to zoom and 0 to fit.</p>`,null,null)
   }
 }

@@ -1,3 +1,4 @@
+import {Field} from './field.js'
 import {TimeRoom} from './time.js'
 import {Mesh} from './mesh.js'
 import {Actions} from './actions.js'
@@ -47,6 +48,7 @@ class Lattice {
     this.offset=0
     this.counter=this.panelSeq=this.drawSeq=0
     this.applySettings()
+    this.field=new Field(this)
     this.mesh=new Mesh(this)
     this.actions=new Actions(this,{$,esc,icon,notify,fail,defaults})
     this.time=new TimeRoom(this,{esc,icon,notify})
@@ -76,13 +78,18 @@ class Lattice {
   query(query,params={}){
     return this.api({action:'query',expected:this.data?.generation,request:{query,...(this.lock&&!['diff','summary'].includes(query)?{lock:this.lock}:{}),...params}})
   }
-  async load(prefer,reset=false,passive=false){
+  async load(prefer,reset=false,passive=false,exact=null){
     if(this.time.opened)return
     const seq=++this.counter
     this.invalidatePanel()
     this.trail=null
+    const panel=this.panelSeq
     const d=await this.api({action:'state'})
     if(seq!==this.counter)return
+    // A record chosen during a delayed state fetch owns the inspector.
+    if(panel!==this.panelSeq){
+      prefer=null;exact=null;passive=true
+    }
     this.data=d
     this.byID=new Map(d.nodes.map(n=>[n.id,n]))
     const suggested=d.name==='Nine Knocks'?['vote','dives','jars']:d.name==='Glass Bay'?['camera','gauge','pack']:
@@ -90,7 +97,7 @@ class Lattice {
       d.name==='Browser review'?['action','run','c3']:[]
     const retain=passive&&this.byID.has(this.key)
     this.key=[prefer,this.key,suggested[0],d.nodes[0]?.id].find(k=>this.byID.has(k))||null
-    if(!retain){this.requested=null;this.tab=0}
+    if(!retain){this.requested=this.key===prefer?exact:null;this.tab=0}
     this.version=this.requested&&this.requested!==this.node?.version?this.requested:null
     this.pinName='pins.'+d.preferenceKey
     this.pins=read(this.pinName,suggested)
@@ -323,6 +330,7 @@ class Lattice {
     $('empty').hidden=!noData
     $('empty').classList.toggle('inCube',map&&this.mesh.spatial)
     all('[data-a="filters"]').forEach(b=>b.hidden=locks)
+    const field=this.field.toggle(map&&this.mesh.spatial&&!this.trail&&!noData)
     if(noData){
       const blank=!d.nodes.length,review=this.page==='review'&&this.counts.review===0
       $('empty').innerHTML=`<h2>${review?'No open checks':blank?'Start a mesh':'No matching records'}</h2><p>${review?'No direct drift, unchosen canon, cycles or orphans in this selection.':blank?'Create a record, then pin it as an input to another record.':'Change the filters to expand this view.'}</p>`+
@@ -334,6 +342,11 @@ class Lattice {
       return
     }
     if(map){
+      if(field){
+        this.hub=null
+        for(const b of all('#lens button'))b.setAttribute('aria-pressed',b.dataset.a===this.lens)
+        return this.field.show(nodes,links,reset)
+      }
       let shown=this.trail?nodes:this.visible(nodes)
       const region=new Set(shown.map(n=>n.id))
       const pairs=new Set(links.filter(e=>region.has(e.source)&&region.has(e.to)).map(e=>e.source+' '+e.to))

@@ -71,8 +71,9 @@ export class Mesh {
     // which could land on a different control in that newly opened sheet.
     this.el.addEventListener('touchend',e=>e.preventDefault(),{passive:false})
     this.el.addEventListener('pointermove',e=>this.move(e))
+    this.el.addEventListener('pointerleave',()=>{if(this.spatial)this.hide()})
     for(const type of ['pointerup','pointercancel','lostpointercapture'])this.el.addEventListener(type,e=>this.up(e))
-    this.el.addEventListener('dblclick', e=>{if(!e.target.closest('.vertex'))this.fit()})
+    this.el.addEventListener('dblclick',e=>{if(!this.pick(e))this.fit()})
     this.el.addEventListener('keydown',e=>{
       if(e.key==='Escape')this.orbit.close()
       if(['+','=','-','0'].includes(e.key)){
@@ -81,7 +82,7 @@ export class Mesh {
         else this.zoom(e.key==='-'?.8:1.25)
       }
       const v={ArrowLeft:[1,0],ArrowRight:[-1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key]
-      if(v&&this.spatial&&!e.shiftKey){
+      if(v&&this.spatial&&e.shiftKey){
         e.preventDefault()
         this.orbit.turn(-v[0]*.18,-v[1]*.18)
         return
@@ -94,19 +95,53 @@ export class Mesh {
       else this.fit()
     }).observe(this.el)
   }
+  pick(e){
+    if(!this.spatial)return this.points.get(e.target.closest('.vertex')?.dataset.node)
+    // The last SVG halo painted can cover several nearer node centers.
+    // Inverse-map the pointer once and use the same pick for hint and press.
+    const matrix=this.world.getScreenCTM()
+    if(!matrix)return null
+    const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(matrix.inverse())
+    let best=null,distance=Infinity
+    for(const p of this.points.values()){
+      if(p.off||!p.xyz)continue
+      const d=(p.x-q.x)**2+(p.y-q.y)**2
+      if(d>Math.max(this.app.field.active?6:12,p.radiusOnScreen+4)**2)continue
+      if(d<distance||(d===distance&&p.d>best?.d)){distance=d;best=p}
+    }
+    return best
+  }
+  hover(e){
+    const p=this.pick(e)
+    if(!p){this.hide();return}
+    if(p===this.hovered)return
+    this.hovered?.el.classList.remove('picked')
+    this.hovered=p
+    p.el.classList.add('picked')
+    this.highlight(p.id)
+    this.hint(p)
+  }
   down(e){
     if(e.button!==0&&!(this.spatial&&e.button===1))return
     this.hide()
     this.el.setPointerCapture(e.pointerId)
     this.pointers.set(e.pointerId,{x:e.clientX,y:e.clientY})
-    const id=e.target.closest('.vertex')?.dataset.node
+    const id=this.pick(e)?.id
     this.drag={id,yaw:this.orbit.yaw,pitch:this.orbit.pitch,pan:e.shiftKey||e.button===1,x:e.clientX,y:e.clientY,startX:this.x,startY:this.y,p:this.points.get(id),moved:false}
+    if(this.spatial){
+      // Do not let browser focus jump to a different vertex under the pointer.
+      e.preventDefault()
+      if(e.pointerType!=='touch')(this.drag.p?.el||this.el).focus({preventScroll:true})
+    }
     if(this.drag.p){this.drag.px=this.drag.p.x;this.drag.py=this.drag.p.y}
     this.el.classList.add('grabbing')
     if(this.pointers.size>1){this.drag=null;this.pinch=gap(...this.pointers.values())}
   }
   move(e){
-    if(!this.pointers.has(e.pointerId))return
+    if(!this.pointers.has(e.pointerId)){
+      if(this.spatial&&!this.pointers.size&&e.pointerType!=='touch')this.hover(e)
+      return
+    }
     this.pointers.set(e.pointerId,{x:e.clientX,y:e.clientY})
     if(this.pointers.size>1){
       const [a,b]=this.pointers.values(), r=this.el.getBoundingClientRect(),dist=gap(a,b)
@@ -139,7 +174,8 @@ export class Mesh {
       for(const w of this.wires)if(w.a===d.p||w.b===d.p)this.drawWire(w)
       this.relabel(true)
     }
-    if(e.type==='pointerup'&&d?.id&&!d.moved)this.select(d.id)
+    if(e.type==='pointerup'&&d?.id&&!d.moved&&!(this.spatial&&d.pan)&&this.points.get(d.id)===d.p&&!d.p.off)
+      this.select(d.id)
   }
   zoom(by,cx=this.el.clientWidth/2,cy=this.el.clientHeight/2) {
     const next=this.spatial?clamp(this.scale*by,.16,12):clamp(this.scale*by,.07,4.5)
@@ -192,7 +228,14 @@ export class Mesh {
       if(this.scale<.66&&this.app.settings.labels==='auto'&&this.points.size>29&&p.id!==this.key&&!p.near)p.label.style.display='none'
     }
   }
-  hide(){$('hint').hidden=true}
+  hide(){
+    $('hint').hidden=true
+    if(this.hovered){
+      this.hovered.el.classList.remove('picked')
+      this.hovered=null
+      this.highlight(this.key)
+    }
+  }
   hint(p){
     if(this.drag)return
     const el=$('hint'),n=p.node
@@ -204,6 +247,7 @@ export class Mesh {
     el.style.top=clamp(y-el.offsetHeight-15,4,r.height-el.offsetHeight-4)+'px'
   }
   highlight(id){
+    if(this.app.field.active)return
     const near=new Set([id])
     for(const w of this.wires){
       const lit=w.a.id===id||w.b.id===id
@@ -217,6 +261,7 @@ export class Mesh {
     }
   }
   selected(){
+    if(this.app.field.active)return this.transform()
     for(const p of this.points.values()){
       const selected=p.id===this.key
       p.el.classList.toggle('selected',selected)
@@ -248,10 +293,12 @@ export class Mesh {
     p.flag=sv('circle',{'class':'attention',r:n.risk===1||n.unsettled?4.7:0},el)
     p.label=sv('text',{y:32},el)
     el.addEventListener('pointerenter',e=>{
-      if(e.pointerType!=='touch'&&!this.drag){this.highlight(n.id);this.hint(p)}
+      if(!this.spatial&&e.pointerType!=='touch'&&!this.drag){this.highlight(n.id);this.hint(p)}
     })
-    el.addEventListener('pointerleave',()=>{this.highlight(this.key);this.hide()})
+    el.addEventListener('pointerleave',()=>{if(!this.spatial){this.highlight(this.key);this.hide()}})
     el.addEventListener('focus',()=>{
+      if(this.drag&&this.spatial)return
+      this.hide()
       const f=this.spatial?1:this.scale, x=p.x*f+this.x,y=p.y*f+this.y
       if(x<55||y<30||x>this.el.clientWidth-55||y>this.el.clientHeight-95){
         this.x=this.el.clientWidth/2-p.x*f
@@ -321,6 +368,10 @@ export class Mesh {
     this.wires.push(w)
   }
   async show(nodes,edges,reset=false,hub=null,positions=null){
+    if(this.app.field.active){
+      this.app.field.clear()
+      this.points.clear();this.allPoints=[]
+    }
     this.orbit.mode()
     const seq=++this.seq
     const el=this.el

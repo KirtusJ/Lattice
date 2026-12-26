@@ -55,3 +55,30 @@ Run `node audit/volume/camera.mjs` for an independent arithmetic check of V3's J
 The arithmetic oracle bounds radial projection for focal distance 5 by 5√(3/22). For camera-plane radius R and camera depth D in a rotated unit cube, R² + D² ≤ 3. Then 3(5−D)² − 22R² ≥ (5D−3)² ≥ 0. The camera is outside the bounding sphere. The finite JavaScript grid also checks 3D norm recovery after dividing by the perspective scale. This derivation assumes orthogonal rotation.
 
 [Geometry proof replay](../../proofs/README.md#spatial-projection) succeeded with Lean 4.19.0, Rust 1.101.0 and Splendida 229b72d5b2b566f139eb50a7de7455df45afa2bc. All nine geometry axiom reports use only propext and optionally Quot.sound. I replaced a first proof relying on Classical.choice with direct integer inequalities to keep the repository's existing axiom check unchanged. The 729 signed native readings matched, Splendida checked 15 states including all eight corners, and all four adverse controls were detected. The previous 864 authoring observations and 64 packet guidance checks also replayed. This does not certify the product.
+
+## Pointer control · V4 and correction
+
+A dense volume can make an accurate camera misleading. SVG hit testing gives priority to paint order, including translucent halos. In Chromium on the initial V3 landscape view at 735 × 360, 27 of 40 synthetic tree centers had the wrong SVG owner. On the normal desktop Glass Bay, four right turns placed Colour check under Photo rule's hit area. The temporal view changed the available height, so the correction was tested again against a separately built V4.
+
+Before the correction, Chromium at 735 × 360 selected Record 023 by tapping the center of Record 001. The same position showed Record 023 on hover. In [the paired browser test](../../test/volume_picking.py) the two cases failed on a fresh V4 archive (`ef6753f`). The corrected version keeps DOM and keyboard order intact. It maps the pointer through the inverse screen transform, ignores points outside the current depth cut and chooses the nearest projected center within its interactive radius. Equal distances favor the nearer camera depth. Hints and presses use that same choice. The alpha's plain arrows pan the canvas and Shift plus arrows turn the volume.
+
+On a second V4 archive, replacing only mesh.js and volume.css and adding the probe scripts, all five interaction checks passed. Mouse and emulated touch selected Record 001. The other cases checked depth filtering and reset, translated and rotated picks, switching projection modes and selecting a different record in the time room without mutating the live selection.
+
+The [center survey](picking.py) uses synthetic pointer movement on Chromium 158, Playwright 1.62.0. At each of five angles it reads every rendered center with the browser's rectangle API. It compares the browser's topmost SVG vertex and the resulting picked ID and hover text against the intended center. Four viewport sizes cover 1440 × 900, 1024 × 768, 390 × 844 and 735 × 360.
+
+| Scene | Center observations | Wrong SVG owner | Incorrect resolved hint or ID |
+| --- | ---: | ---: | ---: |
+| Glass Bay | 340 | 40 | 0 |
+| Binary tree, 40 records | 800 | 174 | 0 |
+| Binary tree, 180 records | 3,600 | 1,881 | 0 |
+| Total | 4,740 | 2,095 | 0 |
+
+This is an exact-center test. It does not guarantee finger precision, clear separation, readable labels or recovery from exact coincidence. Keep alternate list, keyboard, zoom and orbit paths. During preparation a mixed working-tree run failed to render one view while files were changing. The table uses complete frozen builds. A test initially clicked a non-unique fit selector and was corrected to use the scale button.
+
+```sh
+make all
+python3 -B test/volume_picking.py -v
+python3 -B audit/volume/picking.py
+```
+
+Use the optional Playwright dependency with a compatible Chromium, optionally selected via LATTICE_CHROMIUM.

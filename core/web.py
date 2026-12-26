@@ -25,7 +25,7 @@ from .cli import read_command
 
 ASSETS = ROOT / "frontend" / "assets"
 MIME = {"css": "text/css", "js": "text/javascript", "svg": "image/svg+xml", "woff2": "font/woff2"}
-FILES = {"app.css", "app.js", "mesh.js", "editor.css", "volume.css", "orbit.js", "time.js", "actions.js", "mark.svg", "icons.svg", "inter.woff2", "plex.woff2"}
+FILES = {"app.css", "app.js", "mesh.js", "editor.css", "volume.css", "orbit.js", "time.js", "field.js", "actions.js", "mark.svg", "icons.svg", "inter.woff2", "plex.woff2"}
 ID = re.compile(r"[0-9a-f]{16}\Z")
 
 
@@ -155,6 +155,10 @@ class Workspace:
                         "preferenceKey": digest(str(self.store.path)),
                         "lock": p.get("lock"), "templates": templates(),
                         "cli": "./lattice --db " + shlex.quote(str(self.store.path))}
+            if op == "field":
+                from .field import field
+                require(p.get("expected") == doc["generation"], "Refresh the field.", code="conflict")
+                return list(zip(v.keys, field(v), strict=True))
             if op == "volume":
                 require(p.get("expected") == doc["generation"], "Refresh to see the changed mesh.", code="conflict")
                 return volume(v, p.get("ids"), p.get("hub"), p.get("trail", False))

@@ -2,7 +2,11 @@
 #map.volume:before{display:none}
 #map.volume{background:radial-gradient(ellipse at 50% 43%,rgba(var(--rgb),.09),transparent 66%)}
 #map.volume .vertex{opacity:var(--depth,1)}
-#map.volume .vertex:is(.selected,:hover,:focus){opacity:1}
+#map.volume .vertex:is(.selected,.picked,:focus){opacity:1}
+#map.volume .vertex.picked .ring{opacity:.85}
+#map.volume .vertex.picked .halo{opacity:.16}
+#map.volume .vertex:hover:not(.selected,.picked,:focus-visible) .ring{opacity:0}
+#map.volume .vertex:hover:not(.selected,.picked,:focus-visible) .halo{opacity:.08}
 #map.volume .vertex.faint{opacity:.38}
 #map.volume .vertex text{pointer-events:none;stroke-width:4.5px}
 #map.volume .thread .fiber{stroke-width:1.45}
@@ -125,4 +129,23 @@
  #frameName{max-width:50%;font-size:12px}
  #timeRail{padding-bottom:4px}
  #exploreTime{height:30px}
+}
+
+#fullField{position:absolute;top:9px;left:125px;border:1px solid var(--line);background:var(--panel);font-size:12px;height:34px}
+#fullField:hover{border-color:var(--line2);color:var(--ink)}
+#fullField[aria-pressed=true]{background:var(--mintbg);color:var(--mint)}
+#fieldReadout{position:absolute;left:24px;top:51px;font:11px var(--mono);color:var(--muted);pointer-events:none;background:color-mix(in srgb,var(--map) 83%,transparent);padding:4px;border-radius:4px}
+#timeRoom #fullField,#timeRoom #fieldReadout{left:15px}
+#frameAngle,#timeBounds{padding:0;font-size:12px;color:var(--mint)}
+#timeBounds{margin-bottom:5px}
+#map #overflow{max-width:calc(100% - 260px);left:56%}
+#timeRoom #map #overflow{max-width:calc(100% - 170px);left:50%}
+@media(max-width:1080px){#fullField{left:112px}#fieldReadout{left:13px}}
+@media(max-width:610px){
+ #fullField{top:3px;left:89px;height:32px;padding:0 7px}
+ #fieldReadout,#timeRoom #fieldReadout{left:8px;top:39px;font-size:10px}
+ #map #overflow{max-width:calc(100% - 198px);left:60%}
+}
+@media(max-width:389px){
+ #map #overflow,#timeRoom #map #overflow{max-width:calc(100% - 15px);left:50%;top:47px;font-size:10px}
 }
