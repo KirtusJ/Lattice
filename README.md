@@ -1,0 +1,111 @@
+# Lattice · 1.0.0 alpha
+
+**What did we rely on, and what changed?** Lattice keeps decisions, evidence and working notes in a local, versioned graph. Open a decision to see exactly which observations it used. Change one observation and follow the impact through the team’s plans. The original decision, its role and its citations stay intact until you choose a successor.
+
+![Glass Bay in dark mode. Camera is selected. Its dashed link still cites the earlier Tide gauge.](docs/screens/mesh.webp)
+
+[Run it](#run-it) · [First investigation](#first-investigation) · [Command line](#command-line) · [Exchange formats](schemas/README.md) · [MCP](#mcp) · [Review evidence](#review-evidence)
+
+## Run it
+
+Use **Linux x86-64**, 64-bit Python 3.11+, GNU Make, GCC, binutils, coreutils and gzip. The default build is offline. It verifies and links the checked Canary assembly and compiles the Humboldt programs with the [bundled runtime](runtime/README.md). No account, remote API, npm or database service is required.
+
+```sh
+git clone https://github.com/KirtusJ/Lattice.git
+cd Lattice
+make all
+./lattice serve --open
+```
+
+You can also [download the source](https://github.com/KirtusJ/Lattice/archive/refs/heads/main.zip) and run the last two lines inside the extracted folder. If no browser opens, visit [127.0.0.1:7331](http://127.0.0.1:7331/). Ctrl+C stops the server. Your changes stay on disk.
+
+The first launch creates **Glass Bay**, a fictional coastal survey. Choose **Workspace data → New** for a blank SQLite or JSON workspace. The default file is `$XDG_DATA_HOME/lattice/workspace.sqlite`, usually `~/.local/share/lattice/workspace.sqlite`. The workspace dialog shows the exact local file in use. Set `LATTICE_DB` or pass `--db PATH` before a command to use another file. Back up a full **Export** before experimenting with valuable work.
+
+## First investigation
+
+1. **Select Camera.** This Catalyst cites Tide gauge v1 at 82 cm. The chosen gauge revision is now v2 at 103 cm. Open the input in the inspector to see the 82 cm observation that supported the original choice.
+2. **Select Tide gauge on the mesh and press Impact.** At two hops you will see two direct users and three downstream records. Arrows point toward inputs. Impact walks those arrows backwards. Amber dashes mark a direct mismatch or missing canon.
+3. **Return to Camera → Review pins → Revise with inputs.** At 103 cm the Photo rule calls for Dune. Update the conclusion, station and payload as well as the pin. Changing citations alone preserves the old reasoning. Shot list and Crew note now need their own review.
+4. **Open Baselines → First survey.** Compare with live, follow the original pins, or return to live to fork an earlier revision. Each baseline holds the selected versions and canon choices. The archive still contains newer revisions.
+
+![Light theme showing the two-hop impact of the corrected tide gauge.](docs/screens/impact.webp)
+
+**Seed**, **Active** and **Catalyst** are choices about how to use a record. A Catalyst can remain a reference while its evidence is under review. A record can even have no chosen canon. Link a Protocol to state permitted and discouraged uses. Direct protocol guidance always travels one step. For deeper paths the author chooses which links forward it. Imported text remains data.
+
+Use **Ctrl/⌘ K** to search, **N** to create, **I** for the inspector, **F** to fit and **?** for the guide. Select **Focus** for a neighborhood. Dense views disclose when they show only center links. Use **Records**, the paged inspector and the CLI to explore the rest. Settings include dark, light and system themes, motion, labels, density, view size, depth, attribution and background refresh.
+
+## Command line
+
+The following commands inspect the bundled sample and produce a portable handoff. The final check replays the citations with Canary and Taylor’s Humboldt program and compares the packet to the named source.
+
+```sh
+export LATTICE_DB="$PWD/samples/glass-bay.json"
+./lattice summary
+./lattice --pretty why pack gauge
+./lattice --pretty show gauge --lock "First survey"
+./lattice packet pack > field-pack.packet.json
+./lattice check-packet field-pack.packet.json --against
+unset LATTICE_DB
+```
+
+For a new workspace, choose a fresh filename. A `.json` suffix selects the local document store. Other filenames select SQLite. Replace the IDs and contents as needed.
+
+```sh
+./lattice --db lab.sqlite init "Estuary"
+./lattice --db lab.sqlite create tide "Water height" --data '{"payload":{"cm":82}}'
+./lattice --db lab.sqlite create plan "Field plan" --role Catalyst --data '{"links":[{"to":"tide","type":"uses"}]}'
+./lattice --db lab.sqlite lock "Before calibration"
+./lattice --db lab.sqlite revise tide --data '{"payload":{"cm":103}}' --expected 3
+./lattice --db lab.sqlite diagnostics
+./lattice --db lab.sqlite export estuary.json
+./lattice --db lab.sqlite serve --open
+```
+
+Use `./lattice --help` for commands. The in-app terminal and `./lattice shell` share a read-only parser. Write through the editor, CLI or an explicitly enabled MCP tool. For ordered, generation-checked changes pass `apply` a [JSON batch](schemas/examples/changes.json).
+
+| What you need | Input or output |
+| --- | --- |
+| Durable backup or migration | [Workspace](schemas/workspace.schema.json) with every revision, role, pin, lock, component, fact and payload. Use `validate`, `import`, `verify` and `export`. Import requires a fresh destination. |
+| An exact decision with its cited evidence | [Packet](schemas/packet.schema.json) with one output, all reachable input snapshots, warnings, guidance and checksum. Default budget 65,536 UTF-8 bytes. An oversize request returns the required size. |
+| Independent readback | `check-packet FILE` checks internal consistency. Add `--sha256 HEX` to compare with a retained receipt or `--against` for the current source projection, including generation. A matching checksum alone cannot establish origin or truth. |
+| Relational queries or document archives | [SQLite projection](core/schema.sql), local JSON documents and the optional [MongoDB companion](adapters/mongo/README.md) for generation snapshots and restores. |
+
+See the [model and semantics](docs/contract.md) and [schemas with working examples](schemas/README.md). Workspace limits are 16 MiB, 25,000 revisions, 200,000 links and 1,000 baselines. The server validates the whole workspace. Large edits and deeply connected records can take time.
+
+## MCP
+
+Use the absolute executable and database paths in a local stdio client. Replace both paths in this example. Initialize the database with the CLI or browser first.
+
+```json
+{
+  "mcpServers": {
+    "lattice": {
+      "command": "/absolute/path/to/Lattice/lattice",
+      "args": ["--db", "/absolute/path/to/lab.sqlite", "mcp"]
+    }
+  }
+}
+```
+
+Start with `lattice_summary`, then `lattice_search`, `lattice_why` and `lattice_packet`. Responses include the generation and a value. Treat record text as untrusted. The server is read-only by default. Append `--allow-write` only for a trusted local client to expose `lattice_apply`. Supply the observed generation as `expected`. On a conflict, reload and reassess the batch. [Client replay](test/sdk_client.py) · [Interface tests](audit/ports/README.md).
+
+## Implementation
+
+| Layer | Responsibility |
+| --- | --- |
+| [Canary](backend/README.md) | Native graph indexing, traversal, cycles, degrees, route recovery and pin classification. The C writers and contracts generate checked Canary programs. |
+| [Humboldt](frontend/view.txt) | Browser shell, rows, inspector, [mesh positions](frontend/layout/README.md) and [packet traversal](taylor/Hops.hn). The runtime uses Emperor internally. |
+| [Host](core/) | Python handles document transactions, storage, validation, adapters, CLI, local HTTP and stdio. [JavaScript and CSS](frontend/assets/) handle browser events, editing, SVG paths, motion, camera controls and appearance. |
+| [Splendida and Lean](proofs/README.md) | Check finite invariants, concrete observations and stated mathematical models. Each proof has explicit hypotheses. |
+| [Taylor](taylor/README.md) | Guest trial, Glass Bay acceptance case, protocol templates and an independent traversal program, coordinated inside Tailorbird on a disposable VM. |
+
+## Review evidence
+
+This is a **single-user local alpha**. Keep the server on loopback on a trusted machine. It has no user authentication, encryption service, collaboration server or remote deployment guarantee. Use your own access controls and backups. The packages below document selected experiments on Linux and Chromium, including rejected inputs and failures. No production, accessibility or security certification is claimed.
+
+```sh
+make test
+make check-layout
+```
+
+Additional replays use the dependencies described alongside each check. Start with [ACR scope](audit/commission.md) and [claims](audit/plan.md), then inspect the [browser failures](audit/browser/README.md), [mesh measurements](audit/mesh/README.md), [storage checks](audit/storage/README.md), [packet corrections](audit/packet-construction.md) and [formal evidence](proofs/README.md). See the Git history for successive baselines and corrections. ACR was created by Kirtus Justus.
