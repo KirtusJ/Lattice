@@ -246,7 +246,7 @@ fn relations(c, name, key) {
     if n == 0 { put("<p class='muted'>No links</p>") }
     for i in 0 .. n {
         id = take(c) title = take(c) state = num(c) caption = take(c) v = num(c) risk = num(c)
-        put("<button class='rel' data-id='") esc(id)
+        put("<button class='rel' data-relation='", key, "' data-id='") esc(id)
         put("' data-version='", decimal(v), "'><b class='dot ", role(state), "'></b><span class='truncate'>")
         esc(title) put("<small>") esc(caption) put("</small></span>")
         if risk { ico("circle-alert") }

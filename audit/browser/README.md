@@ -47,3 +47,7 @@ python3 test/browser.py -v $(sed -n '/^    def test_bounded_mesh_and_list/q; s/^
 ```
 
 Early harness corrections scoped the warning selector to the inspector so hidden dialog text could not match and released requests before unregistering the route. The recorded comparison runs use the corrected harness. SHA-256 identifies accidental drift only. The component versions and scope are recorded in [components.csv](../components.csv) and the commission. This review used the supplied project materials and observed executions. No external study or publication claim was checked.
+
+### B5.3 · paging in both directions
+
+On the B5.3 archive, 19/20 tests passed. The dense test expected 67 inputs. Its selector collected 142 rows. The inspector had gained a list of users citing a different revision. The first 25 such users were captured three times by an unscoped selector. The renderer now marks each section. A focused recheck separately read all 67 current input citations and all 67 incoming citations to v1 in order, and checked that none cited v2. This amended test is a new criterion and is excluded from the unchanged-test series above.

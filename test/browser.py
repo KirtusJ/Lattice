@@ -688,14 +688,21 @@ class Browser(unittest.TestCase):
         expect(self.find(".thread")).to_have_count(26)
         expect(self.find("#overflow")).to_contain_text("14 of 85")
         expect(self.find(".vertex.selected")).to_have_attribute("data-node", ids[-1])
-        pager = self.find('[data-anchor="inputs"]')
-        targets = []
-        for page, text in enumerate(("1–25 / 67", "26–50 / 67", "51–67 / 67")):
-            if page:
-                pager.get_by_text("Next").click()
-            expect(pager).to_contain_text(text)
-            targets += self.find(".rel").evaluate_all("v=>v.map(e=>e.dataset.id)")
-        self.assertEqual(targets, ids[:-1])
+        # All 67 inputs are cited at v2, and every other current head
+        # cites v1 of the selected point. Page the two sections separately.
+        for group in ("inputs", "elsewhere"):
+            pager = self.find(f'[data-anchor="{group}"]')
+            targets = []
+            for page, text in enumerate(("1–25 / 67", "26–50 / 67", "51–67 / 67")):
+                if page:
+                    pager.get_by_text("Next").click()
+                expect(pager).to_contain_text(text)
+                entries = self.find(f'.rel[data-relation="{group}"]')
+                targets += entries.evaluate_all("v=>v.map(e=>e.dataset.id)")
+                if group == "elsewhere":
+                    self.assertTrue(all("cites v1" in t for t in entries.all_inner_texts()))
+            self.assertEqual(targets, ids[:-1])
+        expect(self.find('.rel[data-relation="uses"]')).to_have_count(0)
         self.go("records")
         expect(self.find(".row")).to_have_count(50)
         displayed = self.find(".row").evaluate_all("v=>v.map(e=>e.dataset.id)")
