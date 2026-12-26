@@ -72,11 +72,12 @@ class Lattice {
   }
   api(p){return this.post('/api',JSON.stringify({lock:this.lock,space:this.space,...p}))}
   query(query,params={}){
-    return this.api({action:'query',request:{query,...(this.lock&&!['diff','summary'].includes(query)?{lock:this.lock}:{}),...params}})
+    return this.api({action:'query',expected:this.data?.generation,request:{query,...(this.lock&&!['diff','summary'].includes(query)?{lock:this.lock}:{}),...params}})
   }
   async load(prefer,reset=false){
     const seq=++this.counter
     this.invalidatePanel()
+    this.trail=null
     const d=await this.api({action:'state'})
     if(seq!==this.counter)return
     this.data=d
@@ -157,6 +158,8 @@ class Lattice {
     document.body.classList.remove('nav-on')
     this.invalidatePanel()
     const same=this.key===key
+    const exiting=this.trail&&!this.trail.path.includes(key)
+    if(exiting)this.trail=null
     this.key=key
     this.version=version&&version!==this.node.version?version:null
     this.inspector=true
@@ -164,7 +167,7 @@ class Lattice {
     this.mesh.selected()
     this.navigation()
     if(this.lens&&!same)await this.calculateLens()
-    if(this.page!=='mesh'||this.lens||this.hub||!this.mesh.points.has(key))await this.draw()
+    if(this.page!=='mesh'||this.lens||this.hub||this.trail||exiting||!this.mesh.points.has(key))await this.draw()
     await this.inspect()
     if(mobile())$('aside').querySelector('[data-a=close]').focus()
   }
@@ -175,6 +178,7 @@ class Lattice {
   }
   async changeLens(lens){
     if(!this.key)return
+    this.trail=null
     this.page='mesh'
     this.lens=this.lens===lens?'':lens
     await this.calculateLens()
@@ -183,6 +187,7 @@ class Lattice {
     await this.draw(true)
   }
   reset(){
+    this.trail=null
     this.roles=new Set(roles)
     this.kind=this.filter=this.lens=''
     this.offset=0
@@ -196,7 +201,19 @@ class Lattice {
     this.navigation()
     return this.draw()
   }
+  async follow(route){
+    this.actions.close()
+    this.reset()
+    this.page='mesh'
+    this.trail=route
+    this.version=null
+    this.tab=0
+    this.key=route.path[0]
+    if(mobile())this.inspector=false
+    await Promise.all([this.draw(true),this.inspect()])
+  }
   filtered(){
+    if(this.trail)return this.trail.path.map(k=>this.byID.get(k))
     let nodes=this.data.nodes
     if(this.page==='review')nodes=nodes.filter(n=>n.risk===1||n.cycle||n.orphan||n.unsettled)
     if(this.page==='protocols')nodes=nodes.filter(n=>n.kind==='Protocol')
@@ -241,12 +258,19 @@ class Lattice {
     $('heading').textContent=pageNames[this.page]
     const nodes=this.filtered()
     const ids=new Set(nodes.map(n=>n.id))
-    const links=d.edges.filter(e=>ids.has(e.source)&&ids.has(e.to))
+    const links=this.trail?this.trail.relations.flat():d.edges.filter(e=>ids.has(e.source)&&ids.has(e.to))
     $('counts').textContent=locks?`${d.locks.length} saved · ${d.revisions} revisions`:
       `${nodes.length} record${nodes.length===1?'':'s'}  ·  ${links.length} link${links.length===1?'':'s'}`
     const filters=[this.kind,this.filter,this.lens&&this.lens+' · '+this.node?.title+' · '+this.settings.depth+' hops',this.roles.size!==3&&'Role filter'].filter(Boolean).join(' · ')
     $('context').innerHTML=(this.lock?`<button data-a="live" title="${esc(this.lock)}">${icon('lock')}<span class="truncate">${esc(this.lock)}</span>Return to live ${icon('x')}</button>`:'')+
       (filters?`<button data-a="clear" title="${esc(filters)}"><span class="truncate">${esc(filters)}</span> ${icon('x')}</button>`:'')
+    if(this.trail){
+      const p=this.trail.path,i=p.indexOf(this.key)
+      const name=this.trail.projection==='impact'?'Impact · against arrows':'Dependency · along arrows'
+      $('context').insertAdjacentHTML('beforeend',`<div class="trail"><button data-a="priorStep" ${i<=0?'disabled':''} aria-label="Previous step">‹</button>
+        <button data-a="clear" aria-label="Close path"><span class="truncate">${name}</span> ${i+1} / ${p.length} ${icon('x')}</button>
+        <button data-a="nextStep" ${i===p.length-1?'disabled':''} aria-label="Next step">›</button></div>`)
+    }
     const noData=!nodes.length&&!locks&&this.page!=='protocols'
     $('map').hidden=!map||noData
     $('table').hidden=map||noData
@@ -259,7 +283,7 @@ class Lattice {
       return
     }
     if(map){
-      let shown=this.visible(nodes)
+      let shown=this.trail?nodes:this.visible(nodes)
       const region=new Set(shown.map(n=>n.id))
       const pairs=new Set(links.filter(e=>region.has(e.source)&&region.has(e.to)).map(e=>e.source+' '+e.to))
       this.hub=null
@@ -312,11 +336,15 @@ class Lattice {
       if(d.page)return this.go(d.page)
       if(d.list)return this.inspect(d.list,Number(d.index))
       if(d.filter){
+        this.trail=null
         if(this.roles.has(d.filter))this.roles.delete(d.filter);else this.roles.add(d.filter)
         this.navigation();this.draw()
         return
       }
-      if(d.tab!==undefined){this.tab=Number(d.tab);return this.inspect()}
+      if(d.tab!==undefined){
+        this.tab=Number(d.tab)
+        return this.inspect().then(()=>$('panel').querySelector(`[data-tab="${d.tab}"]`)?.focus({preventScroll:true}))
+      }
       if(d.v){this.version=Number(d.v)===this.node.version?null:Number(d.v);this.tab=0;return this.inspect()}
       if(d.lock!==undefined){this.lock=this.data.locks[Number(d.lock)].name;this.reset();this.page='mesh';this.navigation();return this.load(null,true)}
       if(d.diff!==undefined)return this.actions.diff(this.data.locks[Number(d.diff)].name)
@@ -355,6 +383,11 @@ class Lattice {
       case 'zoom':case 'plus':this.mesh.zoom(1.25);return
       case 'minus':this.mesh.zoom(.8);return
       case 'fit':this.mesh.fit();return
+      case 'priorStep':case 'nextStep':{
+        if(!this.trail)return
+        const path=this.trail.path
+        return this.select(path[path.indexOf(this.key)+(name==='nextStep'?1:-1)])
+      }
       case 'focus':case 'impact':return this.changeLens(name)
       case 'inspect':case 'close':
         this.inspector=name==='inspect'&&!this.inspector

@@ -87,6 +87,8 @@ h1{font-size:22px;line-height:1.3;font-weight:620;letter-spacing:-.04em}
 #context:not(:empty){display:flex;gap:6px;padding:0 24px 10px;z-index:1;flex-wrap:wrap}
 #context button{max-width:100%;white-space:nowrap;height:28px;background:var(--high);border:1px solid var(--line2);font-size:12px}
 #context .ico{width:13px}
+.trail{display:flex;gap:4px;min-width:0;max-width:100%}
+#context .trail button:first-child,#context .trail button:last-child{width:30px;flex:none;color:var(--mint);font-size:18px}
 #map{flex:1;min-height:0;position:relative;background:radial-gradient(ellipse at 46% 46%,rgba(var(--rgb),.064),transparent 67%)}
 #map:before{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(circle,rgba(var(--rgb),.126) .85px,transparent 1px);background-size:22px 22px;mask-image:linear-gradient(transparent,#000 12%,#000 85%,transparent)}
 #canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none;position:absolute;inset:0}
@@ -184,7 +186,7 @@ small{display:block;color:var(--muted);font-size:11.5px;line-height:1.5;font-wei
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);max-width:90%;border-radius:11px;box-shadow:var(--shadow);
  background:var(--hi2);border:1px solid var(--line2);font-size:13px;z-index:12;padding:12px 18px;overflow-wrap:anywhere}
 #toast:empty{display:none}
-dialog{width:min(550px,94vw);color:var(--ink);background:var(--panel);border:1px solid var(--line2);border-radius:18px;
+dialog{overflow-wrap:anywhere;width:min(550px,94vw);color:var(--ink);background:var(--panel);border:1px solid var(--line2);border-radius:18px;
  padding:24px;box-shadow:var(--shadow);max-height:90dvh;overflow:auto}
 dialog::backdrop{background:#03081299;backdrop-filter:blur(5px)}
 dialog .between{margin-bottom:17px}

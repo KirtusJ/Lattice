@@ -98,6 +98,9 @@ class Workspace:
             if op == "command":
                 return query(doc, read_command(p.get("text")))
             if op == "query":
+                if "expected" in p:
+                    require(number(p["expected"], "expected", 0) == doc["generation"],
+                            "Workspace updated. Refresh before querying this view.", code="conflict")
                 return query(doc, p.get("request"))
             v, default = self.view(p.get("lock"))
             if op == "editor":
@@ -114,7 +117,7 @@ class Workspace:
                 return {**overview(doc), **default, "driver": self.store.driver, "version": VERSION,
                         "lock": p.get("lock"), "templates": templates()}
             if op == "layout":
-                return layout(v, p.get("ids"), p.get("width"), p.get("height"), p.get("hub"))
+                return layout(v, p.get("ids"), p.get("width"), p.get("height"), p.get("hub"), p.get("trail", False))
             if op == "rows":
                 return {"html": render_rows(v, default, p.get("ids"))}
             if op == "panel":

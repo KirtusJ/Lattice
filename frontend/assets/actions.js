@@ -48,7 +48,7 @@ export class Actions{
     this.box.setAttribute('aria-labelledby','mtitle')
     if(!this.box.open)this.box.showModal()
     this.box.scrollTop=0
-    this.box.querySelector('[autofocus]')?.focus()
+    ;(this.box.querySelector('[autofocus]')||this.box.querySelector('[data-do=cancel]'))?.focus({preventScroll:true})
   }
   button(key,label,ico=''){
     return `<button class="thin" type="button" data-do="${key}">${ico?this.icon(ico):''}${this.esc(label)}</button>`
@@ -285,9 +285,11 @@ export class Actions{
     const seq=this.seq
     const x=await this.app.query('why',{id,target,reverse})
     if(seq!==this.seq)return
-    this.modal(reverse?'Impact path':'Dependency path',x.found?x.path.map((k,i)=>this.opt('open',this.app.byID.get(k).title,
+    const visual=x.path.length<=180
+    const cue=visual?this.button('follow','Show on mesh','route'):'<p>Paths over 180 records are available here as a list.</p>'
+    this.modal(reverse?'Impact path':'Dependency path',x.found?cue+x.path.map((k,i)=>this.opt('open',this.app.byID.get(k).title,
       x.relations[i]?.map(e=>e.source+' '+e.type+' '+e.to+' v'+e.version).join(' · ')||'Destination','circle-dot',i)).join(''):'<p>No directed path in this view.</p>',
-      null,null,{open:b=>this.app.select(x.path[Number(b.dataset.index)])})
+      null,null,{open:b=>this.app.select(x.path[Number(b.dataset.index)]),follow:()=>this.app.follow(x)})
   }
   report(){return this.result('Review report',this.app.query('diagnostics'))}
   diff(before){return this.result('Changes since '+before,this.app.query('diff',{before}))}
@@ -325,6 +327,7 @@ export class Actions{
       <label>Kind<select name="kind"><option value="">Any kind</option>${options([...new Set(a.data.nodes.map(n=>n.kind))].sort(),a.kind,this.esc)}</select></label>
       <label>Condition<select name="filter"><option value="">All records</option>${Object.entries({direct:'Direct change',indirect:'Indirect change',cycle:'In a cycle',orphan:'Isolated',unsettled:'No canon'}).map(([k,v])=>`<option value="${k}" ${a.filter===k?'selected':''}>${v}</option>`).join('')}</select></label>
       ${this.button('reset','Clear all')}`,'Apply filters',d=>{
+        a.trail=null
         a.roles=new Set(roles.filter(k=>d[k]));a.kind=d.kind;a.filter=d.filter;a.offset=0
         this.close();a.navigation();a.draw(true)
       },{reset:()=>{this.close();a.act('clear')}})

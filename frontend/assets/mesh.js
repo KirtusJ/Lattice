@@ -313,7 +313,7 @@ export class Mesh {
     }
     const identity=JSON.stringify([nodes,Array.from(pairs)])
     if(this.identity===identity&&!reset){this.selected();return}
-    const xy=ids.length?await this.app.api({action:'layout',ids,hub,
+    const xy=ids.length?await this.app.api({action:'layout',ids,hub,trail:!!this.app.trail,
         width:clamp(el.clientWidth,400,3200),height:clamp(el.clientHeight-62,400,3200)}):[]
     if(this.seq!==seq)return
     this.identity=identity
