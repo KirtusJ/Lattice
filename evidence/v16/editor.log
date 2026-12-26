@@ -1,0 +1,15 @@
+Playwright 1.62.0 Chromium 158.0.8127.0
+test_edited_sibling_preserves_rules (__main__.RevisionEditor.test_edited_sibling_preserves_rules) ... ok
+test_remove_renumbers_without_mutating_records (__main__.RevisionEditor.test_remove_renumbers_without_mutating_records) ... ok
+test_large_rule_array (__main__.RevisionEditor.test_large_rule_array) ... ok
+test_new_protocol_on_narrow_screen (__main__.RevisionEditor.test_new_protocol_on_narrow_screen) ... ok
+test_kind_conversion_requires_rule_discard (__main__.RevisionEditor.test_kind_conversion_requires_rule_discard) ... ok
+test_pending_save_freezes_whole_form (__main__.RevisionEditor.test_pending_save_freezes_whole_form) ... ok
+test_failed_apply_preserves_draft_for_retry (__main__.RevisionEditor.test_failed_apply_preserves_draft_for_retry) ... ok
+test_conflicting_save_restores_draft (__main__.RevisionEditor.test_conflicting_save_restores_draft) ... ok
+test_unrelated_view_cannot_label_a_diff (__main__.RevisionEditor.test_unrelated_view_cannot_label_a_diff) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 14.244s
+
+OK

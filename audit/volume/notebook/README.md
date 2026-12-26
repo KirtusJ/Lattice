@@ -30,7 +30,14 @@ The current selection has 56 article openings, 160 sections and 76 source excerp
 python3 -B audit/volume/notebook/check.py examples/notebook.json
 ```
 
-To regenerate from source, use a clone or a Git bundle containing both commits and a new destination. A source ZIP alone lacks the historical objects. The optional Git pass compares every excerpt to its original line range and every pin to the selection in effect when the row was indexed.
+To regenerate from source, use a checkout containing both historical commits and a new destination. The public history groups the construction commits. The [bundled history](../../../evidence/README.md) preserves the intermediate objects even when starting with a source ZIP. From the repository root, with a fresh sibling directory, run the following first.
+
+```sh
+git clone --branch review/volume-time evidence/Lattice-baselines.bundle ../Lattice-history
+cd ../Lattice-history
+make all
+```
+ The optional Git pass compares every excerpt to its original line range and every pin to the selection in effect when the row was indexed.
 
 ```sh
 python3 -B audit/volume/notebook/build.py rebuilt.json

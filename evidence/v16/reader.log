@@ -1,0 +1,13 @@
+Python 3.12.16 Playwright 1.62.0 Chromium 158.0.8127.0
+test_browser_exchange (__main__.Reader.test_browser_exchange) ... ok
+test_cli_identity (__main__.Reader.test_cli_identity) ... ok
+test_modal_focus (__main__.Reader.test_modal_focus) ... ok
+test_narrow_handoff (__main__.Reader.test_narrow_handoff) ... ok
+test_offline_document (__main__.Reader.test_offline_document) ... ok
+test_reader_limits (__main__.Reader.test_reader_limits) ... ok
+test_tab_focus (__main__.Reader.test_tab_focus) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 30.099s
+
+OK

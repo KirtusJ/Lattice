@@ -1,0 +1,12 @@
+Playwright 1.62.0 Chromium 158.0.8127.0
+test_compare_during_axis_change (__main__.TimeControls.test_compare_during_axis_change) ... ok
+test_comparison_across_renderers (__main__.TimeControls.test_comparison_across_renderers) ... ok
+test_keyboard_at_cap (__main__.TimeControls.test_keyboard_at_cap) ... ok
+test_long_keyboard_and_filtered_keyboard (__main__.TimeControls.test_long_keyboard_and_filtered_keyboard) ... ok
+test_absent_match_preserves_frame (__main__.TimeControls.test_absent_match_preserves_frame) ... ok
+test_mobile_change_scope (__main__.TimeControls.test_mobile_change_scope) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 18.123s
+
+OK

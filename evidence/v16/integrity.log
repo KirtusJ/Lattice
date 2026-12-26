@@ -1,0 +1,7 @@
+Playwright 1.62.0 Chromium 158.0.8127.0
+test_alert_points_to_source (__main__.History.test_alert_points_to_source) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 4.124s
+
+OK

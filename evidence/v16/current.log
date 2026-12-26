@@ -1,0 +1,12 @@
+init 0
+before source projection + internal consistency
+after correction direct [('claim', 'reading', 1, 2)] indirect ['note']
+old packet retained check True
+source comparison rejects old generation: {"code": "conflict", "message": "Packet differs from current workspace projection", "field": "generation"}
+bad batch rollback preserved gen2: {"code": "missing", "message": "Unknown dependency", "field": "links/0/to"}
+repair deliberately does not change reasoning Count below 100 2
+after repin direct [('note', 'claim')]
+cross-store canonical digests identical b68c3aad0ab18a40f76fcdf8b3255c3acc0db5ddbe22a698fccdf597e95877c5
+offline report generated 11054 bytes
+loopback HTTP: generation 3 records 4 cited panel 1
+layout coordinate pairs [[433, 379], [584, 422], [716, 278], [284, 404]]

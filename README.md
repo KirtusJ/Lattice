@@ -4,7 +4,7 @@
 
 ![Archipelago in Field. A regatta depends on two plans and a revised cargo count at one of 24 ports.](docs/screens/archipelago.webp)
 
-[Run it](#run-it) · [Explore the volume](#explore-the-volume) · [Graph controls](docs/volume.md) · [Command line](#command-line) · [Integration guide](docs/integration.md) · [Exchange formats](schemas/README.md) · [MCP](#mcp) · [Contributor guide](CONTRIBUTING.md) · [Review evidence](#review-evidence)
+[Release catalogue](CHANGELOG.md) · [Run it](#run-it) · [Explore the volume](#explore-the-volume) · [Graph controls](docs/volume.md) · [Command line](#command-line) · [Integration guide](docs/integration.md) · [Exchange formats](schemas/README.md) · [MCP](#mcp) · [Contributor guide](CONTRIBUTING.md) · [Review evidence](#review-evidence)
 
 **Try it without installing.** Open [Lattice-Tour.html](docs/example/Lattice-Tour.html) from the extracted distribution. On GitHub use Download raw file. Choose **Start at zero** and press Play to watch a floating city grow. Switching to **Archipelago → Baselines** shows the complete trading network. The [portable tour](demo/README.md) runs offline and contains only those samples. A source checkout can build it with `python3 -B demo/build.py Lattice-Tour.html` after `make all`.
 
@@ -13,13 +13,13 @@
 Use **Linux x86-64**, 64-bit Python 3.11+, GNU Make, GCC, binutils, coreutils and gzip. The default build is offline. It verifies and links the checked Canary assembly and compiles the Humboldt programs with the [bundled runtime](runtime/README.md). No account, remote API, npm or database service is required.
 
 ```sh
-git clone --branch review/volume-time https://github.com/KirtusJ/Lattice.git
+git clone --branch main https://github.com/KirtusJ/Lattice.git
 cd Lattice
 make all
 ./lattice serve --open
 ```
 
-You can also [download the source](https://github.com/KirtusJ/Lattice/archive/refs/heads/review/volume-time.zip) and run the last two lines inside the extracted folder. If no browser opens, visit [127.0.0.1:7331](http://127.0.0.1:7331/). Ctrl+C stops the server. Your changes stay on disk. If the extraction tool removed the executable bit, run `chmod u+x lattice` in the project directory.
+You can also [download the source](https://github.com/KirtusJ/Lattice/archive/refs/heads/main.zip) and run the last two lines inside the extracted folder. If no browser opens, visit [127.0.0.1:7331](http://127.0.0.1:7331/). Ctrl+C stops the server. Your changes stay on disk. If the extraction tool removed the executable bit, run `chmod u+x lattice` in the project directory.
 
 The first launch creates **Glass Bay**, a fictional coastal survey. Choose **Workspace data → New** for a blank SQLite or JSON workspace. The default file is `$XDG_DATA_HOME/lattice/workspace.sqlite`, usually `~/.local/share/lattice/workspace.sqlite`. The workspace dialog shows the exact local file in use. Set `LATTICE_DB` or pass `--db PATH` before a command to use another file. Back up a full **Export** before experimenting with valuable work.
 
@@ -140,7 +140,7 @@ make test
 make check-layout
 ```
 
-See the [volume and time review](audit/volume/README.md) for this branch. The following evidence describes earlier builds, including the control. Start with [the review findings](audit/README.md), [how the six challenges were examined](audit/examination.md) and [RC3 qualification](audit/rc3/README.md). The examination found [a search and message-depth discrepancy](audit/acceptance/README.md) after RC1 passed, then [a misleading handoff label](audit/acceptance/rc2.md) after RC2 passed. Both corrections have failing and passing records in Git.
+See the [main release review](audit/promotion/README.md), [volume and time review](audit/volume/README.md) and [evidence index](evidence/README.md). The following evidence describes earlier builds, including the control. Start with [the review findings](audit/README.md), [how the six challenges were examined](audit/examination.md) and [RC3 qualification](audit/rc3/README.md). The examination found [a search and message-depth discrepancy](audit/acceptance/README.md) after RC1 passed, then [a misleading handoff label](audit/acceptance/rc2.md) after RC2 passed. Both corrections have failing and passing records in Git.
 
 | Inspect | Evidence |
 | --- | --- |

@@ -1,0 +1,15 @@
++ date -Is
+2026-12-26T11:28:54-07:00
++ make -C backend CANARY_DIR=CANARY/compiler verify
+make: Entering directory 'CANARY/backend'
+Matched 1923 native code bytes across seven functions
+"CANARY/compiler/target/release/canary" check --bare checked/graph.canary checked/lattice.canary checked/route.canary
+checked/graph.canary: 2 functions hold, checked in 4.741235ms, 3e31b80d5724a3ef79fe99fba8493c3daac17c6913a8ac0748d5277165e7299f
+checked/lattice.canary: 4 functions hold, checked in 32.263695ms, eaf130dc0c90d0ebcdf4ac03ebf36f2834bf33fad7acf000adbd0281314ef2c1
+checked/route.canary: 1 functions hold, checked in 507.622µs, 29eb9d47d299de1d4e0ab0df5a73cb80037e7e3c92e88d34204bf84607de8759
+python3 qa/identity.py build/liblattice.so
+Matched 1923 native code bytes across seven functions
+make: Leaving directory 'CANARY/backend'
++ date -Is
+2026-12-26T11:28:54-07:00
++ exec

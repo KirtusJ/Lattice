@@ -1,0 +1,46 @@
++ date -u -Is
+2026-12-26T18:29:08+00:00
++ git -C compiler rev-parse HEAD
+c4fff4b2cd0ab9afb8341ff56eb597610a6aa665
++ git -C compiler status --porcelain
++ cd backend
++ sha256sum --check --strict checked/SHA256SUMS
+checked/graph.canary: OK
+checked/graph.s: OK
+checked/lattice.canary: OK
+checked/lattice.s: OK
+src/contracts.json: OK
+src/lattice.c: OK
+checked/route.canary: OK
+checked/route.s: OK
+src/route.json: OK
+src/route.c: OK
++ for f in graph lattice route
++ for ext in s canary
++ cmp checked/graph.s build/graph.s
++ echo 'MATCH graph.s'
+MATCH graph.s
++ for ext in s canary
++ cmp checked/graph.canary build/graph.canary
++ echo 'MATCH graph.canary'
+MATCH graph.canary
++ for f in graph lattice route
++ for ext in s canary
++ cmp checked/lattice.s build/lattice.s
++ echo 'MATCH lattice.s'
+MATCH lattice.s
++ for ext in s canary
++ cmp checked/lattice.canary build/lattice.canary
++ echo 'MATCH lattice.canary'
+MATCH lattice.canary
++ for f in graph lattice route
++ for ext in s canary
++ cmp checked/route.s build/route.s
++ echo 'MATCH route.s'
+MATCH route.s
++ for ext in s canary
++ cmp checked/route.canary build/route.canary
++ echo 'MATCH route.canary'
+MATCH route.canary
++ python3 qa/identity.py build/liblattice.so
+Matched 1923 native code bytes across seven functions

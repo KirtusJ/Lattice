@@ -1,0 +1,9 @@
+Playwright 1.62.0 Chromium 158.0.8127.0
+test_filtered_star (__main__.Sampling.test_filtered_star) ... ok
+test_exact_incident_limit_with_loop (__main__.Sampling.test_exact_incident_limit_with_loop) ... ok
+test_background_link_limit (__main__.Sampling.test_background_link_limit) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 4.275s
+
+OK

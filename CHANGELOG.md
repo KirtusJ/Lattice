@@ -1,0 +1,21 @@
+# Lattice releases
+
+## 1.0.0-alpha.2 · 26 December 2026
+
+Local Linux x86-64 application. The [offline tour](docs/example/Lattice-Tour.html) is a read-only demonstration. [Installation](README.md#run-it) · [Main release review](audit/promotion/README.md) · [Evidence and construction history](evidence/README.md)
+
+| Area | Change | Try it |
+| --- | --- | --- |
+| Spatial graph | Orbit a 3D field, locate a point, cut by depth or return to 2D. Dense fields sample links. | [Camera controls](docs/volume.md) |
+| Time | Inspect revision order, saved selections or inclusive world intervals and compare two states. Unrecorded selections cannot be recovered. | [Nine Knocks](audit/volume/city.md) |
+| Review | Inspect changed pins, exact historical warnings, assessment lineage and recipients of forwarded guidance. Cited inputs remain visible in packets. | [Archipelago](audit/volume/archipelago.md) |
+| Authoring | Preserve multiline instructions and pending drafts, compare the intended revisions and detect concurrent edits. | [Editor controls](audit/volume/editor.md) |
+| Integration | CLI slice and MCP lattice_slice, bounded resource payloads, tool schemas, timeout handling and shell recovery. | [Integration guide](docs/integration.md) |
+| Storage | Refresh SQLite views after WAL commits and reject redirected JSON lock files. Use a local filesystem with hard links. | [Storage checks](audit/volume/store-fixes.md) |
+| Evaluation | Investigate 292 real project records across two saved states. | [Four questions](audit/volume/notebook/exercise.md) |
+
+The workspace format remains lattice/v1. Keep an export before editing. Lattice source now carries the [MIT license](LICENSE). Bundled third-party materials retain their notices.
+
+## 1.0.0-alpha · previous baseline
+
+[Previous main](https://github.com/KirtusJ/Lattice/tree/abe0b7947e25aa411afb83e2fb9f76bb871bfefe) · [RC3 qualification](audit/rc3/README.md) · [Original release decision](audit/release.md). Its test receipts describe that baseline.

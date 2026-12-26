@@ -1,0 +1,11 @@
+Playwright 1.62.0 Firefox 153.0
+test_overlap_mouse (__main__.Picking.test_overlap_mouse) ... ok
+test_overlap_touch (__main__.Picking.test_overlap_touch) ... ok
+test_peel_orbit_and_reset (__main__.Picking.test_peel_orbit_and_reset) ... ok
+test_pan_turn_and_flat_switch (__main__.Picking.test_pan_turn_and_flat_switch) ... ok
+test_time_and_workspace_use_distinct_selection (__main__.Picking.test_time_and_workspace_use_distinct_selection) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 12.584s
+
+OK

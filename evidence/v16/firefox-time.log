@@ -1,0 +1,15 @@
+Playwright 1.62.0 Firefox 153.0
+test_same_snapshot_through_views (__main__.Volume.test_same_snapshot_through_views) ... ok
+test_compare_reference_and_axis_reset (__main__.Volume.test_compare_reference_and_axis_reset) ... ok
+test_world_span_precision (__main__.Volume.test_world_span_precision) ... ok
+test_new_world_record (__main__.Volume.test_new_world_record) ... ok
+test_full_field_and_time (__main__.Volume.test_full_field_and_time) ... ok
+test_assessment_does_not_travel_with_repair (__main__.Volume.test_assessment_does_not_travel_with_repair) ... ok
+test_detached_judgment_does_not_return_after_rollback (__main__.Volume.test_detached_judgment_does_not_return_after_rollback) ... ok
+test_regatta_triage (__main__.Volume.test_regatta_triage) ... ok
+test_orbit_about_located_record_and_scrub (__main__.Volume.test_orbit_about_located_record_and_scrub) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 42.725s
+
+OK

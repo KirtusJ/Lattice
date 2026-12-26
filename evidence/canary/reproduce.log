@@ -1,0 +1,56 @@
++ date -Is
+2026-12-26T11:28:54-07:00
++ make -C backend CANARY_DIR=CANARY/compiler reproduce
+make: Entering directory 'CANARY/backend'
+"CANARY/compiler/target/release/canary" check --bare checked/graph.canary checked/lattice.canary checked/route.canary
+checked/graph.canary: 2 functions hold, checked in 1.283332ms, 3e31b80d5724a3ef79fe99fba8493c3daac17c6913a8ac0748d5277165e7299f
+checked/lattice.canary: 4 functions hold, checked in 2.052642ms, eaf130dc0c90d0ebcdf4ac03ebf36f2834bf33fad7acf000adbd0281314ef2c1
+checked/route.canary: 1 functions hold, checked in 446.541µs, 29eb9d47d299de1d4e0ab0df5a73cb80037e7e3c92e88d34204bf84607de8759
+python3 qa/identity.py build/liblattice.so
+Matched 1923 native code bytes across seven functions
+gcc -std=c11 -O1 -fno-tree-loop-optimize -fno-tree-vectorize -ffreestanding -fno-tree-loop-distribute-patterns -fno-stack-protector -fno-jump-tables -ffunction-sections -fno-ipa-ra -fno-ipa-stack-alignment -fcf-protection=none -mno-red-zone -fno-asynchronous-unwind-tables -Wall -Wextra -Werror -c src/lattice.c -o build/writer.o
+"CANARY/compiler/target/release/canary" adopt build/writer.o src/contracts.json -o build/lattice.canary
+lattice_pins             accepted: 94 bytes, stack 0, always ends, found in 37.267739ms
+lattice_degrees          accepted: 122 bytes, stack 8, always ends, found in 76.513315ms
+lattice_finish           accepted: 395 bytes, stack 56, always ends, found in 559.434721ms
+lattice_cycles           accepted: 451 bytes, stack 56, always ends, found in 5.320851995s
+4 of 4 accepted, 11602 bytes, eaf130dc0c90d0ebcdf4ac03ebf36f2834bf33fad7acf000adbd0281314ef2c1
+gcc -std=c11 -O1 -fno-tree-loop-optimize -fno-tree-vectorize -ffreestanding -fno-tree-loop-distribute-patterns -fno-stack-protector -fno-jump-tables -ffunction-sections -fno-ipa-ra -fno-ipa-stack-alignment -fcf-protection=none -mno-red-zone -fno-asynchronous-unwind-tables -Wall -Wextra -Werror -c src/route.c -o build/route.o
+"CANARY/compiler/target/release/canary" adopt build/route.o src/route.json -o build/route.canary
+lattice_path             accepted: 187 bytes, stack 24, always ends, found in 104.088772ms
+1 of 1 accepted, 2886 bytes, 29eb9d47d299de1d4e0ab0df5a73cb80037e7e3c92e88d34204bf84607de8759
+"CANARY/compiler/target/release/canary" pick "CANARY/compiler/std/x86-64.canary" canary_links canary_reach -o build/graph.canary
+cmp checked/lattice.canary build/lattice.canary
+cmp checked/graph.canary build/graph.canary
+cmp checked/route.canary build/route.canary
+make: Leaving directory 'CANARY/backend'
++ cd backend
++ for name in graph lattice route
++ for ext in s canary
++ sha256sum checked/graph.s build/graph.s
+5920df0d65a80185d018c04ef8e8b6a2bb44ece7092a5a2940c44b49518ecd78  checked/graph.s
+5920df0d65a80185d018c04ef8e8b6a2bb44ece7092a5a2940c44b49518ecd78  build/graph.s
++ for ext in s canary
++ sha256sum checked/graph.canary build/graph.canary
+bb0c8106444e00c0689f2af97d70647a90f9a41132de26d075cc61a17a30fff7  checked/graph.canary
+bb0c8106444e00c0689f2af97d70647a90f9a41132de26d075cc61a17a30fff7  build/graph.canary
++ for name in graph lattice route
++ for ext in s canary
++ sha256sum checked/lattice.s build/lattice.s
+5ff2c33eb198881d65ae3681290463f4f6b703af12e6c830ea60ca3b045a0c61  checked/lattice.s
+5ff2c33eb198881d65ae3681290463f4f6b703af12e6c830ea60ca3b045a0c61  build/lattice.s
++ for ext in s canary
++ sha256sum checked/lattice.canary build/lattice.canary
+2d6b901067e206941ccc0b0fd6b7e9f258c32f589d3151c66091f81e91fdb034  checked/lattice.canary
+2d6b901067e206941ccc0b0fd6b7e9f258c32f589d3151c66091f81e91fdb034  build/lattice.canary
++ for name in graph lattice route
++ for ext in s canary
++ sha256sum checked/route.s build/route.s
+f76a74ec5d81bb7cb482c9165be61fdd05bae7655d4f0d9fb0a64876ed8b453f  checked/route.s
+f76a74ec5d81bb7cb482c9165be61fdd05bae7655d4f0d9fb0a64876ed8b453f  build/route.s
++ for ext in s canary
++ sha256sum checked/route.canary build/route.canary
+b1dfba49ad81d76470e612f82eea5e723a04c405fcb782f1108093e737b92e2b  checked/route.canary
+b1dfba49ad81d76470e612f82eea5e723a04c405fcb782f1108093e737b92e2b  build/route.canary
++ date -Is
+2026-12-26T11:29:01-07:00

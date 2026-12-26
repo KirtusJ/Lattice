@@ -1,0 +1,24 @@
+Playwright 1.62.0 Chromium 158.0.8127.0 store json
+test_animation_stops_on_manual_seek_and_exit (__main__.TimeWorkflows.test_animation_stops_on_manual_seek_and_exit) ... ok
+test_back_recovers_after_generation_conflict (__main__.TimeWorkflows.test_back_recovers_after_generation_conflict) ... ok
+test_back_sees_external_change_even_without_seek (__main__.TimeWorkflows.test_back_sees_external_change_even_without_seek) ... ok
+test_camera_dock (__main__.TimeWorkflows.test_camera_dock) ... ok
+test_delayed_live_layout_cannot_overwrite_newer_choice (__main__.TimeWorkflows.test_delayed_live_layout_cannot_overwrite_newer_choice) ... ok
+test_delayed_live_state_cannot_overwrite_newer_choice (__main__.TimeWorkflows.test_delayed_live_state_cannot_overwrite_newer_choice) ... ok
+test_edit_clear_and_reject_invalid_span_without_changing_other_data (__main__.TimeWorkflows.test_edit_clear_and_reject_invalid_span_without_changing_other_data) ... ok
+test_field_follows_frame_and_returns_to_bounded_graph (__main__.TimeWorkflows.test_field_follows_frame_and_returns_to_bounded_graph) ... ok
+test_fork_saved_canon_rollback_and_exact_open (__main__.TimeWorkflows.test_fork_saved_canon_rollback_and_exact_open) ... ok
+test_future_pin_does_not_borrow_visible_older_version (__main__.TimeWorkflows.test_future_pin_does_not_borrow_visible_older_version) ... ok
+test_historical_open_never_presents_wrong_version (__main__.TimeWorkflows.test_historical_open_never_presents_wrong_version) ... ok
+test_late_slice_and_late_detail_cannot_replace_newer_frame (__main__.TimeWorkflows.test_late_slice_and_late_detail_cannot_replace_newer_frame) ... ok
+test_mobile_pan_survives_same_viewport_seek (__main__.TimeWorkflows.test_mobile_pan_survives_same_viewport_seek) ... ok
+test_recenter_never_leaves_previous_open_action_active (__main__.TimeWorkflows.test_recenter_never_leaves_previous_open_action_active) ... ok
+test_reenter_while_opening_exact_version_never_strands_inspector (__main__.TimeWorkflows.test_reenter_while_opening_exact_version_never_strands_inspector) ... ok
+test_reenter_while_switching_from_saved_selection_to_live (__main__.TimeWorkflows.test_reenter_while_switching_from_saved_selection_to_live) ... ok
+test_saved_selection_roundtrip_and_live_reference (__main__.TimeWorkflows.test_saved_selection_roundtrip_and_live_reference) ... ok
+test_world_ranges_and_risk (__main__.TimeWorkflows.test_world_ranges_and_risk) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 49.527s
+
+OK

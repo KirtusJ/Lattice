@@ -1,0 +1,24 @@
+python3 frontend/layout/qa.py --humboldt build/humboldt --stress
+TMP/layout.hb: 3513 bytes
+HB03 563ea1e6156e9a2f363d6dc1296b45cff001e44e161897502d148724590d8261
+fixture       n    m   boxes  crossings   nodes  labels    median ms
+singleton     1    0       0          0       0       0         6.34
+pair          2    1       0          0       0       0         5.27
+tide          6    6       0          0       0       0         7.12
+field        16   21       0          0       0       0        15.92
+glass-bay    17   23       0          1       0       0        19.14
+path         24   23       0          0       0       0        20.92
+star         22   21       0          0       0       2        27.52
+tree         23   22       0          0       0       0        25.91
+ring         21   21       0          0       0       0        16.60
+islands      20   14       0          0       0       0        17.40
+isolated     18    0       0          0       0       0         6.12
+twins        18   32       0         56       1       5        15.75
+braid        19   25       0          1       0       0        12.86
+clique       16  120       0       1312      23      52         5.13
+ladder       24   34       0          1       0       0        18.83
+23 malformed packets rejected without positions
+150 stress cases, median 11.12 ms, maximum 140.50 ms
+seed 3391, 40 drawings, sums (0, 159, 3, 22), median 19.97 ms, maximum 130.05 ms
+seed 20261226, 40 drawings, sums (0, 157, 0, 24), median 16.21 ms, maximum 39.59 ms
+18 long paths and rings, no measured conflicts
