@@ -1,0 +1,14 @@
+test_cross_driver_history_locks_and_payloads (test_storage.StorageTests.test_cross_driver_history_locks_and_payloads) ... ok
+test_directory_sync_error_requires_readback (test_storage.StorageTests.test_directory_sync_error_requires_readback) ... ok
+test_exclusive_publication_and_guard (test_storage.StorageTests.test_exclusive_publication_and_guard) ... ok
+test_four_process_publication_and_compare_write (test_storage.StorageTests.test_four_process_publication_and_compare_write) ... ok
+test_prepublication_write_failures (test_storage.StorageTests.test_prepublication_write_failures) ... ok
+test_process_exit_before_and_after_publication (test_storage.StorageTests.test_process_exit_before_and_after_publication) ... ok
+test_rejected_batches_never_publish_a_prefix (test_storage.StorageTests.test_rejected_batches_never_publish_a_prefix) ... ok
+test_sql_schema_projection_and_authority_drift (test_storage.StorageTests.test_sql_schema_projection_and_authority_drift) ... ok
+test_unreadable_existing_document_not_overwritten (test_storage.StorageTests.test_unreadable_existing_document_not_overwritten) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 2.262s
+
+OK
