@@ -276,7 +276,7 @@ class Reader(unittest.TestCase):
             notices = p.locator(".citation .warn").all_text_contents()
             self.assertEqual(notices, ["Selected v1", "Outside baseline", "Selected v2",
                                        "Outside baseline", "Outside baseline"] if locked else
-                             ["Selected v2", "No canon · v2", "Selected v2", "No canon · v1"])
+                             ["Selected v2", "No canon · selected v2", "Selected v2", "No canon · selected v1"])
             expect(p.locator("pre.receipt")).to_have_text(packet["sha256"])
             p.locator("[data-do=receipt]").click()
             expect(p.locator("#toast")).to_contain_text("Receipt copied")
@@ -407,7 +407,7 @@ class Reader(unittest.TestCase):
         for i, w in enumerate(packet["warnings"]):
             dest = urls[w["id"], w["version"]]
             notice = ("Outside baseline" if w["head"] is None else
-                      ("No canon · showing v" if w["noCanon"] else "Selected v") + str(w["head"]))
+                      ("No canon · selected v" if w["noCanon"] else "Selected v") + str(w["head"]))
             warnings[dest] = notice
             li = p.locator("aside li").nth(i)
             self.assertEqual(li.locator("a").get_attribute("href"), dest)
