@@ -18,7 +18,8 @@ from .document import MAX_BYTES, VERSION, Fault, blank, digest, encoded, loads, 
 from .query import overview, query
 from .workspace import View
 from .storage import Store
-from .render import ROOT, render, render_rows, panel, layout, volume
+from .temporal import TIME_TAG, span
+from .render import ROOT, native, render, render_rows, panel, layout, volume
 from .sample import example, sample
 from .cli import read_command
 
@@ -86,6 +87,23 @@ class Workspace:
                             changes[0][field] = loads(text)
                         except Fault as exc:
                             raise Fault(f"{field.title()} · {exc}", field=exc.field) from None
+                    if "worldSpan" in p:
+                        record = changes[0]
+                        items = record.get("components")
+                        require(type(items) is list and all(type(x) is dict for x in items),
+                                "World time needs a component list")
+                        old, invalid = span(record)
+                        require(not invalid, "Repair the time component before editing its range.")
+                        bounds = p["worldSpan"]
+                        require(type(bounds) is list and len(bounds) in (0, 2), "Invalid world time")
+                        # Preserve all other objects, original numbers and order.
+                        index = next((i for i, item in enumerate(items)
+                                      if item.get("type") == TIME_TAG), len(items))
+                        items[index:index+1] = ([{"type": TIME_TAG, "start": bounds[0],
+                                                "end": bounds[1]}] if bounds else [])
+                        require(not span(record)[1], "Invalid world time. Enter whole ticks in order.")
+                else:
+                    require("worldSpan" not in p, "Missing component data for world time")
                 result = self.store.commit(changes, p.get("expected"))
                 self.stamp = None
                 return result
@@ -120,9 +138,18 @@ class Workspace:
                     if len(encoded(value)) > 64 * 1024:
                         return encoded(value).decode()
                     return json.dumps(value, indent=2, ensure_ascii=False)
-                return {**r, "_text": {k: formatted(k) for k in ("facts", "components", "payload")},
+                return {**r, "_time": span(r), "_text": {k: formatted(k) for k in ("facts", "components", "payload")},
                         "_linkTitles": [v.index[e["to"], e["version"]]["title"] for e in r["links"]],
                         "_generation": doc["generation"]}
+            if op == "timeDetail":
+                require(p.get("expected") == doc["generation"], "Workspace changed. Close time and refresh.", code="conflict")
+                r = v.get(p.get("id"), p.get("version"))
+                return {"body": r["body"][:800], "long": len(r["body"]) > 800,
+                        "links": r["links"][:100], "count": len(r["links"]), "parent": r["parent"]}
+            if op == "timeIndex":
+                require(p.get("expected") == doc["generation"], "Workspace changed. Close time and refresh.", code="conflict")
+                return {"spans": [span(v.get(k)) for k in v.keys],
+                        "edits": [[r["id"], r["version"], r["role"]] for r in doc["revisions"]]}
             if op == "state":
                 return {**overview(doc), **default, "driver": self.store.driver, "version": VERSION,
                         "preferenceKey": digest(str(self.store.path)),
@@ -200,7 +227,8 @@ class Local(ThreadingHTTPServer):
     def __init__(self, store, port):
         self.library = Library(store)
         self.token = secrets.token_urlsafe(32)
-        self.page = render("shell").replace("<head>", '<head><meta name="lattice-session" content="' + self.token + '">').encode()
+        shell = render("shell").replace("</body>", native("time", b"").decode() + "</body>")
+        self.page = shell.replace("<head>", '<head><meta name="lattice-session" content="' + self.token + '">').encode()
         super().__init__(("127.0.0.1", port), Handler)
         self.host = f"127.0.0.1:{self.server_port}"
 

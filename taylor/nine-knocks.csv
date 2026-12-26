@@ -1,0 +1,15 @@
+id,title,start,end,inputs,detail
+kilns,Mudflat Kilns,1,3,,Potters fire blue clay in the brief hours between tides.
+pilots,Eel Pilots,1,5,,Pilots feel for the drowned road with bare toes.
+jars,Singing Jars,1,4,kilns pilots,Pilots sink clay jars that whistle as the channel fills.
+knocks,Nine Knocks,1,3,pilots jars,At the first whistle children knock nine times on every door.
+weir,Bell Weir,1,4,kilns knocks,The ninth knock sends blue tile gates clattering shut.
+guild,Reed Sisters,2,5,pilots weir,Boatwives claim the reeds that snag in the gates.
+loom,Tide Loom,2,5,guild weir,Each lift of the gate pulls a reed through the warp.
+toll,The Blue Toll,2,3,jars guild,The sisters demand a singing jar for every boatload of reeds.
+rafts,Doorstep Rafts,3,5,loom knocks,Families lash their doors to woven floats before the last knock.
+quay,Whistler Quay,3,5,toll rafts,Rafts moor above a choir of jars seized for unpaid tolls.
+council,Drift Council,4,5,guild quay,The sisters give each moored street a seat on the ferry.
+dives,Lantern Dives,4,5,pilots jars quay,Divers follow the last whistles to hang lamps on sunken doors.
+square,The Loose Square,5,5,rafts loom council,Crews unroll a public square between the drifting streets.
+vote,The Light Vote,5,5,dives square pilots,Voters float lamps from the square to choose the next harbor.

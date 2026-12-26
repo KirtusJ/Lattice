@@ -1,0 +1,28 @@
+# Time explorer shell. No input or filesystem access.
+fn ico(name) {
+    put("<svg aria-hidden='true' class='ico'><use href='/icons.svg#", name, "'/></svg>")
+}
+fn main(p) {
+    put("<dialog id='timeRoom' aria-label='Explore time'>",
+        "<div class='timeHead'><button id='leaveTime' class='thin' aria-label='Close time view' autofocus>")
+    ico("x")
+    put(" <span>Back</span></button><div class='timeBrand'>")
+    ico("layers")
+    put("Time <span id='timeTitle' class='truncate'></span></div>",
+        "<div id='timeModes' role='group' aria-label='Time axis'>",
+        "<button data-axis='step'>Revisions</button><button data-axis='lock'>Baselines</button><button data-axis='tick'>World</button></div></div>",
+        "<div id='reelBody'><div id='projector'><div id='reelStatus' hidden role='status'></div></div>",
+        "<section id='timePanel' aria-label='Frame inspector'>",
+        "<div class='overline'>In this frame</div><select id='reelList' aria-label='Choose record in frame'></select>",
+        "<div id='frameDetail'></div></section></div>",
+        "<div id='transport'><div class='timeTitleRow'><strong id='frameName'></strong>",
+        "<span id='frameCount'></span></div><div class='seek'>",
+        "<button id='earlier' aria-label='Previous frame'>")
+    ico("chevron-left")
+    put("</button><button id='playTime' aria-label='Play'>▶</button><button id='later' aria-label='Next frame'>")
+    ico("chevron-right")
+    put("</button><input id='frame' type='range' min='0' max='1' aria-label='Time frame'>",
+        "<input id='worldTick' type='number' min='-1000000000' max='1000000000' step='1' aria-label='World tick' hidden>",
+        "<span id='counter'></span></div><div id='frameInfo'></div></div></dialog>")
+    return 0
+}

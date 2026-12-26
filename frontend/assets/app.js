@@ -1,3 +1,4 @@
+import {TimeRoom} from './time.js'
 import {Mesh} from './mesh.js'
 import {Actions} from './actions.js'
 
@@ -48,6 +49,7 @@ class Lattice {
     this.applySettings()
     this.mesh=new Mesh(this)
     this.actions=new Actions(this,{$,esc,icon,notify,fail,defaults})
+    this.time=new TimeRoom(this,{esc,icon,notify})
     this.bind()
   }
   get node(){return this.byID.get(this.key)}
@@ -75,6 +77,7 @@ class Lattice {
     return this.api({action:'query',expected:this.data?.generation,request:{query,...(this.lock&&!['diff','summary'].includes(query)?{lock:this.lock}:{}),...params}})
   }
   async load(prefer,reset=false,passive=false){
+    if(this.time.opened)return
     const seq=++this.counter
     this.invalidatePanel()
     this.trail=null
@@ -82,7 +85,7 @@ class Lattice {
     if(seq!==this.counter)return
     this.data=d
     this.byID=new Map(d.nodes.map(n=>[n.id,n]))
-    const suggested=d.name==='Glass Bay'?['camera','gauge','pack']:
+    const suggested=d.name==='Nine Knocks'?['vote','dives','jars']:d.name==='Glass Bay'?['camera','gauge','pack']:
       d.name==='Glassfin Observatory'?['paper','cal','sight']:
       d.name==='Browser review'?['action','run','c3']:[]
     const retain=passive&&this.byID.has(this.key)
@@ -106,10 +109,10 @@ class Lattice {
     await Promise.all([this.draw(reset),this.inspect()])
     $('boot').hidden=true
   }
-  async edit(changes,expected,prefer,toast,jsonFields){
+  async edit(changes,expected,prefer,toast,jsonFields,worldSpan){
     if(this.lock)throw new Error('Exit the baseline to edit the working mesh.')
     const seq=this.actions.seq
-    const result=await this.api({action:'apply',changes,expected,jsonFields})
+    const result=await this.api({action:'apply',changes,expected,jsonFields,worldSpan})
     if(seq!==this.actions.seq){
       notify(`Earlier save completed at g${result.generation}. Review the new generation before saving another draft.`)
       if(!$('modal').open)await this.load(null,false,true)
@@ -294,8 +297,10 @@ class Lattice {
     return nodes.filter(n=>chosen.has(n.id))
   }
   async draw(reset=false){
+    if(this.time.opened)return
     const seq=++this.drawSeq
     const map=this.page==='mesh',locks=this.page==='locks',d=this.data
+    this.time.rail(map)
     $('heading').textContent=pageNames[this.page]
     const nodes=this.filtered()
     const ids=new Set(nodes.map(n=>n.id))
@@ -398,7 +403,7 @@ class Lattice {
     })
     $('veil').onclick=()=>document.body.classList.remove('nav-on')
     document.addEventListener('keydown',e=>{
-      if($('modal').open)return
+      if($('modal').open||this.time.opened)return
       const k=e.key.toLowerCase()
       if((e.ctrlKey||e.metaKey)&&k==='k'){e.preventDefault();this.act('search');return}
       if(e.altKey||e.ctrlKey||e.metaKey)return
@@ -412,10 +417,10 @@ class Lattice {
     })
     matchMedia('(prefers-color-scheme: light)').onchange=()=>this.applySettings()
     setInterval(async()=>{
-      if(!this.data||!this.settings.refresh||document.hidden||$('modal').open)return
+      if(!this.data||this.time.opened||!this.settings.refresh||document.hidden||$('modal').open)return
       try{
         const g=await this.api({action:'generation'})
-        if(g.generation!==this.data.generation&&!$('modal').open){
+        if(g.generation!==this.data.generation&&!this.time.opened&&!$('modal').open){
           await this.load(null,false,true)
           notify('Workspace updated from another client.')
         }
@@ -425,6 +430,7 @@ class Lattice {
   act(name){
     if(name!=='menu')document.body.classList.remove('nav-on')
     switch(name){
+      case 'time':return this.time.open()
       case 'menu':document.body.classList.toggle('nav-on');return
       case 'zoom':case 'plus':this.mesh.zoom(1.25);return
       case 'minus':this.mesh.zoom(.8);return

@@ -170,6 +170,11 @@ export class Actions{
     }
     const initial=r||{id:t?.id||'',title:t?.title||'',kind:t?'Protocol':'Note',role:'Seed',facts:{},components:[],payload:null,
       body:'',rules:{use:t?[t.use]:[],avoid:t?[t.avoid]:[]},links:[]}
+    const [range,badTime]=initial._time||[null,false]
+    const period=badTime?'<p>Invalid world time. Repair the lattice/time/v1 entry in Components.</p>':
+      `<details class="worldInput" ${range?'open':''}><summary>World time · ${range?'ticks '+range.join(' – '):'optional'}</summary>
+      <p>When this object exists in your project. Use whole ticks, including both endpoints. Leave both blank for an untimed record.</p>
+      <div class="horizontal">${['Start','End'].map((name,i)=>`<label>${name}<input name="tick${i}" type="number" min="-1000000000" max="1000000000" step="1" value="${range?.[i]??''}" placeholder="Untimed"></label>`).join('')}</div></details>`
     const old=r&&r.version!==a.byID.get(r.id).version
     const changes=initial.links.filter(e=>a.byID.get(e.to).version!==e.version&&!a.byID.get(e.to).unsettled)
     const text=(label,name,value,n=3)=>`<label>${label}<textarea name="${name}" rows="${n}" class="code" spellcheck="false">${E(initial._text?.[name]??pretty(value))}</textarea></label>`
@@ -185,6 +190,7 @@ export class Actions{
       <div id="guidanceFields"><h3>Guidance</h3><p>Each rule can span multiple lines. Add a rule for a separate instruction.</p>
       <div id="useRules"></div><div id="avoidRules"></div></div>
       ${changes.length?`<h3>Changed inputs</h3>${changes.map((e,i)=>`<label class="check"><input type="checkbox" name="update${i}" ${repins.has(e.to)?'checked':''}>Update ${E(e.to)} (${E(e.type)}) from v${e.version} to ${e.to===r.id?'the new revision':'v'+a.byID.get(e.to).version}</label>`).join('')}`:''}
+      ${period}
       <details><summary>Facts, components and payload</summary>${text('Facts · JSON object','facts',initial.facts)}
       ${text('Components · array of objects','components',initial.components)}
       ${text('Payload · JSON value','payload',initial.payload,5)}</details>
@@ -208,7 +214,19 @@ export class Actions{
             return next
           })
         }
-        await a.edit([op],expected,id,null,jsonFields)
+        let worldSpan
+        if(!badTime){
+          const fields=[data.tick0,data.tick1]
+          if(fields.some((v,i)=>v!==String(range?.[i]??''))){
+            if(fields.filter(Boolean).length===1)throw new Error('Supply both start and end, or clear both.')
+            worldSpan=fields.filter(Boolean).map(Number)
+            if(worldSpan[0]>worldSpan[1])throw new Error('World time starts after its end.')
+            if(r&&data.components!==r._text.components||!r&&data.components!==pretty([]))
+              throw new Error('Edit world time and raw components in separate revisions.')
+            jsonFields.components=data.components
+          }
+        }
+        await a.edit([op],expected,id,null,jsonFields,worldSpan)
       })
     this.box.querySelector('[name=body]').value=initial.body
     const readUse=ruleList(this.$('useRules'),'use',initial.rules.use)
@@ -521,7 +539,7 @@ export class Actions{
       },{guide:()=>{
         const k=a.key||'camera'
         this.$('answer').hidden=false
-        this.$('answer').textContent=['summary','search "field"','diagnostics','graph --id '+k,'versions '+k,'impact '+k,'dependencies '+k,'trace '+k,'packet '+k,'guidance '+k,'why '+k+' '+(a.data.nodes[0]?.id||'gauge'),'show '+k+' --version 1','diff "First survey"'].join('\n')
+        this.$('answer').textContent=['summary','slice --step 2','slice --tick 3','search "field"','diagnostics','graph --id '+k,'versions '+k,'impact '+k,'dependencies '+k,'trace '+k,'packet '+k,'guidance '+k,'why '+k+' '+(a.data.nodes[0]?.id||'gauge'),'show '+k+' --version 1','diff "First survey"'].join('\n')
       },copy:async()=>{
         const input=this.$('prompt')
         await a.api({action:'command',text:input.value})
@@ -549,6 +567,7 @@ export class Actions{
       <p>Export includes all versions and baselines in one portable file. Import creates a separate workspace.</p>`,null,null,{
       open:b=>{const s=items[Number(b.dataset.index)];if(!s.disabled)dest(s.key)},
       samples:()=>this.modal('Examples',`<label>Investigation<select name="sample" autofocus>
+          <option value="nine-knocks">Nine Knocks · a city through five eras</option>
           <option value="observatory">Glassfin Observatory · disputed calibration</option>
           <option value="review">Browser review · release evidence</option>
           <option value="glass-bay">Glass Bay · complete survey</option>

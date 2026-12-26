@@ -19,9 +19,11 @@ PRINTS = {
     "Reconcile": {"result", "targetsChosen", "oldEvidence", "completeAfter", "headOrder"},
     "Cycle": {"atomicBoundary"},
     "Observe": set(),
+    "Volume": {"tdivBound", "framed", "nudged", "aperture", "between", "corners",
+               "coverage", "missingCorner", "tooClose"},
 }
 INPUTS = ["backend/build/liblattice.so", "backend/mesh.py", "core/document.py", "core/workspace.py",
-          "core/sample.py"]
+          "core/sample.py", "frontend/layout/volume.txt", "build/humboldt"]
 
 
 def demand(ok, why):
@@ -70,6 +72,7 @@ def check_statements(rows):
 
 def replay(splendida, lean, rustc):
     demand((ROOT / INPUTS[0]).is_file(), "Build the graph engine with make -C backend first")
+    demand((ROOT / "build/humboldt").is_file(), "Build the geometry tool with make ui first")
     before = inputs()
     (BUILD / "Splendida").mkdir(parents=True, exist_ok=True)
     proof = splendida / "proof/lean"
@@ -91,6 +94,7 @@ def replay(splendida, lean, rustc):
         "-o", "build/libsplendida.rlib", splendida / "src/lib.rs")
     run(rustc, "--edition=2021", "-Dwarnings", "--extern", "splendida=build/libsplendida.rlib",
         "receiver.rs", "-o", "build/receiver")
+    run(sys.executable, "-B", "project.py", rustc)
     run(sys.executable, "-B", "observe.py")
     rows = (BUILD / "rows.txt").read_text()
     run(BUILD / "receiver", data=rows)

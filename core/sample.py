@@ -1,11 +1,12 @@
-"""Fictional Glass Bay data. Taylor Tide supplies the six-record acceptance case."""
+"""Bundled Lattice examples and the six-record Glass Bay acceptance case."""
 from pathlib import Path
 from .document import blank, loads, require, validate
 from .workspace import apply
 
 
 SAMPLES = {"glass-bay":"glass-bay.json", "tide":"tide.json",
-           "review":"review/browser.json", "observatory":"observatory.json"}
+           "review":"review/browser.json", "observatory":"observatory.json",
+           "nine-knocks":"nine-knocks.json"}
 
 
 def sample(name):

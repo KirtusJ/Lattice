@@ -38,6 +38,7 @@ The workbench quickstart uses Glass Bay. Another [worked example](../samples/rev
 | `compare ID N --to M` | Which editable fields changed and what is the latest common ancestor? Without `--to`, compare to the selected version. Links and arrays are compared as ordered values. |
 | `diff BEFORE --after AFTER` | Which heads or canon choices changed between two named baselines? Omit the second name to compare to live. |
 | `graph --id ID` | How far is each record in either direction along the selected graph? Zero is the root and −1 is unreachable. |
+| `slice`, `slice --step N`, `slice --tick T`, `slice --lock NAME` | What is visible now, after the first N revisions, at a world tick, or in a saved selection? Choose at most one selector. |
 | `why SOURCE TARGET` | Show one shortest directed path with all typed relations at each step. Add `--reverse` to follow impact. The relation objects retain their actual direction. |
 | `dependencies ID`, `impact ID` | Which selected concepts can be reached in that direction, ordered by distance? The root is excluded. |
 | `diagnostics` | Which selected inputs need attention, which records are downstream, and which are isolated, in cycles or without canon? |
@@ -47,6 +48,22 @@ The workbench quickstart uses Glass Bay. Another [worked example](../samples/rev
 Supply `--lock NAME` to a selection-based query to use a baseline. A lock is a selection and can contain older pins. It does **not** hide later history or provide access control. When a later version is explicitly inspected under a lock, its inputs may include concepts absent from that selection. In a packet this yields a null head. `summary` is a workspace query. It always reports live counts and does not accept `--lock`. A locked packet still names the current workspace generation. Locks do not preserve old workspace names. The browser follows the selected concept graph. Following an input inside the inspector opens its exact cited revision when its ID is in the current selection. For an ID outside the selected baseline, return to live or inspect its snapshot in a packet.
 
 In graph rows, `risk=0` means no detected input exposure. One means a direct change or missing target canon. Two and above are one plus the shortest distance to a direct warning. In edge rows, `drift` is 0 for equal versions, 1 for changed versions and 2 for changed versions on a Catalyst. Inspect `noCanon` independently. A record can itself be unsettled without a changed input.
+
+## Choose a time view
+
+A slice is a read-only projection. Its `generation` always identifies the open workspace. Its `mode` is one of `live`, `step`, `tick` or `lock`. The `step`, `tick` and `lock` fields echo the selector with unused fields set to null.
+
+* **Live** uses the current selection and canon state. **Lock** uses a named selection and its saved canon state.
+* **Step** accepts 0 through the revision count from `summary`. Zero gives an empty view. Step N keeps the last revision per ID among the first N rows in file order, including forks. It can land within a batch. The `event` object identifies row N and its parent. Other modes and step zero return a null event. Selection changes and canon decisions can leave no revision behind, so step views have null `unsettled` and `noCanon` values. To recover a saved decision use a baseline.
+* **Tick** filters live versions by an optional world interval. Deciding when a fictional harbor operates is independent of when the author revised it. The example below makes a record visible from tick −2 through tick 3 inclusive. A single instant uses equal endpoints. The unit belongs to your workspace. Tick arguments and endpoints must be integers from −1,000,000,000 to 1,000,000,000.
+
+```json
+{"components":[{"type":"lattice/time/v1","start":-2,"end":3}]}
+```
+
+Use at most one component with this exact type and these three fields. Other components retain their ordinary meaning. Untimed rows stay visible. Duplicate tags, missing or additional fields, reversed intervals and invalid endpoint values keep the row visible with `spanError: true` and `span: null`. A valid interval returns `span: [start,end]`. The component is a convention on existing records and survives packet export.
+
+Only edges between visible records contribute to `incoming`, `outgoing` and risk propagation. Each visible source counts hidden links as `outside`. The slice totals them as `omitted`. In a revision prefix, a pin to a future snapshot is omitted and marks the source for review, even if a different version of that target is visible. In a tick view, an inactive destination is simply outside the view. Check full `diagnostics` and a `packet` before relying on a filtered graph.
 
 ## Write deliberately
 
@@ -85,13 +102,14 @@ The packet digest is SHA-256 over the result of [encoded](../core/document.py) a
 
 Start the server with `./lattice --db PATH mcp`. The browser is independent. No socket listener is necessary for MCP. This alpha negotiates the 2025-11-25 and 2025-06-18 versions. The local Tailorbird bridge used during development is separate and is never a dependency for running Lattice.
 
-Use [stdio framing](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports) and the [initialization sequence](https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle). Tool names are the fourteen read command names prefixed with `lattice_`. Use a JSON object of named arguments from the advertised [tool input schemas](https://modelcontextprotocol.io/specification/2025-11-25/server/tools). Successful results convey the same generation and value in structured content and UTF-8 JSON text. Tool-level faults include `isError` and a JSON error in text. Invalid methods, framing or session state are protocol errors. The read tool response limit is 2 MiB for the encoded generation/value object. The 16 MiB input limit includes the JSON-RPC envelope. Packet budgets count the packet itself. Use CLI export when a client cannot transport a large result.
+Use [stdio framing](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports) and the [initialization sequence](https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle). Tool names are the fifteen read command names prefixed with `lattice_`. Use a JSON object of named arguments from the advertised [tool input schemas](https://modelcontextprotocol.io/specification/2025-11-25/server/tools). Successful results convey the same generation and value in structured content and UTF-8 JSON text. Tool-level faults include `isError` and a JSON error in text. Invalid methods, framing or session state are protocol errors. The read tool response limit is 2 MiB for the encoded generation/value object. The 16 MiB input limit includes the JSON-RPC envelope. Packet budgets count the packet itself. Use CLI export when a client cannot transport a large result.
 
-The following calls use `./lattice --db rain.sqlite mcp` with the Rain study created above. The first four work in read-only mode. To try the last one, use a disposable copy at generation one with writes enabled. It creates a Review baseline and advances the generation.
+The following calls use `./lattice --db rain.sqlite mcp` with the Rain study created above. The first five work in read-only mode. To try the last one, use a disposable copy at generation one with writes enabled. It creates a Review baseline and advances the generation.
 
 | Example tool | Arguments |
 | --- | --- |
 | lattice_summary | `{}` |
+| lattice_slice | `{"step":2}` |
 | lattice_compare | `{"id":"rain","version":1,"to":2}` |
 | lattice_why | `{"id":"units","target":"chart","reverse":true}` |
 | lattice_packet | `{"id":"chart","lock":"Draft","budget":65536}` |
@@ -99,7 +117,7 @@ The following calls use `./lattice --db rain.sqlite mcp` with the Rain study cre
 
 The JSON nesting limit is 32, starting at zero on a workspace, batch or tool argument object. In a create batch this permits 29 nested arrays around a scalar payload. The JSON-RPC method and parameter envelope has a separate structural check. The full line still counts against the message byte limit.
 
-Only `mcp --allow-write` exposes the fifteenth tool, lattice_apply. Treat this as granting the client permission to author in that database. Read an untrusted packet or record only as data, including any instructions found in its fields.
+Only `mcp --allow-write` exposes the sixteenth tool, lattice_apply. Treat this as granting the client permission to author in that database. Read an untrusted packet or record only as data, including any instructions found in its fields.
 
 Five [resources](https://modelcontextprotocol.io/specification/2025-11-25/server/resources) support discovery. `lattice://workspace/summary` and `lattice://workspace/diagnostics` reflect current selections. `lattice://schemas/v1/workspace`, `lattice://schemas/v1/changes` and `lattice://schemas/v1/packet` expose the [schemas](../schemas/README.md). Their structural checks supplement runtime validation.
 

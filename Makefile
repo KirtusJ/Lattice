@@ -4,7 +4,7 @@ H = build/humboldt
 all: native ui
 native:
 	$(MAKE) -C backend
-ui: $(H) build/layout.hb build/volume.hb build/view.hb build/depth.hb build/report.hb
+ui: $(H) build/layout.hb build/volume.hb build/view.hb build/time.hb build/depth.hb build/report.hb
 $(H): runtime/humboldt-linux-x86_64.gz
 	@mkdir -p build
 	@gzip -dc $< > $@.new
@@ -15,6 +15,8 @@ build/layout.hb: frontend/layout/layout.txt $(H)
 build/volume.hb: frontend/layout/volume.txt $(H)
 	$(H) make $< --output $@
 build/report.hb: frontend/report.txt $(H)
+	$(H) make $< --output $@
+build/time.hb: frontend/time.txt $(H)
 	$(H) make $< --output $@
 build/view.hb: frontend/view.txt $(H)
 	$(H) make $< --output $@
@@ -36,4 +38,4 @@ proofs: all
 clean:
 	$(MAKE) -C backend clean
 	$(MAKE) -C proofs clean
-	rm -f build/humboldt build/humboldt.new build/layout.hb build/volume.hb build/view.hb build/depth.hb build/report.hb
+	rm -f build/humboldt build/humboldt.new build/layout.hb build/volume.hb build/view.hb build/time.hb build/depth.hb build/report.hb

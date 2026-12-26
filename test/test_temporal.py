@@ -36,6 +36,19 @@ def nodes(result):
 
 
 class Temporal(unittest.TestCase):
+    def test_saved_state_cannot_reveal_every_selection(self):
+        shared = [create("a"), dict(op="revise", id="a", title="Later")]
+        choices = [dict(op="select", id="a", version=v) for v in (1, 2)]
+
+        def clock():
+            return "2026-12-26T00:00:00Z"
+
+        first, receipt_a = apply(blank("History"), shared, 0, clock)
+        second, receipt_b = apply(blank("History"), shared + choices, 0, clock)
+        self.assertNotEqual(receipt_a["changes"], receipt_b["changes"])
+        self.assertEqual(encoded(first), encoded(second))
+        self.assertEqual(slice_graph(first, step=2), slice_graph(second, step=2))
+
     def test_live_and_lock_graph_parity(self):
         doc = study()
         before = encoded(doc)
