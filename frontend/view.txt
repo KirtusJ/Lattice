@@ -1,0 +1,250 @@
+# Lattice UI in Humboldt. Input is a sequence of little-endian u32 lengths
+# and UTF-8 fields. No powers. Dynamic text goes through esc, never the markup.
+fn main(p) {
+    c = list(2)
+    c[0] = p c[1] = 0
+    part = take(c)
+    if part == "page" { page(c) }
+    else if part == "panel" { panel(c) }
+    else if part == "rows" { rows(c) }
+    else if part == "shell" { shell() }
+    else { stop("unknown section") }
+    if c[1] != len(p) { stop("trailing input") }
+    return 0
+}
+fn take(c) {
+    a = c[1] + 4
+    b = a + get4(c[0], c[1])
+    c[1] = b
+    return c[0][a:b]
+}
+fn num(c) { return number(take(c)) }
+fn esc(s) {
+    at = 0
+    for i in 0 .. len(s) {
+        x = s[i]
+        if x == '&' or x == '<' or x == '>' or x == '"' or x == 39 {
+            put(s[at:i])
+            if x == '&' { put("&amp;") }
+            if x == '<' { put("&lt;") }
+            if x == '>' { put("&gt;") }
+            if x == '"' { put("&quot;") }
+            if x == 39 { put("&#39;") }
+            at = i + 1
+        }
+    }
+    put(s[at:len(s)])
+}
+fn ico(name) {
+    put("<svg aria-hidden='true' class='ico'><use href='/icons.svg#", name, "'/></svg>")
+}
+fn btn(action, icon, title, style) {
+    put("<button data-a='", action, "' class='", style, "' title='", title, "' aria-label='", title, "'>")
+    if len(icon) { ico(icon) }
+    if style != "ib" { put(title) }
+    put("</button>")
+}
+fn nav(key, icon, text) {
+    put("<button data-page='", key, "'>") ico(icon)
+    put(text, "<span class='count' id='count-", key, "'></span></button>")
+}
+fn shell() {
+    put("<!doctype html><html lang='en' data-theme='dark'><head><meta charset='utf-8'>",
+        "<meta name='viewport' content='width=device-width,initial-scale=1'>",
+        "<title>Lattice</title><link rel='icon' href='/mark.svg'><link rel='stylesheet' href='/app.css'>",
+        "<script src='/app.js' type='module'></script></head><body>",
+        "<a class='skip' href='#stage'>Skip to workspace</a>",
+        "<header><div class='brand'><button data-a='menu' class='ib' aria-label='Navigation' title='Navigation'>")
+    ico("menu")
+    put("</button><img src='/mark.svg' width='29' height='29' alt=''>Lattice</div>",
+        "<button class='workspace truncate' data-a='workspace' title='Workspace and data'>")
+    ico("folder-open")
+    put("<span id='name'>Workspace</span>") ico("chevron-down")
+    put("</button><button class='search' data-a='search' aria-label='Search workspace'>")
+    ico("search")
+    put("<span>Search records</span><kbd>Ctrl K</kbd></button><div class='actions'>")
+    btn("console", "square-terminal", "Command line", "ib")
+    btn("settings", "settings", "Settings", "ib")
+    btn("create", "plus", "New record", "primary")
+    put("</div></header><div class='work'><div id='veil'></div><nav id='nav' aria-label='Workspace views'>",
+        "<div class='overline'>Workspace</div>")
+    nav("mesh", "waypoints", "Mesh")
+    nav("records", "list", "Records")
+    nav("review", "circle-alert", "Review")
+    nav("protocols", "shield-check", "Protocols")
+    nav("locks", "layers", "Baselines")
+    put("<div class='rule'></div><div class='overline'>Roles</div><div id='roles'>")
+    for i in 0 .. 3 {
+        name = role(i)
+        put("<button data-filter='", name, "' aria-pressed='true'><b class='dot ", name, "'></b>", name,
+            "<span class='count' id='role-", name, "'></span></button>")
+    }
+    put("</div><div class='rule'></div><div class='overline'>Pinned</div><div id='pinned'></div>",
+        "<div class='bottom'>")
+    btn("help", "circle-help", "Guide & shortcuts", "plain")
+    btn("workspace", "database", "Workspace data", "plain")
+    put("<div id='local'></div></div></nav><main tabindex='-1' id='stage'>",
+        "<div class='stage-head'><div><h1 id='heading'>Dependency mesh</h1><div class='sub' id='counts'></div></div>",
+        "<div class='controls'>")
+    btn("filters","sliders-horizontal","Filters","thin")
+    btn("inspect","panel-right","Inspector","ib")
+    put("</div></div><div id='context'></div><section id='map' aria-label='Interactive dependency graph'>",
+        "<svg id='canvas' role='group' aria-label='Relationship graph' xmlns='http://www.w3.org/2000/svg'>",
+        "<g id='world'><g id='threads'></g><g id='vertices'></g></g></svg>",
+        "<div id='hint' role='tooltip' hidden></div><div id='cameraTools' class='dock'>")
+    btn("minus","minus","Zoom out","ib")
+    put("<button data-a='fit' id='scale' title='Fit mesh'>100%</button>")
+    btn("plus","plus","Zoom in","ib")
+    btn("fit","scan","Fit mesh","ib")
+    put("</div><div id='lens' class='dock'>")
+    btn("focus","focus","Focus","plain")
+    btn("impact","git-fork","Impact","plain")
+    put("</div><div id='overflow' hidden></div></section><section id='table' hidden></section>",
+        "<div id='empty' hidden></div></main>",
+        "<aside id='aside' aria-label='Record inspector'><div class='caption'>Inspector")
+    btn("pin","pin","Pin to sidebar","ib")
+    btn("close","x","Close inspector","ib")
+    put("</div><div id='panel'></div></aside></div><dialog id='modal'></dialog>",
+        "<div role='status' id='toast'></div><div id='boot' role='status'>Opening workspace…</div></body></html>")
+}
+fn role(i) {
+    if i == 2 { return "Catalyst" }
+    if i == 1 { return "Active" }
+    return "Seed"
+}
+fn badge(i) {
+    r = role(i)
+    put("<span class='badge ", r, "'><b class='dot ", r, "'></b>", r, "</span>")
+}
+fn row(c) {
+    id = take(c) title = take(c) kindName = take(c) state = num(c)
+    v = num(c) warning = num(c) countLinks = num(c)
+    put("<button class='row' data-id='") esc(id)
+    put("'><span class='truncate'>") esc(title)
+    put("<small>") esc(kindName)
+    put(" · v", decimal(v), "</small></span>")
+    badge(state)
+    put("<span>", decimal(countLinks), " links</span>")
+    if warning == 1 { put("<span class='warn'>Review</span>") }
+    else if warning > 1 { put("<span>Indirect</span>") }
+    else { put("<span>Aligned</span>") }
+    ico("chevron-right") put("</button>")
+}
+fn rows(c) {
+    n = num(c)
+    for i in 0 .. n { row(c) }
+}
+fn page(c) {
+    # Workspace metadata and counters
+    esc(take(c))
+    put(" · ") esc(take(c))
+}
+fn tabs(t) {
+    put("<div class='tabs'>")
+    for i in 0 .. 3 {
+        name = "Details"
+        if i == 1 { name = "Versions" }
+        if i == 2 { name = "Payload" }
+        put("<button data-tab='", decimal(i), "'")
+        if i == t { put(" aria-pressed='true'") }
+        put(">", name, "</button>")
+    }
+    put("</div>")
+}
+fn panel(c) {
+    title = take(c) kindName = take(c) state = num(c)
+    v = num(c) risk = num(c) chosen = num(c) editable = num(c) tab = num(c)
+    put("<div class='phead'><div class='meta'>")
+    badge(state)
+    put("<span class='kind'>") esc(kindName)
+    put("</span><span class='mono'>v", decimal(v), "</span></div><h2>")
+    esc(title) put("</h2>")
+    if chosen == 0 { put("<p class='warn'>No current canon</p>") }
+    put("</div>")
+    tabs(tab)
+    put("<div class='details'>")
+    if tab == 0 { details(c, risk, editable) }
+    if tab == 1 { history(c, editable) }
+    if tab == 2 {
+        put("<pre>") esc(take(c)) put("</pre>")
+        btn("copy","copy","Copy snapshot","thin")
+        btn("packet","package","Export packet","thin")
+    }
+    put("</div><div class='panelbar'>")
+    if editable {
+        if editable == 2 { btn("edit","git-branch","Fork revision","thin") }
+        else { btn("edit","pencil","Revise","thin") }
+        if editable == 1 { btn("link","link","Link","thin") }
+        btn("more","ellipsis","More actions","ib")
+    } else { btn("packet","package","Export packet","thin") }
+    put("</div>")
+}
+fn section(name,n) {
+    put("<div class='section'>", name)
+    if n >= 0 { put("<span>", decimal(n), "</span>") }
+    put("</div>")
+}
+fn details(c, risk, editable) {
+    body = take(c)
+    if len(body) {
+        put("<p class='body'>") esc(body) put("</p>")
+    }
+    if risk == 1 {
+        put("<div class='alert'>") ico("circle-alert")
+        put("<div><strong>Input needs review</strong><p>") esc(take(c)) put("</p>")
+        if editable == 1 { btn("repair","","Review pins","textbtn") }
+        put("</div></div>")
+    }
+    if risk > 1 {
+        put("<div class='alert soft'>") ico("route")
+        put("<div><strong>Indirect change</strong><p>An upstream record needs review.</p>")
+        btn("explain","","Trace change","textbtn")
+        put("</div></div>")
+    }
+    n = num(c)
+    if n {
+        section("Facts",-1)
+        for i in 0 .. n {
+            put("<div class='fact'><span>") esc(take(c)) put("</span><strong>")
+            esc(take(c)) put("</strong></div>")
+        }
+    }
+    relations(c, "Inputs")
+    relations(c, "Used by")
+    n = num(c)
+    if n {
+        section("Guidance", n)
+        for i in 0 .. n {
+            put("<div class='guidance'><strong>") esc(take(c))
+            put("</strong><p>") esc(take(c)) put("</p></div>")
+        }
+    }
+    put("<div class='stamp'>") esc(take(c))
+    put("</div>")
+}
+fn relations(c, name) {
+    n = num(c)
+    section(name,n)
+    if n == 0 { put("<p class='muted'>No links</p>") }
+    for i in 0 .. n {
+        id = take(c) title = take(c) state = num(c) caption = take(c) v = num(c) risk = num(c)
+        put("<button class='rel' data-id='") esc(id)
+        put("' data-version='", decimal(v), "'><b class='dot ", role(state), "'></b><span class='truncate'>")
+        esc(title) put("<small>") esc(caption) put("</small></span>")
+        if risk { ico("circle-alert") }
+        put("<span class='mono'>v", decimal(v), "</span>")
+        ico("chevron-right") put("</button>")
+    }
+}
+fn history(c, editable) {
+    n = num(c)
+    section("Revisions",n)
+    for i in 0 .. n {
+        v = num(c) current = num(c) desc = take(c) stamp = take(c)
+        put("<button class='revision' data-v='", decimal(v), "'><strong>v", decimal(v), "</strong><span>")
+        esc(desc) put("<small>") esc(stamp) put("</small></span>")
+        if current { ico("check") }
+        put("</button>")
+    }
+    if editable == 2 { btn("select","","Choose this version","thin") }
+}

@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import itertools
+import json
 import math
 import os
 from pathlib import Path
@@ -18,6 +19,15 @@ TIDE = [(2, 0), (2, 1), (3, 2), (4, 2), (5, 4), (5, 3)]
 FIELD = TIDE + [
     (6, 1), (7, 4), (7, 6), (8, 5), (8, 7), (9, 8), (10, 5), (11, 10),
     (12, 11), (12, 8), (13, 0), (14, 13), (14, 3), (15, 14), (15, 10),
+]
+
+
+# Retained failure output on the first portrait conflict in stress_check.
+L0_PORTRAIT = [
+    (273, 1732), (162, 1481), (239, 1358), (112, 1793), (224, 1986), (204, 1431),
+    (123, 1844), (106, 1986), (200, 1600), (180, 1540), (197, 1916), (80, 1917),
+    (84, 1627), (155, 1733), (93, 1287), (44, 1555), (222, 1660), (-33, 1662),
+    (170, 1213), (149, 2062), (122, 1360), (240, 1805), (23, 2060), (210, 1287),
 ]
 
 
@@ -93,6 +103,11 @@ def cases():
     yield "pair", 2, [(0, 1)]
     yield "tide", 6, TIDE
     yield "field", 16, FIELD
+    sample = json.loads((HERE.parents[1] / "samples" / "glass-bay.json").read_text(encoding="utf-8"))
+    index = {name: i for i, name in enumerate(sorted(sample["heads"]))}
+    mesh = [(index[r["id"]], index[e["to"]]) for r in sample["revisions"]
+            if sample["heads"][r["id"]] == r["version"] for e in r["links"]]
+    yield "glass-bay", len(index), mesh
     yield "path", 24, [(i+1, i) for i in range(23)]
     yield "star", 22, [(i, 0) for i in range(1, 22)]
     yield "tree", 23, [(i, (i-1)//2) for i in range(1, 23)]
@@ -132,6 +147,8 @@ def invalid():
 
 def controls():
     # A defective metric could trivially report an empty result each time.
+    if metrics(L0_PORTRAIT, [])[0] != 2:
+        raise ValueError("failed to reproduce the initial portrait conflict count")
     if metrics([(0, 0), (0, 0)], []) != (1, 0, 0, 0):
         raise ValueError("failed to detect coincident nodes")
     if metrics([(0, 0), (200, 200), (0, 200), (200, 0)], [(0, 1), (2, 3)]) != (0, 1, 0, 0):
@@ -140,6 +157,12 @@ def controls():
         raise ValueError("failed to distinguish label and node obstructions")
     if metrics([(0, 0), (0, 200), (200, 0)], [(0, 1), (2, 0)]) != (0, 0, 0, 0):
         raise ValueError("unexpected conflict on a clean drawing")
+
+
+def spacing(points):
+    for a, b in itertools.combinations(points, 2):
+        if abs(a[0] - b[0]) < 116 and abs(a[1] - b[1]) < 72:
+            raise ValueError(f"violated padded clearance at {a} and {b}")
 
 
 def check(runtime, program, stress=False):
@@ -159,16 +182,24 @@ def check(runtime, program, stress=False):
         expected = [(410 + x - points[root][0], 310 + y - points[root][1]) for x, y in points]
         if focused != expected:
             raise ValueError(f"focus changed geometry in {name}")
+        spacing(points)
         boxes, cross, nodes, labels = metrics(points, edges)
         print(f"{name:11} {n:3} {len(edges):4} {boxes:7} {cross:10} {nodes:7} {labels:7} {statistics.median(times):12.2f}")
         if boxes:
             raise ValueError(f"overlap in {name}")
+        if name in {"tide", "field", "path", "tree", "ring", "islands"} and (cross or nodes or labels):
+            raise ValueError(f"regression on a clean reference drawing in {name}")
+        if name == "glass-bay" and (cross > 1 or nodes or labels):
+            raise ValueError("Glass Bay clearance regression")
     failures = list(invalid())
     for sample in failures:
         run(runtime, program, sample, False)
     print(f"{len(failures)} malformed packets rejected without positions")
     if stress:
         stress_check(runtime, program)
+        for seed in [3391, 20261226]:
+            panel(runtime, program, seed)
+        long_meshes(runtime, program)
 
 
 def stress_check(runtime, program):
@@ -181,21 +212,95 @@ def stress_check(runtime, program):
                 data = packet(n, edges, rng.randint(-1, n-1), w, h)
                 points, ms = run(runtime, program, data)
                 timings.append(ms)
-                if metrics(points, [])[0]:
-                    raise ValueError(f"overlap n={n} m={m} w={w} h={h}")
+                spacing(points)
     print(f"{len(timings)} stress cases, median {statistics.median(timings):.2f} ms, maximum {max(timings):.2f} ms")
+
+
+def panel(runtime, program, seed):
+    """Forty trees and trees with chords, shuffled to remove index cues."""
+    rng = random.Random(seed)
+    results = []
+    times = []
+    for extra in [0, 3, 8, 14]:
+        for n in [14, 16, 18, 19, 20, 21, 22, 23, 24, 25]:
+            links = [(i, rng.randrange(i)) for i in range(1, n)]
+            missing = [(i, j) for i in range(n) for j in range(i) if (i, j) not in links]
+            links.extend(rng.sample(missing, extra))
+            permutation = list(range(n))
+            rng.shuffle(permutation)
+            edges = [(permutation[i], permutation[j]) for i, j in links]
+            points, ms = run(runtime, program, packet(n, edges))
+            spacing(points)
+            results.append(metrics(points, edges))
+            times.append(ms)
+    print(f"seed {seed}, {len(results)} drawings, sums {tuple(map(sum, zip(*results)))}, "
+          f"median {statistics.median(times):.2f} ms, maximum {max(times):.2f} ms")
+
+
+def long_meshes(runtime, program):
+    # The L2 spiral gave 264 crossings on a simple 180-node chain.
+    rng = random.Random(2026)
+    total = 0
+    for n in [51, 100, 180]:
+        for closed in [False, True]:
+            ids = list(range(n))
+            for attempt in range(3):
+                if attempt:
+                    rng.shuffle(ids)
+                edges = [(ids[i], ids[(i+1) % n]) for i in range(n-1+closed)]
+                points, _ = run(runtime, program, packet(n, edges))
+                spacing(points)
+                summary = metrics(points, edges)
+                if any(summary):
+                    raise ValueError(f"long mesh conflict n={n} closed={closed} metrics={summary}")
+                total += 1
+    print(f"{total} long paths and rings, no measured conflicts")
+
+
+def accepts(data):
+    """Independent reference grammar for the one-byte substitution sweep."""
+    if not re.fullmatch(rb"\d+ \d+ \d+ -?\d+\n(?:\d+ \d+\n)*", data):
+        return False
+    header, *rows = data.splitlines()
+    n, w, h, root = map(int, header.split())
+    edges = [tuple(map(int, row.split())) for row in rows]
+    return (1 <= n <= 180 and 400 <= w <= 3200 and 400 <= h <= 3200
+            and -1 <= root < n and len(edges) <= 2000
+            and all(0 <= v < n for pair in edges for v in pair)
+            and packet(n, edges, root, w, h) == data)
+
+
+def mutate(runtime, program):
+    data = packet(3, [(2, 1)], 1)
+    accepted = rejected = 0
+    for i, original in enumerate(data):
+        for value in range(256):
+            if value == original:
+                continue
+            changed = data[:i] + bytes([value]) + data[i+1:]
+            if accepts(changed):
+                points, _ = run(runtime, program, changed)
+                spacing(points)
+                accepted += 1
+            else:
+                run(runtime, program, changed, False)
+                rejected += 1
+    print(f"{accepted + rejected} single-byte replacements, {accepted} accepted, {rejected} rejected")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--humboldt", default=os.environ.get("HUMBOLDT", "humboldt"))
     parser.add_argument("--stress", action="store_true")
+    parser.add_argument("--mutate", action="store_true")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as folder:
         program = Path(folder) / "layout.hb"
         subprocess.run([args.humboldt, "make", HERE / "layout.txt", "--output", program], check=True)
         print("HB03", hashlib.sha256(program.read_bytes()).hexdigest())
         check(args.humboldt, program, args.stress)
+        if args.mutate:
+            mutate(args.humboldt, program)
 
 
 if __name__ == "__main__":

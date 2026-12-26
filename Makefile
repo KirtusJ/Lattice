@@ -1,0 +1,33 @@
+.PHONY: all native ui run test sdk proofs clean check-layout
+PYTHON ?= python3
+H = build/humboldt
+all: native ui
+native:
+	$(MAKE) -C backend
+ui: $(H) build/layout.hb build/view.hb
+$(H): runtime/humboldt-linux-x86_64.gz
+	@mkdir -p build
+	@gzip -dc $< > $@.new
+	@echo "c78645390d945f449e1641b918d857e2d8fd304234eccc57c333fe3386611294  $@.new" | sha256sum -c --quiet
+	@chmod 755 $@.new && mv -f $@.new $@
+build/layout.hb: frontend/layout/layout.txt $(H)
+	$(H) make $< --output $@
+build/view.hb: frontend/view.txt $(H)
+	$(H) make $< --output $@
+run: all
+	./lattice serve --open
+test: all
+	$(MAKE) -C backend test
+	$(PYTHON) -m unittest discover -s test -v
+	$(PYTHON) taylor/check.py taylor/Tide.hn $(H)
+	$(PYTHON) taylor/challenge.py taylor/Tide.hn $(H)
+check-layout: ui
+	$(PYTHON) frontend/layout/qa.py --humboldt $(H) --stress
+sdk: native
+	$(PYTHON) test/sdk_client.py
+proofs: native
+	$(MAKE) -C proofs test
+clean:
+	$(MAKE) -C backend clean
+	$(MAKE) -C proofs clean
+	rm -rf build

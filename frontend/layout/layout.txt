@@ -89,8 +89,8 @@ fn plane(n) {
     return p
 }
 
-# Spiral using a rational approximation to the golden angle. A quadratic
-# sequence of radii would pack the core, so compute an integer square root.
+# Spiral using a rational approximation to the golden angle. Equal area per
+# step calls for a square-root radius, evaluated here with integers.
 fn isqrt(q) {
     if q < 2 { return q }
     a = q
@@ -306,6 +306,36 @@ fn circle(links, seed) {
     return p
 }
 
+# Long paths need more perimeter than a single loop. A connected mesh of
+# maximum degree two is a path or cycle here. For a cycle the return leg
+# winds inward on its own track. There is no force step on either shape.
+fn coil(links) {
+    n = len(links)
+    order = bytes(n)
+    seen = bytes(n)
+    start = -1
+    for k in 0 .. n {
+        degree = count(links[k], 1)
+        if degree > 2 or degree == 0 { return nil }
+        if degree == 1 { start = k }
+    }
+    visit(links, max(0, start), order, seen)
+    if count(seen, 1) != n { return nil }
+    p = plane(n)
+    for k in 0 .. n {
+        r = isqrt((k + 1) * 7400)
+        at = 25 * r
+        if start < 0 {
+            r = isqrt((min(k, n-1-k) + 1) * 14800)
+            at = 13 * r
+            if k >= n / 2 { r += 154 }
+        }
+        p[0][order[k]] = sine(at + 1000, 1000, r)
+        p[1][order[k]] = sine(at, 1000, r)
+    }
+    return p
+}
+
 fn candidate(links, width, height, seed) {
     n = len(links)
     p = nil
@@ -317,6 +347,9 @@ fn candidate(links, width, height, seed) {
         forces(p, links, f)
         move(p, v, f, 38 - step / 2)
     }
+    return finish(p, width, height)
+}
+fn finish(p, width, height) {
     frame(p, width, height)
     separate(p)
     settle(p)
@@ -334,10 +367,10 @@ fn turn(p, a, b, c) {
 }
 fn opposite(a, b) { return (a > 0 and b < 0) or (a < 0 and b > 0) }
 
-fn crossings(p, e, at) {
+fn crossings(p, e, at, end) {
     a = e[at * 2] b = e[at * 2 + 1]
     cost = 0
-    for j in 0 .. at {
+    for j in 0 .. end {
         c = e[j * 2] d = e[j * 2 + 1]
         if a == c or b == c or a == d or b == d { continue }
         if opposite(turn(p, a, b, c), turn(p, a, b, d)) {
@@ -366,11 +399,21 @@ fn occlusion(p, a, b, i) {
     return cost
 }
 
-fn score(p, e) {
+# focus = -1 scores a whole drawing. Otherwise score only the terms that
+# involve the moving vertex, including its effect on nonincident edges.
+fn score(p, e, focus) {
     cost = 0
     for k in 0 .. len(e) / 2 {
         a = e[k * 2] b = e[k * 2 + 1]
-        cost += crossings(p, e, k)
+        end = k
+        if focus >= 0 {
+            if a != focus and b != focus {
+                cost += occlusion(p, a, b, focus)
+                continue
+            }
+            end = len(e) / 2
+        }
+        cost += crossings(p, e, k, end)
         for i in 0 .. len(p[0]) {
             if a != i and b != i { cost += occlusion(p, a, b, i) }
         }
@@ -398,15 +441,79 @@ fn entries(links) {
 
 fn layout(links, width, height) {
     n = len(links)
-    best = candidate(links, width, height, 0)
-    if n < 4 or n > 50 { return best }
     e = entries(links)
+    # Bound latency at the large end. Sparse graphs benefit from keeping
+    # nearby branches together. Highly connected meshes start unclustered.
+    if n > 50 {
+        path = coil(links)
+        if kind(path) != 0 { return finish(path, width, height) }
+        if len(e) >= n and len(e) <= 4 * n { return candidate(links, width, height, 1) }
+        return candidate(links, width, height, 0)
+    }
+    best = candidate(links, width, height, 0)
+    if n < 4 { return best }
     if len(e) == 0 or len(e) > 180 { return best }
-    least = score(best, e)
+    least = score(best, e, -1)
     for seed in 1 .. 7 {
         other = candidate(links, width, height, seed)
-        trial = score(other, e)
+        trial = score(other, e, -1)
         if trial < least { best = other least = trial }
     }
+    refine(best, e)
     return best
+}
+
+# Refine a bad local crossing or obstruction without a full new solve.
+# The affected score contains the incident edges of i plus i as a possible
+# obstruction to every other edge. Two distinct incident edges share i and
+# cannot have a strict interior crossing with one another.
+fn free(p, i) {
+    for j in 0 .. len(p[0]) {
+        if i == j { continue }
+        if abs(p[0][i] - p[0][j]) < PAD_X and abs(p[1][i] - p[1][j]) < PAD_Y { return 0 }
+    }
+    return 1
+}
+
+fn radius(a) {
+    r = 0
+    for i in 0 .. len(a) { r = max(r, abs(a[i])) }
+    return r + 20
+}
+
+fn adjust(p, e, i, bounds) {
+    best = score(p, e, i)
+    if best < 140 { return 0 }
+    x = p[0][i] y = p[1][i]
+    bx = x by = y
+    for k in 0 .. 24 {
+        r = 21 << (k / 8)
+        dx = sine(k + 2, 2, r)
+        dy = sine(k, 2, r)
+        if abs(x + dx) > bounds[0] or abs(y + dy) > bounds[1] { continue }
+        p[0][i] = x + dx
+        p[1][i] = y + dy
+        if free(p, i) {
+            cost = score(p, e, i) + r / 2
+            if cost < best {
+                best = cost
+                bx = p[0][i] by = p[1][i]
+            }
+        }
+    }
+    p[0][i] = bx
+    p[1][i] = by
+    return (bx != x or by != y)
+}
+
+fn refine(p, e) {
+    bounds = list(2)
+    for i in 0 .. 2 { bounds[i] = radius(p[i]) }
+    for round in 0 .. 3 {
+        moved = 0
+        for i in 0 .. len(p[0]) { moved += adjust(p, e, i, bounds) }
+        if moved == 0 { break }
+    }
+    center(p[0])
+    center(p[1])
 }
