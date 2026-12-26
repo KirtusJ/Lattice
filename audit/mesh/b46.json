@@ -1,0 +1,587 @@
+{
+  "chromium": "158.0.8127.0",
+  "python": "3.12.16",
+  "playwright": "1.62.0",
+  "sha256": {
+    "build/layout.hb": "563ea1e6156e9a2f363d6dc1296b45cff001e44e161897502d148724590d8261",
+    "build/view.hb": "c0eb338c7e19cb2a4135f37e0b1c02092d79d356875381bafe117a69a9b6378b",
+    "backend/build/liblattice.so": "3b95ea56b71899ed138157ecfd8321d2c069e511d141052b19cb80f5333335e6",
+    "core/render.py": "a98416bb10385c0b4b229fba16da9fc8ed3764a7a6b75b3ab4bd942722b7850f",
+    "core/web.py": "49b9d87643d1b44a75a421cf61738645c9c7c1f5529eea4541fba9d072f3d47a",
+    "samples/glass-bay.json": "81ed25ba333b914c7efa111e7ca07575420b6de7645efd63956e848a2b2795e8",
+    "frontend/assets/app.js": "2b27f7b9ace024eb7e9c14a4b53187904e2ee878508019bad533696410575435",
+    "frontend/assets/actions.js": "2e15c0b17b44268fea778067e2dbaa9d8b847f941d83a64151487305159eae66",
+    "frontend/assets/mesh.js": "8f271249e69db2a58d06247558cc07c345cb6758fbaba1c28a6803913f7fb6d5",
+    "frontend/assets/app.css": "76097aa85da81ea52f9e9b969edcb04cfac3221dba0e08557a28adadad5ceed5"
+  },
+  "regressions": {
+    "history": {
+      "panel": "v2",
+      "vertex": "Open questions, Seed, version 2",
+      "tooltip": "Open questions \u00b7 v2",
+      "history": "v1",
+      "trace_root": {
+        "depth": 0,
+        "id": "questions",
+        "title": "Open questions",
+        "version": 1
+      }
+    },
+    "escapeFocus": "crew",
+    "touch": {
+      "events": [
+        [
+          "pointerdown",
+          "gauge"
+        ],
+        [
+          "pointerup",
+          "svg"
+        ]
+      ],
+      "selected": "gauge"
+    },
+    "textContrast": {
+      "light": {
+        "ink": 14.473,
+        "active": 5.598,
+        "seed": 6.223,
+        "catalyst": 5.821
+      },
+      "dark": {
+        "ink": 17.018,
+        "active": 8.867,
+        "seed": 8.877,
+        "catalyst": 11.519
+      }
+    },
+    "reciprocalDistancePx": {
+      "before": 62.48,
+      "after": 70.03,
+      "deltaX": 30.0
+    }
+  },
+  "glassBay": {
+    "390x844 dark": {
+      "openMs": 167.1,
+      "geometry": {
+        "vertices": 17,
+        "wires": 23,
+        "staleWires": 2,
+        "selected": [
+          "camera"
+        ],
+        "shownLabels": 17,
+        "minLabelPx": 11.48,
+        "minTargetPx": 29.38,
+        "scale": 0.63,
+        "badButtons": 0,
+        "obscuredCenters": 0,
+        "overlappingLabels": 0,
+        "cutLabels": 0,
+        "controls": 8,
+        "badControls": 0,
+        "cutPaths": 0,
+        "crossings": 1,
+        "nodeHits": 0,
+        "labelHits": 0,
+        "arrowHits": 0,
+        "arrowErrors": 0,
+        "badEnds": 0,
+        "animated": 0,
+        "scrollExcess": 0
+      },
+      "tasks": {
+        "cameraFocus": 8,
+        "cameraImpact": 6,
+        "gaugeImpact": 6,
+        "guidanceItems": 2,
+        "explanation": [
+          "Crew note\ncrew uses camera v1",
+          "Camera\nDestination"
+        ]
+      }
+    },
+    "390x844 light": {
+      "openMs": 202.6,
+      "geometry": {
+        "vertices": 17,
+        "wires": 23,
+        "staleWires": 2,
+        "selected": [
+          "camera"
+        ],
+        "shownLabels": 17,
+        "minLabelPx": 11.48,
+        "minTargetPx": 29.38,
+        "scale": 0.63,
+        "badButtons": 0,
+        "obscuredCenters": 0,
+        "overlappingLabels": 0,
+        "cutLabels": 0,
+        "controls": 8,
+        "badControls": 0,
+        "cutPaths": 0,
+        "crossings": 1,
+        "nodeHits": 0,
+        "labelHits": 0,
+        "arrowHits": 0,
+        "arrowErrors": 0,
+        "badEnds": 0,
+        "animated": 0,
+        "scrollExcess": 0
+      },
+      "tasks": {
+        "cameraFocus": 8,
+        "cameraImpact": 6,
+        "gaugeImpact": 6,
+        "guidanceItems": 2,
+        "explanation": [
+          "Crew note\ncrew uses camera v1",
+          "Camera\nDestination"
+        ]
+      }
+    },
+    "1024x768 dark": {
+      "openMs": 201.5,
+      "geometry": {
+        "vertices": 17,
+        "wires": 23,
+        "staleWires": 2,
+        "selected": [
+          "camera"
+        ],
+        "shownLabels": 17,
+        "minLabelPx": 11.67,
+        "minTargetPx": 35.02,
+        "scale": 0.97,
+        "badButtons": 0,
+        "obscuredCenters": 0,
+        "overlappingLabels": 0,
+        "cutLabels": 0,
+        "controls": 8,
+        "badControls": 0,
+        "cutPaths": 0,
+        "crossings": 1,
+        "nodeHits": 0,
+        "labelHits": 0,
+        "arrowHits": 0,
+        "arrowErrors": 0,
+        "badEnds": 0,
+        "animated": 0,
+        "scrollExcess": 0
+      },
+      "tasks": {
+        "cameraFocus": 8,
+        "cameraImpact": 6,
+        "gaugeImpact": 6,
+        "guidanceItems": 2,
+        "explanation": [
+          "Crew note\ncrew uses camera v1",
+          "Camera\nDestination"
+        ]
+      }
+    },
+    "1024x768 light": {
+      "openMs": 203.6,
+      "geometry": {
+        "vertices": 17,
+        "wires": 23,
+        "staleWires": 2,
+        "selected": [
+          "camera"
+        ],
+        "shownLabels": 17,
+        "minLabelPx": 11.67,
+        "minTargetPx": 35.02,
+        "scale": 0.97,
+        "badButtons": 0,
+        "obscuredCenters": 0,
+        "overlappingLabels": 0,
+        "cutLabels": 0,
+        "controls": 8,
+        "badControls": 0,
+        "cutPaths": 0,
+        "crossings": 1,
+        "nodeHits": 0,
+        "labelHits": 0,
+        "arrowHits": 0,
+        "arrowErrors": 0,
+        "badEnds": 0,
+        "animated": 0,
+        "scrollExcess": 0
+      },
+      "tasks": {
+        "cameraFocus": 8,
+        "cameraImpact": 6,
+        "gaugeImpact": 6,
+        "guidanceItems": 2,
+        "explanation": [
+          "Crew note\ncrew uses camera v1",
+          "Camera\nDestination"
+        ]
+      }
+    },
+    "1440x900 dark": {
+      "openMs": 185.3,
+      "geometry": {
+        "vertices": 17,
+        "wires": 23,
+        "staleWires": 2,
+        "selected": [
+          "camera"
+        ],
+        "shownLabels": 17,
+        "minLabelPx": 12.16,
+        "minTargetPx": 36.48,
+        "scale": 1.01,
+        "badButtons": 0,
+        "obscuredCenters": 0,
+        "overlappingLabels": 0,
+        "cutLabels": 0,
+        "controls": 8,
+        "badControls": 0,
+        "cutPaths": 0,
+        "crossings": 1,
+        "nodeHits": 0,
+        "labelHits": 0,
+        "arrowHits": 0,
+        "arrowErrors": 0,
+        "badEnds": 0,
+        "animated": 0,
+        "scrollExcess": 0
+      },
+      "tasks": {
+        "cameraFocus": 8,
+        "cameraImpact": 6,
+        "gaugeImpact": 6,
+        "guidanceItems": 2,
+        "explanation": [
+          "Crew note\ncrew uses camera v1",
+          "Camera\nDestination"
+        ]
+      }
+    },
+    "1440x900 light": {
+      "openMs": 248.8,
+      "geometry": {
+        "vertices": 17,
+        "wires": 23,
+        "staleWires": 2,
+        "selected": [
+          "camera"
+        ],
+        "shownLabels": 17,
+        "minLabelPx": 12.16,
+        "minTargetPx": 36.48,
+        "scale": 1.01,
+        "badButtons": 0,
+        "obscuredCenters": 0,
+        "overlappingLabels": 0,
+        "cutLabels": 0,
+        "controls": 8,
+        "badControls": 0,
+        "cutPaths": 0,
+        "crossings": 1,
+        "nodeHits": 0,
+        "labelHits": 0,
+        "arrowHits": 0,
+        "arrowErrors": 0,
+        "badEnds": 0,
+        "animated": 0,
+        "scrollExcess": 0
+      },
+      "tasks": {
+        "cameraFocus": 8,
+        "cameraImpact": 6,
+        "gaugeImpact": 6,
+        "guidanceItems": 2,
+        "explanation": [
+          "Crew note\ncrew uses camera v1",
+          "Camera\nDestination"
+        ]
+      }
+    }
+  },
+  "stress": {
+    "cycle-4": {
+      "openMs": 201.2,
+      "n": 4,
+      "max": 40,
+      "geometry": {
+        "vertices": 4,
+        "wires": 4,
+        "staleWires": 0,
+        "selected": [
+          "n00000"
+        ],
+        "shownLabels": 4,
+        "minLabelPx": 16.8,
+        "minTargetPx": 50.4,
+        "scale": 1.4,
+        "badButtons": 0,
+        "obscuredCenters": 0,
+        "overlappingLabels": 0,
+        "cutLabels": 0,
+        "controls": 8,
+        "badControls": 0,
+        "cutPaths": 0,
+        "crossings": 0,
+        "nodeHits": 0,
+        "labelHits": 0,
+        "arrowHits": 0,
+        "arrowErrors": 0,
+        "badEnds": 0,
+        "animated": 4,
+        "scrollExcess": 0,
+        "notice": ""
+      },
+      "afterGC": [
+        {
+          "jsKiB": 1673,
+          "embedderKiB": 4130,
+          "nodes": 2899,
+          "listeners": 54,
+          "serverKiB": 21784,
+          "serverPeakKiB": 21784
+        }
+      ]
+    },
+    "clique-16": {
+      "openMs": 207.3,
+      "n": 16,
+      "max": 40,
+      "geometry": {
+        "vertices": 14,
+        "wires": 26,
+        "staleWires": 0,
+        "selected": [
+          "n00000"
+        ],
+        "shownLabels": 14,
+        "minLabelPx": 11.72,
+        "minTargetPx": 35.17,
+        "scale": 0.98,
+        "badButtons": 0,
+        "obscuredCenters": 0,
+        "overlappingLabels": 0,
+        "cutLabels": 0,
+        "controls": 8,
+        "badControls": 0,
+        "cutPaths": 0,
+        "crossings": 0,
+        "nodeHits": 0,
+        "labelHits": 2,
+        "arrowHits": 0,
+        "arrowErrors": 0,
+        "badEnds": 0,
+        "animated": 26,
+        "scrollExcess": 0,
+        "notice": "Dense mesh \u00b7 Center links only \u00b7 Showing 14 of 16. Search or use Records."
+      },
+      "afterGC": [
+        {
+          "jsKiB": 1838,
+          "embedderKiB": 5080,
+          "nodes": 3464,
+          "listeners": 114,
+          "serverKiB": 21944,
+          "serverPeakKiB": 21944
+        }
+      ]
+    },
+    "clique-52": {
+      "openMs": 239.8,
+      "n": 52,
+      "max": 180,
+      "geometry": {
+        "vertices": 14,
+        "wires": 26,
+        "staleWires": 0,
+        "selected": [
+          "n00000"
+        ],
+        "shownLabels": 14,
+        "minLabelPx": 11.72,
+        "minTargetPx": 35.17,
+        "scale": 0.98,
+        "badButtons": 0,
+        "obscuredCenters": 0,
+        "overlappingLabels": 0,
+        "cutLabels": 0,
+        "controls": 8,
+        "badControls": 0,
+        "cutPaths": 0,
+        "crossings": 0,
+        "nodeHits": 0,
+        "labelHits": 2,
+        "arrowHits": 0,
+        "arrowErrors": 0,
+        "badEnds": 0,
+        "animated": 26,
+        "scrollExcess": 0,
+        "notice": "Dense mesh \u00b7 Center links only \u00b7 Showing 14 of 52. Search or use Records."
+      },
+      "afterGC": [
+        {
+          "jsKiB": 2479,
+          "embedderKiB": 5403,
+          "nodes": 3734,
+          "listeners": 127,
+          "serverKiB": 24244,
+          "serverPeakKiB": 24244
+        }
+      ]
+    },
+    "path-180": {
+      "openMs": 347.6,
+      "n": 180,
+      "max": 180,
+      "geometry": {
+        "vertices": 180,
+        "wires": 179,
+        "staleWires": 0,
+        "selected": [
+          "n00000"
+        ],
+        "shownLabels": 2,
+        "minLabelPx": 9.02,
+        "minTargetPx": 23.08,
+        "scale": 0.43,
+        "badButtons": 0,
+        "obscuredCenters": 0,
+        "overlappingLabels": 0,
+        "cutLabels": 0,
+        "controls": 8,
+        "badControls": 0,
+        "cutPaths": 0,
+        "crossings": null,
+        "nodeHits": 0,
+        "labelHits": 0,
+        "arrowHits": 0,
+        "arrowErrors": 0,
+        "badEnds": 0,
+        "animated": 0,
+        "scrollExcess": 0,
+        "notice": ""
+      },
+      "afterGC": [
+        {
+          "jsKiB": 2046,
+          "embedderKiB": 7959,
+          "nodes": 5057,
+          "listeners": 1110,
+          "serverKiB": 22508,
+          "serverPeakKiB": 22508
+        }
+      ]
+    },
+    "path-5000": {
+      "openMs": 950.6,
+      "n": 5000,
+      "max": 40,
+      "geometry": {
+        "vertices": 40,
+        "wires": 39,
+        "staleWires": 0,
+        "selected": [
+          "n00000"
+        ],
+        "shownLabels": 40,
+        "minLabelPx": 11.49,
+        "minTargetPx": 29.41,
+        "scale": 0.78,
+        "badButtons": 0,
+        "obscuredCenters": 0,
+        "overlappingLabels": 0,
+        "cutLabels": 0,
+        "controls": 8,
+        "badControls": 0,
+        "cutPaths": 0,
+        "crossings": 0,
+        "nodeHits": 0,
+        "labelHits": 0,
+        "arrowHits": 0,
+        "arrowErrors": 0,
+        "badEnds": 0,
+        "animated": 39,
+        "scrollExcess": 0,
+        "notice": "Showing 40 of 5000. Search or use Records."
+      },
+      "focusAndReturnMs": [
+        [
+          281.5,
+          136.7
+        ],
+        [
+          203.0,
+          100.7
+        ],
+        [
+          181.7,
+          111.5
+        ],
+        [
+          172.6,
+          100.1
+        ],
+        [
+          193.7,
+          118.1
+        ]
+      ],
+      "afterGC": [
+        {
+          "jsKiB": 3289,
+          "embedderKiB": 5460,
+          "nodes": 3481,
+          "listeners": 283,
+          "serverKiB": 43852,
+          "serverPeakKiB": 45616
+        },
+        {
+          "jsKiB": 3909,
+          "embedderKiB": 5561,
+          "nodes": 3486,
+          "listeners": 283,
+          "serverKiB": 49164,
+          "serverPeakKiB": 51160
+        },
+        {
+          "jsKiB": 3998,
+          "embedderKiB": 6461,
+          "nodes": 4656,
+          "listeners": 283,
+          "serverKiB": 50200,
+          "serverPeakKiB": 51204
+        },
+        {
+          "jsKiB": 4017,
+          "embedderKiB": 5797,
+          "nodes": 3486,
+          "listeners": 283,
+          "serverKiB": 50208,
+          "serverPeakKiB": 51220
+        },
+        {
+          "jsKiB": 4021,
+          "embedderKiB": 6444,
+          "nodes": 4656,
+          "listeners": 283,
+          "serverKiB": 50396,
+          "serverPeakKiB": 51356
+        },
+        {
+          "jsKiB": 4039,
+          "embedderKiB": 5763,
+          "nodes": 3486,
+          "listeners": 283,
+          "serverKiB": 50396,
+          "serverPeakKiB": 51356
+        }
+      ],
+      "search": "n04999"
+    }
+  },
+  "failures": []
+}
