@@ -1,0 +1,66 @@
+{
+  "chromium": "158.0.8127.0",
+  "python": "3.12.16",
+  "playwright": "1.62.0",
+  "sha256": {
+    "build/layout.hb": "563ea1e6156e9a2f363d6dc1296b45cff001e44e161897502d148724590d8261",
+    "build/view.hb": "02f9c9c163bce94162db7b517ff5e1184e296844a0bbcf1d642a933663124be9",
+    "backend/build/liblattice.so": "3b95ea56b71899ed138157ecfd8321d2c069e511d141052b19cb80f5333335e6",
+    "core/render.py": "b663e45ab1c743a589bfa3fd0de380cb536e177e2a3488e7c33324f2ffe39548",
+    "core/web.py": "ca33639738ad8fa9a5edf1bd4b052d166f1b24f81c5dd0a4c9fc0f5bd6d519a9",
+    "samples/glass-bay.json": "81ed25ba333b914c7efa111e7ca07575420b6de7645efd63956e848a2b2795e8",
+    "frontend/assets/app.js": "58b5a1fc489f1b178ca1b0a38a3f1af6abcfb22246fbbc60480fd55f7d0c2d6f",
+    "frontend/assets/actions.js": "727fbef325a776c79d865bbdab5263ada5d7f2bf1f6ecb22e690006211b54657",
+    "frontend/assets/mesh.js": "9e8de27e80e701661141b6c6da8ed16d715a666f74d8588a1cc6084963eb0e6e",
+    "frontend/assets/app.css": "398dbfffa55bb0f9255374998026ea18ae06e3275beaffbd64bc8d4dac549582"
+  },
+  "star": {
+    "openMs": 1606.9,
+    "geometry": {
+      "vertices": 40,
+      "wires": 39,
+      "staleWires": 0,
+      "selected": [
+        "n00000"
+      ],
+      "shownLabels": 40,
+      "minLabelPx": 9.98,
+      "minTargetPx": 29.93,
+      "scale": 0.83,
+      "badButtons": 0,
+      "obscuredCenters": 0,
+      "overlappingLabels": 0,
+      "cutLabels": 0,
+      "controls": 8,
+      "badControls": 0,
+      "cutPaths": 0,
+      "crossings": 0,
+      "nodeHits": 0,
+      "labelHits": 7,
+      "arrowHits": 0,
+      "arrowErrors": 0,
+      "badEnds": 0,
+      "animated": 0,
+      "scrollExcess": 0,
+      "notice": "Showing 40 of 5000. Search or use Records."
+    },
+    "firstButtons": 4999,
+    "panelElements": 35021,
+    "afterGC": {
+      "jsKiB": 3357,
+      "embedderKiB": 81825,
+      "nodes": 68416,
+      "listeners": 268,
+      "serverKiB": 43832,
+      "serverPeakKiB": 50340
+    },
+    "pages": 1,
+    "largest": 4999,
+    "last": 4999,
+    "records": 4999,
+    "ordered": true
+  },
+  "failures": [
+    "star first page bounded"
+  ]
+}

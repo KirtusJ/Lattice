@@ -1,0 +1,65 @@
+{
+  "chromium": "158.0.8127.0",
+  "python": "3.12.16",
+  "playwright": "1.62.0",
+  "sha256": {
+    "build/layout.hb": "563ea1e6156e9a2f363d6dc1296b45cff001e44e161897502d148724590d8261",
+    "build/view.hb": "c0eb338c7e19cb2a4135f37e0b1c02092d79d356875381bafe117a69a9b6378b",
+    "backend/build/liblattice.so": "3b95ea56b71899ed138157ecfd8321d2c069e511d141052b19cb80f5333335e6",
+    "core/render.py": "a98416bb10385c0b4b229fba16da9fc8ed3764a7a6b75b3ab4bd942722b7850f",
+    "core/web.py": "49b9d87643d1b44a75a421cf61738645c9c7c1f5529eea4541fba9d072f3d47a",
+    "samples/glass-bay.json": "81ed25ba333b914c7efa111e7ca07575420b6de7645efd63956e848a2b2795e8",
+    "frontend/assets/app.js": "2b27f7b9ace024eb7e9c14a4b53187904e2ee878508019bad533696410575435",
+    "frontend/assets/actions.js": "2e15c0b17b44268fea778067e2dbaa9d8b847f941d83a64151487305159eae66",
+    "frontend/assets/mesh.js": "b1ac11ec195e74720b3aa4ad69eefb103bd0551c545ee85492e0369db2044049",
+    "frontend/assets/app.css": "76097aa85da81ea52f9e9b969edcb04cfac3221dba0e08557a28adadad5ceed5"
+  },
+  "star": {
+    "openMs": 1137.9,
+    "geometry": {
+      "vertices": 40,
+      "wires": 39,
+      "staleWires": 0,
+      "selected": [
+        "n00000"
+      ],
+      "shownLabels": 40,
+      "minLabelPx": 11.46,
+      "minTargetPx": 29.35,
+      "scale": 0.81,
+      "badButtons": 0,
+      "obscuredCenters": 0,
+      "overlappingLabels": 0,
+      "cutLabels": 0,
+      "controls": 8,
+      "badControls": 0,
+      "cutPaths": 0,
+      "crossings": 0,
+      "nodeHits": 0,
+      "labelHits": 14,
+      "arrowHits": 0,
+      "arrowErrors": 0,
+      "badEnds": 0,
+      "animated": 0,
+      "scrollExcess": 0,
+      "notice": "Showing 40 of 5000. Search or use Records."
+    },
+    "firstButtons": 25,
+    "panelElements": 206,
+    "afterGC": {
+      "jsKiB": 2806,
+      "embedderKiB": 5396,
+      "nodes": 3759,
+      "listeners": 270,
+      "serverKiB": 43800,
+      "serverPeakKiB": 44372
+    },
+    "pages": 200,
+    "largest": 25,
+    "last": 24,
+    "records": 4999,
+    "ordered": true,
+    "backOne": "n04951"
+  },
+  "failures": []
+}

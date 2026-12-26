@@ -1,0 +1,77 @@
+{
+  "chromium": "158.0.8127.0",
+  "python": "3.12.16",
+  "playwright": "1.62.0",
+  "sha256": {
+    "build/layout.hb": "563ea1e6156e9a2f363d6dc1296b45cff001e44e161897502d148724590d8261",
+    "build/view.hb": "02f9c9c163bce94162db7b517ff5e1184e296844a0bbcf1d642a933663124be9",
+    "backend/build/liblattice.so": "3b95ea56b71899ed138157ecfd8321d2c069e511d141052b19cb80f5333335e6",
+    "core/render.py": "b663e45ab1c743a589bfa3fd0de380cb536e177e2a3488e7c33324f2ffe39548",
+    "core/web.py": "0c19291a373220560a298ec52b63764feb283c70a93ba46b8155c6b9077d5efd",
+    "samples/glass-bay.json": "81ed25ba333b914c7efa111e7ca07575420b6de7645efd63956e848a2b2795e8",
+    "frontend/assets/app.js": "dc199e464ee276450aa2176c801efe6612e511f71472751458b9b30a487e6d8e",
+    "frontend/assets/actions.js": "f689e444367bae8d5d574c12027eb8e9cc570d9398bc00ac93bc8f218fd04b28",
+    "frontend/assets/mesh.js": "22cd6363eead763ea99ef96c006583cfd8a56e0f796f5f6ae8484ee7304ac116",
+    "frontend/assets/app.css": "914218587d65d4f32c4302cdaa4ca5b07b077a98fe885414e4369012b21ca919"
+  },
+  "regressions": {
+    "history": {
+      "panel": "v2",
+      "vertex": "Open questions, Seed, version 1",
+      "tooltip": "Open questions \u00b7 v1",
+      "history": "v1",
+      "trace_root": {
+        "depth": 0,
+        "id": "questions",
+        "title": "Open questions",
+        "version": 2
+      }
+    },
+    "escapeFocus": "BODY",
+    "touch": {
+      "events": [
+        [
+          "pointerdown",
+          "gauge"
+        ],
+        [
+          "pointerup",
+          "svg"
+        ],
+        [
+          "click",
+          "camera"
+        ]
+      ],
+      "selected": "camera"
+    },
+    "textContrast": {
+      "light": {
+        "ink": 14.473,
+        "active": 4.425,
+        "seed": 5.125,
+        "catalyst": 4.292
+      },
+      "dark": {
+        "ink": 17.018,
+        "active": 8.867,
+        "seed": 8.877,
+        "catalyst": 11.519
+      }
+    },
+    "reciprocalDistancePx": {
+      "before": 62.48,
+      "after": 0,
+      "deltaX": 30.0
+    }
+  },
+  "failures": [
+    "body-only edit updates SVG button",
+    "body-only edit updates hover",
+    "historical trace",
+    "mobile focus returned",
+    "mobile tap selects only requested vertex",
+    "light text contrast",
+    "reciprocal routes distinct after drag"
+  ]
+}
