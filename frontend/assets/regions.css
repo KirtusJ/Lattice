@@ -89,6 +89,8 @@ aside{display:flex;flex-direction:column;border-left:1px solid var(--line);min-h
 .invalid,.warn,#issue{color:var(--warn)}
 #read{flex:none;max-height:55%;overflow:auto;padding:8px 17px 16px;background:var(--tool);border-bottom:1px solid var(--line);overflow-wrap:anywhere}
 #read .indexHead{padding:0;border:none}
+#exposure{color:var(--warn);font-size:12px;line-height:1.5;margin:8px 0}
+#exposure:empty{display:none}
 #excerpt,dialog p{margin:12px 0;font-size:13px;line-height:1.55;white-space:pre-wrap;color:var(--muted)}
 #live{display:inline-flex;color:var(--accent);background:var(--active-bg);padding:0 10px}
 footer{height:38px;gap:12px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}

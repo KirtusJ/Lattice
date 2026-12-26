@@ -107,6 +107,25 @@ class Levels(browser.Browser):
         self.observe()
         return root
 
+    def test_warning_scope(self):
+        self.setup_data([record("method", ["Closed"]),
+                         record("direct", [], links=[dict(to="method")]),
+                         record("indirect", [], links=[dict(to="direct")]),
+                         dict(op="revise", id="method", base=1, body="Corrected")])
+        self.begin()
+        direct = self.find("#items button").filter(has_text="Review")
+        expect(direct.locator(".end use")).to_have_attribute("href", "#region-glyph-circle-alert")
+        direct.click()
+        expect(self.find("#exposure")).to_contain_text("direct input")
+        self.click("#close")
+        expect(self.find("#exposure")).to_be_empty()
+        indirect = self.find("#items button").filter(has_text="Indirect")
+        expect(indirect.locator(".end use")).to_have_attribute("href", "#region-glyph-route")
+        indirect.click()
+        expect(self.find("#exposure")).to_contain_text("1 link away")
+        self.click("#help")
+        expect(self.find("#guide")).to_contain_text("entire selection")
+
     def test_shared_icons(self):
         self.setup_data([record("example", ["Survey"])])
         self.begin()

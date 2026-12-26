@@ -82,7 +82,7 @@ function close(){
   if(pending?.detail)abort()
   selected=-1
   $('read').hidden=true
-  for(const id of ['role','caption','identity','excerpt','localLinks'])$(id).replaceChildren()
+  for(const id of ['role','caption','identity','exposure','excerpt','localLinks'])$(id).replaceChildren()
   $('live').removeAttribute('href')
   for(const row of $('items').children)row.removeAttribute('aria-expanded')
   schedule()
@@ -196,6 +196,11 @@ function activate(i){
     $('role').textContent=describe(item)
     $('caption').textContent=item.title
     $('identity').textContent=item.id+' · '+plural(d.count,'pin')
+    $('exposure').textContent=[
+      item.unsettled?'This record has no agreed version.':'',
+      item.risk===1?'A direct input changed or has no chosen version.':
+        item.risk>1?'Nearest input warning is '+plural(item.risk-1,'link')+' away in the full graph.':''
+    ].filter(Boolean).join(' ')
     const local=i-frame.groups.length
     for(const [axis,name] of [[0,'Local targets'],[1,'Local sources']]){
       const ids=frame.edges.filter(pair=>pair[axis]===local).map(pair=>frame.nodes[pair[1-axis]].id)
@@ -262,7 +267,7 @@ function paintLevel(){
       invalid:'Check section metadata'})[o.kind]||describe(o):describe(o)+' · '+o.id
     meta.append(span(o.title,'name'),span(sub,'sub'))
     if(group)end.append(span(o.count),icon('chevron-right'))
-    else if(o.risk||o.unsettled)end.append(icon('circle-alert','warn'))
+    else if(o.risk||o.unsettled)end.append(icon(o.risk>1&&!o.unsettled?'route':'circle-alert','warn'))
     row.append(icon(group?'box':'circle-dot',tint(o)),meta,end)
     row.onpointermove=row.onfocus=()=>highlight(i)
     row.onpointerleave=row.onblur=()=>highlight(-1)

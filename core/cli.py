@@ -115,7 +115,11 @@ def parser():
             cmd.add_argument("targets", nargs="*")
     mcp = sub.add_parser("mcp", help="Run the local MCP stdio server")
     mcp.add_argument("--allow-write", action="store_true", help="Enable the generation-checked apply tool")
-    regions = sub.add_parser("regions", help="Read one section frame. Start at the root.")
+    regions = sub.add_parser("regions", help="Read one section frame. Start at the root.",
+                             description="Read one section frame. Edges index this frame’s nodes only.",
+                             epilog="Risk uses the full selection. 0 means no detected input exposure, "
+                                    "1 a direct warning, 2+ an indirect warning at distance risk minus one. "
+                                    "Use show ID for direct pins and trace ID for cited revisions.")
     route = regions.add_mutually_exclusive_group()
     route.add_argument("key", nargs="?", help="Opaque child key from a frame")
     route.add_argument("--locate", metavar="ID", help="Open the frame containing one exact record ID")
