@@ -1,0 +1,33 @@
+{
+  "functions": [
+    {
+      "name": "lattice_pins",
+      "about": "Compare pinned/current revisions in triples and classify drift by the explicit source role.",
+      "in": [["rows","read u32[3*n]"],["n","size"],["flags","write u32[n]"]],
+      "out": "i32", "ends": true
+    },
+    {
+      "name": "lattice_degrees",
+      "about": "Incoming, outgoing, and isolated flags from forward and reverse CSR.",
+      "in": [["forward","read u32[n+1]"],["reverse","read u32[n+1]"],["n","size"],
+             ["incoming","write u32[n]"],["outgoing","write u32[n]"],["orphan","write u32[n]"]],
+      "ends": true
+    },
+    {
+      "name": "lattice_finish",
+      "about": "Decreasing finish order with an explicit bounded stack.",
+      "in": [["first","read u32[n+1]"],["n","size"],["to","read u32[m]"],["m","size"],
+             ["cursor","write u32[n]"],["order","write u32[n]"]],
+      "needs": ["n <= 4294967294","m <= 4294967294"],
+      "out": "i32", "ends": true
+    },
+    {
+      "name": "lattice_cycles",
+      "about": "Mark every member of every cyclic component on the transposed graph.",
+      "in": [["first","read u32[n+1]"],["n","size"],["to","read u32[m]"],["m","size"],
+             ["order","read u32[n]"],["work","write u32[2*n]"]],
+      "needs": ["n <= 4294967294","m <= 4294967294"],
+      "out": "i32", "ends": true
+    }
+  ]
+}
