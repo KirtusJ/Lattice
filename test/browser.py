@@ -719,6 +719,14 @@ class Browser(unittest.TestCase):
         self.click("header [data-a=workspace]")
         expect(self.find('#mtitle')).to_have_text("Workspace data")
         self.cli("rename", "High Tide survey")
+        downloads = []
+        self.p.on("download", lambda d: downloads.append(d))
+        self.menu("export")
+        expect(self.find("#error")).to_contain_text("Workspace changed")
+        self.menu("reload")
+        expect(self.find("#local")).to_contain_text("g2")
+        self.assertEqual(downloads, [])
+        self.click("header [data-a=workspace]")
         with self.p.expect_download() as download:
             self.menu('export')
         file = download.value

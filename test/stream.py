@@ -17,6 +17,32 @@ CONTROL = os.environ.get("LATTICE_STREAM_CONTROL") == "1"
 
 
 class Stream(browser.Browser):
+    @unittest.skipIf(CONTROL, "requires time instrumentation")
+    def test_cold_field(self):
+        span=dict(type='lattice/time/v1',start=0,end=30)
+        self.begin([dict(op='create',id=f'r{i:02}',title=f'Marker {i:02}',components=[span]) for i in range(60)])
+        state=self.p.evaluate("""async()=>{
+          const room=streamRoom, old=window.fetch
+          let count=0,release,signal
+          const paused=new Promise(resolve=>release=resolve)
+          window.fetch=async(url,options)=>{
+            if(JSON.parse(options.body).action!=='field')return old(url,options)
+            count++;signal=options.signal
+            await paused
+            return old(url,options)
+          }
+          room.app.field.enabled=true
+          const calls=Array.from({length:20},(_,i)=>room.seek(i,false,true))
+          const held=count
+          release()
+          await Promise.all(calls)
+          return [held,count,signal===room.stream.scope.signal,room.result.tick,
+                  room.app.mesh.points.size,room.app.field.active]
+        }""")
+        self.assertEqual(state,[1,1,True,19,60,True])
+        expect(self.find('#frameName')).to_have_text('World tick 19')
+        self.assertEqual(self.before,self.raw('export'))
+
     def begin(self, sample="archipelago"):
         if os.getenv("TIME_STORE") == "json":
             self.db = self.db.with_suffix(".json")

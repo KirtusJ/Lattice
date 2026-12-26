@@ -100,7 +100,12 @@ export class Field {
     const stamp=JSON.stringify([a.space,a.data.generation,a.data.snapshot,lock])
     let byID=this.cache?.stamp===stamp?this.cache.byID:null
     if(!byID){
-      const raw=await a.api({action:'field',snapshot:a.data.snapshot,expected:a.data.generation,lock})
+      // The entire sweep uses one reference field. Only the latest frame
+      // may consume a delayed layout. Share its queue and abort on close.
+      const stream=live?a.time.stream:null
+      const raw=stream?await stream.layouts.request('field:'+stamp,()=>seq===m.seq,
+        ()=>stream.request({action:'field'})):
+        await a.api({action:'field',snapshot:a.data.snapshot,expected:a.data.generation,lock})
       if(seq!==m.seq)return
       byID=new Map(raw)
       this.cache={stamp,byID}
