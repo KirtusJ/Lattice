@@ -35,7 +35,7 @@ def demand(ok, why):
 
 
 def run(*args, data=None, reject=False):
-    p = subprocess.run(args, input=data, cwd=HERE, text=True, stdout=subprocess.PIPE,
+    p = subprocess.run(args, input=data, cwd=HERE, encoding="utf-8", stdout=subprocess.PIPE,
                        stderr=subprocess.STDOUT, env=dict(os.environ, LEAN_PATH=str(BUILD)))
     if not reject or p.returncode != 1:
         print(p.stdout, end="", flush=True)
@@ -65,7 +65,7 @@ def check_axioms(text, names):
 def check_statements(rows):
     # Detect a missing example or a disagreement between what Lean and
     # Splendida actually receive. Keep the kernel transcript data-only.
-    lines = (BUILD / "Observed.lean").read_text().splitlines()
+    lines = (BUILD / "Observed.lean").read_text(encoding="utf-8").splitlines()
     demand(lines[:2] == ["import Observe", "open Lattice"], "unexpected generated preamble")
     demand(len(lines) == 866, "wrong number of generated kernel statements")
     for line, row in zip(lines[2:], rows.splitlines(), strict=True):
@@ -105,7 +105,7 @@ def replay(splendida, lean, rustc):
     run(*options, BUILD / "SpaceTime.lean")
     print("Lean checked field and world-time observations and rejected both mutations", flush=True)
     run(sys.executable, "-B", "observe.py")
-    rows = (BUILD / "rows.txt").read_text()
+    rows = (BUILD / "rows.txt").read_text(encoding="utf-8")
     run(BUILD / "receiver", data=rows)
     check_statements(rows)
     run(sys.executable, "-B", "grouped.py")

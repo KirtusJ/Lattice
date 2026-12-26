@@ -387,8 +387,8 @@ export class Mesh {
     const identity=JSON.stringify([this.spatial,nodes,Array.from(pairs),positions])
     if(this.identity===identity&&!reset){this.selected();return}
     const xy=positions||(ids.length&&this.spatial?
-      await this.app.api({action:'volume',expected:this.app.data.generation,ids,hub,trail:!!this.app.trail}):
-      ids.length?await this.app.api({action:'layout',ids,hub,trail:!!this.app.trail,
+      await this.app.api({action:'volume',snapshot:this.app.data.snapshot,expected:this.app.data.generation,ids,hub,trail:!!this.app.trail}):
+      ids.length?await this.app.api({action:'layout',snapshot:this.app.data.snapshot,ids,hub,trail:!!this.app.trail,
         width:clamp(el.clientWidth,400,3200),height:clamp(el.clientHeight-62,400,3200)}):[])
     if(this.seq!==seq)return
     this.identity=identity

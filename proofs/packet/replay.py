@@ -107,7 +107,7 @@ def controls():
 
 def replay(lean):
     def run(*args, source=None, negative=False):
-        result = subprocess.run([lean, *args], input=source, text=True, stdout=subprocess.PIPE,
+        result = subprocess.run([lean, *args], input=source, encoding="utf-8", stdout=subprocess.PIPE,
                                 stderr=subprocess.STDOUT)
         demand(result.returncode == int(negative), result.stdout or "Unexpected Lean result")
         return result.stdout
@@ -122,7 +122,7 @@ def replay(lean):
                                    for name in names], reports)
     print(reports, end="")
     controls()
-    fixture = (HERE / "Fixture.lean").read_text()
+    fixture = (HERE / "Fixture.lean").read_text(encoding="utf-8")
     rows = [observe(bits) for bits in product((False, True), repeat=6)]
     run(*options, "--stdin", source=fixture + "".join(rows))
     wrong = rows[0].replace("(1, 1, 1)", "(1, 1, 2)")

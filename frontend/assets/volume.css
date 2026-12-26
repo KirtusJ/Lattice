@@ -1,13 +1,15 @@
 #spaceDust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #map.volume:before{display:none}
-#map.volume{background:radial-gradient(ellipse at 50% 43%,rgba(var(--rgb),.09),transparent 66%)}
-#map.volume .vertex{opacity:var(--depth,1)}
+#map.volume{background:radial-gradient(ellipse at 50% 43%,rgba(var(--rgb),.075),transparent 67%)}
+/* Depth attenuates geometry. Labels and change markers keep their contrast. */
+#map.volume .vertex:not(.selected,.picked,:focus) .core{opacity:max(.76,var(--depth,1))}
+#map.volume .vertex:not(.selected,.picked,:focus) .outline{stroke-opacity:calc(.64 * var(--depth,1))}
 #map.volume .vertex:is(.selected,.picked,:focus){opacity:1}
 #map.volume .vertex.picked .ring{opacity:.85}
 #map.volume .vertex.picked .halo{opacity:.16}
 #map.volume .vertex:hover:not(.selected,.picked,:focus-visible) .ring{opacity:0}
 #map.volume .vertex:hover:not(.selected,.picked,:focus-visible) .halo{opacity:.08}
-#map.volume .vertex.faint{opacity:.38}
+#map.volume .vertex.faint:not(.selected,.picked,:focus) .core{opacity:.38}
 #map.volume .vertex text{pointer-events:none;stroke-width:4.5px}
 #map.volume .thread .fiber{stroke-width:1.45}
 #projection{display:flex;position:absolute;left:24px;top:9px;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:3px;gap:2px}
@@ -38,7 +40,7 @@
 @media(max-height:500px){#attitude{top:0}#orientation,#orientation canvas{width:44px;height:44px}#adjust{top:0;right:46px;max-height:46dvh}}
 
 /* A temporal view borrows the working mesh but has no write affordances. */
-#timeRail{padding:0 24px 18px}
+#timeRail{padding:0 24px 16px}
 #exploreTime{width:100%;gap:10px;height:43px;border:1px solid var(--line);background:var(--panel);border-radius:11px;font-size:12px;white-space:nowrap;padding:0 13px}
 #exploreTime:hover{border-color:var(--mint);color:var(--mint)}
 #exploreTime .ico:first-child{color:var(--mint)}
@@ -63,7 +65,9 @@
 #reelBody{display:flex;flex:1;min-height:0}
 #projector{flex:1;position:relative;display:flex;min-width:0}
 #reelStatus{position:absolute;left:50%;top:45%;z-index:1;transform:translate(-50%,-50%);background:var(--panel);border:1px solid var(--line2);border-radius:10px;color:var(--muted);padding:12px 16px;text-align:center;min-width:min(90%,230px);pointer-events:none}
-#reelBody[aria-busy=true] #timePanel,#reelBody[aria-busy=true] #map{opacity:.25;pointer-events:none;visibility:hidden}
+#reelBody[aria-busy=true] #timePanel,#reelBody[aria-busy=true] #map{pointer-events:none;visibility:hidden}
+#reelBody[aria-busy=true][data-hold] #map{visibility:visible;opacity:.75}
+#reelBody[aria-busy=true][data-hold] #reelStatus{font-size:12px;min-width:0;transform:none;top:auto;bottom:68px;left:16px;padding:7px 10px}
 #timePanel{width:min(32%,350px);background:var(--panel);border-left:1px solid var(--line);padding:24px;overflow:auto}
 #timePanel .overline{padding:0;margin:0 0 10px}
 #reelList{width:100%;font-size:13px;text-overflow:ellipsis}
@@ -87,9 +91,9 @@
 .seek button{width:34px;padding:0;border:1px solid var(--line2)}
 #playTime{background:var(--mint);color:var(--mintink);font-size:15px;font-weight:650}
 #frame{appearance:none;flex:1;min-width:30px;margin:0 14px;padding:0;cursor:pointer;height:26px;background:transparent;border:none}
-#frame::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--mint) var(--progress),var(--line2) var(--progress));height:5px;border-radius:4px}
+#frame::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--mint) var(--progress),var(--field-edge) var(--progress));height:5px;border-radius:4px}
 #frame::-webkit-slider-thumb{appearance:none;width:16px;height:16px;background:var(--mint);border:2px solid var(--panel);border-radius:50%;margin-top:-5.5px;box-shadow:0 0 0 1px var(--mint)}
-#frame::-moz-range-track{background:var(--line2);height:5px}
+#frame::-moz-range-track{background:var(--field-edge);height:5px}
 #frame::-moz-range-progress{background:var(--mint);height:5px}
 #frame::-moz-range-thumb{background:var(--mint);border-radius:50%}
 #worldTick{width:105px;height:32px;font:12px var(--mono);padding:4px 6px}
@@ -134,6 +138,8 @@
 #fullField{position:absolute;top:9px;left:125px;border:1px solid var(--line);background:var(--panel);font-size:12px;height:34px}
 #fullField:hover{border-color:var(--line2);color:var(--ink)}
 #fullField[aria-pressed=true]{background:var(--mintbg);color:var(--mint)}
+#projection,#fullField,#exploreTime,#toggleDetails{box-shadow:var(--dock-shadow)}
+#fullField[aria-pressed=true],#rememberFrame[aria-pressed=true]{border-color:var(--mint)}
 #fieldReadout{position:absolute;left:24px;top:51px;font:11px var(--mono);color:var(--muted);pointer-events:none;background:color-mix(in srgb,var(--map) 83%,transparent);padding:4px;border-radius:4px}
 #timeRoom #fullField,#timeRoom #fieldReadout{left:15px}
 #frameAngle,#timeBounds{padding:0;font-size:12px;color:var(--mint)}

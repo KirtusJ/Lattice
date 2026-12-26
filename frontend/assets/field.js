@@ -33,10 +33,10 @@ export class Field {
   async show(nodes,edges,reset,live=false){
     const a=this.app,m=a.mesh
     const seq=++m.seq,lock=live?null:a.lock
-    const stamp=JSON.stringify([a.space,a.data.generation,lock])
+    const stamp=JSON.stringify([a.space,a.data.generation,a.data.snapshot,lock])
     let byID=this.cache?.stamp===stamp?this.cache.byID:null
     if(!byID){
-      const raw=await a.api({action:'field',expected:a.data.generation,lock})
+      const raw=await a.api({action:'field',snapshot:a.data.snapshot,expected:a.data.generation,lock})
       if(seq!==m.seq)return
       byID=new Map(raw)
       this.cache={stamp,byID}

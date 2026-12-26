@@ -4,6 +4,8 @@ const el=id=>document.getElementById(id)
 const icon=name=>`<svg class="ico" aria-hidden="true"><use href="#${name}"></use></svg>`
 const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 async function tour(){
+  if(typeof DecompressionStream!=='function')
+    throw Error('This browser needs gzip support through DecompressionStream.')
   const packed=Uint8Array.from(atob(el('fixture').textContent),c=>c.charCodeAt(0))
   const stream=new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'))
   const examples=await new Response(stream).json()
@@ -56,7 +58,6 @@ async function tour(){
     app.mesh.fit()
   }
   head.insertBefore(zero,el('lightMode'))
-  el('creditText').textContent=el('licenses').textContent
   const help=el('leaveTime')
   help.textContent='Guide'
   help.setAttribute('aria-label','Guide')

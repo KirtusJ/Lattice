@@ -109,13 +109,13 @@ def main():
     measured = list(rows())
     demand(len(measured) == 864, len(measured))
     header = "import Observe\nopen Lattice\n"
-    (BUILD / "Observed.lean").write_text(header + "".join(map(lean_line, measured)))
-    (BUILD / "rows.txt").write_text("".join(" ".join(map(str, row)) + "\n" for row in measured))
+    (BUILD / "Observed.lean").write_text(header + "".join(map(lean_line, measured)), encoding="utf-8")
+    (BUILD / "rows.txt").write_text("".join(" ".join(map(str, row)) + "\n" for row in measured), encoding="utf-8")
     # One mutation of the receipt for a Catalyst pin above a rolled-back head.
     wrong = next(row.copy() for row in measured if row[:6] == [0, 2, 3, 1, 1, 6])
     demand(wrong[11] == 2, wrong)
     wrong[11] = 0
-    (BUILD / "Rejected.lean").write_text(header + lean_line(wrong))
+    (BUILD / "Rejected.lean").write_text(header + lean_line(wrong), encoding="utf-8")
     print("Observed 864 transitions with before, after and lock reads, including historical traces")
 
 

@@ -84,11 +84,16 @@ class Lattice {
     this.invalidatePanel()
     this.trail=null
     const panel=this.panelSeq
-    const d=await this.api({action:'state'})
+    const d=await this.api({action:'state',compact:true})
     if(seq!==this.counter)return
     // A record chosen during a delayed state fetch owns the inspector.
     if(panel!==this.panelSeq){
       prefer=null;exact=null;passive=true
+    }
+    if(d.displayEdges){
+      const rows=d.nodes
+      d.edges=d.displayEdges.map(([i,j,f])=>({source:rows[i].id,to:rows[j].id,drift:f&3,noCanon:!!(f&4)}))
+      delete d.displayEdges
     }
     this.data=d
     this.byID=new Map(d.nodes.map(n=>[n.id,n]))
@@ -123,7 +128,9 @@ class Lattice {
   async edit(changes,expected,prefer,toast,jsonFields,worldSpan){
     if(this.lock)throw new Error('Exit the baseline to edit the working mesh.')
     const seq=this.actions.seq
-    const result=await this.api({action:'apply',changes,expected,jsonFields,worldSpan})
+    const snapshot=this.actions.editSnapshot
+    if(!snapshot)throw new Error('Reopen the editor to bind this change to its source.')
+    const result=await this.api({action:'apply',changes,expected,snapshot,jsonFields,worldSpan})
     if(seq!==this.actions.seq){
       notify(`Earlier save completed at g${result.generation}. Review the new generation before saving another draft.`)
       if(!$('modal').open)await this.load(null,false,true)
@@ -315,7 +322,7 @@ class Lattice {
     $('heading').textContent=pageNames[this.page]
     const nodes=this.filtered()
     const ids=new Set(nodes.map(n=>n.id))
-    const links=this.trail?this.trail.relations.flat():d.edges.filter(e=>ids.has(e.source)&&ids.has(e.to))
+    const links=this.trail?this.trail.relations.flat():nodes.length===d.nodes.length?d.edges:d.edges.filter(e=>ids.has(e.source)&&ids.has(e.to))
     $('counts').textContent=locks?`${d.locks.length} saved · ${d.revisions} revisions`:
       `${nodes.length} record${nodes.length===1?'':'s'}  ·  ${links.length} link${links.length===1?'':'s'}`
     const filters=[this.kind,this.filter,this.lens&&this.lens+' · '+this.node?.title+' · '+this.settings.depth+' hops',this.roles.size!==3&&'Role filter'].filter(Boolean).join(' · ')
@@ -439,8 +446,8 @@ class Lattice {
     setInterval(async()=>{
       if(!this.data||this.time.opened||!this.settings.refresh||document.hidden||$('modal').open)return
       try{
-        const g=await this.api({action:'generation'})
-        if(g.generation!==this.data.generation&&!this.time.opened&&!$('modal').open){
+        const g=await this.api({action:'generation',withSnapshot:true})
+        if((g.generation!==this.data.generation||g.snapshot!==this.data.snapshot)&&!this.time.opened&&!$('modal').open){
           await this.load(null,false,true)
           notify('Workspace updated from another client.')
         }

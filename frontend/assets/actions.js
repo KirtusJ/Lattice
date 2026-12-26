@@ -124,6 +124,7 @@ export class Actions{
   modal(title,body,submit,fn,handlers={}){
     this.seq++
     this.box.classList.remove('wide')
+    this.editSnapshot=this.app.data?.snapshot
     this.submit=fn;this.handlers=handlers
     this.box.innerHTML=`<form><div class="between"><h2 id="mtitle">${this.esc(title)}</h2><button type="button" class="ib" aria-label="Close" data-do="cancel">${this.icon('x')}</button></div>
     ${body}<div id="error" class="err" role="alert"></div>
@@ -141,7 +142,7 @@ export class Actions{
   }
   async record(k=this.app.key,v=this.app.version,forwarding=false){
     const panel=this.app.panelSeq,seq=this.seq
-    const r=await this.app.api({action:'editor',id:k,version:v,forwarding})
+    const r=await this.app.api({action:'editor',snapshot:this.app.data.snapshot,id:k,version:v,forwarding})
     if(this.seq!==seq||this.app.panelSeq!==panel)throw new Error('The selection changed. Open the record again.')
     if(r._generation!==this.app.data.generation)throw new Error('Workspace updated. Refresh before editing.')
     return r

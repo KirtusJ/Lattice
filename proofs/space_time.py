@@ -43,16 +43,16 @@ def check(expr, value):
 
 
 def field():
-    source = (ROOT / "frontend/layout/field.txt").read_text()
+    source = (ROOT / "frontend/layout/field.txt").read_text(encoding="utf-8")
     if source.count("fn main(input)") != 1:
         raise SystemExit("unexpected field entry point")
     path, hb = BUILD / "Field.txt", BUILD / "Field.hb"
-    path.write_text(source.replace("fn main(input)", "fn original(input)") + WRAPPER)
+    path.write_text(source.replace("fn main(input)", "fn original(input)") + WRAPPER, encoding="utf-8")
     subprocess.run([H, "make", path, "--output", hb], check=True)
     axis = [-9200, -501, -1, 0, 1, 337, 9200]
     cases = list(product(axis, repeat=3))
     data = "".join(f"{x} {y} {z}\n" for x,y,z in cases)
-    out = subprocess.run([H, "run", hb, "-"], input=data, text=True, check=True,
+    out = subprocess.run([H, "run", hb, "-"], input=data, encoding="utf-8", check=True,
                          stdout=subprocess.PIPE, timeout=10).stdout.splitlines()
     for xyz, row in zip(cases, out, strict=True):
         x,y,z = xyz
@@ -96,7 +96,7 @@ if __name__ == "__main__":
     geometry, tick = list(field()), list(world())
     if len(geometry) != 686 or len(tick) != 323:
         raise SystemExit("incomplete field or world-time observations")
-    (BUILD / "SpaceTime.lean").write_text(PREAMBLE + "".join(geometry + tick))
+    (BUILD / "SpaceTime.lean").write_text(PREAMBLE + "".join(geometry + tick), encoding="utf-8")
     (BUILD / "RejectedSpaceTime.lean").write_text(PREAMBLE +
-        check("field (-1) (-1) 1", -9199) + check("visible (some (1,5)) 5", "false"))
+        check("field (-1) (-1) 1", -9199) + check("visible (some (1,5)) 5", "false"), encoding="utf-8")
     print("343 native axis triples, 343 field projections, 323 tick observations")

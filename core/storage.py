@@ -65,6 +65,11 @@ def _text(x):
     return encoded(x).decode()
 
 
+def _check_snapshot(snapshot, checksum):
+    require(snapshot == checksum, "The workspace changed. Copy the draft before reloading.",
+            "snapshot", "conflict")
+
+
 class Store:
     def __init__(self, path):
         self.path = Path(path).expanduser().absolute()
@@ -82,7 +87,7 @@ class Store:
         try:
             with closing(sqlite3.connect(temp)) as db:
                 db.execute("PRAGMA foreign_keys=ON")
-                db.executescript(Path(__file__).with_name("schema.sql").read_text())
+                db.executescript(Path(__file__).with_name("schema.sql").read_text(encoding="utf-8"))
                 with db:
                     self._save(db, doc, 0, 0)
             os.link(temp, self.path)
@@ -133,7 +138,7 @@ class Store:
                        ((i, l["name"], _text(l)) for i, l in enumerate(doc["locks"][old_locks:], old_locks)))
 
     @staticmethod
-    def _load(db):
+    def _load(db, *, snapshot=None):
         row = db.execute("SELECT format, name, generation, unsettled, sha256 FROM workspace WHERE singleton=1").fetchone()
         require(row is not None, "Missing workspace row", code="damaged")
         fmt, name, gen, unsettled, checksum = row
@@ -143,6 +148,8 @@ class Store:
                "locks": [loads(r[0]) for r in db.execute("SELECT document FROM locks ORDER BY seq")]}
         validate(doc)
         require(digest(doc) == checksum, "Workspace digest differs. Restore a known export.", code="damaged")
+        if snapshot is not None:
+            _check_snapshot(snapshot, checksum)
         return doc
 
     def _guard(self):
@@ -165,11 +172,15 @@ class Store:
             require(key is not None, "Missing workspace row", code="damaged")
             return key, None if key == previous else self._load(db)
 
-    def commit(self, changes, expected):
+    def commit(self, changes, expected, *, snapshot=None):
+        """Compare the caller's optional content digest under the same lock as the write."""
         self._guard()
         if self.document:
             with _document_lock(self.path):
-                after, receipt = apply(self.read(), changes, expected)
+                before = self.read()
+                if snapshot is not None:
+                    _check_snapshot(snapshot, digest(before))
+                after, receipt = apply(before, changes, expected)
                 with _new_file(self.path) as f:
                     tmp = Path(f.name)
                     try:
@@ -182,7 +193,7 @@ class Store:
                         tmp.unlink(missing_ok=True)
             return receipt
         with self._sql(True) as db:
-            before = self._load(db)
+            before = self._load(db, snapshot=snapshot)
             after, receipt = apply(before, changes, expected)
             self._save(db, after, len(before["revisions"]), len(before["locks"]))
         return receipt
@@ -199,7 +210,7 @@ class Store:
                         not db.execute("PRAGMA foreign_key_check").fetchall(),
                         "SQL checks failed", code="damaged")
                 with closing(sqlite3.connect(":memory:")) as ref:
-                    ref.executescript(Path(__file__).with_name("schema.sql").read_text())
+                    ref.executescript(Path(__file__).with_name("schema.sql").read_text(encoding="utf-8"))
                     schema = "SELECT type,name,tbl_name,sql FROM sqlite_master WHERE name NOT GLOB 'sqlite_*' ORDER BY 1,2"
                     require(db.execute(schema).fetchall() == ref.execute(schema).fetchall(),
                             "SQL schema differs from lattice/v1", "schema", "damaged")

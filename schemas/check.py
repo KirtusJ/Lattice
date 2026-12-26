@@ -324,12 +324,12 @@ class Exchange(unittest.TestCase):
                     CHECK["changes"].validate(invalid)
                     self.assertEqual(run("apply", "-", data=invalid, status=2)["code"], "missing")
                     self.assertEqual(encoded(run("export")), encoded(WORKSPACE))
-                    db = Path(tmp) / f"fresh.{suffix}"
-                    run("init")
-                    run("apply", "-", data=CHANGES)
-                    doc = run("export")
+                    fresh = Path(tmp) / f"fresh.{suffix}"
+                    run("init", db=fresh)
+                    run("apply", "-", db=fresh, data=CHANGES)
+                    doc = run("export", db=fresh)
                     CHECK["workspace"].validate(doc)
-                    live = run("packet", "chart")
+                    live = run("packet", "chart", db=fresh)
                     CHECK["packet"].validate(live)
                     self.assertEqual(live["sha256"], packet_digest(live))
                     self.assertEqual(live, query(doc, dict(query="packet", id="chart")))

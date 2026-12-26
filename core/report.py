@@ -40,7 +40,7 @@ def report(obj):
             code="too_large")
     pos = {(r["id"], r["version"]): i for i, r in enumerate(entries)}
     notices = {(w["id"], w["version"]): w for w in obj["warnings"]}
-    parts = [(ROOT/"frontend/report.css").read_text(), obj["workspace"],
+    parts = [(ROOT/"frontend/report.css").read_text(encoding="utf-8"), obj["workspace"],
              obj["generation"], obj["lock"] or "", obj["output"]["title"], check["inputs"],
              check["maxDepth"], check["protocols"], check["warnings"], check["bytes"], check["sha256"]]
     for w in obj["warnings"]:

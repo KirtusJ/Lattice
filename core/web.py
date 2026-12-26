@@ -83,6 +83,9 @@ class Workspace:
             self.sql_key, doc = self.store.sqlite_snapshot(previous)
             if doc is None:
                 return self.doc
+        # A replaced file may reuse the same generation. Bind browser
+        # projections to validated contents, without re-hashing every poll.
+        self.snapshot = digest(doc) if self.store.document else self.sql_key[1]
         self.doc = doc
         self.views.clear()
         self.stamp = stamp
@@ -131,13 +134,20 @@ class Workspace:
                         require(not span(record)[1], "Invalid world time. Enter whole ticks in order.")
                 else:
                     require("worldSpan" not in p, "Missing component data for world time")
-                result = self.store.commit(changes, p.get("expected"))
+                if "snapshot" in p:
+                    require(type(p["snapshot"]) is str and len(p["snapshot"]) == 64, "Invalid snapshot")
+                result = self.store.commit(changes, p.get("expected"), snapshot=p.get("snapshot"))
                 self.stamp = None
                 return result
             if op == "verify":
                 return self.store.verify()
             doc = self.current()
+            if "snapshot" in p:
+                require(p["snapshot"] == self.snapshot,
+                        "Workspace changed. Refresh before reading this view.", code="conflict")
             if op == "generation":
+                if p.get("withSnapshot") is True:
+                    return {"generation": doc["generation"], "snapshot": self.snapshot}
                 return {"generation": doc["generation"]}
             if op == "export":
                 return doc
@@ -184,8 +194,16 @@ class Workspace:
                 return {"spans": [span(v.get(k)) for k in v.keys],
                         "edits": [[r["id"], r["version"], r["role"]] for r in doc["revisions"]]}
             if op == "state":
+                if p.get("compact") is True:
+                    # A lossless projection for the live canvas only. Server queries,
+                    # time slices and exports continue to carry exact typed citations.
+                    default = {**default}
+                    rows = default.pop("edges")
+                    default["displayEdges"] = [
+                        (i, j, e["drift"] | (4 if e["noCanon"] else 0))
+                        for (i, j), e in zip(v.edges, rows, strict=True)]
                 return {**overview(doc), **default, "driver": self.store.driver, "version": VERSION,
-                        "preferenceKey": digest(str(self.store.path)),
+                        "preferenceKey": digest(str(self.store.path)), "snapshot": self.snapshot,
                         "lock": p.get("lock"), "templates": templates(),
                         "cli": "./lattice --db " + shlex.quote(str(self.store.path))}
             if op == "field":

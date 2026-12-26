@@ -32,26 +32,26 @@ fn main(input) {
 
 
 def main(rustc):
-    source = (ROOT / "frontend/layout/volume.txt").read_text()
+    source = (ROOT / "frontend/layout/volume.txt").read_text(encoding="utf-8")
     if source.count("fn main(input)") != 1:
         raise SystemExit("Unexpected Humboldt entry point")
     bridge = source.replace("fn main(input)", "fn original(input)") + WRAPPER
     path = BUILD / "Grid.txt"
     hb = BUILD / "Grid.hb"
-    path.write_text(bridge)
+    path.write_text(bridge, encoding="utf-8")
     subprocess.run([H, "make", path, "--output", hb], check=True)
     axis = [-1000, -999, -500, -1, 0, 1, 500, 999, 1000]
     inputs = [" ".join(map(str, p)) for p in product(axis, repeat=3)]
     data = "\n".join(inputs) + "\n"
-    out = subprocess.run([H, "run", hb, "-"], input=data, text=True, check=True,
+    out = subprocess.run([H, "run", hb, "-"], input=data, encoding="utf-8", check=True,
                          stdout=subprocess.PIPE, timeout=10).stdout.splitlines()
     rows = "".join(f"{k} {v}\n" for k,v in zip(inputs, out, strict=True))
-    (BUILD / "camera.txt").write_text(rows)
+    (BUILD / "camera.txt").write_text(rows, encoding="utf-8")
     receiver = BUILD / "camera"
     subprocess.run([rustc, "--edition=2021", "-Dwarnings", "--extern",
                     f"splendida={BUILD / 'libsplendida.rlib'}", HERE / "camera.rs", "-o", receiver],
                    check=True)
-    subprocess.run([receiver], input=rows, text=True, check=True)
+    subprocess.run([receiver], input=rows, encoding="utf-8", check=True)
 
 
 if __name__ == "__main__":

@@ -10,6 +10,76 @@ const explanation={
   lock:'Saved selections in capture order, followed by live. A lock preserves pins and canon decisions.',
   tick:'Live selections in world time. Both endpoints count. Untimed records stay visible.'
 }
+// One read-only session per opening. Cache exact native results, never images
+// or interpolated edges. Unit and entry limits also apply to background reads.
+class FrameStream{
+  constructor(app){
+    this.app=app
+    this.identity={expected:app.data.generation,snapshot:app.data.snapshot,space:app.space,lock:null}
+    this.scope=new AbortController()
+    this.frames=new Map()
+    this.details=new Map()
+    this.pending=new Map()
+    this.units=0
+  }
+  close(){
+    clearTimeout(this.preload)
+    clearTimeout(this.verify)
+    this.scope.abort()
+    this.frames.clear()
+    this.details.clear()
+    this.pending.clear()
+    this.units=0
+  }
+  request(data){
+    return this.app.api({...data,...this.identity},this.scope.signal)
+  }
+  cache(key,d){
+    // Each record and link is itself schema-bounded. A very large result
+    // remains usable as the displayed frame without reserving another copy.
+    const cost=d.nodes.length+d.edges.length
+    if(cost>24000||this.scope.signal.aborted)return
+    while(this.frames.size>=40||this.units+cost>24000){
+      const oldest=this.frames.keys().next().value
+      const f=this.frames.get(oldest)
+      this.units-=f.nodes.length+f.edges.length
+      this.frames.delete(oldest)
+    }
+    this.frames.set(key,d)
+    this.units+=cost
+  }
+  async read(params,current){
+    const key=JSON.stringify(params)
+    // One spare slot for the latest seek while a slow or speculative read
+    // is pending. Coalesce identical requests and drop superseded waits.
+    while(current()&&!this.scope.signal.aborted){
+      if(this.frames.has(key)){
+        const d=this.frames.get(key)
+        this.frames.delete(key);this.frames.set(key,d)
+        return d
+      }
+      if(this.pending.has(key))return this.pending.get(key)
+      if(this.pending.size<2){
+        const read=this.request({action:'query',request:{query:'slice',...params}})
+          .then(d=>{this.cache(key,d);return d})
+          .finally(()=>this.pending.delete(key))
+        this.pending.set(key,read)
+        return read
+      }
+      await Promise.race(this.pending.values()).catch(()=>{})
+    }
+  }
+  async detail(n){
+    const key=n.id+'@'+n.version
+    if(this.details.has(key))return this.details.get(key)
+    const d=await this.request({action:'timeDetail',id:n.id,version:n.version})
+    if(!this.scope.signal.aborted){
+      if(this.details.size>=64)this.details.delete(this.details.keys().next().value)
+      this.details.set(key,d)
+    }
+    return d
+  }
+}
 export class TimeRoom{
   constructor(app,tools){
     this.app=app
@@ -31,7 +101,25 @@ export class TimeRoom{
       }
     }
     for(const b of this.room.querySelectorAll('[data-axis]'))b.onclick=()=>this.axis(b.dataset.axis)
-    $('frame').oninput=e=>this.seek(Number(e.target.value),false,false,true)
+    const frame=$('frame')
+    frame.title='Scroll or drag to move through time'
+    frame.oninput=e=>this.seek(Number(e.target.value),false,false,true)
+    let wheel=0,lastScroll=0
+    frame.addEventListener('wheel',e=>{
+      if(frame.disabled||e.ctrlKey||e.metaKey)return
+      const raw=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY
+      if(!raw)return
+      e.preventDefault()
+      const now=performance.now()
+      if(now-lastScroll>180||wheel*raw<0)wheel=0
+      lastScroll=now
+      wheel+=e.deltaMode===0?raw:Math.sign(raw)*60
+      const whole=Math.trunc(wheel/60)
+      if(!whole)return
+      wheel-=whole*60
+      const target=clamp(this.index+clamp(whole,-5,5),0,this.max)
+      if(target!==this.index)this.seek(target,false,false,true)
+    },{passive:false})
     $('toggleDetails').onclick=()=>{
       const m=this.app.mesh,panel=$('timePanel')
       panel.hidden=!panel.hidden
@@ -89,7 +177,14 @@ export class TimeRoom{
     this.pause()
     const ticket=++this.ticket
     a.counter++
+    this.stream?.close()
+    this.stream=new FrameStream(a)
     this.expected=a.data.generation
+    this.confirmed=''
+    this.failed=false
+    $('reelBody').removeAttribute('data-hold')
+    $('map').inert=false
+    $('timePanel').inert=false
     this.locks=a.data.locks
     this.previous={pivot:m.orbit.pivot,field:a.field.enabled,width:m.el.clientWidth,height:m.el.clientHeight,x:m.x,y:m.y,scale:m.scale,yaw:m.orbit.yaw,pitch:m.orbit.pitch,
       peel:$('peel').value,radius:m.orbit.radius,spatial:m.spatial}
@@ -110,7 +205,7 @@ export class TimeRoom{
     $('overflow').hidden=true
     m.seq++;m.identity=null;m.viewer=this;m.orbit.close()
     m.orbit.lastSize=null
-    $('timeTitle').textContent=a.data.name
+    $('timeTitle').textContent=a.data.name+' · g'+this.expected
     $('reelFind').value=''
     $('frameDetail').replaceChildren()
     $('reelList').replaceChildren()
@@ -122,7 +217,7 @@ export class TimeRoom{
     this.busy('Opening the mesh…',true)
     try{
       const [info,live]=await Promise.all([
-        a.api({action:'timeIndex',expected:this.expected,lock:null}),this.query({})])
+        this.stream.request({action:'timeIndex'}),this.stream.read({},()=>ticket===this.ticket)])
       if(ticket!==this.ticket)return
       this.live=live
       this.edits=info.edits
@@ -130,15 +225,45 @@ export class TimeRoom{
       const boundaries=unique(spans.flat())
       const hi=boundaries.at(-1)??0,lo=boundaries[0]??0
       // Keep small integral ranges continuous. Jump over large unchanged gaps.
-      this.stops=hi-lo<=500?Array.from({length:hi-lo+1},(_,i)=>lo+i):
+      this.continuous=hi-lo<=500
+      this.stops=this.continuous?Array.from({length:hi-lo+1},(_,i)=>lo+i):
         unique(spans.flatMap(([x,y])=>y<hi?[x,y,y+1]:[x,y]))
       this.hasTime=spans.length>0
       this.ticks=this.stops
       this.axis(a.lock?'lock':this.hasTime?'tick':'step')
     }catch(e){if(ticket===this.ticket)this.error(e)}
   }
-  query(params){
-    return this.app.api({action:'query',lock:null,expected:this.expected,request:{query:'slice',...params}})
+  preload(ticket,direction){
+    // Do not speculate across irregular gaps, arbitrary revision forks,
+    // expensive reference graphs or a hidden tab. Never interrupt a seek.
+    const stream=this.stream
+    if(!this.app.data.snapshot||this.mode!=='tick'||!this.continuous||
+      this.ticks.length<8||this.live.nodes.length+this.live.edges.length>24000)return
+    const current=()=>ticket===this.ticket&&!document.hidden&&this.opened
+    stream.preload=setTimeout(async()=>{
+      for(const offset of [1,-1,2,3,-2,4]){
+        const tick=this.ticks[this.index+direction*offset]
+        if(tick===undefined)continue
+        if(!current()||stream.pending.size)return
+        try{
+          const d=await stream.read({tick},current)
+          if(!d||d.nodes.length+d.edges.length>3000)return
+        }catch{return} // A foreground read retries and reports errors.
+      }
+    },160)
+  }
+  revalidate(stream){
+    // A cache hit describes the current opening, explicitly identified by
+    // generation. Check freshness asynchronously after the gesture settles.
+    if(!stream.identity.snapshot)return // The portable tour is immutable.
+    clearTimeout(stream.verify)
+    stream.verify=setTimeout(async()=>{
+      if(stream.checking||stream.scope.signal.aborted)return
+      stream.checking=true
+      try{await stream.request({action:'generation'})}
+      catch(e){if(this.stream===stream&&!stream.scope.signal.aborted)this.error(e)}
+      finally{stream.checking=false}
+    },80)
   }
   busy(text,initial=false){
     $('reelStatus').hidden=!text
@@ -149,6 +274,12 @@ export class TimeRoom{
     $('rememberFrame').disabled=true
   }
   error(e){
+    this.failed=true
+    this.ticket++;this.inspection++;this.app.mesh.seq++
+    this.stream?.close()
+    clearTimeout(this.pendingStatus)
+    $('reelBody').removeAttribute('data-hold')
+    $('frameDetail').replaceChildren()
     this.pause()
     this.busy(e.message||String(e),true)
     $('frameName').textContent='Unavailable · close to refresh'
@@ -156,7 +287,7 @@ export class TimeRoom{
     $('frameInfo').textContent=''
   }
   axis(mode){
-    if(!this.opened||!this.live)return
+    if(!this.opened||!this.live||this.failed)return
     this.delta.clear()
     this.mode=mode
     for(const b of this.room.querySelectorAll('[data-axis]'))b.setAttribute('aria-pressed',b.dataset.axis===mode)
@@ -170,15 +301,30 @@ export class TimeRoom{
   }
   advance(delta){this.seek(clamp(this.index+delta,0,this.max))}
   async seek(index,auto=false,retain=false,scrub=false){
+    if(this.failed||!this.opened)return
     if(!auto)this.pause()
-    const ticket=++this.ticket,mode=this.mode
+    const ticket=++this.ticket,mode=this.mode,stream=this.stream
+    const direction=index<this.index?-1:1
+    clearTimeout(stream.preload)
+    this.app.mesh.seq++
     this.inspection++
     this.index=index
     const step=mode==='step',world=mode==='tick'
     const tick=this.ticks[index],lock=this.locks[index]
     const params=step?{step:index}:world?{tick}:lock?{lock:lock.name}:{}
-    this.busy('Reading frame…')
-    $('frameName').textContent='Reading frame…'
+    const hold=!!this.confirmed
+    this.busy('Preparing frame…')
+    $('map').inert=true
+    $('timePanel').inert=true
+    $('reelBody').toggleAttribute('data-hold',hold)
+    clearTimeout(this.pendingStatus)
+    if(hold){
+      $('reelStatus').hidden=true
+      this.pendingStatus=setTimeout(()=>{
+        if(ticket===this.ticket)$('reelStatus').hidden=false
+      },120)
+    }
+    $('frameName').textContent=hold?'Seeking · still showing '+this.confirmed:'Preparing frame…'
     $('frameCount').textContent=''
     $('frameInfo').textContent=explanation[mode]
     const input=$('frame')
@@ -190,17 +336,15 @@ export class TimeRoom{
     $('playTime').disabled=input.disabled=!this.max
     $('counter').textContent=step?index+' / '+this.max:(index+1)+' / '+(this.max+1)
     try{
-      // A fast drag can cross thousands of revisions. Invalidate the
-      // previous result immediately, but read only after input settles.
       if(scrub){
-        await new Promise(resolve=>setTimeout(resolve,70))
+        await new Promise(resolve=>requestAnimationFrame(resolve))
         if(ticket!==this.ticket)return
       }
-      const d=await this.query(params)
+      const cached=stream.frames.has(JSON.stringify(params))
+      const d=await stream.read(params,()=>ticket===this.ticket)
       if(ticket!==this.ticket)return
       this.result=d
       this.nodes=new Map(d.nodes.map(n=>[n.id,n]))
-      this.visiblePins=new Set(d.edges.map(e=>JSON.stringify([e.source,e.type,e.to,e.version])))
       if(!this.nodes.has(this.key))this.key=d.nodes[0]?.id||null
       if(step&&d.event&&!retain)this.key=d.event.id
       this.delta.compare(d)
@@ -210,6 +354,7 @@ export class TimeRoom{
         world?(this.hasTime?'World tick '+tick:'All records are untimed'):
         lock?lock.name:'Live selection'
       const time=step?d.event?.created:world?null:lock?.created
+      this.confirmed=name
       $('frameName').textContent=name
       input.setAttribute('aria-valuetext',name)
       $('frameCount').textContent=d.nodes.length+' records · '+d.edges.length+' links'+
@@ -220,7 +365,13 @@ export class TimeRoom{
         (world&&!this.hasTime?' Set a range under World time when revising a record.':'')
       this.list()
       this.delta.update(name)
-      this.inspect()
+      clearTimeout(this.pendingStatus)
+      $('reelBody').removeAttribute('data-hold')
+      $('map').inert=false
+      $('timePanel').inert=false
+      this.inspect(scrub)
+      if(cached)this.revalidate(stream)
+      this.preload(ticket,direction)
       $('reelStatus').hidden=!!d.nodes.length
       $('reelStatus').textContent=d.nodes.length?'':'No records at this point'
       $('reelBody').setAttribute('aria-busy','false')
@@ -258,7 +409,7 @@ export class TimeRoom{
       const ids=[...scope]
       // Dense live meshes keep their center springs as an orientation aid.
       const dense=this.live.edges.filter(e=>scope.has(e.to)&&scope.has(e.source)).length>2000
-      const xyz=ids.length?await a.api({action:'volume',expected:this.expected,lock:null,
+      const xyz=ids.length?await this.stream.request({action:'volume',
         ids,hub:dense?ids[0]:null,trail:false}):[]
       if(ticket!==this.ticket)return
       this.ids=ids
@@ -321,7 +472,7 @@ export class TimeRoom{
       this.inspect()
     }catch(e){if(ticket===this.ticket)this.error(e)}
   }
-  async inspect(){
+  async inspect(scrub=false){
     const token=++this.inspection,el=$('frameDetail')
     const n=this.nodes.get(this.key),E=this.esc
     el.replaceChildren()
@@ -336,11 +487,20 @@ export class TimeRoom{
       ${n.risk?'<p class="frameWarn">'+(n.risk===1?'Check inputs':'Upstream change')+'</p>':''}
       <div id="frameText"></div>`
     try{
-      const r=await this.app.api({action:'timeDetail',lock:null,expected:this.expected,id:n.id,version:n.version})
+      if(scrub&&!this.stream.details.has(n.id+'@'+n.version)){
+        await new Promise(resolve=>setTimeout(resolve,60))
+        if(token!==this.inspection)return
+      }
+      const r=await this.stream.detail(n)
       if(token!==this.inspection)return
+      // Inspect at most 100 links. Avoid serializing an entire dense field
+      // merely to decide which of this one revision's pins are clickable.
+      const visible=new Set()
+      for(const e of this.result.edges)if(e.source===n.id)
+        visible.add(JSON.stringify([e.type,e.to,e.version]))
       const pin=e=>{
         const target=this.nodes.get(e.to)
-        const here=this.visiblePins.has(JSON.stringify([n.id,e.type,e.to,e.version]))
+        const here=visible.has(JSON.stringify([e.type,e.to,e.version]))
         const extra=here?(target.version!==e.version?' · shows v'+target.version:''):' · outside frame'
         return `<button class="timePin" ${here?'data-jump="'+e.to+'"':'disabled'}><strong>${E(e.to)} · v${e.version}</strong><small>${E(e.type)}${extra}</small></button>`
       }
@@ -354,9 +514,16 @@ export class TimeRoom{
   async leave(id,version){
     if(!this.opened)return
     this.pause();this.ticket++;this.inspection++
+    this.stream?.close()
+    clearTimeout(this.pendingStatus)
+    $('map').inert=false
+    $('timePanel').inert=false
     const a=this.app,m=a.mesh
     m.seq++;m.viewer=null;m.identity=null;m.orbit.close()
-    this.live=this.result=null
+    this.live=this.result=this.nodes=null
+    this.ids=[];this.positions.clear();this.edits=[]
+    $('frameDetail').replaceChildren()
+    $('reelList').replaceChildren()
     this.delta.clear()
     a.field.enabled=this.previous.field
     // A stale, failed or delayed return must never leave a frame on the live canvas.
@@ -366,17 +533,18 @@ export class TimeRoom{
     m.orbit.ctx.clearRect(-10000,-10000,20000,20000)
     this.placeholder.replaceWith($('map'))
     this.room.close()
-    if(id){
+    const next=this.ticket
+    const g=await a.api({action:'generation',withSnapshot:true})
+    if(next!==this.ticket||this.opened)return
+    const changed=g.generation!==this.expected||g.snapshot!==this.stream.identity.snapshot
+    if(id&&!changed){
       a.lock=null;a.inspector=true;a.reset()
       return a.load(id,true,false,version)
     }
-    const next=this.ticket
-    const g=await a.api({action:'generation'})
-    if(next!==this.ticket||this.opened)return
-    if(g.generation!==this.expected||a.data.lock!==a.lock||
+    if(changed||a.data.lock!==a.lock||
       a.inspector&&$('panel').getAttribute('aria-busy')==='true'){
       await a.load(null,true,true)
-      if(g.generation!==this.expected)this.notify('Workspace changed during playback. Showing the refreshed selection.')
+      if(changed)this.notify('Workspace changed during playback. Showing the refreshed selection.')
       return
     }
     try{await a.draw(true)}catch(e){

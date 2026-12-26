@@ -56,13 +56,16 @@ def tools(writable):
 
 
 class RPCError(Exception):
-    def __init__(self, code, message):
+    def __init__(self, code, message, data=None):
         super().__init__(message)
-        self.code = code
+        self.code, self.data = code, data
 
 
-def error(ident, code, message):
-    return {"jsonrpc": "2.0", "id": ident, "error": {"code": code, "message": message}}
+def error(ident, code, message, data=None):
+    detail = {"code": code, "message": message}
+    if data is not None:
+        detail["data"] = data
+    return {"jsonrpc": "2.0", "id": ident, "error": detail}
 
 
 class Server:
@@ -88,7 +91,7 @@ class Server:
             result = self.call(method, params)
             return {"jsonrpc": "2.0", "id": ident, "result": result}
         except RPCError as exc:
-            return error(ident, exc.code, str(exc))
+            return error(ident, exc.code, str(exc), exc.data)
         except Fault as exc:
             return error(ident, -32602, str(exc))
         except (OSError, sqlite3.Error, RuntimeError):
@@ -127,7 +130,10 @@ class Server:
             key = uri.split("/")[-1]
             text = encoded(query(self.store.read(), {"query": key}))
             if len(text) > MAX_READ_BYTES:
-                raise RPCError(-32010, f"Resource exceeds 2 MiB. Run lattice {key} in the CLI for the full result.")
+                # Preserve the published numeric code. Give clients a stable,
+                # non-localized discriminator for this permanent size refusal.
+                raise RPCError(-32010, f"Resource exceeds 2 MiB. Run lattice {key} in the CLI for the full result.",
+                               {"reason": "resource_too_large", "limitBytes": MAX_READ_BYTES, "retryable": False})
             return {"contents": [{"uri": uri, "mimeType": "application/json", "text": text.decode()}]}
         if method == "tools/call":
             name, args = p.get("name"), p.get("arguments", {})
