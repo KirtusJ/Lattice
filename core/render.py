@@ -103,10 +103,13 @@ def panel(view, graph, key, version=None, tab=0, pages=None):
         history = versions(view, key)
         for row in window("history", history[::-1]):
             prev = "from v" + str(row["parent"]) if row["parent"] else "Original"
-            parts.extend([row["version"], int(row["selected"]), f"{row['role']} · {prev}",
+            title = f"{row['title']} · " if row["title"] != r["title"] else ""
+            parts.extend([row["version"], int(row["selected"]), f"{title}{row['role']} · {prev}",
                           f"{row['created'][:10]} · {row['author']}"])
     elif tab == 2:
-        parts.append(short(json.dumps(r, indent=2, ensure_ascii=False), 60000))
+        compact = encoded(r)
+        parts.append(short(compact.decode() if len(compact) > 60_000 else
+                           json.dumps(r, indent=2, ensure_ascii=False), 60000))
     else:
         parts.append(short(r["body"], 4000))
         if warnings:

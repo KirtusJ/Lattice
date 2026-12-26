@@ -2,6 +2,7 @@
 import sqlite3
 import sys
 import json
+from pathlib import Path
 from .document import MAX_BYTES, VERSION, Fault, encoded, fields, loads, require
 from .query import READS, query, overview
 
@@ -9,8 +10,13 @@ PROTOCOL = "2025-11-25"
 CAPS = {"tools": {"listChanged": False}, "resources": {"subscribe": False, "listChanged": False}}
 RESOURCES = [{"uri": "lattice://workspace/" + k, "name": "Lattice " + k, "mimeType": "application/json"}
              for k in ("summary", "diagnostics")]
+SCHEMAS = {"lattice://schemas/v1/"+k: Path(__file__).resolve().parents[1]/"schemas"/(k+".schema.json")
+           for k in ("workspace", "changes", "packet")}
+RESOURCES.extend({"uri": uri, "name": "Lattice schema · "+uri.split("/")[-1],
+                  "mimeType": "application/schema+json"} for uri in SCHEMAS)
 TYPES = {
     "version": {"type": "integer", "minimum": 1},
+    "to": {"type": "integer", "minimum": 1},
     "reverse": {"type": "boolean", "default": False},
     "limit": {"type": "integer", "minimum": 1, "maximum": 500},
     "offset": {"type": "integer", "minimum": 0},
@@ -29,9 +35,10 @@ def tools(writable):
     result = []
     for key, (required, extra, description) in specs.items():
         props = {k: TYPES.get(k, {"type": "string"}) for k in (required + " " + extra).split()}
-        result.append({"name": "lattice_" + key, "description": description,
-                       "inputSchema": {"type": "object", "properties": props, "required": required.split(),
-                                       "additionalProperties": False},
+        schema = {"type": "object", "properties": props, "required": required.split(), "additionalProperties": False}
+        if key == "apply":
+            schema = loads(SCHEMAS["lattice://schemas/v1/changes"].read_bytes())
+        result.append({"name": "lattice_" + key, "description": description, "inputSchema": schema,
                        "annotations": {"readOnlyHint": key != "apply", "destructiveHint": key == "apply",
                                        "idempotentHint": key != "apply", "openWorldHint": False}})
     return result
@@ -100,6 +107,9 @@ class Server:
             uri = p.get("uri")
             if uri not in [r["uri"] for r in RESOURCES]:
                 raise RPCError(-32002, "Resource not found")
+            if uri in SCHEMAS:
+                return {"contents": [{"uri": uri, "mimeType": "application/schema+json",
+                                      "text": SCHEMAS[uri].read_text(encoding="utf8")}]}
             data = query(self.store.read(), {"query": uri.split("/")[-1]})
             return {"contents": [{"uri": uri, "mimeType": "application/json", "text": encoded(data).decode()}]}
         if method == "tools/call":

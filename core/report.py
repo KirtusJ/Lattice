@@ -1,6 +1,6 @@
 """Turn one checked packet into a portable, read-only document."""
 import json
-from .document import require
+from .document import encoded, require
 from .handoff import check_packet
 from .render import ROOT, render
 
@@ -39,7 +39,9 @@ def report(obj):
     for i, r in enumerate(entries):
         warning = notices.get((r["id"], r["version"]))
         values = {k: r[k] for k in ("facts","components","payload","rules")}
-        extra = json.dumps(values, ensure_ascii=False, sort_keys=True, indent=2)
+        compact = encoded(values)
+        extra = (compact.decode() if len(compact) > 65_536 else
+                 json.dumps(values, ensure_ascii=False, sort_keys=True, indent=2))
         parts.extend([r["id"], r["version"], r["role"], r["kind"], r["title"], r["body"],
                       r["author"], r["created"], r["parent"] or 0, int(bool(warning)),
                       describe(warning), extra, len(r["links"])])

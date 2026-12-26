@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shlex
 import secrets
 import sqlite3
 import threading
@@ -97,10 +98,19 @@ class Workspace:
                 return doc
             if op == "command":
                 return query(doc, read_command(p.get("text")))
-            if op == "query":
+            if op in ("query", "comparison"):
                 if "expected" in p:
                     require(number(p["expected"], "expected", 0) == doc["generation"],
                             "Workspace updated. Refresh before querying this view.", code="conflict")
+                if op == "comparison":
+                    result = query(doc, {"query":"compare", "id":p.get("id"),
+                                         "version":p.get("version"), "to":p.get("to")})
+                    for change in result["changes"].values():
+                        for side, value in change.items():
+                            compact = encoded(value)
+                            change[side] = (compact.decode() if len(compact) > 65_536 else
+                                            json.dumps(value, indent=2, sort_keys=True, ensure_ascii=False))
+                    return result
                 return query(doc, p.get("request"))
             v, default = self.view(p.get("lock"))
             if op == "editor":
@@ -115,7 +125,8 @@ class Workspace:
                         "_generation": doc["generation"]}
             if op == "state":
                 return {**overview(doc), **default, "driver": self.store.driver, "version": VERSION,
-                        "lock": p.get("lock"), "templates": templates()}
+                        "lock": p.get("lock"), "templates": templates(),
+                        "cli": "./lattice --db " + shlex.quote(str(self.store.path))}
             if op == "layout":
                 return layout(v, p.get("ids"), p.get("width"), p.get("height"), p.get("hub"), p.get("trail", False))
             if op == "rows":
@@ -156,7 +167,7 @@ class Library:
                 with ws.mutex:
                     d = ws.current()
                     items.append({"key": key, "name": d["name"], "records": len(d["heads"]),
-                                  "driver": ws.store.driver, "path": ws.store.path.name})
+                                  "driver": ws.store.driver, "path": str(ws.store.path)})
             except (Fault, sqlite3.Error, OSError):
                 items.append({"key": key, "name": "Unreadable workspace", "disabled": True})
         return items
@@ -250,7 +261,9 @@ class Handler(BaseHTTPRequestHandler):
             # Serialize once on the host so 1.0 and -0.0 survive copying
             # a packet out of the integrated console.
             if self.path == "/api" and body.get("action") == "command":
-                self.reply(json.dumps(data, indent=2, ensure_ascii=False, sort_keys=True,
+                compact = encoded(data)
+                self.reply(compact if len(compact) > 65_536 else
+                           json.dumps(data, indent=2, ensure_ascii=False, sort_keys=True,
                                       allow_nan=False).encode())
             else:
                 self.reply(encoded(data))

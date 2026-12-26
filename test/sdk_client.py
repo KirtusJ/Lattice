@@ -20,10 +20,16 @@ async def check(db, write):
         tools = {t.name for t in (await s.list_tools()).tools}
         assert ("lattice_apply" in tools) == write
         items = await s.list_resources()
-        assert len(items.resources) == 2
+        assert len(items.resources) == 5
+        assert "lattice_compare" in tools
         for resource in items.resources:
             result = await s.read_resource(resource.uri)
-            assert json.loads(result.contents[0].text)
+            doc = json.loads(result.contents[0].text)
+            assert doc
+            if "/v1/" in str(resource.uri):
+                assert doc["$id"] == str(resource.uri)
+        delta = await s.call_tool("lattice_compare", {"id":"gauge", "version":1})
+        assert delta.structuredContent["value"]["changes"]["payload"]["after"]["cm"] == 103
         result = await s.call_tool("lattice_packet", {"id": "pack"})
         packet = result.structuredContent["value"]
         assert not result.isError and packet["output"]["id"] == "pack"

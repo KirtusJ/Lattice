@@ -41,6 +41,7 @@ export class Actions{
   close(){this.seq++;if(this.box.open)this.box.close()}
   modal(title,body,submit,fn,handlers={}){
     this.seq++
+    this.box.classList.remove('wide')
     this.submit=fn;this.handlers=handlers
     this.box.innerHTML=`<form><div class="between"><h2 id="mtitle">${this.esc(title)}</h2><button type="button" class="ib" aria-label="Close" data-do="cancel">${this.icon('x')}</button></div>
     ${body}<div id="error" class="err" role="alert"></div>
@@ -70,6 +71,7 @@ export class Actions{
     const fn=({create:()=>this.editor(),edit:async()=>this.editor(await this.record()),link:()=>this.links(),repair:()=>this.repair(),
       copy:async()=>{await navigator.clipboard.writeText(await app.raw({action:'query',request:{query:'show',id:app.key,version:app.version||app.node.version,...(app.lock?{lock:app.lock}:{})}}));this.notify('Snapshot copied.')},
       packet:()=>this.packet(),handoff:()=>this.handoff(),more:()=>this.more(),select:()=>this.choose(),settings:()=>this.settings(),search:()=>this.search(),
+      compare:()=>this.compare(),
       filters:()=>this.filters(),workspace:()=>this.workspace(),help:()=>this.help(),console:()=>this.console(),
       templates:()=>this.templates(),diagnostics:()=>this.report(),lock:()=>this.lock(),explain:()=>this.explain(),
       reconcile:()=>this.reconcile()})[name]
@@ -209,7 +211,7 @@ export class Actions{
       canon:()=>a.edit([{op:'canon',id:n.id,chosen:n.unsettled}],expected,n.id),
       handoff:()=>this.handoff(),packet:()=>this.packet(),trace:()=>this.result('Exact inputs',a.query('trace',{id:n.id,version})),
       guide:()=>this.result('Guidance',a.query('guidance',{id:n.id,version})),path:()=>this.path(),
-      command:async()=>{await navigator.clipboard.writeText(`./lattice show ${n.id} --version ${version}`);this.close();this.notify('Command copied for the active CLI database.')},
+      command:async()=>{await navigator.clipboard.writeText(`${a.data.cli} show ${n.id} --version ${version}`);this.close();this.notify('Command copied for this workspace.')},
     })
   }
   choose(){
@@ -292,7 +294,46 @@ export class Actions{
       null,null,{open:b=>this.app.select(x.path[Number(b.dataset.index)]),follow:()=>this.app.follow(x)})
   }
   report(){return this.result('Review report',this.app.query('diagnostics'))}
-  diff(before){return this.result('Changes since '+before,this.app.query('diff',{before}))}
+  async diff(before){
+    const a=this.app,seq=this.seq,E=this.esc
+    const rows=await a.query('diff',{before})
+    if(seq!==this.seq)return
+    const label=(v,u)=>v==null?'Absent':'v'+v+(u?' · no canon':'')
+    const render=(r,i)=>{
+      const title=a.byID.get(r.id)?.title||r.id
+      const line=`${r.id} · ${label(r.before,r.wasUnsettled)} → ${label(r.after,r.unsettled)}`
+      if(r.before&&r.after&&r.before!==r.after)return this.opt('pair',title,line,'git-branch',i)
+      return `<div class="citation"><span>${E(title)}<small>${E(line)}</small></span></div>`
+    }
+    this.modal('Changes since '+before,`<p>Baseline → live · ${rows.length} changed selections</p>
+      <div class="diff-list">${rows.slice(0,100).map(render).join('')}</div>
+      ${rows.length>100?'<p>Showing the first 100. The complete list is below.</p>':''}
+      <pre>${E(pretty(rows))}</pre>`+this.button('copy','Copy JSON','copy'),null,null,{
+        copy:async()=>{await navigator.clipboard.writeText(pretty(rows));this.close();this.notify('Copied JSON.')},
+        pair:b=>{const r=rows[Number(b.dataset.index)];return this.compare(r.id,r.before,r.after,true)}
+      })
+  }
+  async compare(id=this.app.key,left=this.app.version,right=null,live=false){
+    const a=this.app,E=this.esc,seq=this.seq,panel=a.panelSeq
+    const base=live?{}:(a.lock?{lock:a.lock}:{})
+    const vs=await a.api({action:'query',expected:a.data.generation,request:{query:'versions',id,...base}})
+    if(seq!==this.seq||panel!==a.panelSeq)return
+    right??=vs.find(r=>r.selected).version
+    left??=vs.find(r=>r.version===right).parent??vs.find(r=>r.version!==right).version
+    const d=await a.api({action:'comparison',expected:a.data.generation,id,version:left,to:right})
+    if(seq!==this.seq||panel!==a.panelSeq)return
+    const select=(name,label,v)=>`<label>${label}<select name="${name}">${vs.map(t=>
+      `<option value="${t.version}" ${v===t.version?'selected':''}>v${t.version} · ${E(t.title)}${t.selected?' · selected':''}</option>`).join('')}</select></label>`
+    const diff=Object.entries(d.changes).map(([k,fields])=>`<section><h3>${E(k)}</h3><div class="delta">
+      <div><small>v${left}</small><pre>${E(fields.before)}</pre></div>
+      <div><small>v${right}</small><pre>${E(fields.after)}</pre></div></div></section>`).join('')
+    this.modal('Compare revisions',`<p>${E(id)} · Common ancestor v${d.commonAncestor} · ${Object.keys(d.changes).length} changed fields</p>
+      <div class="horizontal">${select('from','From',left)}${select('to','To',right)}${this.button('update','Compare')}</div>
+      <div id="delta">${diff||'<p>All editable fields match.</p>'}</div>`,null,null,{
+        update:()=>{const f=new FormData(this.box.querySelector('form'));return this.compare(id,Number(f.get('from')),Number(f.get('to')),live)}
+      })
+    this.box.classList.add('wide')
+  }
   lock(){
     const a=this.app, expected=a.data.generation
     this.modal('Save baseline','<label>Name<input name="name" placeholder="Before review" autofocus required maxlength="160"></label><p>The baseline holds selected versions and canon choices. You can continue working on new revisions.</p>','Save baseline',async d=>{

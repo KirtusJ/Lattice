@@ -31,12 +31,12 @@ def reads(parent, help_enabled=True):
     for name, (mandatory, extra, desc) in READS.items():
         p = parent.add_parser(name, help=desc, description=desc, add_help=help_enabled, allow_abbrev=False)
         for k in mandatory.split():
-            p.add_argument(k)
+            p.add_argument(k, type=int if k == "version" else str)
         for k in extra.split():
             if k == "reverse":
                 p.add_argument("--reverse", action="store_true", default=argparse.SUPPRESS)
             else:
-                p.add_argument("--" + k, type=int if k in ("version", "offset", "budget", "limit") else str,
+                p.add_argument("--" + k, type=int if k in ("version", "offset", "budget", "limit", "to") else str,
                                default=argparse.SUPPRESS)
 
 

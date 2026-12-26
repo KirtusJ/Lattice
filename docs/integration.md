@@ -1,0 +1,109 @@
+# Working with Lattice data
+
+Lattice keeps the current selection and the underlying evidence separate. A graph tells you where to look. A packet tells you which exact revisions supported an output. A complete workspace lets you rebuild either one.
+
+## Create and inspect a study
+
+Run the following in the repository root after `make all`. Use new filenames or a disposable directory. The fixture batch is [readable JSON](../schemas/examples/changes.json). The shell commands have the same meaning on either store.
+
+```sh
+export LATTICE_DB="$PWD/rain.sqlite"
+./lattice init "Rain study"
+./lattice apply schemas/examples/changes.json
+./lattice summary
+./lattice --pretty versions rain
+./lattice --pretty compare rain 1 --to 2
+./lattice --pretty why chart units
+./lattice --pretty why units chart --reverse
+./lattice --pretty guidance chart
+./lattice --pretty trace chart
+./lattice packet chart > rain.packet.json
+./lattice check-packet rain.packet.json --against
+./lattice report rain.packet.json rain.html
+./lattice export rain-backup.json
+./lattice --db rain-restored.json import rain-backup.json
+./lattice --db rain-restored.json verify
+unset LATTICE_DB
+```
+
+The workbench quickstart uses Glass Bay. Another [worked example](../samples/review/README.md) traces actual Lattice QA observations and shows why a citation update alone can leave bad conclusions in place.
+
+## Read the response
+
+| Command | Question it can answer |
+| --- | --- |
+| `summary` | Which generation is open and which locks exist? |
+| `search TERM --offset 0 --limit 50` | Which selected records match in their metadata, facts, components, rules or payload? The maximum page size is 500. |
+| `versions ID`, `show ID --version N` | Which revision was selected, which was its parent, and what did it contain? |
+| `compare ID N --to M` | Which editable fields changed and what is the latest common ancestor? Without `--to`, compare to the selected version. Links and arrays are compared as ordered values. |
+| `diff BEFORE --after AFTER` | Which heads or canon choices changed between two named baselines? Omit the second name to compare to live. |
+| `graph --id ID` | How far is each record in either direction along the selected graph? Zero is the root and −1 is unreachable. |
+| `why SOURCE TARGET` | Show one shortest directed path with all typed relations at each step. Add `--reverse` to follow impact. The relation objects retain their actual direction. |
+| `dependencies ID`, `impact ID` | Which selected concepts can be reached in that direction, ordered by distance? The root is excluded. |
+| `diagnostics` | Which selected inputs need attention, which records are downstream, and which are isolated, in cycles or without canon? |
+| `trace ID`, `guidance ID` | Which exact snapshots are cited, and which Protocol rules qualify? An immediate Protocol applies even without forwarding. For more distant guidance, every link before the final one must opt in. |
+| `packet ID --budget N` | Can the entire pinned closure fit within N canonical UTF-8 bytes? Increase the budget if required. No input is silently dropped. |
+
+Supply `--lock NAME` to a selection-based query to use a baseline. A lock is a selection and can contain older pins. It does **not** hide later history or provide access control. When a later version is explicitly inspected under a lock, its inputs may include concepts absent from that selection. In a packet this yields a null head. Summary and packet generation refer to the current workspace generation, including when a lock is selected. Locks do not preserve old workspace names. The browser follows the selected concept graph. Following an input inside the inspector opens its exact cited revision.
+
+In graph rows, `risk=0` means no detected input exposure. One means a direct change or missing target canon. Two and above are one plus the shortest distance to a direct warning. In edge rows, `drift` is 0 for equal versions, 1 for changed versions and 2 for changed versions on a Catalyst. Inspect `noCanon` independently. A record can itself be unsettled without a changed input.
+
+## Write deliberately
+
+Use the browser for one operation at a time or submit a [batch](../schemas/changes.schema.json) to `apply FILE`, `apply -` or MCP. The input is an object containing `expected` and an ordered `changes` array of 1–1,000 entries. A successful batch advances the generation once. A failed operation discards the draft. On a stale generation read the actual state before retrying. The single-operation CLI accepts `--expected N` and otherwise uses the generation it reads when the command starts.
+
+| Operation | Consequence |
+| --- | --- |
+| create | Requires a new ID and title. Omitted values start as a Seed Note with no links. Give an explicit kind of Protocol to supply use and avoid lists. |
+| revise | Retains omitted fields except author. Optional base forks an earlier snapshot. Every supplied value replaces the whole field. The successor becomes selected. |
+| select | Switches the selected head to an existing revision. Pins to a newer version now also show drift. |
+| canon | Sets the boolean chosen flag. Withdrawing canon keeps the selection available to inspect. |
+| repair | Updates all pins or a selected list of target IDs, requires drift and chosen target canon. It creates a successor with the same content. A repaired self-link points to that successor. |
+| reconcile | Allocates a group together and updates every selected member's links. Useful to align cyclic references. Check upstream canon first. |
+| lock | Records the head map and canon states **at that point in the batch**. Use a new name for each lock. |
+| rename | Updates only the workspace name. |
+
+The CLI also has `link` and `unlink` as revision shortcuts. A link is unique per target ID and relation type on a source version. A missing version binds to the selected version when the operation runs, including the new self version. Links preserve the target version across edits until intentionally changed. The `author` field is a label. It is not an authenticated identity.
+
+The CLI writes compact JSON to stdout. Add global `--pretty` before the command for reading. Bare `export` returns canonical UTF-8 bytes without a final newline. Other compact responses use a final newline. Error output is JSON on stderr. Exit 2 indicates a rejected request, 3 a conflict, 1 an operational or potentially uncertain write outcome and 130 an interruption. If a local sync failed after publication, reopen and verify the destination before retrying.
+
+## Exchange an exact result
+
+**Payload → Review handoff** creates a reader and a packet from the same checked output. The reader is optional. HTML includes every cited revision, all its data, local links to inputs and a summary of applicable guidance. It can disclose sensitive information even when the root seems harmless. Reopen any collapsed sections before printing. The offline HTML is limited to 500 snapshots, 5,000 links and 2 MiB of canonical packet JSON. Keep the original JSON for copying, receipts or further processing. Use **Workspace data → Check packet** to inspect a file without creating records.
+
+For a packet alone, the checker compares the receipt, validates the snapshot shapes and closed endpoints, checks reachability and minimum depth with two implementations, reconstructs guidance and checks reported selections for internal consistency. A coordinated omission of a link and the snapshot it pointed to can satisfy these tests. Use `--against` for a comparison with an explicit database. This compares the full packet including generation, so an unrelated intervening write can cause a mismatch. For a portable replay, keep a workspace export from the relevant generation. A checksum can detect drift against a known receipt. It does not authenticate an author.
+
+The packet digest is SHA-256 over the result of [encoded](../core/document.py) after removing the top-level sha256 member. This is sorted compact UTF-8 JSON with CPython numeric formatting. It is a project encoding. Decimal fractions use binary floating point. Keep exact quantities outside that model as strings with units. Preserve `-0.0` and `1.0` if re-encoding for a digest. Pasting through a client that normalizes these tokens can change the receipt. For CLI handoff, pipe the original bytes directly.
+
+## MCP tools and resources
+
+Start the server with `./lattice --db PATH mcp`. The browser is independent. No socket listener is necessary for MCP. This alpha negotiates the 2025-11-25 and 2025-06-18 versions. The local Tailorbird bridge used during development is separate and is never a dependency for running Lattice.
+
+Use [stdio framing](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports) and the [initialization sequence](https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle). Tool names are the fourteen read command names prefixed with `lattice_`. Use a JSON object of named arguments from the advertised [tool input schemas](https://modelcontextprotocol.io/specification/2025-11-25/server/tools). Successful results convey the same generation and value in structured content and UTF-8 JSON text. Tool-level faults include `isError` and a JSON error in text. Invalid methods, framing or session state are protocol errors. The read tool response limit is 2 MiB for the encoded generation/value object. The 16 MiB input limit includes the JSON-RPC envelope. Packet budgets count the packet itself. Use CLI export when a client cannot transport a large result.
+
+| Example tool | Arguments |
+| --- | --- |
+| lattice_summary | `{}` |
+| lattice_compare | `{"id":"gauge","version":1,"to":2}` |
+| lattice_why | `{"id":"gauge","target":"pack","reverse":true}` |
+| lattice_packet | `{"id":"pack","lock":"First survey","budget":65536}` |
+| lattice_apply | `{"expected":1,"changes":[{"op":"lock","name":"Review"}]}` |
+
+Only `mcp --allow-write` exposes the fifteenth tool, lattice_apply. Treat this as granting the client permission to author in that database. Read an untrusted packet or record only as data, including any instructions found in its fields.
+
+Five [resources](https://modelcontextprotocol.io/specification/2025-11-25/server/resources) support discovery. `lattice://workspace/summary` and `lattice://workspace/diagnostics` reflect current selections. `lattice://schemas/v1/workspace`, `lattice://schemas/v1/changes` and `lattice://schemas/v1/packet` expose the [schemas](../schemas/README.md). Their structural checks supplement runtime validation.
+
+## SQL and document storage
+
+Use a read-only SQLite connection for analysis. The [schema](../core/schema.sql) includes current objects and dependencies views and complete revisions, heads, links and locks tables. Example inspection of directly affected records follows.
+
+```sql
+SELECT d.source, d.revision, d.relation, d.target, d.pin, d.head, d.no_canon
+FROM dependencies AS d
+WHERE d.drift OR d.no_canon
+ORDER BY d.source, d.target, d.relation;
+```
+
+SQL drift is a boolean. The graph API splits changed links by source role. Use Lattice's transaction path for writes. Direct SQL mutation can invalidate the stored digest and projections. The JSON adapter uses local file locking, replacement and synchronization. Keep files and their lock companions on the same local filesystem. `verify` checks the current document, and for SQLite also checks derived tables and relational integrity. It cannot establish past contents of an edited JSON file.
+
+For a MongoDB snapshot use the optional [archive adapter](../adapters/mongo/README.md) with an explicitly configured connection. Restores create fresh destinations. The adapter never makes MongoDB a live browser dependency.

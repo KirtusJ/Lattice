@@ -257,6 +257,7 @@ fn relations(c, name, key) {
 }
 fn history(c, editable) {
     total = num(c) offset = num(c) n = num(c)
+    if total > 1 { btn("compare","git-branch","Compare revisions","thin") }
     section("Revisions",total)
     pager("history", total, offset, n)
     for i in 0 .. n {

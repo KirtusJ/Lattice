@@ -294,3 +294,12 @@ body.compact .rel{min-height:40px}
 .citations{max-height:24vh;overflow:auto}
 pre.receipt{word-break:break-all;white-space:pre-wrap;font-size:12px}
 @media(max-width:370px){.handoff-metrics{grid-template-columns:repeat(2,1fr);gap:12px}}
+dialog.wide{width:min(900px,96vw)}
+dialog.wide .horizontal{align-items:end}
+dialog.wide .horizontal button{height:39px;margin-bottom:10px}
+dialog.wide label,dialog.wide select{min-width:0;max-width:100%}
+dialog.wide .delta{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.delta pre{margin:6px 0;max-height:29vh;white-space:pre-wrap;overflow-wrap:anywhere}
+#delta h3{text-transform:capitalize;font-weight:610}
+.diff-list{max-height:38vh;overflow:auto}
+@media(max-width:600px){dialog.wide .delta{grid-template-columns:minmax(0,1fr)}}

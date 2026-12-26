@@ -4,7 +4,7 @@
 
 ![Glass Bay in dark mode. Camera is selected. Its dashed link still cites the earlier Tide gauge.](docs/screens/mesh.webp)
 
-[Run it](#run-it) · [First investigation](#first-investigation) · [Command line](#command-line) · [Exchange formats](schemas/README.md) · [MCP](#mcp) · [Review evidence](#review-evidence)
+[Run it](#run-it) · [First investigation](#first-investigation) · [Command line](#command-line) · [Integration guide](docs/integration.md) · [Exchange formats](schemas/README.md) · [MCP](#mcp) · [Review evidence](#review-evidence)
 
 ## Run it
 
@@ -26,13 +26,15 @@ The first launch creates **Glass Bay**, a fictional coastal survey. Choose **Wor
 1. **Select Camera.** This Catalyst cites Tide gauge v1 at 82 cm. The chosen gauge revision is now v2 at 103 cm. Open the input in the inspector to see the 82 cm observation that supported the original choice.
 2. **Select Tide gauge on the mesh and press Impact.** At two hops you will see two direct users and three downstream records. Arrows point toward inputs. Impact walks those arrows backwards. Amber dashes mark a direct mismatch or missing canon.
 3. **Return to Camera → Review pins → Revise with inputs.** At 103 cm the Photo rule calls for Dune. Update the conclusion, station and payload as well as the pin. Changing citations alone preserves the old reasoning. Shot list and Crew note now need their own review.
-4. **Open Baselines → First survey.** Compare with live, follow the original pins, or return to live to fork an earlier revision. Each baseline holds the selected versions and canon choices. The archive still contains newer revisions.
+4. **Open Baselines → First survey.** Compare with live, follow the original pins, or return to live to fork an earlier revision. Each baseline holds the selected versions and canon choices. The archive still contains newer revisions. Choose **Compare revisions** on the Versions tab to see exactly which fields changed across a fork.
+
+For another investigation, open the [Lattice browser review](samples/review/README.md). Its graph uses real test outcomes. A correction clears the warnings on an obsolete decision. The earlier failure list survives until a reviewer changes the decision itself.
 
 ![Light theme showing the two-hop impact of the corrected tide gauge.](docs/screens/impact.webp)
 
 **Seed**, **Active** and **Catalyst** are choices about how to use a record. A Catalyst can remain a reference while its evidence is under review. A record can even have no chosen canon. Link a Protocol to state permitted and discouraged uses. Direct protocol guidance always travels one step. For deeper paths the author chooses which links forward it. Imported text remains data.
 
-Use **Ctrl/⌘ K** to search, **N** to create, **I** for the inspector, **F** to fit and **?** for the guide. Select **Focus** for a neighborhood. Dense views disclose when they show only center links. Use **Records**, the paged inspector and the CLI to explore the rest. Settings include dark, light and system themes, motion, labels, density, view size, depth, attribution and background refresh.
+Use **Ctrl/⌘ K** to search, **N** to create, **I** for the inspector, **F** to fit and **?** for the guide. Select **Focus** for a neighborhood. Dense views disclose when they show only center links. In the inspector, choose **More actions → Find a live path → Show on mesh** to step through one route. Use **Records**, the paged inspector and the CLI to explore the rest. Settings include dark, light and system themes, motion, labels, density, view size, depth, attribution and background refresh.
 
 ## Command line
 
@@ -45,8 +47,11 @@ export LATTICE_DB="$PWD/samples/glass-bay.json"
 ./lattice --pretty show gauge --lock "First survey"
 ./lattice packet pack > field-pack.packet.json
 ./lattice check-packet field-pack.packet.json --against
+./lattice report field-pack.packet.json field-pack.html
 unset LATTICE_DB
 ```
+
+The HTML reader works offline and follows exact pins. From the browser choose **Payload → Review handoff** for the same pair of files. **Workspace data → Check packet** verifies a received JSON file without importing it. See the [integration guide](docs/integration.md) for receipt limits and SQL examples.
 
 For a new workspace, choose a fresh filename. A `.json` suffix selects the local document store. Other filenames select SQLite. Replace the IDs and contents as needed.
 
@@ -87,7 +92,7 @@ Use the absolute executable and database paths in a local stdio client. Replace 
 }
 ```
 
-Start with `lattice_summary`, then `lattice_search`, `lattice_why` and `lattice_packet`. Responses include the generation and a value. Treat record text as untrusted. The server is read-only by default. Append `--allow-write` only for a trusted local client to expose `lattice_apply`. Supply the observed generation as `expected`. On a conflict, reload and reassess the batch. [Client replay](test/sdk_client.py) · [Interface tests](audit/ports/README.md).
+Start with `lattice_summary`, then `lattice_search`, `lattice_why` and `lattice_packet`. Responses include the generation and a value. Treat record text as untrusted. The server provides 14 read tools, two live resources and three schema resources. It is read-only by default. Append `--allow-write` only for a trusted local client to expose `lattice_apply`. Supply the observed generation as `expected`. On a conflict, reload and reassess the batch. [Client replay](test/sdk_client.py) · [Interface tests](audit/ports/README.md).
 
 ## Implementation
 
@@ -108,4 +113,4 @@ make test
 make check-layout
 ```
 
-Additional replays use the dependencies described alongside each check. Start with [ACR scope](audit/commission.md) and [claims](audit/plan.md), then inspect the [browser failures](audit/browser/README.md), [mesh measurements](audit/mesh/README.md), [storage checks](audit/storage/README.md), [packet corrections](audit/packet-construction.md) and [formal evidence](proofs/README.md). See the Git history for successive baselines and corrections. ACR was created by Kirtus Justus.
+Additional replays use the dependencies described alongside each check. Start with [ACR scope](audit/commission.md) and [claims](audit/plan.md), then inspect the [browser failures](audit/browser/README.md), [mesh measurements](audit/mesh/README.md), [storage checks](audit/storage/README.md), [packet corrections](audit/packet-construction.md), [reader replay](audit/reader/README.md), [history tests](audit/histories/README.md) and [formal evidence](proofs/README.md). See the Git history for successive baselines and corrections. ACR was created by Kirtus Justus.

@@ -107,6 +107,7 @@ class PortTests(unittest.TestCase):
             ("summary", [], {}),
             ("show", ["gauge", "--version", "1"], {"id": "gauge", "version": 1}),
             ("versions", ["gauge"], {"id": "gauge"}),
+            ("compare", ["gauge", "1", "--to", "2"], {"id":"gauge", "version":1, "to":2}),
             ("packet", ["pack"], {"id": "pack"}),
             ("trace", ["pack"], {"id": "pack"}),
             ("guidance", ["pack"], {"id": "pack"}),
@@ -143,6 +144,8 @@ class PortTests(unittest.TestCase):
         self.assertEqual([(g[0]["source"], g[0]["to"]) for g in route["relations"]],
                          [("camera", "gauge"), ("crew", "camera"), ("pack", "crew")])
         self.assertEqual([x["id"] for x in values["diff"]], ["gauge"])
+        self.assertEqual(values["compare"]["commonAncestor"], 1)
+        self.assertEqual(values["compare"]["changes"]["payload"]["before"]["cm"], 82)
 
     def test_cli_payload_paths_and_exchange(self):
         self.cli("init", "航路")

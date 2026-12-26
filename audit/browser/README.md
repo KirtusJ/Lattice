@@ -51,3 +51,7 @@ Early harness corrections scoped the warning selector to the inspector so hidden
 ### B5.3 · paging in both directions
 
 On the B5.3 archive, 19/20 tests passed. The dense test expected 67 inputs. Its selector collected 142 rows. The inspector had gained a list of users citing a different revision. The first 25 such users were captured three times by an unscoped selector. The renderer now marks each section. A focused recheck separately read all 67 current input citations and all 67 incoming citations to v1 in order, and checked that none cited v2. This amended test is a new criterion and is excluded from the unchanged-test series above.
+
+### B7 · paths and comparison
+
+The local build passed 22/22 browser tests. Additions include following a dependency path one step at a time, stepping backwards and returning to the complete mesh, reverse impact from a gauge through a Camera, and comparing two revisions forked from the same baseline by their editable fields and common ancestor. The copied terminal command now binds to the open database path, including a shell-quoted filename. A version comparison can show editable fields identical even when revisions have different publication times or parents.

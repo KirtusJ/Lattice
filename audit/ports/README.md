@@ -33,8 +33,12 @@ python3 audit/ports/loopback.py -v
 python3 audit/ports/replay.py
 ```
 
-For the earlier result, use a disposable copy of the first B3 implementation with the CLI digest beginning `e0b727a2`. Copy the current port tests and [replay script](replay.py) into their matching paths there. Run `make -C backend` and `python3 audit/ports/replay.py --stdio-only`. Expect exit status 1. The common input hashes differ only for the CLI, MCP server, query handler and workspace transitions.
+For the earlier result, use a disposable copy of the first B3 implementation with the CLI digest beginning `e0b727a2`. Use the port tests and replay script from the [B3.1 archive](https://github.com/KirtusJ/Lattice/tree/08faab6ee76b6755a0fb18c1103d91e9dbd47fa8) in their matching paths there. The current interface adds comparison and schema resources. Run `make -C backend` and `python3 audit/ports/replay.py --stdio-only`. Expect exit status 1. The common input hashes differ only for the CLI, MCP server, query handler and workspace transitions.
 
 A fresh archive of B3.1 was rebuilt with `make all` and replayed at 13:04:22 UTC. Every field in [after.json](after.json) matched except the run start time, including the hashes of the rebuilt native library and Humboldt view.
 
 The runner checks input digests before and after each run. SHA-256 detects accidental drift. The CLI, MCP and HTTP processes share application code, so agreement does not independently establish every graph answer. The controlled fixtures target specific counterexamples and became regression cases during repair. HTTP checks stop at the response body. Browser downloads, rendering, remote storage and full protocol conformance require separate evidence.
+
+## B7 extension
+
+Version comparison is now available in the browser, CLI and MCP. The official Python SDK 1.29.0 exercised both databases with writes disabled and enabled. The SDK read the two workspace resources and three [schema resources](../../schemas/README.md), compared gauge revisions and observed 14 read tools or 15 tools with apply. The writer advertises the complete batch schema. All 11 current port test methods passed. The [MCP resource and input schema references](../../docs/integration.md) inform discovery. These observations do not cover arbitrary clients.
