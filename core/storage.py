@@ -11,6 +11,11 @@ from .document import MAX_BYTES, Fault, digest, encoded, loads, require, validat
 from .workspace import apply
 
 
+def _require_sync():
+    require(getattr(os, "O_DIRECTORY", None) is not None,
+            "Publication needs POSIX directory sync support", "path")
+
+
 def _fsync_dir(path):
     fd = os.open(path, os.O_DIRECTORY | os.O_RDONLY)
     try:
@@ -46,22 +51,33 @@ def _document_lock(path):
         os.close(fd)
 
 
-def publish(path, data):
-    """Write a fresh export without overwriting an existing destination."""
-    path = Path(path)
-    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-    with _new_file(path) as f:
-        temp = Path(f.name)
-        try:
+@contextmanager
+def _staged(path, data):
+    """Close the file before linking, replacing or removing it."""
+    _require_sync()
+    temp = _new_file(path)
+    name = Path(temp.name)
+    try:
+        with temp as f:
             f.write(data)
             f.flush()
             os.fsync(f.fileno())
+        yield name
+    finally:
+        name.unlink(missing_ok=True)
+
+
+def publish(path, data):
+    """Write a fresh export without overwriting an existing destination."""
+    path = Path(path)
+    _require_sync()
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with _staged(path, data) as temp:
+        try:
             os.link(temp, path)
-            _fsync_dir(path.parent)
         except FileExistsError:
             raise Fault("Destination exists. Choose a fresh path.", "conflict", "path") from None
-        finally:
-            temp.unlink(missing_ok=True)
+        _fsync_dir(path.parent)
 
 
 def _text(x):
@@ -84,6 +100,7 @@ class Store:
         if self.document:
             publish(self.path, encoded(doc))
             return
+        _require_sync()
         self.path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
         with _new_file(self.path) as f:
             temp = Path(f.name)
@@ -184,16 +201,9 @@ class Store:
                 if snapshot is not None:
                     _check_snapshot(snapshot, digest(before))
                 after, receipt = apply(before, changes, expected)
-                with _new_file(self.path) as f:
-                    tmp = Path(f.name)
-                    try:
-                        f.write(encoded(after))
-                        f.flush()
-                        os.fsync(f.fileno())
-                        os.replace(tmp, self.path)
-                        _fsync_dir(self.path.parent)
-                    finally:
-                        tmp.unlink(missing_ok=True)
+                with _staged(self.path, encoded(after)) as tmp:
+                    os.replace(tmp, self.path)
+                    _fsync_dir(self.path.parent)
             return receipt
         with self._sql(True) as db:
             before = self._load(db, snapshot=snapshot)

@@ -1,0 +1,66 @@
+// Replay Field.paint with a recording canvas. Visibility oracles that only
+// inspect the planner cannot see stale labels, sample dots or doubled wires.
+import assert from 'node:assert/strict'
+import {Field} from '../../frontend/assets/field.js'
+import {Detail} from '../../frontend/assets/detail.js'
+import {Orbit} from '../../frontend/assets/orbit.js'
+
+const dom=new Map()
+globalThis.document={getElementById(id){
+  if(!dom.has(id))dom.set(id,{dataset:{},style:{},addEventListener(){}})
+  return dom.get(id)
+}}
+globalThis.document.createElement=()=>({getContext(){return {}}})
+const {Mesh}=await import('../../frontend/assets/mesh.js')
+globalThis.getComputedStyle=()=>({getPropertyValue:s=>s})
+const el={clientWidth:1024,clientHeight:820,getBoundingClientRect(){return {width:1024,height:820}}}
+const mesh={el,key:'source',points:new Map(),x:512,y:410,scale:1,spatial:true}
+const app={mesh,settings:{detail:'always',labels:'auto'}}
+const field=app.field=new Field(app)
+const add=(id,xyz,landmark=false)=>{
+  const p={id,xyz,landmark,node:{title:id,role:'Active',risk:0},deg:1}
+  mesh.points.set(id,p)
+  return p
+}
+const a=add('source',[-.58,-.7,0]),b=add('target',[-.14,-.7,0],true)
+const children=Array.from({length:700},(_,i)=>add('HIDDEN-'+i,[.66+i%20*.004,.51+Math.floor(i/20)*.003,0]))
+const points=Array.from(mesh.points.values())
+field.order=points
+field.index=new Detail(points,p=>p.deg)
+field.links=[]
+field.edges=[]
+for(const [from,to] of [[a,b],[a,children[0]],[children[1],b],[children[3],children[0]]]){
+  field.links.push({source:from.id,to:to.id,drift:from===a})
+  field.edges.push({a:from,b:to})
+}
+field.total=field.links.length
+const project=Orbit.prototype.frame.call({yaw:0,pitch:0})
+function trial(){
+  const calls=[]
+  const ctx=new Proxy({measureText:t=>({width:t.length*7})},{
+    get(target,k){return target[k]??((...args)=>calls.push([k,...args]))}
+  })
+  field.paint(ctx,project,300,2)
+  return calls
+}
+// Start with an expanded frame to exercise old marker invalidation.
+app.settings.detail='off'
+trial()
+assert.equal(field.visible.length,702)
+app.settings.detail='always'
+const calls=trial()
+const g=field.index.marker(children[0])
+assert.equal(g.count,700)
+assert.equal(field.visible.length,3)
+assert.ok(children.every(p=>field.index.marker(p)===g&&!field.visible.includes(p)))
+Mesh.prototype.hint.call(mesh,g)
+const lines=(src,to)=>calls.filter(([k,x,y],i)=>k==='lineTo'&&x===to.x&&y===to.y&&
+  calls[i-1]?.[0]==='moveTo'&&calls[i-1][1]===src.x&&calls[i-1][2]===src.y).length
+const result={
+  samples:calls.filter(([k,,,w,h])=>k==='fillRect'&&w===1.8&&h===1.8).length,
+  caption:calls.some(([k,t])=>k==='fillText'&&t.includes('HIDDEN')),
+  tooltip:document.getElementById('hint').textContent.includes('HIDDEN'),
+  groupWires:lines(a,g)+lines(g,b),incidentStrokes:lines(a,b),
+}
+console.log(result)
+assert.deepEqual(result,{samples:0,caption:false,tooltip:false,groupWires:0,incidentStrokes:1})

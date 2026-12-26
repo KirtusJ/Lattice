@@ -1,0 +1,63 @@
+# One local frame per request. No workspace data in the shell.
+fn icon(id) {
+    put("<svg aria-hidden='true'><use href='/icons.svg#", id, "'/></svg>")
+}
+fn tool(id,glyph,label) {
+    put("<button id='",id,"' title='",label,"' aria-label='",label,"'>")
+    icon(glyph)
+    put("</button>")
+}
+fn main(p) {
+    if len(p) { stop("unexpected input") }
+    put("<!doctype html><html lang='en'><head><meta charset='utf-8'>",
+        "<meta name='viewport' content='width=device-width,initial-scale=1'>",
+        "<title>Regions · Lattice</title><link rel='icon' href='/mark.svg'>",
+        "<link rel='stylesheet' href='/regions.css'><script type='module' src='/regions.js'></script>",
+        "</head><body><header><img alt='' src='/mark.svg' width='28' height='28'>",
+        "<strong>Lattice</strong><span class='divider'></span><span>Regions</span>",
+        "<a id='editor'>")
+    icon("arrow-left")
+    put("<span>Workbench</span></a>")
+    tool("refresh","refresh-cw","Reload from root")
+    tool("theme","sun","Switch theme")
+    tool("help","circle-help","Navigation help")
+    put("</header><nav aria-label='Section path'>")
+    tool("up","arrow-up","Up one level")
+    put("<div id='trail'></div><span id='depth'></span></nav>",
+        "<div id='issue' role='alert' hidden><span id='error'></span>",
+        "<button id='retry'>Retry</button><button id='reset'>Reload from root</button></div>",
+        "<main><section aria-label='Region map'><div class='heading'><div>",
+        "<div class='eyebrow' id='kind'>Workspace</div><h1 id='title'>Opening…</h1></div>",
+        "<div class='tools'><button id='d3' aria-pressed='true'>3D</button>",
+        "<button id='d2' aria-pressed='false'>2D</button></div></div>",
+        "<div id='scene'><canvas id='graph' tabindex='0' aria-label='Region map. Use left or right to browse, Enter to open, Backspace to ascend. This level lists every item.'></canvas>",
+        "<span id='empty' hidden>No records in this workspace</span></div>",
+        "<div class='bar'><div class='tools'>")
+    tool("minus","minus","Zoom out")
+    put("<button id='zoom' title='Fit this level'>100%</button>")
+    tool("plus","plus","Zoom in")
+    tool("fit","scan","Fit this level")
+    put("</div><div id='hint'></div><div class='tools' id='turn'>")
+    tool("left","rotate-ccw","Orbit left")
+    tool("right","rotate-ccw","Orbit right")
+    put("</div></div></section><aside><div class='indexHead'><h2>This level</h2><span id='total'></span></div>",
+        "<div id='read' hidden><div class='indexHead'><span class='eyebrow' id='role'></span>")
+    tool("close","x","Close excerpt")
+    put("</div><h3 id='caption'></h3><div id='identity'></div><p id='excerpt'></p>",
+        "<a id='live'>Open live record")
+    icon("arrow-up-right")
+    put("</a></div><div id='items'></div></aside></main><footer>",
+        "<span id='status' role='status'></span><span id='stamp'></span></footer>",
+        "<dialog id='guide'><div class='indexHead'><h2>Explore regions</h2>")
+    tool("done","x","Close help")
+    put("</div><p>Each outline holds a count. Click it or zoom in over it to open a new local map. ",
+        "Zoom out past fit to go up. Use the section path to return to any ancestor.</p>",
+        "<p>Named and unnamed sections come from record metadata. No section marks records without it. ",
+        "Derived regions and pages are navigation aids. Distances here do not measure physical space.</p>",
+        "<p>Dots are individual records. Select one to see a revision excerpt. Lines connect IDs on this level. ",
+        "A line does not verify a pin. Other pins are counted separately. Use the workbench for the full evidence.</p>",
+        "<p>Drag to orbit in 3D or pan in 2D. Shift and drag to pan in either view. ",
+        "Focus the map and use ← or → to browse, Enter to open, Backspace to go up, + or − to zoom, and 0 to fit. ",
+        "Every item also appears in This level.</p></dialog></body></html>")
+    return 0
+}

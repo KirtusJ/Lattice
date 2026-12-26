@@ -419,6 +419,11 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply((ASSETS / path[1:]).read_bytes(), MIME[path.split(".")[-1]])
         return self.reply(b"{}", status=404)
 
+    def read_json(self, size, limit):
+        data = self.rfile.read(size)
+        require(len(data) == size, "Incomplete request body")
+        return loads(data, limit)
+
     def do_POST(self):
         s = self.server
         token = self.headers.get("X-Lattice", "")
@@ -439,14 +444,14 @@ class Handler(BaseHTTPRequestHandler):
                 if not s.readers.acquire(blocking=False):
                     return self.reply(b'{"message":"Two packet requests are in progress. Try again."}', status=503)
                 try:
-                    body = loads(self.rfile.read(int(raw)), limit)
+                    body = self.read_json(int(raw), limit)
                     if self.path == "/report":
                         from .report import report
                         return self.reply(report(body), "application/octet-stream")
                     return self.reply(encoded(check_packet(body)))
                 finally:
                     s.readers.release()
-            body = loads(self.rfile.read(int(raw)), limit)
+            body = self.read_json(int(raw), limit)
             if self.path.startswith("/import/"):
                 data = s.library.create(validate(body), self.path.rsplit("/", 1)[-1])
             elif type(body) is dict and body.get("action") == "field":
