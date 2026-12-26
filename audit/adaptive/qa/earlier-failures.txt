@@ -1,0 +1,217 @@
+=== red15fix ===
+Playwright 1.62.0 Chromium 158.0.8127.0
+test_tight_layout (__main__.Screen.test_tight_layout) ... SVG minimum labels, adjacent caption pairs, marker intersections [16, 0, 0]
+SVG fitted labels, adjacent caption pairs, marker intersections [203, 0, 0]
+Canvas minimum labels, adjacent caption pairs, marker intersections [16, 0, 209]
+
+  test_tight_layout (__main__.Screen.test_tight_layout) (field=True, scale='minimum') ... FAIL
+Canvas fitted labels, adjacent caption pairs, marker intersections [141, 0, 98]
+  test_tight_layout (__main__.Screen.test_tight_layout) (field=True, scale='fitted') ... FAIL
+
+======================================================================
+FAIL: test_tight_layout (__main__.Screen.test_tight_layout) (field=True, scale='minimum')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>/a15/test/screen.py", line 88, in test_tight_layout
+    self.assertEqual((pairs,markers),(0,0),titles)
+AssertionError: Tuples differ: (0, 13) != (0, 0)
+
+First differing element 1:
+13
+0
+
+- (0, 13)
+?     ^^
+
++ (0, 0)
+?     ^
+ : ['Finding 00 · clock…']
+
+======================================================================
+FAIL: test_tight_layout (__main__.Screen.test_tight_layout) (field=True, scale='fitted')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>/a15/test/screen.py", line 88, in test_tight_layout
+    self.assertEqual((pairs,markers),(0,0),titles)
+AssertionError: Tuples differ: (0, 6) != (0, 0)
+
+First differing element 1:
+6
+0
+
+- (0, 6)
+?     ^
+
++ (0, 0)
+?     ^
+ : ['Finding 00 · clock…', 'Finding 01 · clock…', 'Finding 02 · clock…', 'Finding 04 · clock…', 'Finding 07 · clock…', 'Finding 08 · clock…', 'Finding 09 · clock…', 'Finding 10 · clock…', 'Finding 11 · clock…', 'Finding 12 · clock…', 'Finding 16 · clock…']
+
+----------------------------------------------------------------------
+Ran 1 test in 5.241s
+
+FAILED (failures=2)
+
+=== field-red ===
+Playwright 1.62.0 Chromium 158.0.8127.0
+test_cold_field (__main__.Stream.test_cold_field) ... FAIL
+
+======================================================================
+FAIL: test_cold_field (__main__.Stream.test_cold_field)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>/Lattice/test/stream.py", line 42, in test_cold_field
+    self.assertEqual(state,[1,1,True,19,60,True])
+AssertionError: Lists differ: [20, 20, False, 19, 60, True] != [1, 1, True, 19, 60, True]
+
+First differing element 0:
+20
+1
+
+- [20, 20, False, 19, 60, True]
+?  ^^  ^^  ^^^^
+
++ [1, 1, True, 19, 60, True]
+?  ^  ^  ^^^
+
+
+----------------------------------------------------------------------
+Ran 1 test in 2.338s
+
+FAILED (failures=1)
+
+=== node-field-red ===
+{"held":20,"aborted":0,"stale":false,"failing":1,"failed":true,"retry":20,"latest":19,"restored":true}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
+  {
++   aborted: 0,
+-   aborted: 1,
+    failed: true,
+    failing: 1,
++   held: 20,
+-   held: 1,
+    latest: 19,
+    restored: true,
++   retry: 20,
+-   retry: 1,
+    stale: false
+  }
+
+    at file://<scratch>/Lattice/audit/adaptive/field-control.mjs:94:8 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: {
+    held: 20,
+    aborted: 0,
+    stale: false,
+    failing: 1,
+    failed: true,
+    retry: 20,
+    latest: 19,
+    restored: true
+  },
+  expected: {
+    held: 1,
+    aborted: 1,
+    stale: false,
+    failing: 1,
+    failed: true,
+    retry: 1,
+    latest: 19,
+    restored: true
+  },
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.24.0
+
+=== reload-red ===
+Playwright 1.62.0 Chromium 158.0.8127.0
+test_handoff_field (__main__.Restored.test_handoff_field) ... FAIL
+test_handoff_volume (__main__.Restored.test_handoff_volume) ... FAIL
+test_handoff_flat (__main__.Restored.test_handoff_flat) ... FAIL
+test_same_id_json (__main__.Restored.test_same_id_json) ... ok
+test_same_id_sqlite (__main__.Restored.test_same_id_sqlite) ... ok
+test_different_id_json (__main__.Restored.test_different_id_json) ... ok
+test_different_id_sqlite (__main__.Restored.test_different_id_sqlite) ... ok
+
+======================================================================
+FAIL: test_handoff_field (__main__.Restored.test_handoff_field)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>/Lattice/test/restored_browser.py", line 14, in test_handoff_field
+    self.capture_on_restore('field')
+  File "<scratch>/Lattice/test/restored_browser.py", line 52, in capture_on_restore
+    self.assertFalse(old, 'Offered old point X='+copied if old else '')
+AssertionError: 1 is not false : Offered old point X=-1
+
+======================================================================
+FAIL: test_handoff_volume (__main__.Restored.test_handoff_volume)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>/Lattice/test/restored_browser.py", line 17, in test_handoff_volume
+    self.capture_on_restore('volume')
+  File "<scratch>/Lattice/test/restored_browser.py", line 52, in capture_on_restore
+    self.assertFalse(old, 'Offered old point X='+copied if old else '')
+AssertionError: 1 is not false : Offered old point X=-1
+
+======================================================================
+FAIL: test_handoff_flat (__main__.Restored.test_handoff_flat)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>/Lattice/test/restored_browser.py", line 20, in test_handoff_flat
+    self.capture_on_restore('layout')
+  File "<scratch>/Lattice/test/restored_browser.py", line 52, in capture_on_restore
+    self.assertFalse(old, 'Offered old point X='+copied if old else '')
+AssertionError: 1 is not false : Offered old point X=-1
+
+----------------------------------------------------------------------
+Ran 7 tests in 11.308s
+
+FAILED (failures=3)
+
+=== dust-red ===
+Playwright 1.62.0 Chromium 158.0.8127.0
+test_handoff_field (__main__.Restored.test_handoff_field) ... FAIL
+
+======================================================================
+FAIL: test_handoff_field (__main__.Restored.test_handoff_field)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>/Lattice/test/restored_browser.py", line 14, in test_handoff_field
+    self.capture_on_restore('field')
+  File "<scratch>/Lattice/test/restored_browser.py", line 68, in capture_on_restore
+    self.assertIs(self.p.evaluate('window.afterDetach'),False)
+AssertionError: True is not False
+
+----------------------------------------------------------------------
+Ran 1 test in 2.816s
+
+FAILED (failures=1)
+
+=== C20/browser.log ===
+ERROR: test_export_generation_after_external_rename (__main__.Browser.test_export_generation_after_external_rename)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<scratch>/a20/test/browser.py", line 722, in test_export_generation_after_external_rename
+    with self.p.expect_download() as download:
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python>/playwright/_impl/_sync_base.py", line 85, in __exit__
+    self._event.value
+  File "<python>/playwright/_impl/_sync_base.py", line 59, in value
+    raise exception
+playwright._impl._errors.TimeoutError: Timeout 6000ms exceeded while waiting for event "download"
+=========================== logs ===========================
+waiting for event "download"
+============================================================
+
+----------------------------------------------------------------------
+Ran 32 tests in 99.988s
+
+FAILED (errors=1)

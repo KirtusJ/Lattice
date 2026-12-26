@@ -1,0 +1,22 @@
+A23 renderer and control replay
+Fitted poses 1440 grid observations 180000 all in frame at unit zoom
+Corner overruns on fitted turns: 0; pan preserved; round trip stable
+Orientations with clipped corners at the initial fixed radius 836 of 1440
+Maximum observed corner overrun in px 130.78
+check_orbit_fresh
+{ checks: 131328, maxError: 1.1102230246251565e-15 }
+detail
+{ trials: 576, records: 2612256, visible: 1387527, groups: 24452 }
+fresh_control
+{
+  sets: 10,
+  frames: 520,
+  points: 6656988,
+  grouped: 806478,
+  edge_cases: 1062586,
+  marks: 1391696
+}
+field-control
+{"held":1,"aborted":1,"stale":false,"failing":1,"failed":true,"retry":1,"latest":19,"restored":true}
+9a5f310fc5900cfd7ba2f78cdd7fede16891fd572750c0e86dbb3ba09d27c7a0  ../q3/tour23.html
+9a5f310fc5900cfd7ba2f78cdd7fede16891fd572750c0e86dbb3ba09d27c7a0  ../q3/tour23b.html

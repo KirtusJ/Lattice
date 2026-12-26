@@ -1,0 +1,126 @@
+{
+  "subject": "01cb47c1d847d5a822f3d78ec4cb5f9af14261a2",
+  "phase": "core18",
+  "fields": [
+    "job",
+    "startUTC",
+    "command",
+    "exit",
+    "elapsedSecondsApprox",
+    "reportedUnittests"
+  ],
+  "jobs": [
+    [
+      "canary",
+      "2026-12-26T21:14:17Z",
+      "make -C backend reproduce",
+      0,
+      5,
+      0
+    ],
+    [
+      "native",
+      "2026-12-26T21:14:22Z",
+      "make test",
+      0,
+      50,
+      135
+    ],
+    [
+      "sdk",
+      "2026-12-26T21:15:12Z",
+      "make sdk",
+      0,
+      4,
+      0
+    ],
+    [
+      "schemas",
+      "2026-12-26T21:15:16Z",
+      "python3 -B schemas/check.py",
+      0,
+      6,
+      9
+    ],
+    [
+      "layout",
+      "2026-12-26T21:15:22Z",
+      "make check-layout",
+      0,
+      7,
+      0
+    ],
+    [
+      "proofs",
+      "2026-12-26T21:15:29Z",
+      "make proofs",
+      0,
+      59,
+      0
+    ],
+    [
+      "backend_stress",
+      "2026-12-26T21:16:28Z",
+      "make -C backend stress",
+      0,
+      12,
+      13
+    ],
+    [
+      "host_controls",
+      "2026-12-26T21:16:40Z",
+      "python3 -B audit/adaptive/host_controls.py --reader",
+      0,
+      11,
+      0
+    ],
+    [
+      "camera",
+      "2026-12-26T21:16:51Z",
+      "node audit/volume/camera.mjs",
+      0,
+      1,
+      0
+    ],
+    [
+      "independent_camera",
+      "2026-12-26T21:16:52Z",
+      "node audit/adaptive/check_orbit_fresh.mjs",
+      0,
+      0,
+      0
+    ],
+    [
+      "detail",
+      "2026-12-26T21:16:52Z",
+      "node audit/adaptive/detail.mjs",
+      0,
+      2,
+      0
+    ],
+    [
+      "independent_detail",
+      "2026-12-26T21:16:54Z",
+      "node audit/adaptive/fresh_control.mjs",
+      0,
+      4,
+      0
+    ],
+    [
+      "redelivery",
+      "2026-12-26T21:16:58Z",
+      "python3 -B demo/build.py ../q3/tour18-again.html",
+      0,
+      5,
+      0
+    ],
+    [
+      "deterministic",
+      "2026-12-26T21:17:03Z",
+      "cmp ../q3/tour18.html ../q3/tour18-again.html",
+      0,
+      0,
+      0
+    ]
+  ]
+}

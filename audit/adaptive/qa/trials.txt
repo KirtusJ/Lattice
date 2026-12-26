@@ -1,0 +1,23 @@
+=== station-chromium.log ===
+Playwright 1.62.0 Chromium 158.0.8127.0
+test_earlier_coordinate (__main__.Station.test_earlier_coordinate) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 10.899s
+
+OK
+
+=== station-firefox.log ===
+Playwright 1.62.0 Firefox 153.0
+test_earlier_coordinate (__main__.Station.test_earlier_coordinate) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 15.188s
+
+OK
+
+=== core15-8 ===
+{"event": "adapter", "extra": ["core/temporal.py", "core/review.py"], "sha256": "f370a4a9db66b9251e1c7e84a5ed3382f5512e5971e01f0c1e6826c7beaa8462", "utc": "2026-12-26T21:10:01+00:00"}
+{"app": "a0192fa26a950b61b6012aa5130e462b111b39fee17bb16b6852f7c9fbcd57ea", "cases": 64, "event": "start", "first_case": 0, "priority": 0, "python": "3.12.16", "runner": "55dedac20bdca52836dad54344a8d72440850c618c2da0c1f73d77a85d80cfce", "seconds": null, "seed": 260126145, "steps": 48, "utc": "2026-12-26T21:10:01+00:00"}
+{"event": "progress", "packets_per_store": 3360, "pairs": 48, "predictions": "98a4cdc8ae9979c807e17a3059043f42a69e9b1ccc838f92dc5a0ff9c7525de7", "seconds": 120.32, "utc": "2026-12-26T21:12:01+00:00"}
+{"cpu_seconds": 154.797, "event": "finish", "pairs": 64, "per_store": {"accept": 3243, "accept_add": 185, "accept_baseline": 201, "accept_canon": 203, "accept_collision recovery": 64, "accept_edit": 386, "accept_explicit base": 130, "accept_fork": 327, "accept_group": 171, "accept_group recovery": 64, "accept_guidance edit": 29, "accept_multi": 219, "accept_opening": 64, "accept_partial repair": 64, "accept_post-lock citation": 64, "accept_projected cycle": 64, "accept_repair": 117, "accept_rewind while unsettled": 64, "accept_select": 252, "accept_self repair": 64, "accept_unsettled author": 64, "accept_wire": 447, "backwards_warning": 1104, "checker_and_short_budget": 897, "explicit_version": 1104, "final_verify_and_old_packet": 64, "generated_accept": 2603, "generated_reject": 469, "locked": 1782, "multi_version_input": 2621, "no_canon_warning": 1915, "null_head_warning": 105, "packet": 4480, "reject": 1237, "reject_bad rules": 64, "reject_clean group": 64, "reject_clean repair": 64, "reject_collision": 221, "reject_duplicate edge": 64, "reject_duplicate id": 64, "reject_duplicate lock": 64, "reject_duplicate member": 64, "reject_future pin": 64, "reject_group": 121, "reject_missing parent": 64, "reject_repair": 127, "reject_stale writer": 64, "reject_unsettled group": 64, "reject_unsettled repair": 64, "through_protocol": 1536}, "predictions": "3b4d7fee732f1055b6bc81f419e627f5087473c601980b5954d194144dbf793a", "seconds": 161.166, "utc": "2026-12-26T21:12:42+00:00"}
