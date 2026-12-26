@@ -38,6 +38,12 @@ The [browser review](samples/review/README.md) example uses real test outcomes. 
 
 Use **Ctrl/⌘ K** to search, **N** to create, **I** for the inspector, **F** to fit and **?** for the guide. Select **Focus** for a neighborhood. Dense views disclose when they show only center links. In the inspector, choose **More actions → Find a live path → Show on mesh** to step through one route. Use **Records**, the paged inspector and the CLI to explore the rest. Sidebar shortcuts in the examples follow the selection. Pin an older revision to keep its exact ID and version available in this browser. Settings include dark, light and system themes, motion, labels, density, view size, depth, attribution and background refresh.
 
+## Try a handoff without building
+
+Open [third-bell.html](docs/example/third-bell.html) from the extracted project. Each label in the map links to an exact revision. Check the amber zero reading against the other branch. The [worked example](docs/example/README.md) includes the JSON packet, Taylor’s returned assessment and a command to reproduce the reader byte for byte.
+
+![The third bell splits into a corrected gauge and a staff reading. Both lead back to the same plan.](docs/screens/citations.png)
+
 ## Command line
 
 The following commands inspect the bundled sample and produce a portable handoff. The final check replays the citations with Canary and Taylor’s Humboldt program and compares the packet to the named source.
@@ -108,11 +114,11 @@ Start with `lattice_summary`, then `lattice_search`, `lattice_why` and `lattice_
 
 ## Review evidence
 
-This is a **single-user local alpha**. Keep the server on loopback on a trusted machine. It has no user authentication, encryption service, collaboration server or remote deployment guarantee. Use your own access controls and backups. The packages below document selected experiments on Linux and Chromium, including rejected inputs and failures. No production, accessibility or security certification is claimed.
+This is a **single-user local alpha**. Keep the server on loopback on a trusted machine. It has no user authentication, encryption service, collaboration server or remote deployment guarantee. Use your own access controls and backups. The packages below document selected experiments on Linux with Chromium and Firefox, including rejected inputs and failures. No production, accessibility or security certification is claimed.
 
 ```sh
 make test
 make check-layout
 ```
 
-Additional replays use the dependencies described alongside each check. Start with [ACR scope](audit/commission.md) and [claims](audit/plan.md), then inspect the [browser failures](audit/browser/README.md), [mesh measurements](audit/mesh/README.md), [storage checks](audit/storage/README.md), [packet corrections](audit/packet-construction.md), [reader replay](audit/reader/README.md), [history tests](audit/histories/README.md) and [formal evidence](proofs/README.md). See the Git history for successive baselines and corrections. ACR was created by Kirtus Justus.
+Additional replays use the dependencies described alongside each check. Start with [ACR scope](audit/commission.md) and [claims](audit/plan.md), then inspect the [browser failures](audit/browser/README.md), [mesh measurements](audit/mesh/README.md), [storage checks](audit/storage/README.md), [packet corrections](audit/packet-construction.md), [reader replay](audit/reader/README.md), [history tests](audit/histories/README.md) [Firefox review](audit/compatibility/README.md), [exact map](audit/map/README.md) and [formal evidence](proofs/README.md). See the Git history for successive baselines and corrections. ACR was created by Kirtus Justus.

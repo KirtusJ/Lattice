@@ -1,0 +1,157 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><meta http-equiv='Content-Security-Policy' content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>The third bell · Lattice handoff</title><style>:root{color-scheme:dark;--page:#0d131d;--panel:#131d2a;--ink:#f1f5fa;--sub:#acbcd0;--brand:#67dfc5;--line:#304358;--warn:#ffb670;--wash:#1c2a3b;--mono:ui-monospace,'Cascadia Code',monospace}
+@media(prefers-color-scheme:light),print{
+ :root{color-scheme:light;--page:#f6f8fc;--panel:white;--ink:#142739;--sub:#485d78;--brand:#00695e;--line:#cad7e3;--warn:#924000;--wash:#f1f6f9}
+}
+*{box-sizing:border-box;scroll-margin:18px}
+body{margin:0;color:var(--ink);background:var(--page);font:16px/1.6 system-ui,sans-serif;overflow-wrap:anywhere}
+main{max-width:880px;padding:36px clamp(14px,4vw,40px) 70px;margin:auto}
+header,.strip,nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{padding:0 0 19px;border-bottom:1px solid var(--line)}
+header b{font-size:22px;letter-spacing:-.05em;display:flex;gap:13px;align-items:center}
+header b:before{content:'';display:block;width:16px;height:16px;transform:rotate(45deg);border:2px solid var(--brand);outline-offset:3px;outline:1px solid var(--brand);margin:0 5px}
+h1,h2,h3,h4{line-height:1.2;letter-spacing:-.035em;margin:0}
+h1{font-size:clamp(34px,6vw,53px);font-weight:660;margin:6px 0 17px}
+h2{margin:44px 0 20px;font-size:26px}
+h3{margin:13px 0 8px;font-size:23px}h4{margin-top:20px;letter-spacing:0}
+a{color:var(--brand);text-underline-offset:4px;text-decoration-color:currentColor}
+nav{justify-content:flex-start;gap:5px 24px;font-size:14px}
+:focus-visible{outline:2px solid var(--brand);outline-offset:5px}
+.origin{margin:34px 0 6px;color:var(--sub)}
+span,.by,.note,footer,.origin{font-size:14px;color:var(--sub)}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;border-block:1px solid var(--line);padding:20px 0;margin-top:30px}
+.metrics strong{font:500 26px/1.3 var(--mono);display:block}
+article,section{padding:clamp(15px,3vw,32px);margin:20px 0;border-radius:16px;background:var(--panel);border:1px solid var(--line);break-inside:avoid}
+article:target,section:target{border-color:var(--brand);outline:1px solid var(--brand)}
+.strip b,header span,caption{font-size:12px;text-transform:uppercase;letter-spacing:.11em;color:var(--brand);font-weight:680}
+.strip span{font-weight:550;font-size:13px}.alert{color:var(--warn)}
+.text,li{white-space:pre-wrap}
+aside{padding:10px 17px;border-left:3px solid var(--warn);font-size:15px;background:var(--panel)}
+table{font-size:14px;width:100%;table-layout:fixed;border-collapse:collapse;margin:24px 0}
+caption{text-align:left;margin:0 0 10px;color:var(--sub)}
+td,th{text-align:left;border-bottom:1px solid var(--line);padding:10px 5px 10px 0;vertical-align:top}
+th:last-child{width:23%}
+details{margin:21px 0;font-size:14px}
+summary{cursor:pointer;font-weight:600}
+pre{padding:18px;background:var(--wash);border-radius:12px;font:13px/1.6 var(--mono);white-space:pre-wrap}
+ul{padding-left:22px;margin:8px 0}
+code{font:13px/1.65 var(--mono)}
+footer code{display:block;color:var(--ink);margin:5px 0}
+@media(max-width:545px){.metrics{grid-template-columns:1fr 1fr}table,code{font-size:12px}body{font-size:15px}}
+@media print{
+ body{font-size:10pt;background:white}
+ main{max-width:none;padding:0}
+ nav,.by a,footer a{display:none}
+ pre{font-size:9pt;padding:8px}
+ article,section{padding:12pt;margin:12pt 0;break-inside:auto}
+ h2,h3,h4,caption,summary{break-after:avoid}
+ tr{break-inside:avoid}
+}
+
+.exact-map{margin:28px 0 22px;padding:18px 0 2px;background:var(--panel);border:1px solid var(--line);border-radius:16px}
+.exact-map figcaption{display:flex;align-items:center;justify-content:space-between;gap:6px 14px;flex-wrap:wrap;margin:0 20px 15px}
+.exact-map .note{margin:13px 20px 16px;font-size:13px}
+.map-scroll{overflow:auto;scroll-padding-inline:49%;background-color:var(--page);background-image:radial-gradient(var(--line) .65px,transparent .9px);background-size:20px 20px;border-block:1px solid var(--line)}
+.drawing{position:relative;margin:auto}
+.drawing svg{position:absolute;inset:0;fill:none;stroke:var(--brand);stroke-width:1.8;opacity:.74}
+.drawing path{pointer-events:stroke;transition:stroke-width 150ms}
+.drawing path:hover{stroke-width:4}
+.point{scroll-margin-inline:0;position:absolute;transform:translate(-50%,-14px);display:flex;flex-direction:column;align-items:center;line-height:1.35;text-decoration:none;min-height:68px;border-radius:8px;text-align:center}
+.point i{width:18px;height:18px;background:var(--brand);border:4px solid var(--page);border-radius:50%;box-shadow:0 0 0 1px var(--brand);margin:5px auto 9px}
+.point.root i{width:24px;height:24px;margin:2px auto 6px;outline:1px solid var(--brand);outline-offset:4px}
+.point.flagged i{background:var(--warn);box-shadow:0 0 0 1px var(--warn);outline:2px dashed var(--warn);outline-offset:4px}
+.point b,.point span{max-width:100%;white-space:nowrap;background:var(--page);box-shadow:0 0 2px var(--page)}
+.point b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;max-height:2.7em;max-width:88%;text-wrap:balance;font-size:13px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;font-weight:640}
+.point span{display:flex;gap:5px;font:12px/1.6 var(--mono)}
+.point em{font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.point:is(:focus-visible,:hover) b{color:var(--brand);text-decoration:underline}
+.point:is(:focus-visible,:hover) i{outline:2px solid var(--ink);outline-offset:4px}
+@media print{.exact-map{display:none}}
+@media(prefers-reduced-motion:reduce){.drawing path{transition:none}}
+</style></head><body><main><header id='top'><b>Lattice</b><span>Evidence handoff</span></header><p class='origin'>Glassfin Observatory · g1</p><h1>The third bell</h1><nav><a href='#r0'>Output</a><a href='#r1'>Cited inputs</a><a href='#receipt'>Receipt</a></nav><div class='metrics'><div><strong>7</strong><span>Exact inputs</span></div><div><strong>4</strong><span>Maximum depth</span></div><div><strong>0</strong><span>Protocols</span></div><div><strong>1</strong><span>Warnings</span></div></div><p class='note'>Selections and warnings refer to the source at export. A selection can be a rollback. Each link opens the exact revision cited. Review imported material before using it.</p><aside><strong class='alert'>Needs review</strong><ul><li><a href='#r3'>Zero check · v1</a> · No canon · showing v2</li></ul></aside><figure class='exact-map'><figcaption><strong>Exact citations</strong><span>Output to inputs →</span></figcaption><div class='map-scroll' role='region' aria-label='Exact citations from left to right' tabindex='0'><div class='drawing' style='width:740px;height:240px'><svg aria-hidden='true' width='740' height='240'><path data-from='0' data-to='1' d='M83 96 C148 96 148 36 209 36'/><path data-from='0' data-to='2' d='M83 96 C148 96 148 156 209 156'/><path data-from='1' data-to='3' d='M231 36 C296 36 296 36 357 36'/><path data-from='2' data-to='4' d='M231 156 C296 156 296 156 357 156'/><path data-from='3' data-to='5' d='M379 36 C444 36 444 36 505 36'/><path data-from='4' data-to='6' d='M379 156 C444 156 444 156 505 156'/><path data-from='5' data-to='7' d='M527 36 C592 36 592 96 653 96'/><path data-from='6' data-to='7' d='M527 156 C592 156 592 96 653 96'/></svg><a class='point root' href='#r0' style='left:74px;top:96px;width:136px' aria-label='The third bell · paper v1' title='The third bell · paper v1'><i aria-hidden='true'></i><b>The third bell</b><span><em>paper</em> v1</span></a><a class='point' href='#r1' style='left:222px;top:36px;width:136px' aria-label='Corrected gauge height · level v1' title='Corrected gauge height · level v1'><i aria-hidden='true'></i><b>Corrected gauge height</b><span><em>level</em> v1</span></a><a class='point' href='#r2' style='left:222px;top:156px;width:136px' aria-label='Staff height · sight v1' title='Staff height · sight v1'><i aria-hidden='true'></i><b>Staff height</b><span><em>sight</em> v1</span></a><a class='point flagged' href='#r3' style='left:370px;top:36px;width:136px' aria-label='Zero check · cal v1 · Review selection' title='Zero check · cal v1'><i aria-hidden='true'></i><b>Zero check</b><span><em>cal</em> v1</span></a><a class='point' href='#r4' style='left:370px;top:156px;width:136px' aria-label='Waterline in the frame · frame v1' title='Waterline in the frame · frame v1'><i aria-hidden='true'></i><b>Waterline in the frame</b><span><em>frame</em> v1</span></a><a class='point' href='#r5' style='left:518px;top:36px;width:136px' aria-label='East pier gauge · gauge v1' title='East pier gauge · gauge v1'><i aria-hidden='true'></i><b>East pier gauge</b><span><em>gauge</em> v1</span></a><a class='point' href='#r6' style='left:518px;top:156px;width:136px' aria-label='West pier staff · staff v1' title='West pier staff · staff v1'><i aria-hidden='true'></i><b>West pier staff</b><span><em>staff</em> v1</span></a><a class='point' href='#r7' style='left:666px;top:96px;width:136px' aria-label='Glassfin Observatory · obs v1' title='Glassfin Observatory · obs v1'><i aria-hidden='true'></i><b>Glassfin Observatory</b><span><em>obs</em> v1</span></a></div></div><p class='note'>Select a label to inspect that revision. Amber rings mark warnings. One curve joins each cited pair. See the tables for individual relationships.</p></figure><article id='r0'><div class='strip'><b>Output</b><span>Matches selection</span></div><h3>The third bell</h3><div class='by'><code>paper · v1</code> · paper · Catalyst</div><p class='text'>The two readings agree at 142 cm after the gauge correction. This comparison covers only the third bell.</p><table><caption>Pinned inputs</caption><thead><tr><th scope='col'>Relation</th><th scope='col'>Revision</th><th scope='col'>Forward</th></tr></thead><tbody><tr><td>uses</td><td><a href='#r1'>level · v1</a></td><td>No</td></tr><tr><td>uses</td><td><a href='#r2'>sight · v1</a></td><td>No</td></tr></tbody></table><details open><summary>Facts, components, payload and rules</summary><pre>{
+  &quot;components&quot;: [],
+  &quot;facts&quot;: {},
+  &quot;payload&quot;: {
+    &quot;agreementCm&quot;: 142,
+    &quot;bell&quot;: 3
+  },
+  &quot;rules&quot;: {
+    &quot;avoid&quot;: [],
+    &quot;use&quot;: []
+  }
+}</pre></details><div class='by'>Taylor · 2026-12-26T08:07:00Z · <a href='#top'>Top</a></div></article><h2>Cited inputs</h2><article id='r1'><div class='strip'><b>Input 1</b><span>Matches selection</span></div><h3>Corrected gauge height</h3><div class='by'><code>level · v1</code> · evidence · Active</div><p class='text'>The corrected water height is 142 cm above the blue mark. The raw strip still reads 148 cm.</p><table><caption>Pinned inputs</caption><thead><tr><th scope='col'>Relation</th><th scope='col'>Revision</th><th scope='col'>Forward</th></tr></thead><tbody><tr><td>uses</td><td><a href='#r3'>cal · v1</a></td><td>No</td></tr></tbody></table><details open><summary>Facts, components, payload and rules</summary><pre>{
+  &quot;components&quot;: [],
+  &quot;facts&quot;: {},
+  &quot;payload&quot;: {
+    &quot;calculation&quot;: &quot;148 - 6&quot;,
+    &quot;heightCm&quot;: 142
+  },
+  &quot;rules&quot;: {
+    &quot;avoid&quot;: [],
+    &quot;use&quot;: []
+  }
+}</pre></details><div class='by'>Taylor · 2026-12-26T08:03:00Z · <a href='#top'>Top</a></div></article><article id='r2'><div class='strip'><b>Input 2</b><span>Matches selection</span></div><h3>Staff height</h3><div class='by'><code>sight · v1</code> · evidence · Active</div><p class='text'>The midpoint puts the water at 142 cm above the blue mark.</p><table><caption>Pinned inputs</caption><thead><tr><th scope='col'>Relation</th><th scope='col'>Revision</th><th scope='col'>Forward</th></tr></thead><tbody><tr><td>uses</td><td><a href='#r4'>frame · v1</a></td><td>No</td></tr></tbody></table><details open><summary>Facts, components, payload and rules</summary><pre>{
+  &quot;components&quot;: [],
+  &quot;facts&quot;: {},
+  &quot;payload&quot;: {
+    &quot;calculation&quot;: &quot;(140 + 144) / 2&quot;,
+    &quot;heightCm&quot;: 142
+  },
+  &quot;rules&quot;: {
+    &quot;avoid&quot;: [],
+    &quot;use&quot;: []
+  }
+}</pre></details><div class='by'>Taylor · 2026-12-26T08:06:00Z · <a href='#top'>Top</a></div></article><article id='r3'><div class='strip'><b>Input 3</b><span class='alert'>No canon · showing v2</span></div><h3>Zero check</h3><div class='by'><code>cal · v1</code> · calibration · Active</div><p class='text'>The gauge read 6 cm with its probe at the blue mark. Subtract 6 cm from the strip reading.</p><table><caption>Pinned inputs</caption><thead><tr><th scope='col'>Relation</th><th scope='col'>Revision</th><th scope='col'>Forward</th></tr></thead><tbody><tr><td>uses</td><td><a href='#r5'>gauge · v1</a></td><td>No</td></tr></tbody></table><details open><summary>Facts, components, payload and rules</summary><pre>{
+  &quot;components&quot;: [],
+  &quot;facts&quot;: {},
+  &quot;payload&quot;: {
+    &quot;offsetCm&quot;: 6
+  },
+  &quot;rules&quot;: {
+    &quot;avoid&quot;: [],
+    &quot;use&quot;: []
+  }
+}</pre></details><div class='by'>Taylor · 2026-12-26T08:02:00Z · <a href='#top'>Top</a></div></article><article id='r4'><div class='strip'><b>Input 4</b><span>Matches selection</span></div><h3>Waterline in the frame</h3><div class='by'><code>frame · v1</code> · observation · Active</div><p class='text'>The waterline crosses the staff halfway between the 140 and 144 cm ticks.</p><table><caption>Pinned inputs</caption><thead><tr><th scope='col'>Relation</th><th scope='col'>Revision</th><th scope='col'>Forward</th></tr></thead><tbody><tr><td>uses</td><td><a href='#r6'>staff · v1</a></td><td>No</td></tr></tbody></table><details open><summary>Facts, components, payload and rules</summary><pre>{
+  &quot;components&quot;: [],
+  &quot;facts&quot;: {},
+  &quot;payload&quot;: {
+    &quot;ticksCm&quot;: [
+      140,
+      144
+    ]
+  },
+  &quot;rules&quot;: {
+    &quot;avoid&quot;: [],
+    &quot;use&quot;: []
+  }
+}</pre></details><div class='by'>Taylor · 2026-12-26T08:05:00Z · <a href='#top'>Top</a></div></article><article id='r5'><div class='strip'><b>Input 5</b><span>Matches selection</span></div><h3>East pier gauge</h3><div class='by'><code>gauge · v1</code> · record · Active</div><p class='text'>The gauge printed 148 cm at the third bell. Keep the original strip.</p><table><caption>Pinned inputs</caption><thead><tr><th scope='col'>Relation</th><th scope='col'>Revision</th><th scope='col'>Forward</th></tr></thead><tbody><tr><td>uses</td><td><a href='#r7'>obs · v1</a></td><td>No</td></tr></tbody></table><details open><summary>Facts, components, payload and rules</summary><pre>{
+  &quot;components&quot;: [],
+  &quot;facts&quot;: {},
+  &quot;payload&quot;: {
+    &quot;printedCm&quot;: 148
+  },
+  &quot;rules&quot;: {
+    &quot;avoid&quot;: [],
+    &quot;use&quot;: []
+  }
+}</pre></details><div class='by'>Taylor · 2026-12-26T08:01:00Z · <a href='#top'>Top</a></div></article><article id='r6'><div class='strip'><b>Input 6</b><span>Matches selection</span></div><h3>West pier staff</h3><div class='by'><code>staff · v1</code> · record · Active</div><p class='text'>The watchkeeper photographed a staff numbered in centimetres from the blue mark at the third bell.</p><table><caption>Pinned inputs</caption><thead><tr><th scope='col'>Relation</th><th scope='col'>Revision</th><th scope='col'>Forward</th></tr></thead><tbody><tr><td>uses</td><td><a href='#r7'>obs · v1</a></td><td>No</td></tr></tbody></table><details open><summary>Facts, components, payload and rules</summary><pre>{
+  &quot;components&quot;: [],
+  &quot;facts&quot;: {},
+  &quot;payload&quot;: {
+    &quot;units&quot;: &quot;cm&quot;
+  },
+  &quot;rules&quot;: {
+    &quot;avoid&quot;: [],
+    &quot;use&quot;: []
+  }
+}</pre></details><div class='by'>Taylor · 2026-12-26T08:04:00Z · <a href='#top'>Top</a></div></article><article id='r7'><div class='strip'><b>Input 7</b><span>Matches selection</span></div><h3>Glassfin Observatory</h3><div class='by'><code>obs · v1</code> · plan · Seed</div><p class='text'>At the third bell on Lantern Day compare two readings of the water height above the blue quay mark.</p><details open><summary>Facts, components, payload and rules</summary><pre>{
+  &quot;components&quot;: [],
+  &quot;facts&quot;: {},
+  &quot;payload&quot;: {
+    &quot;bell&quot;: 3,
+    &quot;datum&quot;: &quot;blue quay mark&quot;
+  },
+  &quot;rules&quot;: {
+    &quot;avoid&quot;: [],
+    &quot;use&quot;: []
+  }
+}</pre></details><div class='by'>Taylor · 2026-12-26T08:00:00Z · <a href='#top'>Top</a></div></article><footer id='receipt'><h2>Packet receipt</h2><p>Compare this digest with the original JSON packet. The receipt covers packet content before the checksum field is added. The reader itself can be edited. No proof of origin is implied.</p><span>SHA-256</span><code>2435c5d91bf27df4c3b6a4eebb082ac852fb77a0daf848087ec4393e92593cc4</code><span>Complete packet · 3657 UTF-8 bytes</span><p>Only cited snapshots are included. Parent references can point outside the packet. Full history requires a workspace export.</p><a href='#top'>Back to top</a></footer></main></body></html>
