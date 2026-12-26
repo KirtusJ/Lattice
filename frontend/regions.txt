@@ -23,7 +23,7 @@ fn main(p) {
     tool("help","circle-help","Navigation help")
     put("</header><nav aria-label='Section path'>")
     tool("up","arrow-up","Up one level")
-    put("<div id='trail'></div><span id='depth'></span>")
+    put("<div id='trail'></div><button id='depth' title='Jump to an ancestor' aria-haspopup='dialog'></button>")
     tool("link","link-2","Link to this level")
     put("</nav>",
         "<div id='issue' role='alert' hidden><span id='error'></span>",
@@ -50,6 +50,10 @@ fn main(p) {
     icon("arrow-up-right")
     put("</a></div><div id='items'></div></aside></main><footer>",
         "<span id='status' role='status'></span><span id='stamp'></span></footer>",
+        "<dialog id='levels' aria-labelledby='jumpLabel'><div class='indexHead'><h2 id='jumpLabel'>Jump to an ancestor</h2>")
+    tool("back","x","Close path")
+    put("</div><select size='10' aria-label='Ancestor' id='ancestors'></select>",
+        "<button id='jump'>Open level</button></dialog>",
         "<dialog id='sharing'><div class='indexHead'><h2>Link to this level</h2>")
     tool("dismiss","x","Close link")
     put("</div><p>Local to this running server and snapshot. The link expires when the workspace changes.</p>",
@@ -58,7 +62,7 @@ fn main(p) {
         "<dialog id='guide'><div class='indexHead'><h2>Explore regions</h2>")
     tool("done","x","Close help")
     put("</div><p>Each outline holds a count. Click it or zoom in over it to open a new local map. ",
-        "Zoom out past fit to go up. Use the section path to return to any ancestor.</p>",
+        "Zoom out past fit to go up. Use Level to jump to any ancestor.</p>",
         "<p>Named and unnamed sections come from record metadata. No section marks records without it. ",
         "Invalid section marks malformed data. Area groups by position and Set groups by graph traversal. ",
         "Pages divide wide levels. Distances here do not measure physical space.</p>",

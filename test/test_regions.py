@@ -3,6 +3,7 @@ from concurrent.futures import ThreadPoolExecutor
 import csv
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 
 from core.document import Fault, blank, digest, encoded
 from core.placement import PLACE_TAG
@@ -140,6 +141,14 @@ class Index(unittest.TestCase):
                 live.frame(bad)
         self.assertEqual(past.frame(old)["nodes"][0]["version"], 1)
 
+    def test_partition_version(self):
+        doc = make([put("a", ["Survey"])])
+        key = self.run_index(doc).frame()["groups"][0]["key"]
+        with patch("core.regions.PARTITION", "different grouping"):
+            changed = self.run_index(doc)
+            with self.assertRaises(Fault):
+                changed.frame(key)
+
     def test_dense_ends(self):
         changes = [put("ridge" + str(i), ["step"] * i) for i in range(257)]
         changes += [put("top" + str(i), ["group" + str(i)]) for i in range(290)]
@@ -195,7 +204,6 @@ class Index(unittest.TestCase):
         self.assertEqual(check(self, doc, tree), answers)
 
     def test_fault_controls(self):
-        from unittest.mock import patch
         doc = make([put("a", []), put("b", ["Closed"], links=[dict(to="a")])])
         tree = Regions(View(doc), digest(doc))
         original = tree.frame

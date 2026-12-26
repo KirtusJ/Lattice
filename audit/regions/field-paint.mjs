@@ -10,7 +10,7 @@ globalThis.document={getElementById(id){
   if(!dom.has(id))dom.set(id,{dataset:{},style:{},addEventListener(){}})
   return dom.get(id)
 }}
-globalThis.document.createElement=()=>({getContext(){return {}}})
+globalThis.document.createElement=()=>({getContext(){return new Proxy({},{get:()=>()=>{}})}})
 const {Mesh}=await import('../../frontend/assets/mesh.js')
 globalThis.getComputedStyle=()=>({getPropertyValue:s=>s})
 const el={clientWidth:1024,clientHeight:820,getBoundingClientRect(){return {width:1024,height:820}}}

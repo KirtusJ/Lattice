@@ -6,6 +6,32 @@ const clamp=(n,lo,hi)=>Math.min(hi,Math.max(lo,n))
 const LIMIT=2100
 const SPOT=420
 
+// A bounded atlas of aggregate-only symbols. Inputs are shape and paint,
+// never records or coordinates. Each icon is independent of its members.
+function hexagon(s,dpi,ink,bg,alert){
+  const tile=document.createElement('canvas'),u=s+2,t=s*.866
+  tile.width=tile.height=Math.ceil(2*u*dpi)
+  const c=tile.getContext('2d')
+  c.setTransform(tile.width/(2*u),0,0,tile.height/(2*u),tile.width/2,tile.height/2)
+  c.moveTo(0,-s)
+  c.lineTo(t,-s/2);c.lineTo(t,s/2);c.lineTo(0,s)
+  c.lineTo(-t,s/2);c.lineTo(-t,-s/2);c.closePath()
+  c.fillStyle=bg;c.fill()
+  c.strokeStyle=ink;c.lineWidth=alert?2:1.25;c.stroke()
+  const arm=Math.min(3,s*.4)
+  c.beginPath()
+  if(alert){
+    // An exclamation mark also distinguishes warnings without color.
+    c.moveTo(0,-arm-.6);c.lineTo(0,arm-2)
+    c.moveTo(0,arm-.65);c.lineTo(0,arm+.85)
+  }else{
+    c.moveTo(-arm,0);c.lineTo(arm,0)
+    c.moveTo(0,-arm);c.lineTo(0,arm)
+  }
+  c.stroke()
+  return tile
+}
+
 export class Field {
   constructor(app){
     this.app=app
@@ -148,6 +174,7 @@ export class Field {
       p.landmark=saved.has(p.id)||saved.has(p.id+'@'+n.version)||!!m.placement(n)?.featured
     }
     this.order=rows.slice().sort((a,b)=>Number(b.landmark)-Number(a.landmark)||b.score-a.score)
+    this.order.forEach((p,i)=>{p.priority=i})
     this.index=new Detail(rows)
     $('fieldReadout').hidden=false
     if(first||reset)m.fit()
@@ -304,7 +331,10 @@ export class Field {
     }
     if(focused)candidates.push(selected)
     for(const p of related)if(p!==selected)candidates.push(p)
-    for(const p of this.order){
+    // For a sparse view, rank only what is drawn. The same unique ordinal
+    // preserves the label order through either path, including ties.
+    const ranked=marks.length<=650&&count>650?marks.slice().sort((a,b)=>a.priority-b.priority):this.order
+    for(const p of ranked){
       if(candidates.length>=650)break
       if(p.frame===index.frame&&p!==selected&&!related.has(p))candidates.push(p)
     }
@@ -349,32 +379,22 @@ export class Field {
       const p=m.points.get(id),g=p&&index.marker(p)
       if(g?.count)changes.set(g,(changes.get(g)||0)+1)
     }
-    // A hollow hexagon is a spatial summary. Never project child samples.
+    // Radius buckets 4–12 and 23, with or without an alert. At most
+    // twenty backing tiles, discarded together on palette or DPI change.
+    const dpi=Math.min(2,globalThis.devicePixelRatio||1)
+    const palette=[accent,bg,warn,dpi].join('|')
+    if(this.palette!==palette){this.palette=palette;this.tiles=new Map()}
     ctx.globalAlpha=1
     for(const g of cells){
       g.el=m.el
       g.changed=changes.get(g)||0
-    }
-    for(const alerts of [false,true]){
-      ctx.beginPath()
-      let any=false
-      for(const g of cells)if(!!g.flags===alerts){
-        const s=g.radiusOnScreen,t=s*.866,x=g.x,y=g.y
-        ctx.moveTo(x,y-s)
-        ctx.lineTo(x+t,y-s/2);ctx.lineTo(x+t,y+s/2);ctx.lineTo(x,y+s)
-        ctx.lineTo(x-t,y+s/2);ctx.lineTo(x-t,y-s/2);ctx.closePath()
-        any=true
+      const s=Math.round(g.radiusOnScreen),u=s+2,key=g.flags?-s:s
+      let tile=this.tiles.get(key)
+      if(!tile){
+        tile=hexagon(s,dpi,g.flags?warn:accent,bg,g.flags)
+        this.tiles.set(key,tile)
       }
-      if(!any)continue
-      ctx.fillStyle=bg;ctx.fill()
-      ctx.strokeStyle=alerts?warn:accent;ctx.lineWidth=alerts?2:1.25;ctx.stroke()
-      ctx.beginPath()
-      for(const g of cells)if(!!g.flags===alerts){
-        const {x,y}=g,s=Math.min(3,g.radiusOnScreen*.4)
-        ctx.moveTo(x-s,y);ctx.lineTo(x+s,y)
-        ctx.moveTo(x,y-s);ctx.lineTo(x,y+s)
-      }
-      ctx.stroke()
+      ctx.drawImage(tile,g.x-u,g.y-u,2*u,2*u)
     }
     if(changes.size){
       ctx.setLineDash([2,3]);ctx.lineWidth=1.5;ctx.strokeStyle=get('lilac');ctx.beginPath()
@@ -499,7 +519,9 @@ export class Field {
     this.enrich(targets)
     const sampled=this.total>LIMIT||more
     const info=$('fieldReadout')
-    info.textContent=on+' / '+count+' points in view · '+(cells.length?(sampled?'Sampled · Grouped links hidden':'Grouped links hidden'):sampled?'Sampled links':on<count?'Visible links':'All links')+
+    const wireStatus=cells.length?'Grouped links hidden'+(sampled?' · Others sampled':''):
+      sampled?'Sampled links':on<count?'Visible links':'All links'
+    info.textContent=on+' / '+count+' points in view · '+wireStatus+
       (cells.length?' · '+cells.length+(cells.length===1?' group · ':' groups · ')+marks.length+(marks.length===1?' single':' singles'):'')+
       (this.missed?' · Excerpts unavailable':'')+
       (peeled?' · Selection peeled':selected&&!focused?' · Selection off screen':'')

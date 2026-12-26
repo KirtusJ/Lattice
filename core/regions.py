@@ -6,13 +6,15 @@ membership, but measured space belongs to Field, never to this diagram.
 from collections import deque
 from dataclasses import dataclass, field
 from functools import lru_cache
-from math import ceil, cos, pi, sin
+from math import cos, pi, sin
 import unicodedata
 
 from .document import digest, require
 from .placement import placement
 
 SECTION_TAG = "lattice/section/v1"
+# Bump before changing group membership, frame order or key assignment.
+PARTITION = "regions/1"
 FANOUT = 16
 DEPTH = 256
 _INVALID = object()
@@ -23,7 +25,7 @@ def _label(name):
             all(unicodedata.category(c) not in ("Cc", "Cf", "Zl", "Zp") for c in name))
 
 
-def section(record):
+def section(record, *, valid_name=_label):
     """Distinguish absent, explicitly at root, unnamed and invalid metadata."""
     found = None
     for c in record["components"]:
@@ -32,9 +34,13 @@ def section(record):
         path = c.get("path")
         if found is not None or len(c) != 2 or type(path) is not list or len(path) > DEPTH:
             return _INVALID
+        try:
+            names = set(path)
+        except TypeError:  # An object or array is never a segment.
+            return _INVALID
         if any(name is not None and
-               not (type(name) is str and 1 <= len(name) <= 48 and _label(name))
-               for name in path):
+               not (type(name) is str and 1 <= len(name) <= 48 and valid_name(name))
+               for name in names):
             return _INVALID
         found = path
     return found
@@ -110,6 +116,16 @@ class _Cell:
     records: list = field(default_factory=list)
 
 
+def _routes(paths):
+    """Coalesce records with the same path before walking its segments."""
+    representatives, members = {}, {}
+    for i, path in enumerate(paths):
+        value = tuple(path) if isinstance(path, list) else path
+        route = representatives.setdefault(value, i)
+        members.setdefault(route, []).append(i)
+    return members
+
+
 def _prefix(paths, ids, at):
     """Fold long empty corridors only. Never skip records or sibling choices."""
     first = paths[ids[0]]
@@ -136,12 +152,16 @@ class Regions:
         self.snapshot = snapshot
         self.name = view.doc["name"]
         self.generation = view.doc["generation"]
-        self._prefix = digest([snapshot, view.lock])[:24]
+        self._prefix = digest([PARTITION, snapshot, view.lock])[:24]
         self._cells = {}
         self._nodes = (view.graph() if graph is None else graph)["nodes"]
         self._pairs = set(view.edges)
         rows = [view.get(k) for k in view.keys]
-        paths = [section(r) for r in rows]
+        # A deep survey can repeat the same segment millions of times.
+        # Cache only during this build, never across documents or revisions.
+        valid_name = lru_cache(maxsize=2048)(_label)
+        paths = [section(r, valid_name=valid_name) for r in rows]
+        valid_name.cache_clear()
         positions = [placement(r)[0] or {} for r in rows]
         points = [p.get("xyz") for p in positions]
         degree, order = _order(view)
@@ -153,7 +173,11 @@ class Regions:
 
         authored = any(path is not None for path in paths)
         root = self._cell("Sections" if authored else "No sections", "root", len(rows))
-        queue = deque([(root, list(range(len(rows))), 0 if authored else None)])
+        members = _routes(paths) if authored else {}
+        # With a path cursor, entries are route representatives. Once the
+        # cursor is gone, entries are individual records for automatic splits.
+        entries = list(members) if authored else list(range(len(rows)))
+        queue = deque([(root, entries, 0 if authored else None)])
         while queue:
             cell, ids, at = queue.popleft()
             children = []
@@ -163,17 +187,18 @@ class Regions:
                 for i in ids:
                     path = paths[i]
                     if path is None:
-                        absent.append(i)
+                        absent.extend(members[i])
                     elif path is _INVALID:
-                        invalid.append(i)
+                        invalid.extend(members[i])
                     elif len(path) == at:
-                        direct.append(i)
+                        direct.extend(members[i])
                     else:
                         buckets.setdefault(path[at], []).append(i)
                 for name in sorted(buckets, key=lambda x: x or ""):
                     subset = buckets[name]
                     title, kind, stop = _prefix(paths, subset, at)
-                    child = self._cell(title, kind, len(subset))
+                    count = sum(len(members[i]) for i in subset)
+                    child = self._cell(title, kind, count)
                     children.append(child)
                     queue.append((child, subset, stop))
                 for subset, title, kind in ((absent, "No section", "unsectioned"),
@@ -198,7 +223,7 @@ class Regions:
                     keep += 1
                 cell.records = direct[:keep]
                 rest = direct[keep:]
-                n = min(free - keep, max(2, ceil(len(rest) / FANOUT)))
+                n = min(free - keep, max(2, (len(rest) + FANOUT - 1) // FANOUT))
                 spatial = (all(points[i] is not None for i in rest)
                            and any(points[i] != points[rest[0]] for i in rest))
                 if spatial:
@@ -230,7 +255,7 @@ class Regions:
     def _pages(self, groups, free):
         while len(groups) > free:
             pages = []
-            for j, chunk in enumerate(_chunks(groups, max(2, ceil(len(groups) / FANOUT))), 1):
+            for j, chunk in enumerate(_chunks(groups, max(2, (len(groups) + FANOUT - 1) // FANOUT)), 1):
                 page = self._cell(f"Page {j:02}", "page", sum(c.count for c in chunk))
                 self._attach(page, chunk)
                 pages.append(page)

@@ -125,7 +125,9 @@ export class Mesh {
     for(const p of this.app.field.active?this.app.field.visible:this.points.values()){
       if(p.off||!p.xyz)continue
       const d=(p.x-q.x)**2+(p.y-q.y)**2
-      if(d>Math.max(this.app.field.active?6:12,p.radiusOnScreen+4)**2)continue
+      if(d>Math.max(this.app.field.active&&!p.count?6:12,p.radiusOnScreen+4)**2)continue
+      // At a shared center, Shift-click must reach the enclosing summary.
+      if(e.shiftKey&&d===distance&&p.count&&!best?.count){best=p;continue}
       if(d<distance||(d===distance&&p.d>best?.d)){distance=d;best=p}
     }
     return best
@@ -329,7 +331,7 @@ export class Mesh {
   hint(p){
     if(this.drag)return
     const el=$('hint'),n=p.node
-    el.textContent=p.count?`Unnamed spatial group · ${p.count} records\n${p.flags} with warnings or no canon${p.changed?' · '+p.changed+' comparison marks':''}\n${this.scale>=48||this.scale>2&&p.radius<1e-8?'Select to list members':'Select to zoom · Shift-click to list members'}`:`${n.title} · v${n.version}\n${n.kind} · ${n.role}\n${n.outgoing} inputs · ${n.incoming} incoming links`
+    el.textContent=p.count?`Unnamed spatial group · ${p.count} record${p.count===1?'':'s'} in view\n${p.flags} with warnings or no canon${p.changed?' · '+p.changed+' comparison marks':''}\n${this.scale>=48||this.scale>2&&p.radius<1e-8?'Select to list members':'Select to zoom · Shift-click to list members'}`:`${n.title} · v${n.version}\n${n.kind} · ${n.role}\n${n.outgoing} inputs · ${n.incoming} incoming links`
     if(p.moved)el.textContent+='\nUnsaved 2D position'
     else if(p.manual)el.textContent+='\nFixed · '+this.description(p)
     if(p.landmark)el.textContent+='\nKept outside groups'

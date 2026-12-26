@@ -71,8 +71,16 @@ function close(){
   for(const row of $('items').children)row.removeAttribute('aria-expanded')
   schedule()
 }
+function dismiss(){
+  $('levels').close()
+  $('ancestors').replaceChildren()
+  $('sharing').close()
+  $('address').value=''
+}
 function empty(){
   close()
+  dismiss()
+  $('depth').disabled=true
   cameras.clear()
   frame=null; items=[]; marks=[]; focus=-1; drag=null
   $('items').replaceChildren()
@@ -184,8 +192,18 @@ function highlight(i){
   schedule()
 }
 function paintLevel(){
+  dismiss()
   $('trail').replaceChildren()
-  for(const part of [...frame.trail,frame]){
+  // Bound the tab order independently of depth. The native ancestor
+  // selector can still reach every level omitted from this short path.
+  const depth=frame.trail.length
+  const trail=depth>3?[frame.trail[0],null,frame.trail.at(-1),frame]:[...frame.trail,frame]
+  for(const part of trail){
+    if($('trail').childElementCount)$('trail').append(icon('chevron-right'))
+    if(part===null){
+      $('trail').append(span('…','overflow'))
+      continue
+    }
     const b=document.createElement('button')
     b.title=part.parent===null||part.key==='root'?frame.name:part.title
     b.append(span(b.title))
@@ -194,13 +212,15 @@ function paintLevel(){
       b.disabled=true
       b.setAttribute('aria-current','page')
     }
-    if($('trail').childElementCount)$('trail').append(icon('chevron-right'))
+    if(part!==frame&&depth>1)b.className='older'
     $('trail').append(b)
   }
   $('trail').scrollLeft=$('trail').scrollWidth
   $('link').disabled=false
   $('up').disabled=frame.parent===null
-  $('depth').textContent='Level '+frame.trail.length
+  $('depth').disabled=!depth
+  $('depth').textContent='Level '+depth
+  if(depth)$('depth').append(icon('chevron-down'))
   $('kind').textContent=(frame.parent===null?frame.title:kinds[frame.kind])+' · Local layout'
   $('title').textContent=$('title').title=frame.parent===null?frame.name:frame.title
   $('stamp').textContent='g'+frame.generation+' · '+frame.snapshot.slice(0,10)
@@ -537,6 +557,25 @@ $('right').onclick=()=>{camera.yaw+=.25;schedule()}
 $('theme').onclick=()=>theme(!light)
 $('up').onclick=up
 $('close').onclick=()=>{close();canvas.focus()}
+$('depth').onclick=()=>{
+  const ancestors=$('ancestors')
+  ancestors.replaceChildren(...frame.trail.map((p,i)=>new Option(
+    i+' · '+(i?p.title:frame.name),p.key)))
+  $('levels').showModal()
+  ancestors.selectedIndex=ancestors.length-1
+  ancestors.focus()
+}
+$('back').onclick=()=>$('levels').close()
+$('levels').onclose=()=>$('ancestors').replaceChildren()
+$('jump').onclick=()=>{
+  const key=$('ancestors').value
+  if(!key)return
+  $('levels').close()
+  level(key)
+}
+$('ancestors').onkeydown=e=>{
+  if(e.key==='Enter'){e.preventDefault();$('jump').click()}
+}
 $('link').onclick=()=>{
   const {key,snapshot}=frame
   $('address').value=location.origin+'/regions?'+new URLSearchParams({space,key,snapshot})

@@ -92,3 +92,21 @@ versions before canonical validation. Short smoke runs are excluded from
 the sustained trial. Duration target 2,100 seconds. Successful child timings
 are end-to-end including local scheduling. No inference to open-loop
 throughput, storage growth, power loss or adversarial networks.
+
+## R6 · model challenge
+
+The strong case for the map is that inspection follows visible nodes.
+The counterexample is a single cut edge. Both standalone children have
+empty edge sets and their union fails to recreate even that one arrow.
+A second counterexample reuses a frame and revision in another opening.
+The old ticket must be denied even though membership is unchanged.
+
+First Lean pass failed on the reserved word scoped and a redundant
+constructor argument. With detailVisible and the correct pattern, Lean
+4.19 accepted six axiom reports with only propext and Quot.sound. The
+model uses Splendida.Invariant.Reach. The arithmetic model is a separate
+module. The generated Coast pass checked 39 statements on the live and two
+locked selections and refused an emptied link list. See proofs/README.md
+for the assumptions. Numeric revision IDs are provided by Python.
+The browser, its asynchronous transitions and pixel visibility require
+separate tests.

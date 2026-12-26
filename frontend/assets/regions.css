@@ -33,7 +33,23 @@ button:disabled{opacity:.4;cursor:default}
 #editor{margin-left:auto;padding:0 12px;margin-right:8px;border:1px solid var(--line);color:var(--ink)}
 nav{height:51px;gap:10px;background:var(--tool)}
 #trail{overflow:auto;gap:5px;scrollbar-width:thin}
+#trail button{flex-shrink:1;min-width:28px}
 #trail button{max-width:210px}
+#trail .overflow{flex:none;font-weight:700;color:var(--muted)}
+#depth:not(:disabled){border:1px solid var(--line);color:var(--accent)}
+#depth:disabled{opacity:1}
+#depth svg{width:14px}
+#ancestors{display:block;width:100%;padding:5px;border:1px solid var(--line);border-radius:7px;
+ font:13px Inter,system-ui,sans-serif;background:var(--map);color:var(--ink);margin:14px 0;max-height:50dvh}
+#ancestors option{padding:7px}
+#levels{width:420px}
+#jump{margin-left:auto;background:var(--active-bg);color:var(--accent);padding:0 13px}
+@media(max-width:650px){
+ #trail .older,#trail .older+svg{display:none}
+ #trail button{min-width:0}
+ #trail,#depth{gap:1px}
+ #depth{padding-inline:4px}
+}
 #trail button span,#title,#hint,.name,#status,.sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #trail svg{color:var(--muted);width:13px}
 #trail button[aria-current]{color:var(--ink);opacity:1}

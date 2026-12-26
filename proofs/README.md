@@ -79,3 +79,23 @@ These model and fixture checks supply no general refinement proof of the Humbold
 [Clock.lean](Clock.lean) treats world ticks as integers. A record with a parsed interval is visible through both endpoints. A record without an interval stays visible. For a fixed choice of heads and links, a sweep can keep each interval's start, end and first tick past the end when that tick lies within the sweep. For any two ticks in order within the sweep, record visibility and visible link membership agree if there is no such stop after the first tick through the second. Keeping endpoints alone misses the disappearance of [1, 5] on tick 6 when the sweep runs through 1,000. The proof concerns the long-sweep rule in [time.js](../frontend/assets/time.js). It assumes already parsed intervals and leaves UI behavior, tag warnings, revision prefixes and head changes outside the claim.
 
 [space_time.py](space_time.py) compiles a disposable Humboldt wrapper around the actual field functions. Each triple from a seven-value signed grid is treated both as three values on one axis for framing and as one 3D point for projection. The same tool creates a workspace with nine records and eight links and calls [slice_graph](../core/temporal.py) at 19 ticks including both legal limits. Lean checks 343 frame triples, 343 coordinate and depth triples, and 323 visibility decisions. The two negative controls propose a lower extreme off by one and an exclusive end. The replay requires both to be rejected.
+
+## Regional frames
+
+[RegionBounds.lean](RegionBounds.lean) checks arithmetic for balanced cuts
+and available slots. [Frame.lean](Frame.lean) checks both endpoints of
+an induced link, exhibits a disappearing cross-frame link and uses
+Splendida's finite-path relation to prove a visible-detail invariant
+across arbitrary replacements and replies. A stale ticket cannot change
+the modeled state. Ticket uniqueness, the identity of an opening, faithful
+decoding, disjoint membership and the binding to JavaScript remain
+assumptions or separate engineering checks.
+
+[frames.py](frames.py) reads the public Coast example, loads it through
+SQLite and traverses the actual workspace handler on live and both saved
+selections. Generated kernel checks compare ordered selected-revision
+pairs, deduplicated by endpoint, against the diagram and check the combined
+membership list including multiplicity. One changed output with all its
+local arrows removed must fail. Python constructs the observations and
+assigns numeric IDs. A shared extraction defect, pixel error or incorrect
+historical pin could escape this test. Use the exact records for citations.

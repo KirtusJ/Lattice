@@ -52,7 +52,11 @@ subprocess.run(["./lattice", "--db", "reef.json", "--pretty", "regions",
 For a saved selection, add `--lock 'First survey'` to **each** regions
 command, starting at the root. A changed workspace requires a fresh root,
 even if the selected baseline was unchanged. Keys are temporary and opaque.
-Use the record ID and version for durable references. A standalone CLI
+Each child key is scoped to the snapshot, lock and partition algorithm.
+Developers must bump `PARTITION` in `core/regions.py` before changing how
+membership, frame ordering or keys are assigned. Old keys should fail instead
+of opening unrelated contents after an upgrade. Use the record ID and
+version for durable references. A standalone CLI
 command reopens the workspace each time. The local server can reuse the index
 while you navigate the same selection.
 
