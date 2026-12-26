@@ -31,7 +31,7 @@ The [paired geometry results](fit.json) were byte-identical across all three can
 
 ## Reproduce or check the record
 
-Use the [qualification instructions and versions](../qualification/README.md#reproduce) on the RC3 checkout. The application builds offline. Full qualification requires the listed development tools. The following commands verify local records, exercise the published Rain examples and reproduce the worked offline reader after a build.
+Use [the recorded dependencies and full runner](../qualification/README.md#reproduce) to repeat qualification on a clean RC3 checkout. For the checks below, start from the **later evidence checkout containing this page**. The RC3 source predates this directory. To compare an original extraction, run `python3 -B audit/rc3/verify.py /path/to/extracted-rc3` from the evidence checkout. The following commands check the current copy, exercise the Rain examples and reproduce the offline reader. Use the matching historical test code to interpret earlier runs. For example, the [B6 reader record](../reader/README.md) predates the two changed label expectations.
 
 ```sh
 make all
@@ -44,6 +44,6 @@ cmp "$out/packet.json" docs/example/third-bell.packet.json
 cmp "$out/paper.html" docs/example/third-bell.html
 ```
 
-The [qualification input list](inputs.json) covers 220 files. [Ten more](other.json) complete the tracked RC3 tree, including the examples, screenshots and documentation. All 230 original files were compared with Git after execution. The checker allows a later index in the root README and reports the difference. It ignores files added later. To check a separate clean extraction pass its directory to the checker.
+The [qualification input list](inputs.json) covers 220 files. [Ten more](other.json) complete the tracked RC3 tree, including the examples, screenshots and documentation. All 230 original files were compared with Git after execution. The checker reports changes to the root README but accepts any contents there. It ignores files added later. To check a separate clean extraction pass its directory to the checker.
 
 [Original log hashes](result.json) match the [displayed copies](transcripts.json) for fifteen stages. The six exceptions replace the absolute checkout or temporary directory with a placeholder. Checksum consistency is a record check. To challenge behavior, rerun the tests. The separate histories, endurance observations and review decisions have their own scopes.

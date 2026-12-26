@@ -17,7 +17,7 @@ make all
 ./lattice serve --open
 ```
 
-You can also [download the source](https://github.com/KirtusJ/Lattice/archive/refs/heads/main.zip) and run the last two lines inside the extracted folder. If no browser opens, visit [127.0.0.1:7331](http://127.0.0.1:7331/). Ctrl+C stops the server. Your changes stay on disk.
+You can also [download the source](https://github.com/KirtusJ/Lattice/archive/refs/heads/main.zip) and run the last two lines inside the extracted folder. If no browser opens, visit [127.0.0.1:7331](http://127.0.0.1:7331/). Ctrl+C stops the server. Your changes stay on disk. If the extraction tool removed the executable bit, run `chmod u+x lattice` in the project directory.
 
 The first launch creates **Glass Bay**, a fictional coastal survey. Choose **Workspace data → New** for a blank SQLite or JSON workspace. The default file is `$XDG_DATA_HOME/lattice/workspace.sqlite`, usually `~/.local/share/lattice/workspace.sqlite`. The workspace dialog shows the exact local file in use. Set `LATTICE_DB` or pass `--db PATH` before a command to use another file. Back up a full **Export** before experimenting with valuable work.
 
@@ -41,6 +41,8 @@ Use **Ctrl/⌘ K** to search, **N** to create, **I** for the inspector, **F** to
 ## Try a handoff without building
 
 Open [third-bell.html](docs/example/third-bell.html) from the extracted project. Each label in the map links to an exact revision. Check the amber zero reading against the other branch. The [worked example](docs/example/README.md) includes the JSON packet, Taylor’s returned assessment and a command to reproduce the reader byte for byte.
+
+Two more handoffs are in the review files. In [Night ferry](audit/print/README.md), one forwarding choice changes which rules reach a print editor. The [release recommendation](audit/decision/README.md) reconstructs how an apparently clean review still missed a problem.
 
 ![The third bell splits into a corrected gauge and a staff reading. Both lead back to the same plan.](docs/screens/citations.png)
 
@@ -121,4 +123,12 @@ make test
 make check-layout
 ```
 
-Additional replays use the dependencies described alongside each check. Start with [ACR scope](audit/commission.md) and [claims](audit/plan.md), then inspect the [browser failures](audit/browser/README.md), [mesh measurements](audit/mesh/README.md), [storage checks](audit/storage/README.md), [packet corrections](audit/packet-construction.md), [reader replay](audit/reader/README.md), [history tests](audit/histories/README.md) [Firefox review](audit/compatibility/README.md), [exact map](audit/map/README.md) and [formal evidence](proofs/README.md). See the Git history for successive baselines and corrections. ACR was created by Kirtus Justus.
+Start with [the six challenges](audit/plan.md), [how they were examined](audit/examination.md) and [RC3 qualification](audit/rc3/README.md). The examination found [a search and message-depth discrepancy](audit/acceptance/README.md) after RC1 passed, then [a misleading handoff label](audit/acceptance/rc2.md) after RC2 passed. Both corrections have failing and passing records in Git.
+
+| Inspect | Evidence |
+| --- | --- |
+| Readability and control | [Browser failures](audit/browser/README.md) · [Firefox](audit/compatibility/README.md) · [Caption contacts](audit/contacts/README.md) · [Keyboard access to the map](audit/map/README.md) |
+| Data and recovery | [Storage](audit/storage/README.md) · [History predictions](audit/histories/README.md) · [Cited and live readers](audit/readers/results.md) |
+| Integration and proofs | [Ports](audit/ports/README.md) · [Packet corrections](audit/packet-construction.md) · [Formal checks](proofs/README.md) · [Taylor’s role](taylor/workflow.md) |
+
+The [commission](audit/commission.md) sets out the original scope. ACR was created by Kirtus Justus.
