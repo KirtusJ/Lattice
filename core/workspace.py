@@ -160,6 +160,12 @@ def apply(doc, changes, expected, clock=now):
         counters[key] = heads[key] = v
         current.update(id=key, version=v, parent=parent, created=clock())
         current["links"] = fix_links(current["links"], heads)
+        # Atomic batches still have an order. A later operation may not supply
+        # a missing input retroactively, especially across a lock boundary.
+        for link in current["links"]:
+            target = (link["to"], number(link["version"], "links/version"))
+            require(target == (key, v) or target in index,
+                    "Pin refers to a snapshot that does not yet exist", "links/version", "missing")
         index[key, v] = current
         draft["revisions"].append(current)
         receipts.append({"op": name, "id": key, "version": v, "parent": parent})

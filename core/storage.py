@@ -79,6 +79,19 @@ class Store:
             db.execute("PRAGMA foreign_keys=ON")
             with db:
                 db.execute("BEGIN IMMEDIATE" if write else "BEGIN")
+                if not write:
+                    try:
+                        db.execute("SELECT count(*) FROM sqlite_master").fetchone()
+                    except sqlite3.OperationalError as exc:
+                        if getattr(exc, "sqlite_errorcode", None) != sqlite3.SQLITE_READONLY_ROLLBACK:
+                            raise
+                        db.rollback()
+                        # A hot journal requires a writable connection. Only SQLite
+                        # touches its recovery files. Retry the read once.
+                        with closing(sqlite3.connect(self.path.as_uri() + "?mode=rw", uri=True)) as recover:
+                            recover.execute("PRAGMA trusted_schema=OFF")
+                            recover.execute("SELECT count(*) FROM sqlite_master").fetchone()
+                        db.execute("BEGIN")
                 yield db
 
     @staticmethod
@@ -159,6 +172,9 @@ class Store:
                         "SQL checks failed", code="damaged")
                 with closing(sqlite3.connect(":memory:")) as ref:
                     ref.executescript(Path(__file__).with_name("schema.sql").read_text())
+                    schema = "SELECT type,name,tbl_name,sql FROM sqlite_master WHERE name NOT GLOB 'sqlite_*' ORDER BY 1,2"
+                    require(db.execute(schema).fetchall() == ref.execute(schema).fetchall(),
+                            "SQL schema differs from lattice/v1", "schema", "damaged")
                     self._save(ref, doc, 0, 0)
                     for table in ("workspace", "revisions", "heads", "links", "locks"):
                         query = f"SELECT * FROM {table} ORDER BY 1,2,3"

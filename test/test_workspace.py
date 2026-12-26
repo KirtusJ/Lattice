@@ -81,3 +81,11 @@ class Tests(unittest.TestCase):
         with self.assertRaises(Fault):
             run(d, new("c"), new("b"))
         self.assertNotIn("c", d["heads"])
+
+    def test_future_lock(self):
+        source = dict(new("s"), links=[{"to":"d","version":2}])
+        with self.assertRaisesRegex(Fault, "does not yet exist"):
+            run(blank("Batch"), new("d"), source, dict(op="lock",name="draft"),
+                dict(op="revise",id="d",title="too late"))
+        with self.assertRaisesRegex(Fault, "does not yet exist"):
+            run(blank("Batch"), dict(new("s"), links=[{"to":"s","version":2}]), dict(op="repair",id="s"))

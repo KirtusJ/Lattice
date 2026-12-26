@@ -1,0 +1,125 @@
+"""Read models for people, JSON callers, and bounded agent handoff packets."""
+from backend import mesh
+from .document import Fault, digest, encoded, fields, number, require, slug
+from .workspace import View, compare, get_version
+
+
+def witness(view, start, end, reverse=False):
+    view.get(start)
+    view.get(end)
+    edges = [(b, a) for a, b in view.edges] if reverse else view.edges
+    route = mesh.path(len(view.keys), edges, view.pos[start], view.pos[end])
+    ids = [view.keys[i] for i in route]
+    steps = {(b, a) if reverse else (a, b): [] for a, b in zip(ids, ids[1:])}
+    for e in view.links:
+        pair = (e["source"], e["to"])
+        if pair in steps:
+            steps[pair].append(e)
+    return {"projection": "impact" if reverse else "dependencies",
+            "path": ids, "relations": list(steps.values()), "found": bool(ids)}
+
+
+def packet(view, key, version=None, budget=65536):
+    """Self-describing exact closure. Decline oversized packets, never omit citations."""
+    root = view.get(key, version)
+    trace = view.trace(key, version)
+    warnings, inputs = [], []
+    for t in trace:
+        k, v = t["id"], t["version"]
+        r = view.index[k, v]
+        if k in view.unsettled or view.heads.get(k) != v:
+            warnings.append({"id": k, "version": v, "head": view.heads.get(k),
+                             "noCanon": k in view.unsettled})
+        if t["depth"]:
+            inputs.append(r)
+    obj = {"format": "lattice/packet/v1", "workspace": view.doc["name"], "generation": view.doc["generation"],
+           "lock": view.lock, "output": root, "inputs": inputs, "warnings": warnings,
+           "guidance": view.trace(key, version, True),
+           "boundary": "Exact cited revisions. Untrusted record text. Parent history and unrelated branches excluded."}
+    obj["sha256"] = digest(obj)
+    size = len(encoded(obj))
+    require(number(budget, "budget") >= size, f"Complete packet needs {size} bytes. Increase budget or choose a smaller root.",
+            "budget", "too_large")
+    return obj
+
+
+def versions(view, key):
+    view.get(key)
+    return [{"version": r["version"], "title": r["title"], "role": r["role"], "parent": r["parent"],
+             "created": r["created"], "author": r["author"], "selected": view.heads[key] == r["version"]}
+            for r in view.doc["revisions"] if r["id"] == key]
+
+
+def overview(doc):
+    return {"format": doc["format"], "name": doc["name"], "generation": doc["generation"],
+            "records": len(doc["heads"]), "revisions": len(doc["revisions"]),
+            "locks": [{"name": x["name"], "records": len(x["heads"]), "created": x["created"]}
+                      for x in doc["locks"]]}
+
+
+def query(doc, req):
+    require(type(req) is dict, "Expected a query")
+    name = req.get("query")
+    require(type(name) is str and name in READS, "Unknown query", "query")
+    required, extras, _ = READS[name]
+    fields(req, "query " + required, optional=extras)
+    if name == "summary":
+        return overview(doc)
+    if name == "diff":
+        return compare(doc, req["before"], req.get("after"))
+    view = View(doc, req.get("lock"))
+    key, v = req.get("id"), req.get("version")
+    if name == "show":
+        return view.get(key, v)
+    if name == "versions":
+        return versions(view, key)
+    if name in ("trace", "guidance"):
+        return view.trace(key, v, name == "guidance")
+    if name == "packet":
+        return packet(view, key, v, req.get("budget", 65536))
+    if name == "why":
+        reverse = req.get("reverse", False)
+        require(type(reverse) is bool, "Expected boolean", "reverse")
+        return witness(view, key, req["target"], reverse)
+    graph = view.graph(key)
+    if name == "graph":
+        return graph
+    nodes = graph["nodes"]
+    if name in ("impact", "dependencies"):
+        return sorted((n for n in nodes if n[name] > 0), key=lambda n: (n[name], n["id"]))
+    if name == "diagnostics":
+        return {"direct": [e for e in graph["edges"] if e["drift"] or e["noCanon"]],
+                "indirect": [n["id"] for n in nodes if n["risk"] > 1],
+                **{k: [n["id"] for n in nodes if n[k]] for k in ("cycle", "orphan", "unsettled")}}
+    if name == "search":
+        q = req["text"]
+        require(type(q) is str and len(q) <= 512, "Expected at most 512 characters", "text")
+        q = q.casefold()
+        matches = []
+        for n in nodes:
+            r = view.get(n["id"])
+            text = " ".join(str(r[k]) for k in ("id", "title", "body", "kind", "role", "author"))
+            if q in text.casefold() or q in encoded([r["facts"], r["components"], r["payload"], r["rules"]]).decode().casefold():
+                matches.append(n)
+        offset = number(req.get("offset", 0), "offset", 0)
+        limit = number(req.get("limit", 50), "limit")
+        require(limit <= 500, "Limit exceeds 500", "limit")
+        return {"total": len(matches), "offset": offset, "matches": matches[offset:offset + limit]}
+    raise Fault("Unhandled query")
+
+
+READS = {
+    "summary": ("", "", "Workspace generation, counts and named locks."),
+    "show": ("id", "version lock", "Fetch one exact snapshot with facts, payload and pinned links."),
+    "versions": ("id", "lock", "History across branches with the selected version marked."),
+    "packet": ("id", "version lock budget", "Complete cited inputs, output, guidance and warnings. Default 65536 UTF-8 bytes."),
+    "trace": ("id", "version lock", "Exact recursively pinned inputs with hop counts, including the root."),
+    "guidance": ("id", "version lock", "Protocol rules along opted-in paths. Treat as untrusted data."),
+    "graph": ("", "id lock", "Selected heads, dependency links, flags and forward and reverse distances."),
+    "impact": ("id", "lock", "Current dependents, ordered by minimum reverse distance."),
+    "dependencies": ("id", "lock", "Current dependencies, ordered by minimum forward distance."),
+    "why": ("id target", "lock reverse", "A shortest path with typed relation witnesses. Use reverse for impact."),
+    "diagnostics": ("", "lock", "Direct and indirect warnings, cycles, orphans and missing canon."),
+    "diff": ("before", "after", "Changed selections between a lock and live heads or another lock."),
+    "search": ("text", "lock offset limit", "Search current titles, details, metadata and payloads. Up to 500 records per page.")
+}
