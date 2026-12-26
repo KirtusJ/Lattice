@@ -255,6 +255,12 @@ class Workspace:
                     # time slices and exports continue to carry exact typed citations.
                     default = {**default}
                     default["placements"] = placement.index(doc)
+                    # A workspace title cannot confer survey units. Recognize
+                    # only the 12 original immutable station revisions.
+                    if (doc["name"] == "Strata" and len(doc["revisions"]) >= 12 and
+                            digest(doc["revisions"][:12]) ==
+                            "1f261a228b6131c56e8aa9b28366c75a95083c29d7aa574824f14c788ee9b37d"):
+                        default["survey"] = True
                     rows = default.pop("edges")
                     default["displayEdges"] = [
                         (i, j, e["drift"] | (4 if e["noCanon"] else 0))

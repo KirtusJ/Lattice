@@ -11,6 +11,7 @@ from playwright.sync_api import expect, sync_playwright
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from core.document import VERSION
+from core.placement import index as positions
 from core.field import field
 from core.render import volume
 from core.sample import sample
@@ -22,6 +23,7 @@ def verify_data(book, name):
     doc = sample(name)
     view = View(doc)
     assert book['meta']['name'] == doc['name']
+    assert book['meta']['placements'] == positions(doc)
     assert book['field'] == [[k, list(point)] for k, point in zip(view.keys, field(view), strict=True)]
     for r in doc['revisions']:
         key = r['id']+'@'+str(r['version'])
@@ -53,7 +55,7 @@ def run(path):
     assert VERSION in html
     raw = re.search(r'id="fixture">([^<]+)', html)[1]
     books = json.loads(gzip.decompress(base64.b64decode(raw)))
-    for book, name in zip(books, ('nine-knocks', 'archipelago'), strict=True):
+    for book, name in zip(books, ('nine-knocks', 'archipelago', 'strata'), strict=True):
         verify_data(book, name)
     requests, errors = [], []
     with sync_playwright() as pw:
@@ -123,7 +125,7 @@ def run(path):
             assert page.is_visible('#timePanel')
             assert page.locator('#timeRoom').evaluate('e=>e.scrollWidth<=e.clientWidth+1'), (w,h)
         browser.close()
-    assert total == 61 and not requests and not errors, (total, requests, errors)
+    assert total == 88 and not requests and not errors, (total, requests, errors)
     print("Verified", total, "offline frames, four sizes, theme, comparison and inspector")
 
 

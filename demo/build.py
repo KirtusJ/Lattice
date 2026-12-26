@@ -13,6 +13,7 @@ from core.document import encoded, VERSION
 from core.render import native, render
 from core.sample import sample
 from core.storage import Store
+from core.placement import index as positions
 from core.web import ASSETS, Workspace
 
 HERE = Path(__file__).resolve().parent
@@ -25,7 +26,7 @@ def capture(name, days, selection, start):
         store.init(sample(name))
         w = Workspace(store)
         doc = w.current()
-        meta = {"name": doc["name"], "generation": doc["generation"],
+        meta = {"name": doc["name"], "placements": positions(doc), "generation": doc["generation"],
                 "locks": [{"name": b["name"], "created": b["created"]} for b in doc["locks"]]}
         def request(action, **args):
             return w.handle({"action": action, "expected": doc["generation"], **args})
@@ -61,7 +62,8 @@ def script(module):
 
 
 def build():
-    captures = [capture("nine-knocks", 5, "jars", 3), capture("archipelago", 30, "moonwake", 15)]
+    captures = [capture("nine-knocks", 5, "jars", 3), capture("archipelago", 30, "moonwake", 15),
+                capture("strata", 24, "arch-card", 24)]
     data = b64(gzip.compress(encoded(captures), compresslevel=8, mtime=0))
     styles = "\n".join((ASSETS / f).read_text(encoding="utf-8") for f in ("app.css", "volume.css"))
     styles = styles.replace("@import url('/editor.css');", "")

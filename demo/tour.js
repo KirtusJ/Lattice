@@ -11,7 +11,7 @@ async function tour(){
   const examples=await new Response(stream).json()
   let book
   const app={
-    settings:{projection:'3d',labels:'auto',max:40,dust:true},
+    settings:{detail:'auto',projection:'3d',labels:'auto',max:40,dust:true},
     counter:0,lock:null,
     act(name){
       if(['zoom','plus','minus'].includes(name))this.mesh.zoom(name==='minus'?.8:1.25)
@@ -37,7 +37,7 @@ async function tour(){
   head.insertAdjacentHTML('afterbegin',`
     <div id="demoChooser"><b>${icon('layers')} Lattice</b>
     <select id="sample" aria-label="Sample">
-      <option value="0">Nine Knocks</option><option value="1">Archipelago</option>
+      <option value="0">Nine Knocks</option><option value="1">Archipelago</option><option value="2">Strata</option>
     </select><span>Offline tour</span></div>
     <button class="thin" id="lightMode">Light</button>`)
   el('projector').insertAdjacentHTML('beforeend',
@@ -62,6 +62,10 @@ async function tour(){
   help.textContent='Guide'
   help.setAttribute('aria-label','Guide')
   help.onclick=()=>{t.pause();el('demoHelp').showModal();el('demoHelp').scrollTop=0}
+  el('tourGrouping').onchange=e=>{
+    app.settings.detail=e.target.value
+    if(app.field.active)app.mesh.transform()
+  }
   el('continue').onclick=()=>el('demoHelp').close()
   t.room.oncancel=e=>{e.preventDefault();t.pause()}
   el('lightMode').onclick=()=>{
@@ -85,6 +89,7 @@ async function tour(){
     app.space=el('sample').value
     book=examples[Number(app.space)]
     app.data=book.meta
+    app.axes=app.space==='2'?['East × 80 m','South × 80 m','Depth × 45 + 45 m']:[]
     app.key=book.key
     app.field.enabled=!book.local
     app.mesh.orbit.reset()

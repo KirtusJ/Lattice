@@ -30,6 +30,15 @@ export class Detail {
     cell.samples=rows.length<4?[]:[top,rows[0],rows[rows.length>>1],rows[rows.length-1]]
     if(rows.length<=6||depth>=14||cell.radius<1e-8){
       cell.rows=rows
+      if(!cell.radius&&rows.length>=6){
+        // One cell may contain the entire workspace at the same coordinate.
+        // Keep the two best ordinary rows to replace a selected representative.
+        cell.fixed=rows.filter(p=>p.landmark)
+        const ordinary=rows.filter(p=>!p.landmark).sort((p,q)=>this.score(q)-this.score(p))
+        cell.pair=ordinary.slice(0,2)
+        cell.alerts=ordinary.filter(p=>p.node.risk>0||p.node.unsettled).length
+        cell.stack={samples:[],xyz:cell.center,radius:0,radiusOnScreen:23}
+      }
       for(const p of rows){p.cell=cell;p.index=this.size++}
     }else{
       // Bisect the occupied box. Sparse regions need no empty branches.
@@ -57,6 +66,28 @@ export class Detail {
         inDepth+=c.count;culled+=c.count;return
       }
       const active=selected&&selected.index>=c.start&&selected.index<c.start+c.count
+      const extra=active&&!selected.landmark
+      if(threshold&&c.stack&&(active||c.landmark)&&c.count-c.fixed.length-Number(!!extra)>=4){
+        // Every position is bitwise equal. A boundary point belongs in the
+        // view exactly when the exhaustive center test admits it.
+        if(q.d>cut){culled+=c.count;return}
+        inDepth+=c.count
+        if(x<left||x>right||y<top||y>bottom){culled+=c.count;return}
+        on+=c.count
+        const keep=p=>{
+          p.x=x;p.y=y;p.d=q.d;p.mag=q.k;p.frame=frame
+          p.inView=true;p.off=false;marks.push(p)
+        }
+        for(const p of c.fixed)keep(p)
+        if(extra)keep(selected)
+        const g=c.stack
+        g.count=c.count-c.fixed.length-Number(!!extra)
+        g.flags=c.alerts-Number(!!extra&&(selected.node.unsettled||selected.node.risk>0))
+        g.top=extra&&selected===c.pair[0]?c.pair[1]:c.pair[0]
+        g.frame=frame;g.x=x;g.y=y;g.d=q.d
+        groups.push(g)
+        return
+      }
       if(threshold&&whole&&!active&&!c.landmark&&c.count>=4&&bound<threshold&&
           x-bound>=left&&x+bound<=right&&y-bound>=top&&y+bound<=bottom){
         inDepth+=c.count;on+=c.count
@@ -86,6 +117,7 @@ export class Detail {
   // An old coordinate never counts as a current hit or wire endpoint.
   marker(p){
     if(p.frame===this.frame)return p
+    if(p.cell.stack?.frame===this.frame)return p.cell.stack
     for(let c=p.cell;c;c=c.parent)if(c.frame===this.frame)return c
     return null
   }

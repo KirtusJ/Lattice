@@ -43,12 +43,13 @@ class Stream(browser.Browser):
                 const {TimeRoom}=await import('/time.js')
                 const inspect=TimeRoom.prototype.inspect
                 TimeRoom.prototype.inspect=function(...args){
+                    window.streamRoom=this
                     window.readback=()=>({
                         frame:this.result,
                         frames:this.stream.frames.size,
                         units:this.stream.units,
                         details:this.stream.details.size,
-                        pending:this.stream.pending.size,
+                        pending:this.stream.slices.pending.size,
                     })
                     return inspect.apply(this,args)
                 }
@@ -161,6 +162,101 @@ class Stream(browser.Browser):
         expect(self.find("#frameName")).to_have_text("World tick 1")
         self.assertEqual(self.before,self.raw("export"))
 
+    def test_stalled_rapid_seek_waiters(self):
+        self.begin("nine-knocks")
+        self.p.evaluate("""() => {
+            const fetchBefore=window.fetch
+            window.release={}
+            window.waiters=0
+            const stream=streamRoom.stream
+            const before=stream.read.bind(stream)
+            stream.read=async(...args)=>{
+                window.waiters++
+                try{return await before(...args)}
+                finally{window.waiters--}
+            }
+            window.fetch=async(url,opts)=>{
+                const tick=JSON.parse(opts.body).request?.tick
+                const r=await fetchBefore(url,opts)
+                if([2,3].includes(tick))await new Promise(resolve=>release[tick]=resolve)
+                return r
+            }
+        }""")
+        for i in (2,3):
+            self.click("#later")
+            self.p.wait_for_function("i => !!release[i]",arg=i)
+        self.p.evaluate("""async()=>{
+            for(let i=0;i<128;i++)streamRoom.seek(1+i%4)
+            await new Promise(resolve=>setTimeout(resolve,0))
+        }""")
+        self.assertEqual(self.p.evaluate("readback().pending"),2)
+        self.assertEqual(self.p.evaluate("waiters"),1)
+        self.assertEqual(self.p.evaluate("requests.filter(([a,p])=>p?.tick===4).length"),0)
+        self.p.evaluate("release[2]()")
+        expect(self.find("#frameName")).to_have_text("World tick 5")
+        self.p.evaluate("release[3]()")
+        self.p.wait_for_function("() => readback().pending===0&&waiters===0")
+        self.assertEqual(self.p.evaluate("requests.filter(([a,p])=>p?.tick===4).length"),0)
+        self.assertEqual(self.before,self.raw("export"))
+
+    def test_stalled_inspector(self):
+        self.begin([dict(op="create",id=f"r{i:02}",title=f"Card {i}",
+                         components=[dict(type="lattice/time/v1",start=1,end=2)])
+                    for i in range(16)])
+        self.p.evaluate("""() => {
+            const fetchBefore=window.fetch
+            window.release={}
+            window.details=[]
+            window.fetch=async(url,opts)=>{
+                const p=JSON.parse(opts.body)
+                if(p.action==='timeDetail')details.push(p.id)
+                const r=await fetchBefore(url,opts)
+                if(p.action==='timeDetail'&&['r02','r03'].includes(p.id))
+                    await new Promise(resolve=>release[p.id]=resolve)
+                return r
+            }
+        }""")
+        for key in ("r02","r03"):
+            self.find("#reelList").select_option(key)
+            self.p.wait_for_function("k => !!release[k]",arg=key)
+        self.p.evaluate("""async()=>{
+            for(let i=4;i<16;i++)await streamRoom.select('r'+String(i).padStart(2,'0'))
+        }""")
+        self.assertEqual(self.p.evaluate("window.details"),["r02","r03"])
+        self.p.evaluate("release.r02()")
+        expect(self.find("#frameText [data-open=r15]")).to_be_visible()
+        self.p.evaluate("release.r03()")
+        expect(self.find("#frameText [data-open=r15]")).to_be_visible()
+        self.assertEqual(self.p.evaluate("window.details"),["r02","r03","r15"])
+        self.assertEqual(self.before,self.raw("export"))
+
+    def test_restore_fitted_camera(self):
+        self.begin("nine-knocks")
+        self.click("#leaveTime")
+        expect(self.find(".vertex")).to_have_count(14)
+        pose="""() => {
+            const m=streamRoom.app.mesh,o=m.orbit
+            return {home:o.home,framed:o.isFramed(),x:m.x,y:m.y,r:o.radius,
+                    yaw:o.yaw,pitch:o.pitch,zoom:m.scale}
+        }"""
+        self.click("#orientation")
+        self.click("[data-turn=up]")
+        self.click("[data-turn=up]")
+        self.click("[data-turn=right]")
+        before=self.p.evaluate(pose)
+        self.assertTrue(before["framed"])
+        self.click("#exploreTime")
+        expect(self.find("#frameName")).to_have_text("World tick 1")
+        self.click("#cameraTools [data-a=plus]")
+        expect(self.find("#scale")).to_have_text("125%")
+        self.click("#leaveTime")
+        expect(self.find(".vertex")).to_have_count(14)
+        self.assertEqual(self.p.evaluate(pose),before)
+        self.click("#orientation")
+        self.click("[data-turn=left]")
+        self.assertTrue(self.p.evaluate(pose)["framed"])
+        self.assertEqual(self.before,self.raw("export"))
+
     def test_replaced_under_hot_selection(self):
         self.begin("nine-knocks")
         self.seek([2,3])
@@ -270,6 +366,26 @@ class Stream(browser.Browser):
         self.click("#rememberFrame")
         self.seek([3])
         expect(self.find("#deltaBody")).to_contain_text("Visible pins +0 / −3")
+        self.assertEqual(self.before,self.raw("export"))
+
+    def test_quiet_interval_has_no_busy_frame(self):
+        self.begin([
+            dict(op="create",id="a",title="Anchor",
+                 components=[dict(type="lattice/time/v1",start=1,end=20)]),
+            dict(op="create",id="b",title="Elsewhere",links=[dict(to="a")],
+                 components=[dict(type="lattice/time/v1",start=14,end=15)]),
+        ])
+        result=self.p.evaluate("""()=>{
+            const frame=document.querySelector('#frame')
+            const before=document.querySelector('#frameText button')
+            frame.value=3
+            frame.dispatchEvent(new Event('input'))
+            return [frameName.textContent,frame.getAttribute('aria-valuetext'),
+                    reelBody.getAttribute('aria-busy'),document.querySelector('#map').inert,
+                    document.querySelector('#frameText button')===before]
+        }""")
+        self.assertEqual(result,["World tick 4","World tick 4","false",False,True])
+        self.assertEqual(self.p.evaluate("readback().frame"),self.cli("slice","--tick","4"))
         self.assertEqual(self.before,self.raw("export"))
 
     def test_full_coverage_is_live_graph(self):

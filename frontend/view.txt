@@ -98,7 +98,10 @@ fn shell() {
         "<button data-turn='left' aria-label='Orbit left'>←</button><button data-turn='up' aria-label='Orbit up'>↑</button>",
         "<button data-turn='down' aria-label='Orbit down'>↓</button><button data-turn='right' aria-label='Orbit right'>→</button></div>",
         "<label>Peel near layers<input id='peel' type='range' min='0' max='100' value='0'></label>",
-        "<span id='layerCount'></span><span id='axisLegend'></span><button id='frameAngle'>Fit this angle</button><button id='resetOrbit'>Reset camera</button></div></div>",
+        "<span id='layerCount'></span><span id='axisLegend'></span><button id='browseField' hidden aria-haspopup='dialog'>Browse visible records</button><button id='frameAngle'>Fit this angle</button><button id='resetOrbit'>Reset camera</button></div></div>",
+        "<dialog id='nearby' aria-labelledby='nearTitle'><div class='between'><h2 id='nearTitle'>Visible records</h2><button class='thin' id='closeNearby'>Close</button></div>",
+        "<label>Filter by title or ID<input type='search' id='nearQuery' autofocus maxlength='256'></label><p id='nearCount' role='status'></p>",
+        "<div id='nearRows'></div><div class='between'><button class='thin' id='nearPrev'>Previous</button><button class='thin' id='nearNext'>Next</button></div></dialog>",
         "<div id='hint' role='tooltip' hidden></div><div id='cameraTools' class='dock'>")
     btn("minus","minus","Zoom out","ib")
     put("<button data-a='fit' id='scale' title='Fit mesh'>100%</button>")

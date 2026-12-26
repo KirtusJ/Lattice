@@ -112,6 +112,37 @@ class Adaptive(browser.Browser):
         self.panel('First',1)
         self.click('#scale')
         expect(info).to_contain_text('100 / 100')
+        expect(info).to_contain_text('Grouped links')
+        self.click('#orientation')
+        self.click('#browseField')
+        expect(self.find('#nearCount')).to_contain_text('1–30 of 100')
+        self.click('#nearNext')
+        expect(self.find('#nearCount')).to_contain_text('31–60 of 100')
+        self.find('#nearQuery').fill('Center 96')
+        self.click('#nearRows .option')
+        self.panel('Center 96',1)
+        expect(info).to_have_attribute('data-groups','1')
+        expect(info).to_have_attribute('data-resident','2')
+        self.find('#canvas').press('g')
+        self.find('#nearQuery').fill('No such point')
+        expect(self.find('#nearCount')).to_contain_text('No matches')
+        self.click('#closeNearby')
+        self.click('#locate')
+        self.click('#exploreTime')
+        expect(self.find('#reelBody')).to_have_attribute('aria-busy','false')
+        self.find('#canvas').press('g')
+        # A native dialog close event can fire after a synchronous reopen.
+        state=self.p.evaluate("""async()=>{
+          closeNearby.click()
+          canvas.dispatchEvent(new KeyboardEvent('keydown',{key:'g',bubbles:true}))
+          nearQuery.value='Center 42'
+          nearQuery.dispatchEvent(new Event('input'))
+          await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))
+          return [nearby.open,nearQuery.value,nearRows.children.length,typeof nearQuery.oninput]
+        }""")
+        self.assertEqual(state,[True,'Center 42',1,'function'])
+        self.click('#nearRows .option')
+        expect(self.find('#reelList')).to_have_value('n42')
 
 
     def test_excerpts_arrive_and_unload(self):
@@ -172,6 +203,25 @@ class Adaptive(browser.Browser):
         expect(info).to_have_attribute('data-excerpts','0')
         expect(info).to_contain_text('2068 / 2068')
 
+    def test_editor_from_list_after_projection_change(self):
+        self.cli('init','--sample','glass-bay')
+        self.start()
+        self.go('records')
+        for mode in ['2d','3d']:
+            self.act('settings')
+            self.field('projection').select_option(mode)
+            self.submit()
+            self.act('edit')
+            expect(self.find('#modal')).to_be_visible()
+            expect(self.find('[data-do=usePoint]')).to_have_count(0)
+            self.dismiss()
+
+    def test_axes_never_from_name(self):
+        self.cli('init','Strata')
+        self.start()
+        self.act('settings')
+        expect(self.field('meaning0')).to_have_value('')
+
     def test_keep_flat_drag(self):
         self.cli('init')
         placement=dict(type='lattice/placement/v1',xyz=[0,0,-.4],featured=True)
@@ -180,11 +230,14 @@ class Adaptive(browser.Browser):
         self.click('[data-projection="2d"]')
         dot=self.find('[data-node=a]:not([data-xyz]) .core')
         expect(dot).to_be_visible()
+        # The original unit mapping stays on the canvas after resize.
+        self.p.set_viewport_size(dict(width=1230,height=800))
+        self.p.evaluate("new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
         box=dot.bounding_box()
         x,y=box['x']+box['width']/2,box['y']+box['height']/2
         self.p.mouse.move(x,y)
         self.p.mouse.down()
-        self.p.mouse.move(x+36,y-26,steps=3)
+        self.p.mouse.move(x-20,y-10,steps=3)
         self.p.mouse.up()
         self.act('edit')
         self.menu('clearPoint')
@@ -193,7 +246,7 @@ class Adaptive(browser.Browser):
         self.submit()
         self.panel('First',2)
         point=self.cli('show','a')['components'][0]
-        self.assertGreater(point['xyz'][0],0)
+        self.assertLess(point['xyz'][0],0)
         self.assertLess(point['xyz'][1],0)
         self.assertEqual(point['xyz'][2],-.4)
         self.assertTrue(point['featured'])

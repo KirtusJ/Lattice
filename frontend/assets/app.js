@@ -101,16 +101,16 @@ class Lattice {
       this.field.enabled=d.nodes.length>180
       this.field.initialized=true
     }
-    const suggested=d.name==='Strata'?['arch-card','arch-tip','cu']:d.name==='Archipelago'?['moonwake','lamp-plan','landing-15-lantern-reach']:d.name==='Nine Knocks'?['vote','dives','jars']:d.name==='Glass Bay'?['camera','gauge','pack']:
+    const suggested=d.survey?['arch-card','arch-tip','cu']:d.name==='Archipelago'?['moonwake','lamp-plan','landing-15-lantern-reach']:d.name==='Nine Knocks'?['vote','dives','jars']:d.name==='Glass Bay'?['camera','gauge','pack']:
       d.name==='Glassfin Observatory'?['paper','cal','sight']:
       d.name==='Browser review'?['action','run','c3']:[]
     const retain=passive&&this.byID.has(this.key)
     this.key=[prefer,this.key,suggested[0],d.nodes[0]?.id].find(k=>this.byID.has(k))||null
     if(!retain){this.requested=this.key===prefer?exact:null;this.tab=0}
     this.version=this.requested&&this.requested!==this.node?.version?this.requested:null
-    this.axisKey='axes.'+d.preferenceKey
-    const axes=read(this.axisKey,d.name==='Strata'?['East × 80 m','South × 80 m','Depth × 45 + 45 m']:[])
-    this.axes=[0,1,2].map(i=>typeof axes[i]==='string'?axes[i].slice(0,32):'')
+    this.axisKey='axes.'+JSON.stringify([d.preferenceKey,d.name,!!d.survey])
+    const axes=read(this.axisKey,d.survey?['East × 80 m','South × 80 m','Depth × 45 + 45 m']:[])
+    this.axes=[0,1,2].map(i=>Array.isArray(axes)&&typeof axes[i]==='string'?axes[i].slice(0,32):'')
     this.pinName='pins.'+d.preferenceKey
     this.pins=read(this.pinName,suggested)
     if(!Array.isArray(this.pins))this.pins=suggested
@@ -437,7 +437,7 @@ class Lattice {
     })
     $('veil').onclick=()=>document.body.classList.remove('nav-on')
     document.addEventListener('keydown',e=>{
-      if($('modal').open||this.time.opened)return
+      if($('modal').open||$('nearby').open||this.time.opened)return
       const k=e.key.toLowerCase()
       if((e.ctrlKey||e.metaKey)&&k==='k'){e.preventDefault();this.act('search');return}
       if(e.altKey||e.ctrlKey||e.metaKey)return
@@ -451,7 +451,7 @@ class Lattice {
     })
     matchMedia('(prefers-color-scheme: light)').onchange=()=>this.applySettings()
     setInterval(async()=>{
-      if(!this.data||this.time.opened||!this.settings.refresh||document.hidden||$('modal').open)return
+      if(!this.data||this.time.opened||!this.settings.refresh||document.hidden||$('modal').open||$('nearby').open)return
       try{
         const g=await this.api({action:'generation',withSnapshot:true})
         if((g.generation!==this.data.generation||g.snapshot!==this.data.snapshot)&&!this.time.opened&&!$('modal').open){

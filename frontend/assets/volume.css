@@ -266,3 +266,14 @@
  #frame::-moz-range-track{background:ButtonText}
  #frame::-moz-range-thumb{background:Highlight}
 }
+
+#browseField{padding:0;color:var(--mint);font-size:12px;display:block}
+#nearby{max-height:90dvh;overflow:auto}
+#nearby strong,#nearby small{display:block;overflow-wrap:anywhere}
+#nearby strong{font-size:13px;line-height:1.4;font-weight:560}
+#nearby small{margin-top:4px;color:var(--muted);font:11px/1.4 Plex,monospace}
+#nearby .between{margin:0 0 14px}
+#nearRows{max-height:45dvh;margin:12px 0;overflow:auto;overscroll-behavior:contain}
+#nearRows .option{display:block;padding:10px;white-space:normal}
+#nearRows .option:focus-visible{outline-offset:-2px}
+#nearRows .option[aria-current=true]{background:var(--mintbg);color:var(--mint)}

@@ -81,6 +81,7 @@ export class Orbit{
     const before=anchor&&this.frame()(anchor)
     this.yaw+=dx
     this.pitch=clamp(this.pitch+dy,-Math.PI/2,Math.PI/2)
+    if(!anchor&&this.isFramed())return this.fit(false,this.home.origin)
     if(anchor){
       const after=this.frame()(anchor)
       m.x+=(before.x-after.x)*this.radius*m.scale
@@ -98,7 +99,11 @@ export class Orbit{
     this.lastSize=[w,h]
     this.paint()
   }
-  fit(reset=true){
+  isFramed(){
+    const m=this.mesh,f=this.home
+    return f&&m.scale===1&&m.x===f.x&&m.y===f.y&&this.radius===f.r
+  }
+  fit(reset=true,origin=null){
     const m=this.mesh,w=m.el.clientWidth,h=m.el.clientHeight
     if(!w||!h)return
     this.lastSize=[w,h]
@@ -106,14 +111,23 @@ export class Orbit{
     if(reset){this.reset();m.scale=1}
     const top=$('overflow').hidden?0:$('overflow').offsetHeight+14
     const bottom=h<300?44:32
-    // Fit the perspective hull, not the unprojected cube. Keep the calibrated
-    // orbit radius while dragging so a turn never pumps the zoom.
+    // Bound the perspective hull. A fitted drag only moves the center or
+    // reduces radius if necessary. Re-evaluate from the original pose every
+    // turn so a round trip cannot accumulate shrinkage. Pan and zoom opt out.
     const hull=cube.map(this.frame())
     const xs=hull.map(p=>p.x),ys=hull.map(p=>p.y)
     const [l,u,t,v]=[Math.min(...xs),Math.max(...xs),Math.min(...ys),Math.max(...ys)]
     this.radius=Math.max(15,Math.min((w-18)/(u-l),(h-top-bottom-18)/(v-t)))
-    m.x=w/2-(l+u)*this.radius/2
-    m.y=(h+top-bottom)/2-(t+v)*this.radius/2
+    if(origin){
+      const r=this.radius=Math.min(origin.r,this.radius)
+      m.x=clamp(origin.x,9-l*r,w-9-u*r)
+      m.y=clamp(origin.y,top+9-t*r,h-bottom-9-v*r)
+    }else{
+      m.x=w/2-(l+u)*this.radius/2
+      m.y=(h+top-bottom)/2-(t+v)*this.radius/2
+    }
+    const pose={x:m.x,y:m.y,r:this.radius}
+    this.home={...pose,origin:origin||pose}
     this.paint()
   }
   frame(){

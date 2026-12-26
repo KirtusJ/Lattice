@@ -13,6 +13,13 @@ export class Field {
     this.cache=null
     this.edges=[]
     this.excerpts=new Map()
+    $('browseField').onclick=()=>this.browse()
+    $('closeNearby').onclick=()=>$('nearby').close()
+    $('canvas').addEventListener('keydown',e=>{
+      if(this.active&&e.key.toLowerCase()==='g'&&!e.metaKey&&!e.altKey&&!e.ctrlKey){
+        e.preventDefault();this.browse()
+      }
+    })
     this.button=$('fullField')
     this.button.onclick=()=>{
       this.enabled=!this.enabled
@@ -77,6 +84,8 @@ export class Field {
   clear(){
     this.unload()
     this.active=false
+    $('browseField').hidden=true
+    $('nearby').close()
     this.edges=[]
     this.index=this.selection=null
     this.links=this.visible=this.order=[]
@@ -98,7 +107,9 @@ export class Field {
     const first=!this.active||this.source!==stamp
     this.source=stamp
     m.hide()
+    $('nearby').close()
     this.active=true
+    $('browseField').hidden=false
     m.identity=null
     m.points.clear()
     m.allPoints=[];m.wires=[]
@@ -121,14 +132,14 @@ export class Field {
       this.edges.push({a:m.points.get(e.source),b:m.points.get(e.to)})
     }
     const rank=a.settings.rank||'review'
-    const saved=new Set((a.pins||[]).map(s=>s.split('@')[0]))
+    const saved=new Set(a.pins||[])
     const rows=Array.from(m.points.values())
     for(const p of rows){
       const n=p.node
       const warning=n.unsettled||n.risk===1?2:n.risk>1?1:0
       const level=rank==='review'?warning:rank==='role'?(n.role==='Catalyst'?2:n.role==='Active'?1:0):0
       p.score=level*1e6+p.deg
-      p.landmark=saved.has(p.id)||m.placement(n)?.featured
+      p.landmark=saved.has(p.id)||saved.has(p.id+'@'+n.version)||!!m.placement(n)?.featured
     }
     this.order=rows.slice().sort((a,b)=>Number(b.landmark)-Number(a.landmark)||b.score-a.score)
     this.index=new Detail(rows,p=>p.score)
@@ -174,9 +185,63 @@ export class Field {
     }
     return inFrame
   }
+  // An on-demand exact list handles coincident points and keyboard users.
+  // Take the membership from the displayed frame, including grouped records.
+  browse(cell=null){
+    const a=this.app,m=a.mesh,index=this.index,dialog=$('nearby')
+    if(!this.active||!index||dialog.open||m.viewer&&$('reelBody').getAttribute('aria-busy')==='true')return
+    m.viewer?.pause()
+    const all=this.order.filter(p=>cell?index.marker(p)===cell:!!index.marker(p))
+    const query=$('nearQuery'),list=$('nearRows'),prev=$('nearPrev'),next=$('nearNext')
+    $('nearTitle').textContent=cell?'Group members':'Visible records'
+    let matches=all,start=0
+    const render=()=>{
+      const end=Math.min(start+30,matches.length)
+      $('nearCount').textContent=(end?(start+1)+'–'+end+' of '+matches.length:'No matches')+
+        ' · '+all.length+' in '+(cell?'group':'view')+' when opened · includes grouped points'
+      prev.disabled=!start;next.disabled=end===matches.length
+      list.replaceChildren()
+      for(const p of matches.slice(start,end)){
+        const n=p.node,b=document.createElement('button')
+        b.className='option'
+        b.setAttribute('aria-current',p.id===m.key?'true':'false')
+        const title=document.createElement('strong'),meta=document.createElement('small')
+        title.textContent=n.title
+        meta.textContent=p.id+' · v'+n.version+' · '+n.role+(p.manual?' · Fixed':'')+
+          (n.unsettled?' · No canon':n.risk===1?' · Review':n.risk>1?' · Indirect':'')
+        b.append(title,meta)
+        b.onclick=()=>{
+          dialog.close()
+          if(this.active&&this.index===index&&m.points.get(p.id)===p)m.select(p.id)
+        }
+        list.append(b)
+      }
+      list.scrollTop=0
+    }
+    prev.onclick=()=>{start-=30;render();list.firstChild?.focus()}
+    next.onclick=()=>{start+=30;render();list.firstChild?.focus()}
+    query.value=''
+    query.oninput=()=>{
+      const term=query.value.trim().toLowerCase()
+      matches=term?all.filter(p=>p.id.toLowerCase().includes(term)||p.node.title.toLowerCase().includes(term)):all
+      start=0;render()
+    }
+    dialog.onclose=()=>{
+      if(dialog.open)return // A delayed close must not empty a new session.
+      list.replaceChildren()
+      prev.onclick=next.onclick=query.oninput=dialog.onclose=null
+      query.value=''
+      if(m.el.clientWidth)m.el.focus({preventScroll:true})
+    }
+    m.orbit.close()
+    render()
+    dialog.showModal()
+    query.focus()
+  }
   expand(cell){
     const m=this.app.mesh
     if(!this.active||cell.frame!==this.index.frame||!this.visible.includes(cell))return
+    if(m.scale>2&&cell.radius<1e-8)return this.browse(cell)
     m.orbit.pivot=null
     const factor=Math.min(2.4,48/m.scale)
     m.scale*=factor
@@ -409,8 +474,8 @@ export class Field {
     this.enrich(targets)
     const sampled=this.total>LIMIT||more
     const info=$('fieldReadout')
-    info.textContent=on+' / '+count+' points in view · '+(sampled?'Sampled links':'All links')+
-      (cells.length?' · '+cells.length+' groups · '+marks.length+' singles':'')+
+    info.textContent=on+' / '+count+' points in view · '+(sampled?'Sampled links':cells.length?'Grouped links':on<count?'Visible links':'All links')+
+      (cells.length?' · '+cells.length+(cells.length===1?' group · ':' groups · ')+marks.length+(marks.length===1?' single':' singles'):'')+
       (this.missed?' · Excerpts unavailable':'')+
       (peeled?' · Selection peeled':selected&&!focused?' · Selection off screen':'')
     Object.assign(info.dataset,{excerpts:this.excerpts.size,localLinks:local?links.length:0,drawn:this.visible.length,resident:marks.length,groups:cells.length,visited,culled})

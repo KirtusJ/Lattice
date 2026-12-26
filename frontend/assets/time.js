@@ -31,20 +31,23 @@ function expandSlice(d){
 // the cache. Exposure comes from the induced Canary traversal on the host.
 function expandWorld(d,live,identity,tick){
   const inconsistent=()=>{throw new Error('Inconsistent world frame. Close time and refresh.')}
+  const rows=d.activeRows,packed=rows instanceof Uint32Array
   if(!live||d.snapshot!==identity.snapshot||d.generation!==live.generation||
-    d.tick!==tick||!Array.isArray(d.activeRows))inconsistent()
+    d.tick!==tick||!packed&&!Array.isArray(rows))inconsistent()
+  const count=packed?rows.length/5:rows.length
+  const rowAt=i=>packed?rows.subarray(5*i,5*i+5):rows[i]
   const nodes=[],edges=[],visible=new Map()
   for(let i=0;i<live.nodes.length;i++){
     const n=live.nodes[i]
     if(n.span&&(tick<n.span[0]||tick>n.span[1]))continue
-    const row=d.activeRows[nodes.length]
-    if(!Array.isArray(row)||row.length!==5||row[0]!==i||
-      !Number.isInteger(row[4])||row[4]<0||row[4]>d.activeRows.length)inconsistent()
+    const row=rowAt(nodes.length)
+    if((!packed&&!Array.isArray(row))||row.length!==5||row[0]!==i||
+      !Number.isInteger(row[4])||row[4]<0||row[4]>count)inconsistent()
     const node={...n,incoming:0,outgoing:0,outside:0,risk:row[4]}
     visible.set(n.id,node)
     nodes.push(node)
   }
-  if(nodes.length!==d.activeRows.length)inconsistent()
+  if(nodes.length!==count)inconsistent()
   let omitted=0
   for(const e of live.edges){
     const source=visible.get(e.source)
@@ -55,10 +58,51 @@ function expandWorld(d,live,identity,tick){
     source.outgoing++;dest.incoming++
   }
   for(let i=0;i<nodes.length;i++){
-    const n=nodes[i],row=d.activeRows[i]
+    const n=nodes[i],row=rowAt(i)
     if(n.incoming!==row[1]||n.outgoing!==row[2]||n.outside!==row[3])inconsistent()
   }
   return {...live,mode:'tick',tick,nodes,edges,omitted}
+}
+// Two independent reads may be in flight. One waiting consumer can replace
+// an older one, even for the same key. Closing a room aborts both lanes.
+class LatestReads{
+  constructor(signal){
+    this.signal=signal
+    this.pending=new Set()
+  }
+  supersede(){
+    this.waiter?.resolve()
+    this.waiter=null
+  }
+  request(key,current,load){
+    this.supersede()
+    return new Promise((resolve,reject)=>{
+      this.waiter={key,current,load,resolve,reject}
+      this.dispatch()
+    })
+  }
+  async dispatch(){
+    if(!this.waiter||this.pending.size>=2)return
+    const {key,current,load}=this.waiter
+    if(!current()||this.signal.aborted)return this.supersede()
+    if(this.pending.has(key))return
+    this.pending.add(key)
+    try{
+      const data=await load()
+      if(this.waiter?.key===key){
+        this.waiter.resolve(data)
+        this.waiter=null
+      }
+    }catch(error){
+      if(this.waiter?.key===key){
+        this.waiter.reject(error)
+        this.waiter=null
+      }
+    }finally{
+      this.pending.delete(key)
+      this.dispatch()
+    }
+  }
 }
 // One read-only session per opening. Cache exact native results, never images
 // or interpolated edges. Unit and entry limits also apply to background reads.
@@ -69,18 +113,22 @@ class FrameStream{
     this.scope=new AbortController()
     this.frames=new Map()
     this.details=new Map()
-    this.pending=new Map()
-    this.units=0
+    this.slices=new LatestReads(this.scope.signal)
+    this.bodies=new LatestReads(this.scope.signal)
+    this.units=this.packedBytes=0
   }
   close(){
     clearTimeout(this.preload)
     clearTimeout(this.verify)
     this.scope.abort()
+    this.slices.supersede()
+    this.bodies.supersede()
     this.live=null
     this.frames.clear()
     this.details.clear()
-    this.pending.clear()
-    this.units=0
+    this.slices.pending.clear()
+    this.bodies.pending.clear()
+    this.units=this.packedBytes=0
   }
   request(data){
     return this.app.api({...data,...this.identity},this.scope.signal)
@@ -98,52 +146,61 @@ class FrameStream{
     }
     return 'tick@'+lo
   }
-  cache(key,d){
-    // Each record and link is itself schema-bounded. A very large result
-    // remains usable as the displayed frame without reserving another copy.
-    const cost=d.nodes.length+d.edges.length
-    if(cost>24000||this.scope.signal.aborted)return
-    while(this.frames.size>=40||this.units+cost>24000){
+  cache(key,d,index){
+    if(this.scope.signal.aborted)return
+    // Store small ready-to-render frames. Large world frames keep only
+    // five bounded uint32 values per active row. Never duplicate their
+    // high-degree pin arrays across the sweep.
+    let entry=d,cost=d.nodes.length+d.edges.length,bytes=0
+    if(cost>24000){
+      if(!index)return
+      const packed=new Uint32Array(5*index.activeRows.length)
+      index.activeRows.forEach((row,i)=>packed.set(row,i*5))
+      bytes=packed.byteLength
+      if(bytes>2*1024*1024)return
+      entry={generation:index.generation,snapshot:index.snapshot,tick:index.tick,activeRows:packed}
+      cost=0
+    }
+    while(this.frames.size>=40||this.units+cost>24000||this.packedBytes+bytes>2*1024*1024){
       const oldest=this.frames.keys().next().value
       const f=this.frames.get(oldest)
-      this.units-=f.nodes.length+f.edges.length
+      if(f.activeRows)this.packedBytes-=f.activeRows.byteLength
+      else this.units-=f.nodes.length+f.edges.length
       this.frames.delete(oldest)
     }
-    this.frames.set(key,d)
+    this.frames.set(key,entry)
     this.units+=cost
+    this.packedBytes+=bytes
   }
   async read(params,current){
+    if(!current()||this.scope.signal.aborted)return
     const key=this.key(params)
-    // One spare slot for the latest seek while a slow or speculative read
-    // is pending. Coalesce identical requests and drop superseded waits.
-    while(current()&&!this.scope.signal.aborted){
-      if(this.frames.has(key)){
-        const d=this.frames.get(key)
-        this.frames.delete(key);this.frames.set(key,d)
-        return d
-      }
-      if(this.pending.has(key))return this.pending.get(key)
-      if(this.pending.size<2){
-        const indexed=params.tick!=null&&!!this.identity.snapshot
-        const read=this.request({action:'query',compact:true,indexed,request:{query:'slice',...params}})
-          .then(d=>indexed?expandWorld(d,this.live,this.identity,params.tick):expandSlice(d))
-          .then(d=>{this.cache(key,d);return d})
-          .finally(()=>this.pending.delete(key))
-        this.pending.set(key,read)
-        return read
-      }
-      await Promise.race(this.pending.values()).catch(()=>{})
+    if(this.frames.has(key)){
+      const d=this.frames.get(key)
+      this.frames.delete(key);this.frames.set(key,d)
+      return d.activeRows?expandWorld(d,this.live,this.identity,d.tick):d
     }
+    return this.slices.request(key,current,async()=>{
+      const indexed=params.tick!=null&&!!this.identity.snapshot
+      const reply=await this.request({action:'query',compact:true,indexed,request:{query:'slice',...params}})
+      if(this.scope.signal.aborted)return
+      const d=indexed?expandWorld(reply,this.live,this.identity,params.tick):expandSlice(reply)
+      this.cache(key,d,indexed?reply:null)
+      return d
+    })
   }
-  async detail(n){
+  async detail(n,current){
     const key=n.id+'@'+n.version
+    this.bodies.supersede()
     if(this.details.has(key))return this.details.get(key)
-    const d=await this.request({action:'timeDetail',id:n.id,version:n.version})
-    if(!this.scope.signal.aborted){
-      if(this.details.size>=64)this.details.delete(this.details.keys().next().value)
-      this.details.set(key,d)
-    }
-    return d
+    return this.bodies.request(key,current,async()=>{
+      const d=await this.request({action:'timeDetail',id:n.id,version:n.version})
+      if(!this.scope.signal.aborted){
+        if(this.details.size>=64)this.details.delete(this.details.keys().next().value)
+        this.details.set(key,d)
+      }
+      return d
+    })
   }
 }
 export class TimeRoom{
@@ -192,6 +249,7 @@ export class TimeRoom{
       $('toggleDetails').setAttribute('aria-expanded',!panel.hidden)
       if(panel.hidden){
         this.inspection++
+        this.stream?.bodies.supersede()
         $('frameDetail').replaceChildren()
         $('reelList').replaceChildren()
       }else{
@@ -262,7 +320,7 @@ export class TimeRoom{
     $('map').inert=false
     $('timePanel').inert=false
     this.locks=a.data.locks
-    this.previous={pivot:m.orbit.pivot,field:a.field.enabled,width:m.el.clientWidth,height:m.el.clientHeight,x:m.x,y:m.y,scale:m.scale,yaw:m.orbit.yaw,pitch:m.orbit.pitch,
+    this.previous={home:m.orbit.home,pivot:m.orbit.pivot,field:a.field.enabled,width:m.el.clientWidth,height:m.el.clientHeight,x:m.x,y:m.y,scale:m.scale,yaw:m.orbit.yaw,pitch:m.orbit.pitch,
       peel:$('peel').value,radius:m.orbit.radius,spatial:m.spatial}
     a.field.clear()
     m.points.clear();m.allPoints=[];m.wires=[]
@@ -332,7 +390,7 @@ export class TimeRoom{
       for(const offset of [1,-1,2,3,-2,4]){
         const tick=this.ticks[this.index+direction*offset]
         if(tick===undefined||this.covers(tick))continue
-        if(!current()||stream.pending.size)return
+        if(!current()||stream.slices.pending.size)return
         try{
           const d=await stream.read({tick},current)
           if(!d||d.nodes.length+d.edges.length>3000)return
@@ -396,27 +454,39 @@ export class TimeRoom{
     const ticket=++this.ticket,mode=this.mode,stream=this.stream
     const direction=index<this.index?-1:1
     clearTimeout(stream.preload)
+    stream.slices.supersede()
     this.app.mesh.seq++
-    this.inspection++
     this.index=index
     const step=mode==='step',world=mode==='tick'
     const tick=this.ticks[index],lock=this.locks[index]
     const params=step?{step:index}:world?{tick}:lock?{lock:lock.name}:{}
-    const hold=!!this.confirmed
-    this.busy('Preparing frame…')
-    $('map').inert=true
-    $('timePanel').inert=true
-    $('reelBody').toggleAttribute('data-hold',hold)
-    clearTimeout(this.pendingStatus)
-    if(hold){
-      $('reelStatus').hidden=true
-      this.pendingStatus=setTimeout(()=>{
-        if(ticket===this.ticket)$('reelStatus').hidden=false
-      },120)
+    const key=stream.key(params)
+    const full=world&&this.covers(tick)
+    const same=world&&this.result?.mode==='tick'&&
+      (full?this.result.nodes===this.live.nodes:stream.key(this.result)===key)
+    const redraw=!same||!this.painted||retain
+    // With identical membership the confirmed graph already is the exact
+    // requested graph. Keep the inspector and camera active during the seek.
+    const immediate=!redraw&&$('reelBody').getAttribute('aria-busy')==='false'
+    if(!immediate){
+      stream.bodies.supersede()
+      this.inspection++
+      const hold=!!this.confirmed
+      this.busy('Preparing frame…')
+      $('map').inert=true
+      $('timePanel').inert=true
+      $('reelBody').toggleAttribute('data-hold',hold)
+      clearTimeout(this.pendingStatus)
+      if(hold){
+        $('reelStatus').hidden=true
+        this.pendingStatus=setTimeout(()=>{
+          if(ticket===this.ticket)$('reelStatus').hidden=false
+        },120)
+      }
+      $('frameName').textContent=hold?'Seeking · still showing '+this.confirmed:'Preparing frame…'
+      $('frameCount').textContent=''
+      $('frameInfo').textContent=explanation[mode]
     }
-    $('frameName').textContent=hold?'Seeking · still showing '+this.confirmed:'Preparing frame…'
-    $('frameCount').textContent=''
-    $('frameInfo').textContent=explanation[mode]
     const input=$('frame')
     input.max=this.max;input.value=index
     input.setAttribute('aria-valuetext',$('frameName').textContent)
@@ -427,21 +497,16 @@ export class TimeRoom{
     $('playTime').disabled=input.disabled=!this.max
     $('counter').textContent=step?index+' / '+this.max:(index+1)+' / '+(this.max+1)
     try{
-      if(scrub){
+      if(scrub&&!immediate){
         await new Promise(resolve=>requestAnimationFrame(resolve))
         if(ticket!==this.ticket)return
       }
-      const key=stream.key(params)
-      const full=world&&this.covers(tick)
-      const same=world&&this.result?.mode==='tick'&&
-        (full?this.result.nodes===this.live.nodes:stream.key(this.result)===key)
       const cached=same||full||stream.frames.has(key)
       const source=same?this.result:full?this.live:await stream.read(params,()=>ticket===this.ticket)
       if(ticket!==this.ticket)return
       // Only the outer tick changes in a quiet interval. Never change the
       // object in the cache or prior comparison. A renderer switch still draws.
       const d=world&&source.tick!==tick?{...source,mode:'tick',tick}:source
-      const redraw=!same||!this.painted||retain
       this.result=d
       if(redraw){
         this.painted=false
@@ -460,21 +525,23 @@ export class TimeRoom{
       this.confirmed=name
       $('frameName').textContent=name
       input.setAttribute('aria-valuetext',name)
-      $('frameCount').textContent=d.nodes.length+' records · '+d.edges.length+' links'+
-        (d.omitted?' · '+d.omitted+' outside':'')
-      const errors=d.nodes.filter(n=>n.spanError).length
-      $('frameInfo').textContent=(time?stamp(time)+' · ':'')+explanation[mode]+
-        (errors?' '+errors+' invalid spans treated as untimed.':'')+
-        (world&&!this.hasTime?' Set a range under World time when revising a record.':'')
-      if(redraw){
-        this.list()
-        this.delta.update(name)
+      if(!immediate){
+        $('frameCount').textContent=d.nodes.length+' records · '+d.edges.length+' links'+
+          (d.omitted?' · '+d.omitted+' outside':'')
+        const errors=d.nodes.filter(n=>n.spanError).length
+        $('frameInfo').textContent=(time?stamp(time)+' · ':'')+explanation[mode]+
+          (errors?' '+errors+' invalid spans treated as untimed.':'')+
+          (world&&!this.hasTime?' Set a range under World time when revising a record.':'')
+        if(redraw){
+          this.list()
+          this.delta.update(name)
+        }
+        clearTimeout(this.pendingStatus)
+        $('reelBody').removeAttribute('data-hold')
+        $('map').inert=false
+        $('timePanel').inert=false
+        if(redraw||!$('frameDetail').querySelector('[data-open]'))this.inspect(scrub)
       }
-      clearTimeout(this.pendingStatus)
-      $('reelBody').removeAttribute('data-hold')
-      $('map').inert=false
-      $('timePanel').inert=false
-      if(redraw||!$('frameDetail').querySelector('[data-open]'))this.inspect(scrub)
       if(cached)this.revalidate(stream)
       this.preload(ticket,direction)
       $('reelStatus').hidden=!!d.nodes.length
@@ -601,7 +668,7 @@ export class TimeRoom{
         await new Promise(resolve=>setTimeout(resolve,60))
         if(token!==this.inspection)return
       }
-      const r=await this.stream.detail(n)
+      const r=await this.stream.detail(n,()=>token===this.inspection)
       if(token!==this.inspection)return
       // Inspect at most 100 links. Avoid serializing an entire dense field
       // merely to decide which of this one revision's pins are clickable.
@@ -667,7 +734,7 @@ export class TimeRoom{
     const p=this.previous
     if(m.spatial===p.spatial&&m.el.clientWidth===p.width&&m.el.clientHeight===p.height){
       m.x=p.x;m.y=p.y;m.scale=p.scale
-      m.orbit.pivot=p.pivot
+      m.orbit.pivot=p.pivot;m.orbit.home=p.home
       m.orbit.yaw=p.yaw;m.orbit.pitch=p.pitch;m.orbit.radius=p.radius
       $('peel').value=p.peel
       m.transform()

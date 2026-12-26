@@ -3,6 +3,7 @@
 The content fingerprint is independent of JSON object key ordering. Copy this
 file under audit/adaptive on older trees for an identical driving sequence.
 Set LATTICE_STREAM_CONTROL=1 to omit new-cache assertions on old controls.
+Use --evict for a separate five-frame pressure test against four fitting slots.
 """
 from hashlib import sha256
 from pathlib import Path
@@ -25,11 +26,13 @@ from core.temporal import slice_graph
 
 # No workspace session, credentials, raw user records or arbitrary code enter
 # this fixture. Mutation of the observed workspace invalidates the run.
-def circuits(n,k):
+def circuits(n,k,evict):
     d=data(n,k)
     d["unsettled"]=["r00000"]
     for i,r in enumerate(d["revisions"]):
         x,y=(1,20) if i%16==0 else (2+i%4,16+i%5)
+        if evict:
+            x,y=1,min(20,i+1)
         r["components"]=[dict(type="lattice/time/v1",start=x,end=y)]
     return validate(d)
 
@@ -119,12 +122,14 @@ SEEK="""async tick=>{
 }"""
 
 
-def trial(b,db,n,k):
-    d=circuits(n,k)
+def trial(b,db,n,k,evict=False):
+    d=circuits(n,k,evict)
     Store(db).init(d)
     receipt=sha256(db.read_bytes()).hexdigest()
-    truth={t:signature(slice_graph(d,tick=t)) for t in (1,7,16,17,18)}
-    for tick in (8,12,15):truth[tick]=truth[7]
+    check=range(1,7) if evict else (1,7,16,17,18)
+    truth={t:signature(slice_graph(d,tick=t)) for t in check}
+    if not evict:
+        for tick in (8,12,15):truth[tick]=truth[7]
     del d
     gc.collect()
     with subprocess.Popen([ROOT/"lattice","--db",db,"serve","--port","0"],
@@ -147,7 +152,12 @@ def trial(b,db,n,k):
             print(json.dumps(dict(records=n,links=k*n,open_ms=ms,api_bytes=p.evaluate(
                 "performance.getEntriesByType('resource').filter(e=>e.name.endsWith('/api')).map(e=>e.decodedBodySize)"))),flush=True)
             seen=set()
-            for tick in (7,8,12,15,16,17,18,17,18,7,1):
+            if evict:
+                p.click("#toggleDetails")
+                steps=(2,3,4,5,2,6,3,2)
+            else:
+                steps=(7,8,12,15,16,17,18,17,18,7,1)
+            for tick in steps:
                 row=p.evaluate(SEEK,tick)
                 assert row.pop("signature")==truth[tick],row
                 print(json.dumps(row),flush=True)
@@ -155,10 +165,13 @@ def trial(b,db,n,k):
                     assert row["held"]<=24000 and row["entries"]<=40,row
                     if tick in (8,12,15,16):
                         assert "Field.show" not in row["spans"] and "Mesh.show" not in row["spans"],row
-                    if tick in seen or 7<=tick<=16:
+                    if evict:
+                        # The second visit to 2 should protect it and evict 3.
+                        assert row["reads"]==([] if tick==2 and tick in seen else [tick]),row
+                        assert 0<row["packed"]<=2*1024*1024 and row["entries"]<=4,row
+                    elif tick in seen or 7<=tick<=16:
                         assert tick not in row["reads"],row
-                    if row["packed"] is not None:
-                        assert row["packed"]<=2*1024*1024,row
+                    assert row["packed"]<=2*1024*1024,row
                 seen.add(tick)
             p.click("#leaveTime")
             expect(p.locator("#exploreTime")).to_be_visible(timeout=90000)
@@ -175,6 +188,8 @@ if __name__=="__main__":
         b=pw.chromium.launch(executable_path=os.getenv("LATTICE_CHROMIUM"),
             args=["--no-sandbox","--disable-gpu","--disable-dev-shm-usage"])
         print("Chromium",b.version,flush=True)
+        if "--evict" in sys.argv[1:]:
+            trial(b,Path(td)/"pressure.json",25000,1,True)
         for n,k in [(1024,4),(25000,3),(1000,200)]:
             if len(sys.argv)>1 and str(n) not in sys.argv[1:]:continue
             trial(b,Path(td)/f"{n}.json",n,k)

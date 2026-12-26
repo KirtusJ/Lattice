@@ -55,12 +55,15 @@ export class Mesh {
     return ['X','Y','Z'].map((k,i)=>(this.app.axes?.[i]||k)+' '+p.manual[i]).join(' · ')
   }
   coordinates(p,original){
+    if(!!p.xyz!==this.spatial||!this.spatial&&!this.flatBox)return null
     if(this.spatial)return p.xyz
     // A flat drag is a draft. Never clamp an out-of-bounds position into a
     // different statement or reset authored depth while capturing X and Y.
     if(!p.moved&&p.manual)return p.manual
-    const xyz=[2*(p.x-80)/(clamp(this.el.clientWidth,400,3200)-160)-1,
-               2*(p.y-60)/(clamp(this.el.clientHeight-62,400,3200)-120)-1,original?.[2]??0]
+    // Fit can rescale the SVG without changing its layout coordinates.
+    // Invert the same extents that generated this point.
+    const [width,height]=this.flatBox
+    const xyz=[2*(p.x-80)/width-1,2*(p.y-60)/height-1,original?.[2]??0]
     return xyz.every(x=>x>=-1&&x<=1)?xyz:null
   }
   get key(){return this.viewer?this.viewer.key:this.app.key}
@@ -190,12 +193,13 @@ export class Mesh {
     if(!this.spatial&&d?.p&&d.moved){
       for(const w of this.wires)if(w.a===d.p||w.b===d.p)this.drawWire(w)
       this.relabel(true)
+      this.app.actions?.notify('Temporary move. Select this record, then Revise → Placement → Use current point to keep it.')
     }
     if(e.type==='pointerup'&&d?.p?.count&&!d.moved&&!d.pan){
       this.app.field.expand(d.p)
       return
     }
-    if(e.type==='pointerup'&&d?.id&&!d.moved&&!(this.spatial&&d.pan)&&this.points.get(d.id)===d.p&&!d.p.off)
+    if(e.type==='pointerup'&&d?.id&&!d.moved&&!(this.spatial&&d.pan)&&this.points.get(d.id)===d.p&&!d.p.off&&(!this.app.field.active||d.p.frame===this.app.field.index?.frame))
       this.select(d.id)
   }
   zoom(by,cx=this.el.clientWidth/2,cy=this.el.clientHeight/2) {
@@ -221,8 +225,10 @@ export class Mesh {
   }
   relabel(force=false){
     const boost=this.spatial?12:clamp(Math.round(11.5/this.scale*10)/10,12,21)
-    if(!force&&this.boost===boost)return
+    const thin=this.scale<.66&&this.points.size>29
+    if(!force&&this.boost===boost&&this.thinLabels===thin)return
     this.boost=boost
+    this.thinLabels=thin
     for(const p of this.points.values()){
       const sel=p.id===this.key
       const size=boost+(sel?1.5:0)
@@ -236,7 +242,38 @@ export class Mesh {
       p.label.setAttribute('y',y)
       p.hit.setAttribute('r',Math.max(sel?24:18,boost*1.28))
     }
+    if(!this.spatial)this.flatLabels()
     for(const w of this.wires)if(w.c)this.positionArrow(w)
+  }
+  flatLabels(){
+    // Flat coordinates are fixed. Negotiate space for the captions alone,
+    // in the same SVG units as the nodes and the wire-routing checks.
+    const mode=this.app.settings.labels,key=this.key
+    if(mode!=='auto'){
+      for(const p of this.allPoints)p.label.style.display=mode==='none'&&p.id!==key?'none':''
+      return
+    }
+    const pinned=new Set((this.app.pins||[]).map(id=>id.split('@')[0]))
+    const priority=p=>p.id===key?5:p.landmark||pinned.has(p.id)?4:p.near?3:
+      p.node.unsettled||p.node.risk===1?2:p.node.risk?1:0
+    const boxes=this.allPoints.map(p=>{
+      const radius=p.id===key?24:p.radius+2
+      return [p.x,p.y,radius,radius]
+    })
+    for(const p of this.allPoints.slice().sort((a,b)=>priority(b)-priority(a))){
+      const w=p.width/2+5,h=p.size*.66+3
+      const gap=Math.max(p.captionY-p.size*.35,(p.id===key?24:p.radius+2)+h+1)
+      const free=dy=>!boxes.some(([x,y,a,b])=>Math.abs(p.x-x)<a+w&&Math.abs(p.y+dy-y)<b+h)
+      const dy=[gap,-gap].find(free)??(p.id===key?gap:null)
+      if(dy===null||this.thinLabels&&priority(p)<3){
+        p.label.style.display='none'
+        continue
+      }
+      p.label.style.display=''
+      p.captionY=dy+p.size*.35
+      p.label.setAttribute('y',p.captionY)
+      boxes.push([p.x,p.y+dy,w,h])
+    }
   }
   transform(){
     if(this.spatial)return this.orbit.paint()
@@ -244,10 +281,6 @@ export class Mesh {
     this.relabel()
     this.world.setAttribute('transform',`translate(${this.x} ${this.y}) scale(${this.scale})`)
     $('scale').textContent=Math.round(this.scale*100)+'%'
-    for(const p of this.points.values()){
-      p.label.style.display=this.app.settings.labels==='none'&&p.id!==this.key?'none':''
-      if(this.scale<.66&&this.app.settings.labels==='auto'&&this.points.size>29&&p.id!==this.key&&!p.near)p.label.style.display='none'
-    }
   }
   hide(){
     $('hint').hidden=true
@@ -422,11 +455,12 @@ export class Mesh {
     const dx=Math.max(...xy.map(p=>p[0]))-Math.min(...xy.map(p=>p[0]))
     const dy=Math.max(...xy.map(p=>p[1]))-Math.min(...xy.map(p=>p[1]))
     const stretch=el.clientWidth<510&&dy&&dx?clamp((el.clientHeight-96)*(dx+146)/(el.clientWidth*(dy+100)),1,1.5):1
+    if(!this.spatial)this.flatBox=[clamp(el.clientWidth,400,3200)-160,clamp(el.clientHeight-62,400,3200)-120]
     nodes.forEach((n,i)=>{
       const place=this.placement(n),manual=place?.xyz
       const loc=manual&&!this.spatial?
-        [80+(manual[0]+1)*(clamp(el.clientWidth,400,3200)-160)/2,
-         60+(manual[1]+1)*(clamp(el.clientHeight-62,400,3200)-120)/2]:null
+        [80+(manual[0]+1)*this.flatBox[0]/2,
+         60+(manual[1]+1)*this.flatBox[1]/2]:null
       const p={id:n.id,xyz:this.spatial?manual||xy[i]:null,index:i,manual,landmark:place?.featured,
         x:loc?loc[0]:xy[i][0],y:loc?loc[1]:xy[i][1]*stretch,node:n,radius:9+Math.min(4,Math.sqrt(n.incoming+n.outgoing)*1.65)}
       this.points.set(n.id,p)

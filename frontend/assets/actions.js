@@ -173,7 +173,7 @@ export class Actions{
       body:'',rules:{use:t?[t.use]:[],avoid:t?[t.avoid]:[]},links:[]}
     const [position,badPlace]=initial._placement||[null,false]
     const current=r&&a.mesh.points.get(r.id)
-    const canUse=current&&current.node.version===r?.version&&a.mesh.coordinates(current,position?.xyz)
+    const canUse=a.page==='mesh'&&current&&current.node.version===r?.version&&a.mesh.coordinates(current,position?.xyz)
     const fillPoint=xyz=>{
       xyz.forEach((x,i)=>this.box.querySelector('[name=coord'+i+']').value=x)
       refreshPosition()
@@ -627,7 +627,7 @@ export class Actions{
       ${pick('detail','Spatial groups',{auto:'Automatic · dense fields',always:'Group at any size',off:'Off · individual points'})}
       ${pick('rank','Label priority',{review:'Review warnings first',links:'Most connections first',role:'Catalysts first'})}
       ${check('excerpts','Show note excerpts at 300% zoom')}
-      <p>Click a group to zoom. Turn grouping off to see individual points at any scale.</p></section>
+      <p>Click a group to zoom. In Field, open the compass or focus the graph and press G to list visible records, including overlapping points.</p></section>
       <section><h3>Workspace</h3><label>Default author<input required name="author" maxlength="160" value="${E(s.author)}"></label>
       ${check('refresh','Refresh after CLI and MCP changes')}
       <p>Preferences and pins stay in this browser. Lattice ${a.data.version} · ${a.data.driver}</p>
