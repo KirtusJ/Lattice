@@ -1,0 +1,508 @@
+{
+  "platform": "Linux x86_64",
+  "python": "3.12.16",
+  "playwright": "1.62.0",
+  "viewport": [
+    1440,
+    900
+  ],
+  "theme": "dark",
+  "reducedMotion": true,
+  "limit": 40,
+  "browserArgs": [
+    "--no-sandbox",
+    "--disable-dev-shm-usage",
+    "--disable-gpu"
+  ],
+  "sha256": {
+    "audit/mesh/fixtures.py": "17aa20cb70fcc218325d6ef3760e90bc0298898861668bc2e18ae0333b82ac40",
+    "audit/mesh/replay.py": "5578bb69aec5f7ae7ebe17ec4e21cf8786b2a97620d403a0b2b0470a0849e9ba",
+    "audit/mesh/geometry.js": "c4138edc4a1fe8eba11df2347e20991527476bb73d08c858df0204fbfe32993b",
+    "audit/mesh/regressions.py": "ab989505e036bdfefc2666a462a2d885de361295c97e34a5c99426e99bd89bd5",
+    "build/layout.hb": "563ea1e6156e9a2f363d6dc1296b45cff001e44e161897502d148724590d8261",
+    "build/view.hb": "289450b94a10455374312fa072020de943c72dbacbecf4a75f4cf6b5c8a76cc1",
+    "backend/build/liblattice.so": "3b95ea56b71899ed138157ecfd8321d2c069e511d141052b19cb80f5333335e6",
+    "core/render.py": "0edb7658dcab010fac14df583e84038c05bde84493c99622b9757aa956f9ced2",
+    "core/web.py": "b00009e76e0bd2164ad51a251d9870f1ecea9b045d12602ac85b4a80e8a5e886",
+    "frontend/assets/app.js": "4876bf4fe21cd88916274bdc8edc9f34f2db2a4eac81a49822ebd03d76affaca",
+    "frontend/assets/actions.js": "f76df32df17de7ef8103b644f8bafa23d332ccc44d92ad8d9916bd759749d15e",
+    "frontend/assets/mesh.js": "359a4fb54d7f1444e8def1f8ab5be1e3191436479a6f8813dcf34f06c86e65b2",
+    "frontend/assets/app.css": "ef743d3fc489ca963f46acf7c2741d0167f4dc7d22434e5f6606747edd4b1472"
+  },
+  "chromium": "158.0.8127.0",
+  "geometry": {
+    "vertices": 40,
+    "wires": 39,
+    "staleWires": 0,
+    "selected": [
+      "n00000"
+    ],
+    "shownLabels": 40,
+    "minLabelPx": 11.46,
+    "minTargetPx": 29.35,
+    "scale": 0.81,
+    "badButtons": 0,
+    "obscuredCenters": 0,
+    "overlappingLabels": 0,
+    "cutLabels": 0,
+    "controls": 8,
+    "badControls": 0,
+    "cutPaths": 0,
+    "crossings": 0,
+    "nodeHits": 0,
+    "labelHits": 9,
+    "arrowHits": 0,
+    "arrowErrors": 0,
+    "badEnds": 0,
+    "animated": 0,
+    "scrollExcess": 0,
+    "notice": "Showing 40 of 5000. Search or use Records."
+  },
+  "contacts": [
+    {
+      "source": "n00001",
+      "target": "n00000",
+      "caption": "n00005",
+      "firstSample": [
+        804.5,
+        545.87
+      ],
+      "box": [
+        763.79,
+        532.23,
+        839.97,
+        546.23
+      ],
+      "visited": [
+        "n00001 v1",
+        "n00000 v1",
+        "n00001 v1",
+        "n00000 v1"
+      ],
+      "ok": true,
+      "inputs": "Station 00000 cites-0 v1",
+      "pages": [
+        "1–25 / 4999"
+      ],
+      "uses": "Station 00001 cites-0 v1",
+      "links": [
+        {
+          "propagate": false,
+          "to": "n00000",
+          "type": "cites-0",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "source": "n00010",
+      "target": "n00000",
+      "caption": "n00011",
+      "firstSample": [
+        625.5,
+        704.7
+      ],
+      "box": [
+        567.18,
+        692.89,
+        639.29,
+        706.89
+      ],
+      "visited": [
+        "n00010 v1",
+        "n00000 v1",
+        "n00010 v1",
+        "n00000 v1"
+      ],
+      "ok": true,
+      "inputs": "Station 00000 cites-0 v1",
+      "pages": [
+        "1–25 / 4999"
+      ],
+      "uses": "Station 00010 cites-0 v1",
+      "links": [
+        {
+          "propagate": false,
+          "to": "n00000",
+          "type": "cites-0",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "source": "n00010",
+      "target": "n00000",
+      "caption": "n00012",
+      "firstSample": [
+        629.35,
+        632.59
+      ],
+      "box": [
+        629.16,
+        621.84,
+        703.33,
+        635.84
+      ],
+      "visited": [
+        "n00010 v1",
+        "n00000 v1",
+        "n00010 v1",
+        "n00000 v1"
+      ],
+      "ok": true,
+      "inputs": "Station 00000 cites-0 v1",
+      "pages": [
+        "1–25 / 4999"
+      ],
+      "uses": "Station 00010 cites-0 v1",
+      "links": [
+        {
+          "propagate": false,
+          "to": "n00000",
+          "type": "cites-0",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "source": "n00022",
+      "target": "n00000",
+      "caption": "n00028",
+      "firstSample": [
+        573.67,
+        347.89
+      ],
+      "box": [
+        539.35,
+        346.54,
+        615.52,
+        360.54
+      ],
+      "visited": [
+        "n00022 v1",
+        "n00000 v1",
+        "n00022 v1",
+        "n00000 v1"
+      ],
+      "ok": true,
+      "inputs": "Station 00000 cites-0 v1",
+      "pages": [
+        "1–25 / 4999"
+      ],
+      "uses": "Station 00022 cites-0 v1",
+      "links": [
+        {
+          "propagate": false,
+          "to": "n00000",
+          "type": "cites-0",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "source": "n00023",
+      "target": "n00000",
+      "caption": "n00028",
+      "firstSample": [
+        613.73,
+        348.34
+      ],
+      "box": [
+        539.35,
+        346.54,
+        615.52,
+        360.54
+      ],
+      "visited": [
+        "n00023 v1",
+        "n00000 v1",
+        "n00023 v1",
+        "n00000 v1"
+      ],
+      "ok": true,
+      "inputs": "Station 00000 cites-0 v1",
+      "pages": [
+        "1–25 / 4999"
+      ],
+      "uses": "Station 00023 cites-0 v1",
+      "links": [
+        {
+          "propagate": false,
+          "to": "n00000",
+          "type": "cites-0",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "source": "n00029",
+      "target": "n00000",
+      "caption": "n00028",
+      "firstSample": [
+        608.17,
+        346.95
+      ],
+      "box": [
+        539.35,
+        346.54,
+        615.52,
+        360.54
+      ],
+      "visited": [
+        "n00029 v1",
+        "n00000 v1",
+        "n00029 v1",
+        "n00000 v1"
+      ],
+      "ok": true,
+      "inputs": "Station 00000 cites-0 v1",
+      "pages": [
+        "1–25 / 4999",
+        "26–50 / 4999"
+      ],
+      "uses": "Station 00029 cites-0 v1",
+      "links": [
+        {
+          "propagate": false,
+          "to": "n00000",
+          "type": "cites-0",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "source": "n00031",
+      "target": "n00000",
+      "caption": "n00036",
+      "firstSample": [
+        710.11,
+        441.16
+      ],
+      "box": [
+        662.07,
+        439.38,
+        738.24,
+        453.38
+      ],
+      "visited": [
+        "n00031 v1",
+        "n00000 v1",
+        "n00031 v1",
+        "n00000 v1"
+      ],
+      "ok": true,
+      "inputs": "Station 00000 cites-0 v1",
+      "pages": [
+        "1–25 / 4999",
+        "26–50 / 4999"
+      ],
+      "uses": "Station 00031 cites-0 v1",
+      "links": [
+        {
+          "propagate": false,
+          "to": "n00000",
+          "type": "cites-0",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "source": "n00032",
+      "target": "n00000",
+      "caption": "n00036",
+      "firstSample": [
+        674.21,
+        440.41
+      ],
+      "box": [
+        662.07,
+        439.38,
+        738.24,
+        453.38
+      ],
+      "visited": [
+        "n00032 v1",
+        "n00000 v1",
+        "n00032 v1",
+        "n00000 v1"
+      ],
+      "ok": true,
+      "inputs": "Station 00000 cites-0 v1",
+      "pages": [
+        "1–25 / 4999",
+        "26–50 / 4999"
+      ],
+      "uses": "Station 00032 cites-0 v1",
+      "links": [
+        {
+          "propagate": false,
+          "to": "n00000",
+          "type": "cites-0",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "source": "n00038",
+      "target": "n00000",
+      "caption": "n00036",
+      "firstSample": [
+        737.99,
+        444.53
+      ],
+      "box": [
+        662.07,
+        439.38,
+        738.24,
+        453.38
+      ],
+      "visited": [
+        "n00038 v1",
+        "n00000 v1",
+        "n00038 v1",
+        "n00000 v1"
+      ],
+      "ok": true,
+      "inputs": "Station 00000 cites-0 v1",
+      "pages": [
+        "1–25 / 4999",
+        "26–50 / 4999"
+      ],
+      "uses": "Station 00038 cites-0 v1",
+      "links": [
+        {
+          "propagate": false,
+          "to": "n00000",
+          "type": "cites-0",
+          "version": 1
+        }
+      ]
+    }
+  ],
+  "captionChecks": [
+    {
+      "source": "n00005",
+      "visited": [
+        "n00005 v1",
+        "n00000 v1",
+        "n00005 v1",
+        "n00000 v1"
+      ],
+      "ok": true,
+      "inputs": "Station 00000 cites-0 v1",
+      "pages": [
+        "1–25 / 4999"
+      ],
+      "uses": "Station 00005 cites-0 v1",
+      "links": [
+        {
+          "propagate": false,
+          "to": "n00000",
+          "type": "cites-0",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "source": "n00011",
+      "visited": [
+        "n00011 v1",
+        "n00000 v1",
+        "n00011 v1",
+        "n00000 v1"
+      ],
+      "ok": true,
+      "inputs": "Station 00000 cites-0 v1",
+      "pages": [
+        "1–25 / 4999"
+      ],
+      "uses": "Station 00011 cites-0 v1",
+      "links": [
+        {
+          "propagate": false,
+          "to": "n00000",
+          "type": "cites-0",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "source": "n00012",
+      "visited": [
+        "n00012 v1",
+        "n00000 v1",
+        "n00012 v1",
+        "n00000 v1"
+      ],
+      "ok": true,
+      "inputs": "Station 00000 cites-0 v1",
+      "pages": [
+        "1–25 / 4999"
+      ],
+      "uses": "Station 00012 cites-0 v1",
+      "links": [
+        {
+          "propagate": false,
+          "to": "n00000",
+          "type": "cites-0",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "source": "n00028",
+      "visited": [
+        "n00028 v1",
+        "n00000 v1",
+        "n00028 v1",
+        "n00000 v1"
+      ],
+      "ok": true,
+      "inputs": "Station 00000 cites-0 v1",
+      "pages": [
+        "1–25 / 4999",
+        "26–50 / 4999"
+      ],
+      "uses": "Station 00028 cites-0 v1",
+      "links": [
+        {
+          "propagate": false,
+          "to": "n00000",
+          "type": "cites-0",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "source": "n00036",
+      "visited": [
+        "n00036 v1",
+        "n00000 v1",
+        "n00036 v1",
+        "n00000 v1"
+      ],
+      "ok": true,
+      "inputs": "Station 00000 cites-0 v1",
+      "pages": [
+        "1–25 / 4999",
+        "26–50 / 4999"
+      ],
+      "uses": "Station 00036 cites-0 v1",
+      "links": [
+        {
+          "propagate": false,
+          "to": "n00000",
+          "type": "cites-0",
+          "version": 1
+        }
+      ]
+    }
+  ],
+  "distinctWires": 8,
+  "distinctCaptions": 5,
+  "completed": {
+    "contacts": 9,
+    "captionChecks": 5
+  },
+  "failures": []
+}

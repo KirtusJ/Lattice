@@ -55,3 +55,5 @@ python3 -B -m unittest -v test.test_ports.PortTests.test_literal_and_encoded_sea
 ### Second request · follow obscured dependencies
 
 The nine reported contacts concern sampled caption rectangles. Inspector pagination demonstrated enumeration. Tracing a particular affected record from that list is a different test. Human comprehension would require evaluation with users. No participant study is implied.
+
+The [follow-up on RC3](../contacts/README.md) reproduced the nine contacts. Using named inspector controls, the examiner traced each affected route and all five unrelated caption records, then compared their complete payloads. The visual defect remains.
