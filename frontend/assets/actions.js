@@ -148,9 +148,9 @@ export class Actions{
   }
   async run(name){
     const app=this.app
-    const editing=['create','edit','link','repair','more','reconcile','lock','select','templates']
+    const editing=['assess','create','edit','link','repair','more','reconcile','lock','select','templates']
     if(editing.includes(name)&&app.lock){this.notify('Return to live to make changes.');return}
-    const fn=({create:()=>this.editor(),edit:async()=>this.editor(await this.record()),link:()=>this.links(),repair:()=>this.repair(),
+    const fn=({assess:()=>this.assess(),create:()=>this.editor(),edit:async()=>this.editor(await this.record()),link:()=>this.links(),repair:()=>this.repair(),
       copy:async()=>{await navigator.clipboard.writeText(await app.raw({action:'query',request:{query:'show',id:app.key,version:app.version||app.node.version,...(app.lock?{lock:app.lock}:{})}}));this.notify('Snapshot copied.')},
       packet:()=>this.packet(),handoff:()=>this.handoff(),more:()=>this.more(),select:()=>this.choose(),settings:()=>this.settings(),search:()=>this.search(),
       compare:()=>this.compare(),
@@ -307,10 +307,27 @@ export class Actions{
       ${candidates.map((n,i)=>`<label class="check"><input name="r${i}" type="checkbox">${E(n.title)} · v${n.version}${n.cycle?' · cycle':''}</label>`).join('')||'<p>No open drift or cycles.</p>'}`,'Create revisions',d=>
         a.edit([{op:'reconcile',ids:candidates.filter((n,i)=>d['r'+i]).map(n=>n.id),author:a.settings.author}],expected))
   }
+  async assess(){
+    const a=this.app,r=await this.record(),generation=a.data.generation,E=this.esc
+    const title=Array.from(r.title).slice(0,119).join('').trimEnd()
+    this.modal('Record judgment',`<p><strong>${E(r.title)} · v${r.version}</strong> · ${r.links.length} direct inputs</p>
+      <p>This adds a linked assessment. It preserves the subject, its role and all warnings. A later revision needs its own assessment.</p>
+      <label>Finding<select name="outcome"><option>Revisit</option><option>Disagree</option><option>Reviewed</option></select></label>
+      <label>Reason<textarea autofocus required name="reason" rows="4" placeholder="Which evidence did you check?"></textarea></label>
+      <label>Reviewer<input required name="author" maxlength="160" value="${E(a.settings.author)}"></label>`,'Save assessment',async data=>{
+      if(!data.reason.trim())throw new Error('Describe what you checked.')
+      const id='review-'+crypto.randomUUID()
+      const item={type:'lattice/review/v1',subject:r.id,version:r.version,outcome:data.outcome}
+      await a.edit([{op:'create',kind:'Assessment',id,title:data.outcome+' · '+title+' v'+r.version,
+        body:data.reason,author:data.author.trim(),components:[item],
+        links:[{to:r.id,version:r.version,type:'reviews',propagate:false}]}],generation,id)
+    })
+  }
   more(){
     const a=this.app,n=a.node,expected=a.data.generation
     const version=a.version||n.version
     this.modal('Record actions',(a.version?'':this.opt('canon',n.unsettled?'Choose this head as canon':'Withdraw canon','Keep the record and all its pins.','bookmark'))+
+      this.opt('assess','Record judgment','Write a separate assessment tied to this revision and its exact inputs.','check-check')+
       this.opt('handoff','Review handoff','Inspect citations, get a receipt or save an offline reader.','layers')+
       this.opt('packet','Export packet','Exact inputs, output, warnings and guidance.','package')+
       this.opt('trace','Trace citations','See every pinned input.','git-branch')+
@@ -318,7 +335,7 @@ export class Actions{
       this.opt('path','Find a live path','Explain a dependency or impact.','route')+
       this.opt('command','Copy CLI command','Inspect this exact snapshot from a terminal.','terminal'),null,null,{
       canon:()=>a.edit([{op:'canon',id:n.id,chosen:n.unsettled}],expected,n.id),
-      handoff:()=>this.handoff(),packet:()=>this.packet(),trace:()=>this.result('Exact inputs',a.query('trace',{id:n.id,version})),
+      assess:()=>this.assess(),handoff:()=>this.handoff(),packet:()=>this.packet(),trace:()=>this.result('Exact inputs',a.query('trace',{id:n.id,version})),
       guide:()=>this.result('Guidance',a.query('guidance',{id:n.id,version})),path:()=>this.path(),
       command:()=>this.copyAndClose(`${a.data.cli} show ${n.id} --version ${version}`,'Command copied for this workspace.'),
     })

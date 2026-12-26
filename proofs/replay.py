@@ -19,11 +19,14 @@ PRINTS = {
     "Reconcile": {"result", "targetsChosen", "oldEvidence", "completeAfter", "headOrder"},
     "Cycle": {"atomicBoundary"},
     "Observe": set(),
-    "Volume": {"tdivBound", "framed", "nudged", "aperture", "between", "corners",
-               "coverage", "missingCorner", "tooClose"},
+    "Volume": {"tdivBound", "axisBound", "framed", "fieldBound", "fieldCentered",
+               "nudged", "aperture", "fieldAperture", "fieldBins", "between",
+               "corners", "coverage", "missingCorner", "tooClose"},
+    "Clock": {"untimed", "inclusive", "localStable", "stable", "linkStable", "endpointsAlone"},
 }
 INPUTS = ["backend/build/liblattice.so", "backend/mesh.py", "core/document.py", "core/workspace.py",
-          "core/sample.py", "frontend/layout/volume.txt", "build/humboldt"]
+          "core/sample.py", "core/temporal.py", "frontend/layout/volume.txt",
+          "frontend/layout/field.txt", "build/humboldt"]
 
 
 def demand(ok, why):
@@ -95,6 +98,12 @@ def replay(splendida, lean, rustc):
     run(rustc, "--edition=2021", "-Dwarnings", "--extern", "splendida=build/libsplendida.rlib",
         "receiver.rs", "-o", "build/receiver")
     run(sys.executable, "-B", "project.py", rustc)
+    run(sys.executable, "-B", "space_time.py")
+    rejects = run(*options, BUILD / "RejectedSpaceTime.lean", reject=True)
+    demand(rejects.count("tactic 'decide' proved") == 2 and rejects.count("is false") == 2,
+           "unexpected response to field and world-time mutations")
+    run(*options, BUILD / "SpaceTime.lean")
+    print("Lean checked field and world-time observations and rejected both mutations", flush=True)
     run(sys.executable, "-B", "observe.py")
     rows = (BUILD / "rows.txt").read_text()
     run(BUILD / "receiver", data=rows)

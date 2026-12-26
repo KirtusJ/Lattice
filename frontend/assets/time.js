@@ -80,11 +80,12 @@ export class TimeRoom{
     a.counter++
     this.expected=a.data.generation
     this.locks=a.data.locks
-    this.previous={x:m.x,y:m.y,scale:m.scale,yaw:m.orbit.yaw,pitch:m.orbit.pitch,
+    this.previous={width:m.el.clientWidth,height:m.el.clientHeight,x:m.x,y:m.y,scale:m.scale,yaw:m.orbit.yaw,pitch:m.orbit.pitch,
       peel:$('peel').value,radius:m.orbit.radius,spatial:m.spatial}
     this.key=a.key
     this.positions=new Map()
     this.result=null
+    this.live=null
     this.mode=null
     this.index=0
     this.ids=[]
@@ -94,6 +95,7 @@ export class TimeRoom{
     $('map').hidden=false
     $('overflow').hidden=true
     m.seq++;m.identity=null;m.viewer=this;m.orbit.close()
+    m.orbit.lastSize=null
     $('timeTitle').textContent=a.data.name
     $('frameDetail').replaceChildren()
     $('reelList').replaceChildren()
@@ -312,9 +314,10 @@ export class TimeRoom{
     const next=this.ticket
     const g=await a.api({action:'generation'})
     if(next!==this.ticket||this.opened)return
-    if(g.generation!==this.expected){
+    if(g.generation!==this.expected||a.data.lock!==a.lock||
+      a.inspector&&$('panel').getAttribute('aria-busy')==='true'){
       await a.load(null,true,true)
-      this.notify('Workspace changed during playback. Showing the refreshed selection.')
+      if(g.generation!==this.expected)this.notify('Workspace changed during playback. Showing the refreshed selection.')
       return
     }
     try{await a.draw(true)}catch(e){
@@ -323,7 +326,7 @@ export class TimeRoom{
     }
     if(next!==this.ticket||this.opened)return
     const p=this.previous
-    if(m.spatial===p.spatial){
+    if(m.spatial===p.spatial&&m.el.clientWidth===p.width&&m.el.clientHeight===p.height){
       m.x=p.x;m.y=p.y;m.scale=p.scale
       m.orbit.yaw=p.yaw;m.orbit.pitch=p.pitch;m.orbit.radius=p.radius
       $('peel').value=p.peel

@@ -149,3 +149,14 @@
 @media(max-width:389px){
  #map #overflow,#timeRoom #map #overflow{max-width:calc(100% - 15px);left:50%;top:47px;font-size:10px}
 }
+#locate{color:var(--mint)}
+@media(max-width:399px){#lens button{font-size:0;padding:0 8px;gap:0}}
+@media(max-width:730px) and (min-height:511px){
+ #timePanel{height:25dvh;flex-shrink:0}
+ #frameInfo{min-height:3em}
+}
+.pinNotice{padding:12px 14px;margin:14px 0;background:var(--warnbg);border:1px solid var(--warnline);color:var(--warn);border-radius:10px;font-size:12px;line-height:1.55}
+.pinNotice p{margin:4px 0;color:var(--ink)}
+.pinNotice button.textbtn{height:auto;padding:4px 0}
+.verdict{display:flex;flex-wrap:wrap;justify-content:flex-start;font-size:12px;height:auto;width:100%;overflow-wrap:anywhere;text-align:left;border:1px solid var(--line);padding:9px 10px;margin:5px 0}
+.verdict strong{font-weight:590;color:var(--ink)}

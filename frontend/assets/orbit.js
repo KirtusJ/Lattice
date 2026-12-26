@@ -25,6 +25,16 @@ export class Orbit{
       $('orientation').setAttribute('aria-expanded',open)
     }
     $('peel').oninput=()=>this.paint()
+    $('locate').onclick=()=>{
+      const p=mesh.points.get(mesh.key)
+      if(!p?.xyz)return
+      $('peel').value='0'
+      const q=this.frame()(p.xyz)
+      mesh.scale=Math.max(mesh.scale,mesh.app.field.active?clamp(Math.sqrt(mesh.points.size)/10,2,13):1.6)
+      mesh.x=mesh.el.clientWidth/2-q.x*this.radius*mesh.scale
+      mesh.y=(mesh.el.clientHeight-55)/2-q.y*this.radius*mesh.scale
+      this.paint()
+    }
     $('resetOrbit').onclick=()=>mesh.fit()
     $('frameAngle').onclick=()=>{mesh.scale=1;this.fit(false)}
     for(const b of document.querySelectorAll('[data-turn]')){
@@ -56,7 +66,7 @@ export class Orbit{
   mode(){
     const active=this.mesh.spatial
     $('map').classList.toggle('volume',active)
-    $('attitude').hidden=this.canvas.hidden=!active
+    $('locate').hidden=$('attitude').hidden=this.canvas.hidden=!active
     for(const b of document.querySelectorAll('[data-projection]'))
       b.setAttribute('aria-pressed',b.dataset.projection===(active?'3d':'2d'))
     if(!active)this.close()
@@ -66,9 +76,20 @@ export class Orbit{
     this.pitch=clamp(this.pitch+dy,-Math.PI/2,Math.PI/2)
     this.paint()
   }
+  resize(){
+    const m=this.mesh,w=m.el.clientWidth,h=m.el.clientHeight
+    if(!this.lastSize||!m.viewer)return this.fit(false)
+    const [pw,ph]=this.lastSize
+    // A mobile caption can wrap as playback advances. A temporary resize
+    // must not erase the user's pan or change the projected scale.
+    m.x+=(w-pw)/2;m.y+=(h-ph)/2
+    this.lastSize=[w,h]
+    this.paint()
+  }
   fit(reset=true){
     const m=this.mesh,w=m.el.clientWidth,h=m.el.clientHeight
     if(!w||!h)return
+    this.lastSize=[w,h]
     if(reset){this.reset();m.scale=1}
     const top=$('overflow').hidden?0:$('overflow').offsetHeight+14
     const bottom=h<300?44:62
@@ -187,6 +208,7 @@ export class Orbit{
     this.backdrop(project,r)
     m.world.setAttribute('transform','translate('+m.x+' '+m.y+')')
     $('scale').textContent=Math.round(m.scale*100)+'%'
+    $('locate').disabled=!m.points.has(m.key)
     if(m.app.field.active)return m.app.field.paint(this.ctx,project,r,this.cut)
     const list=[]
     for(const p of m.points.values()){

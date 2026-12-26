@@ -7,6 +7,7 @@ from functools import lru_cache
 
 from .document import ROLES, Fault, encoded, number, require
 from .query import versions
+from .review import notes, repinned, assessment, TAG
 from .workspace import View
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -147,6 +148,12 @@ def panel(view, graph, key, version=None, tab=0, pages=None):
             parts.append(text)
         elif upstream:
             parts.extend(upstream)
+        decisions = notes(view, r)
+        detached = any(o.get("type") == TAG for o in r["components"]) and not assessment(r)
+        parts.extend((int(repinned(view, r)), int(detached), len(decisions), min(5, len(decisions))))
+        for source, outcome in decisions[:5]:
+            parts.extend((source["id"], source["version"], source["author"], outcome,
+                          int(source["id"] in view.unsettled)))
         facts = list(r["facts"].items())
         for k, x in window("facts", facts):
             parts.extend([short(k, 120), short(x, 300)])

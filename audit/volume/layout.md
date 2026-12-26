@@ -82,3 +82,11 @@ python3 -B audit/volume/picking.py
 ```
 
 Use the optional Playwright dependency with a compatible Chromium, optionally selected via LATTICE_CHROMIUM.
+
+## Whole field and clock · F1 follow-up
+
+The larger graph uses a different fixed-point scale and an additional projection step. Earlier checks on the 180-record solver could not establish those bounds. [The extended replay](../../proofs/README.md#whole-workspace-field-and-world-time) covers the F1 geometry and the parsed world-clock rule separately. Field source SHA-256 begins `6ca43d06f461`, temporal source `0c139fc3e8fc`. The first draft of the field proof added the screen origin on the wrong side of an integer expression and failed elaboration. The corrected inequality adds a common left operand. A first time proof failed to simplify stop membership without distinguishing whether the last tick reached the upper limit.
+
+On a fresh build, `make proofs` passed the 41 main axiom reports including 14 geometry and six clock statements. Lean checked 1,009 new kernel comparisons against the Humboldt and Python results, rejected an off-by-one frame extreme and rejected the claim that a record ending at 5 was hidden at 5. The previous camera, Splendida, authoring and packet checks also passed. All 17 tests from `python3 -B -m unittest test.test_temporal test.test_field test.test_volume -v` passed against the same build.
+
+The interval proof applies to a fixed selection with valid parsed intervals or untimed records. It does not establish the browser's selection of stops or playback behavior. The framing proof assumes integer arithmetic without overflow. It has no implication for how many nearby records a person can distinguish on screen.

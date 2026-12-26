@@ -32,11 +32,12 @@ theorem tdivBound {v r d : Int} (pos : 0 < d) (rad : 0 ≤ r)
     rw [Int.neg_zero] at ht
     exact ⟨Int.neg_le_of_neg_le le, Int.le_trans ht rad⟩
 
-/-- The axis map used before camera-specific separation. -/
-theorem framed {v lo hi extent size : Int}
-    (inside : lo ≤ v ∧ v ≤ hi) (extentOk : 0 ≤ extent ∧ extent ≤ 828)
+/-- Common axis map for the bounded volume and the whole-workspace field. -/
+theorem axisBound {v lo hi extent size : Int}
+    (inside : lo ≤ v ∧ v ≤ hi) (radius : 0 ≤ extent)
     (positive : 0 < size) (fit : hi - lo ≤ size) :
-    bounded (((v * 2 - lo - hi) * extent).tdiv size) := by
+    let x := ((v*2 - lo - hi) * extent).tdiv size
+    (-extent ≤ x ∧ x ≤ extent) := by
   let t := v * 2 - lo - hi
   have h : t = (v - lo) + (v - hi) := by
     change v * (1 + 1) - lo - hi = _
@@ -58,14 +59,48 @@ theorem framed {v lo hi extent size : Int}
     have add := Int.add_le_add left right
     rw [Int.add_zero] at add
     exact add
-  have lower := Int.mul_le_mul_of_nonneg_right a extentOk.1
-  have upper := Int.mul_le_mul_of_nonneg_right b extentOk.1
+  have lower := Int.mul_le_mul_of_nonneg_right a radius
+  have upper := Int.mul_le_mul_of_nonneg_right b radius
   rw [Int.neg_mul, Int.mul_comm size extent] at lower
   rw [Int.mul_comm size extent] at upper
-  have result := tdivBound positive extentOk.1 lower upper
-  change bounded ((t * extent).tdiv size)
+  exact tdivBound positive radius lower upper
+
+/-- The axis map used before camera-specific separation. -/
+theorem framed {v lo hi extent size : Int}
+    (inside : lo ≤ v ∧ v ≤ hi) (extentOk : 0 ≤ extent ∧ extent ≤ 828)
+    (positive : 0 < size) (fit : hi - lo ≤ size) :
+    bounded (((v * 2 - lo - hi) * extent).tdiv size) := by
+  have result := axisBound inside extentOk.1 positive fit
   have bound := Int.le_trans extentOk.2 (by decide : (828:Int) ≤ 1000)
   exact ⟨Int.le_trans (Int.neg_le_neg bound) result.1, Int.le_trans result.2 bound⟩
+
+/-- Whole-field output uses ten-thousandths. Degenerate axes center at zero. -/
+def field (v lo hi : Int) : Int :=
+  if lo = hi then 0 else ((2*v - lo - hi) * 9200).tdiv (hi - lo)
+
+theorem fieldBound {v lo hi : Int} (inside : lo ≤ v ∧ v ≤ hi) :
+    -9200 ≤ field v lo hi ∧ field v lo hi ≤ 9200 := by
+  by_cases eq : lo = hi
+  · simp only [field, if_pos eq]
+    decide
+  · have pos : lo < hi := Int.lt_of_not_ge
+      (fun h => eq (Int.le_antisymm (Int.le_trans inside.1 inside.2) h))
+    simp only [field, if_neg eq, Int.mul_comm 2 v]
+    exact axisBound inside (by decide : (0:Int) ≤ 9200)
+      (Int.sub_pos_of_lt pos) (Int.le_refl _)
+
+theorem fieldCentered {lo hi : Int} (lt : lo < hi) :
+    field lo lo hi = -9200 ∧ field hi lo hi = 9200 := by
+  have denom := Int.ne_of_gt (Int.sub_pos_of_lt lt)
+  have left : 2*lo - lo - hi = -(hi-lo) := by
+    change (1+1)*lo - lo - hi = _
+    rw [Int.add_mul, Int.one_mul, Int.add_sub_cancel, Int.neg_sub]
+  have right : 2*hi - lo - hi = hi-lo := by
+    change (1+1)*hi - lo - hi = _
+    rw [Int.add_mul, Int.one_mul, Int.add_sub_assoc, Int.add_comm hi, Int.add_sub_cancel]
+  simp only [field, if_neg (Int.ne_of_lt lt), left, right, Int.neg_mul, Int.neg_tdiv,
+    Int.tdiv_eq_ediv_of_nonneg (Int.mul_nonneg (Int.le_of_lt (Int.sub_pos_of_lt lt))
+      (by decide : (0:Int) ≤ 9200)), Int.mul_ediv_cancel_left _ denom, and_self]
 
 /-- A nudge may be arbitrary before clamping, including on a coincident pair. -/
 theorem nudged (proposed : Int) : bounded (max (-932) (min 932 proposed)) := by
@@ -91,6 +126,69 @@ theorem aperture {x y z : Int} (hx : bounded x) (hy : bounded y) (hz : bounded z
       (Int.mul_le_mul_of_nonneg_left hz.2 (by decide : (0:Int) ≤ 814))
   have t := tdivBound (by decide : (0:Int) < 1000) (by decide : (0:Int) ≤ 1617) r s
   exact ⟨Int.sub_le_sub_left t.2 5000, Int.sub_le_sub_left t.1 5000⟩
+
+/-- The field projects in ten-thousandths before binning. These bounds
+    require no assumption about how positions were chosen inside the box. -/
+def inField (x : Int) : Prop := -9200 ≤ x ∧ x ≤ 9200
+
+theorem fieldAperture {x y z : Int} (hx : inField x) (hy : inField y) (hz : inField z) :
+    35123 ≤ denom 50000 x y z ∧ denom 50000 x y z ≤ 64877 := by
+  have r : -(14877*1000) ≤ 488*x + 315*y + 814*z :=
+    Int.le_trans (by decide)
+      (Int.add_le_add
+        (Int.add_le_add (Int.mul_le_mul_of_nonneg_left hx.1 (by decide : (0:Int) ≤ 488))
+          (Int.mul_le_mul_of_nonneg_left hy.1 (by decide : (0:Int) ≤ 315)))
+        (Int.mul_le_mul_of_nonneg_left hz.1 (by decide : (0:Int) ≤ 814)))
+  have s : 488*x + 315*y + 814*z ≤ 14877*1000 :=
+    Int.le_trans
+      (Int.add_le_add
+        (Int.add_le_add (Int.mul_le_mul_of_nonneg_left hx.2 (by decide : (0:Int) ≤ 488))
+          (Int.mul_le_mul_of_nonneg_left hy.2 (by decide : (0:Int) ≤ 315)))
+        (Int.mul_le_mul_of_nonneg_left hz.2 (by decide : (0:Int) ≤ 814))) (by decide)
+  have t := tdivBound (by decide : (0:Int) < 1000) (by decide : (0:Int) ≤ 14877) r s
+  exact ⟨Int.sub_le_sub_left t.2 50000, Int.sub_le_sub_left t.1 50000⟩
+
+private theorem gridRange {v d : Int} (safe : 35123 ≤ d)
+    (span : -12705200 ≤ v ∧ v ≤ 12705200) :
+    let px := 20000 + (v * 50).tdiv d
+    1000 ≤ px ∧ px ≤ 39000 := by
+  have low := Int.mul_le_mul_of_nonneg_right span.1 (by decide : (0:Int) ≤ 50)
+  have high := Int.mul_le_mul_of_nonneg_right span.2 (by decide : (0:Int) ≤ 50)
+  have bound := Int.mul_le_mul_of_nonneg_left safe (by decide : (0:Int) ≤ 19000)
+  have ctrl := tdivBound (Int.lt_of_lt_of_le (by decide : (0:Int) < 35123) safe)
+    (by decide : (0:Int) ≤ 19000)
+    (Int.le_trans (Int.neg_le_neg bound) (Int.le_trans (by decide) low))
+    (Int.le_trans high (Int.le_trans (by decide) bound))
+  exact ⟨Int.add_le_add (Int.le_refl 20000) ctrl.1, Int.add_le_add (Int.le_refl 20000) ctrl.2⟩
+
+def fieldProjection (x y z : Int) : Int × Int × Int :=
+    let d := denom 50000 x y z
+    let u := 20000 + ((858*x - 514*z)*50).tdiv d
+    let v := 20000 + ((-162*x + 949*y - 270*z)*50).tdiv d
+    (u,v,d)
+
+theorem fieldBins {x y z : Int} (hx : inField x) (hy : inField y) (hz : inField z) :
+    let (u,v,_) := fieldProjection x y z
+    (1000 ≤ u ∧ u ≤ 39000) ∧ (1000 ≤ v ∧ v ≤ 39000) := by
+  have depth := (fieldAperture hx hy hz).1
+  constructor
+  · apply gridRange depth
+    exact ⟨Int.le_trans (by decide)
+        (Int.sub_le_sub (Int.mul_le_mul_of_nonneg_left hx.1 (by decide : (0:Int) ≤ 858))
+          (Int.mul_le_mul_of_nonneg_left hz.2 (by decide : (0:Int) ≤ 514))),
+      Int.le_trans
+        (Int.sub_le_sub (Int.mul_le_mul_of_nonneg_left hx.2 (by decide : (0:Int) ≤ 858))
+          (Int.mul_le_mul_of_nonneg_left hz.1 (by decide : (0:Int) ≤ 514))) (by decide)⟩
+  · apply gridRange depth
+    rw [Int.neg_mul]
+    exact ⟨Int.sub_le_sub
+        (Int.add_le_add (Int.neg_le_neg (Int.mul_le_mul_of_nonneg_left hx.2 (by decide : (0:Int) ≤ 162)))
+          (Int.mul_le_mul_of_nonneg_left hy.1 (by decide : (0:Int) ≤ 949)))
+        (Int.mul_le_mul_of_nonneg_left hz.2 (by decide : (0:Int) ≤ 270)),
+      Int.sub_le_sub
+        (Int.add_le_add (Int.neg_le_neg (Int.mul_le_mul_of_nonneg_left hx.1 (by decide : (0:Int) ≤ 162)))
+          (Int.mul_le_mul_of_nonneg_left hy.2 (by decide : (0:Int) ≤ 949)))
+        (Int.mul_le_mul_of_nonneg_left hz.1 (by decide : (0:Int) ≤ 270))⟩
 
 /-- A projected coordinate is the ratio u/d in fixed screen units.
     An interval with rational endpoints can use an integer common scale.
@@ -139,9 +237,14 @@ theorem missingCorner : check (gate 5000) 1 cert.dropLast = false := by decide +
 theorem tooClose : check (gate 1617) 1 cert = false := by decide +kernel
 
 #print axioms tdivBound
+#print axioms axisBound
 #print axioms framed
+#print axioms fieldBound
+#print axioms fieldCentered
 #print axioms nudged
 #print axioms aperture
+#print axioms fieldAperture
+#print axioms fieldBins
 #print axioms between
 #print axioms corners
 #print axioms coverage

@@ -13,10 +13,12 @@ fn main(input) {
     end = 8 + 6 * n
     if len(input) != end + 4 * m { stop("wrong geometry length") }
     g = graph(input[end:len(input)], n)
+    p = list(3)
+    for a in 0 .. 3 { p[a] = axis(input, g, a) }
+    separate(p)
     out = bytes(6 * n)
     for a in 0 .. 3 {
-        p = axis(input, g, a)
-        for i in 0 .. n { set2(out, 6 * i + 2 * a, p[i]) }
+        for i in 0 .. n { set2(out, 6 * i + 2 * a, p[a][i]) }
     }
     put(out)
 }
@@ -101,16 +103,111 @@ fn axis(input, g, a) {
             expand(p, d)
         }
     }
-    lo = HALF hi = 0 - HALF
     for i in 0 .. len(p) {
         # Break ties among structurally interchangeable vertices.
         p[i] = (15 * p[i] + seed[i]) / 16
+    }
+    frame(p)
+    return p
+}
+
+fn frame(p) {
+    lo = p[0] hi = lo
+    for i in 1 .. len(p) {
         if p[i] < lo { lo = p[i] }
         if p[i] > hi { hi = p[i] }
     }
-    if lo == hi { return zeros(len(p)) }
-    for i in 0 .. len(p) {
-        p[i] = (2 * p[i] - lo - hi) * 9200 / (hi - lo)
+    if lo == hi {
+        for i in 0 .. len(p) { p[i] = 0 }
+    } else {
+        for i in 0 .. len(p) {
+            p[i] = (2 * p[i] - lo - hi) * 9200 / (hi - lo)
+        }
     }
-    return p
+}
+
+# Work in ten-thousandths with the same initial camera as volume.txt.
+# Keep the projected coordinates positive for spatial binning.
+fn project(p, q, i) {
+    x = p[0][i] y = p[1][i] z = p[2][i]
+    d = 50000 - (488 * x + 315 * y + 814 * z) / 1000
+    q[0][i] = 20000 + (858 * x - 514 * z) * 50 / d
+    q[1][i] = 20000 + (-162 * x + 949 * y - 270 * z) * 50 / d
+    q[2][i] = d
+}
+
+fn wall(x) {
+    if x < -9200 { return -9200 }
+    if x > 9200 { return 9200 }
+    return x
+}
+
+fn nudge(p, i, dx, dy) {
+    p[0][i] = wall(p[0][i] + (858 * dx - 162 * dy) / 1000)
+    p[1][i] = wall(p[1][i] + 949 * dy / 1000)
+    p[2][i] = wall(p[2][i] - (514 * dx + 270 * dy) / 1000)
+}
+
+fn norm(x, y) {
+    if x < 0 { x = 0 - x }
+    if y < 0 { y = 0 - y }
+    if x > y { return x + 3 * y / 8 }
+    return y + 3 * x / 8
+}
+
+# Push away from the center of the OTHER points sharing this shifted
+# cell. Aggregate first, then update. Never enumerate pairs in a cell.
+fn repel(p, q, i, gap) {
+    k = q[3][i]
+    n = get2(q[4], k)
+    if n < 2 { return }
+    dx = (q[0][i] * n - get4(q[5], k)) / (n - 1)
+    dy = (q[1][i] * n - get4(q[6], k)) / (n - 1)
+    if dx == 0 and dy == 0 {
+        dx = (p[0][i] & 15) - 7
+        dy = (p[1][i] & 15) - 7
+        if dx == 0 and dy == 0 { dx = 1 }
+    }
+    r = norm(dx, dy)
+    if r >= gap { return }
+    amount = (gap + 4 - r) * q[2][i] / 100000
+    nudge(p, i, amount * dx / r, amount * dy / r)
+}
+
+fn spread(p, q, gap, step) {
+    size = gap * 2
+    side = 2 + 40000 / size
+    dx = (step & 1) * gap
+    dy = ((step >> 1) & 1) * gap
+    num = bytes(4 * side * side)
+    sx = bytes(len(num))
+    sy = bytes(len(num))
+    for i in 0 .. len(p[0]) {
+        project(p, q, i)
+        x = q[0][i] y = q[1][i]
+        k = (x + dx) / size
+        k += side * ((y + dy) / size)
+        k *= 4
+        q[3][i] = k
+        set2(num, k, get2(num, k) + 1)
+        set4(sx, k, get4(sx, k) + x)
+        set4(sy, k, get4(sy, k) + y)
+    }
+    q[4] = num q[5] = sx q[6] = sy
+    for i in 0 .. len(p[0]) { repel(p, q, i, gap) }
+}
+
+fn separate(p) {
+    n = len(p[0])
+    if n < 4 { return }
+    gap = 7600
+    while gap * gap * n > 7600 * 7600 { gap = gap * 15 / 16 }
+    q = list(7)
+    for a in 0 .. 4 { q[a] = list(n) }
+    steps = 8
+    if n > 4000 { steps = 4 }
+    for step in 0 .. steps {
+        spread(p, q, gap, step)
+        for a in 0 .. 3 { frame(p[a]) }
+    }
 }

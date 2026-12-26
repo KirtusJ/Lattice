@@ -104,6 +104,9 @@ fn shell() {
     put("<button data-a='fit' id='scale' title='Fit mesh'>100%</button>")
     btn("plus","plus","Zoom in","ib")
     btn("fit","scan","Fit mesh","ib")
+    put("<button id='locate' title='Locate selection in 3D' aria-label='Locate selection in 3D' class='ib'>")
+    ico("circle-dot")
+    put("</button>")
     put("</div><div id='lens' class='dock'>")
     btn("focus","focus","Focus","plain")
     btn("impact","git-fork","Impact","plain")
@@ -235,6 +238,24 @@ fn details(c, risk, editable, selected) {
             put("' data-version='", decimal(v), "'>Review source</button>")
         }
         put("</div></div>")
+    }
+    pins = num(c) detached = num(c) reviews = num(c) shown = num(c)
+    if detached { put("<p class='pinNotice'>Review binding is invalid. This judgment does not apply to the new pin.</p>") }
+    if pins {
+        put("<div class='pinNotice'><strong>Citations changed</strong><p>The conclusion and data are unchanged. Check whether the new inputs still support them.</p>")
+        if editable { btn("assess","","Record judgment","textbtn") }
+        put("</div>")
+    }
+    if reviews {
+        section("Judgments on this revision", reviews)
+        for i in 0 .. shown {
+            id = take(c) v = num(c) by = take(c) outcome = take(c) pending = num(c)
+            put("<button class='verdict' data-id='") esc(id)
+            put("' data-version='",decimal(v),"'><strong>") esc(outcome)
+            if pending { put(" · no canon") }
+            put("</strong>") esc(by) put("</button>")
+        }
+        if reviews > shown { put("<p>First five shown. See Uses this revision for all citations.</p>") }
     }
     total = num(c) offset = num(c) n = num(c)
     if n {

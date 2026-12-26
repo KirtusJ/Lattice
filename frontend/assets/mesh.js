@@ -91,7 +91,7 @@ export class Mesh {
     })
     new ResizeObserver(()=>{
       if(!this.el.clientWidth||!this.points.size&&!this.spatial)return
-      if(this.spatial)this.orbit.fit(false)
+      if(this.spatial)this.orbit.resize()
       else this.fit()
     }).observe(this.el)
   }
@@ -178,7 +178,7 @@ export class Mesh {
       this.select(d.id)
   }
   zoom(by,cx=this.el.clientWidth/2,cy=this.el.clientHeight/2) {
-    const next=this.spatial?clamp(this.scale*by,.16,12):clamp(this.scale*by,.07,4.5)
+    const next=this.spatial?clamp(this.scale*by,.16,this.app.field.active?48:12):clamp(this.scale*by,.07,4.5)
     this.x=cx-(cx-this.x)*next/this.scale
     this.y=cy-(cy-this.y)*next/this.scale
     this.scale=next

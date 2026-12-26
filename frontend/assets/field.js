@@ -85,7 +85,7 @@ export class Field {
     const warn=get('warn'),bg=get('map'),ink=get('ink')
     const count=m.points.size
     const large=count>650
-    const size=clamp(28/Math.sqrt(count+5),1.2,5.1)*Math.pow(m.scale,.52)
+    const size=clamp(28/Math.sqrt(count+5),.8,5.1)*Math.pow(m.scale,.40)
     let on=0,inDepth=0
     const selected=m.points.get(m.key)
     const candidates=[]
@@ -139,7 +139,7 @@ export class Field {
       const points=groups[i]
       if(!points.length)continue
       ctx.fillStyle=colors[points[0].node.role]
-      ctx.globalAlpha=.48+.16*(i%4)
+      ctx.globalAlpha=(.48+.16*(i%4))*(count>4000&&m.scale<3?.75:1)
       ctx.beginPath()
       for(const p of points){
         const s=p.radiusOnScreen
@@ -148,6 +148,19 @@ export class Field {
       ctx.fill()
     }
     ctx.globalAlpha=1
+    if(large&&selected&&!selected.off){
+      ctx.setLineDash([])
+      ctx.lineWidth=1.6
+      ctx.globalAlpha=clamp(7/Math.sqrt(queue.length+1),.32,1)
+      for(const stale of [false,true]){
+        ctx.strokeStyle=stale?warn:get('mint')
+        ctx.setLineDash(stale?[4,4]:[])
+        ctx.beginPath()
+        for(const e of queue)if(!!e.stale===stale)draw(e,queue.length<=60)
+        ctx.stroke()
+      }
+      ctx.setLineDash([]);ctx.globalAlpha=1
+    }
     for(const p of related){
       if(p.off||!p.inView)continue
       ctx.beginPath();ctx.arc(p.x,p.y,p.radiusOnScreen+1.5,0,Math.PI*2)
@@ -156,7 +169,10 @@ export class Field {
     if(selected&&!selected.off&&selected.inView){
       const p=selected,c=colors[p.node.role]
       ctx.fillStyle=c;ctx.strokeStyle=c;ctx.setLineDash([])
-      const s=p.radiusOnScreen+4
+      const s=Math.max(8,p.radiusOnScreen+4)
+      ctx.fillStyle=bg
+      ctx.beginPath();ctx.arc(p.x,p.y,s+7,0,Math.PI*2);ctx.fill()
+      ctx.fillStyle=c;ctx.lineWidth=2
       ctx.beginPath();ctx.arc(p.x,p.y,s,0,2*Math.PI);ctx.fill()
       ctx.beginPath();ctx.arc(p.x,p.y,s+5,0,2*Math.PI);ctx.stroke()
       ctx.fillStyle=bg;ctx.beginPath();ctx.arc(p.x,p.y,3,0,2*Math.PI);ctx.fill()
@@ -179,6 +195,9 @@ export class Field {
       if(occupied.some(([a,b,v])=>Math.abs(a-x)<width+v&&Math.abs(b-y)<17))continue
       if(large&&p!==selected&&m.scale<1.8&&!related.has(p)&&occupied.length>=6)continue
       occupied.push([x,y,width])
+      if(p===selected){
+        ctx.fillStyle=bg;ctx.fillRect(x-width-3,y-14,width*2+6,20)
+      }
       ctx.fillStyle=p===selected?colors[p.node.role]:ink
       ctx.strokeText(title,x,y);ctx.fillText(title,x,y)
     }
