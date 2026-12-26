@@ -101,6 +101,42 @@ class PortTests(unittest.TestCase):
         self.assertEqual(detail["code"], code)
         return detail
 
+    def test_batch_depth_excludes_transport_fields(self):
+        for depth in (27, 28, 29, 30, 31):
+            with self.subTest(depth=depth):
+                value = 1
+                for _ in range(depth):
+                    value = [value]
+                change = edit(0, create("track", payload=value))
+                cli, rpc = [self.root / f"{tag}-{depth}.json" for tag in ("cli", "rpc")]
+                for target in (cli, rpc):
+                    self.cli("init", "Recordings", db=target)
+                self.launch("apply", "-", data=wire(change), db=cli, status=0 if depth <= 29 else 2)
+                outcome, after = self.session(tool(1, "apply", **change), tool(2, "summary"), write=True, db=rpc)
+                if depth <= 29:
+                    self.value(outcome, 1)
+                    self.assertEqual(self.cli("show", "track", db=rpc)["payload"], value)
+                else:
+                    self.assertEqual(outcome["error"]["code"], -32602)
+                    self.assertIn("depth", outcome["error"]["message"])
+                self.assertEqual(self.value(after, int(depth <= 29)), self.cli("summary", db=cli))
+
+    def test_literal_and_encoded_search(self):
+        self.cli("init", "Dock")
+        rec = create("method", facts={"label": 'Workers at "Pier 4"'},
+                     components=[{"source": "June\\proofs"}], kind="Protocol",
+                     payload={"outer": [{"field\nline": "port\tshift"}], "ratio": 1.0},
+                     rules={"use": ['Check "volume"'], "avoid": []})
+        self.cli("apply", "-", data=wire(edit(0, rec)))
+        terms = ['workers at "PIER 4"', "June\\proofs", 'Check "volume"', "field\nline",
+                 "port\tshift", '"ratio":1.0', r'June\\proofs', 'Absent "text"']
+        calls = self.session(*(tool(i, "search", text=term) for i, term in enumerate(terms)))
+        for term, response in zip(terms, calls, strict=True):
+            with self.subTest(text=term):
+                answer = self.cli("search", term)
+                self.assertEqual(self.value(response, 1), answer)
+                self.assertEqual([r["id"] for r in answer["matches"]], [] if term == terms[-1] else ["method"])
+
     def test_all_reads_cli_mcp_and_resources(self):
         self.cli("init", "--sample", "tide", db=self.sql)
         cases = [
