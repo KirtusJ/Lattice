@@ -201,7 +201,7 @@ def controls(page, label, doc, touch):
     button('explain').click()
     p('#modal[open] [data-do=open]').first.wait_for()
     trace = p('#modal [data-do=open]').all_inner_texts()
-    check(label+' trace direction',len(trace)==2 and 'crew uses camera v1' in trace[0] and 'Camera' in trace[1])
+    check(label+' trace direction',len(trace)==2 and 'crew v1 uses camera v1' in trace[0] and 'Camera · v1' in trace[1])
     p('#modal [data-do=open]').last.click()
     p('#panel h2:has-text("Camera")').wait_for()
     check(label+' direct warning', 'pinned at v1' in p('#panel .alert').inner_text() and
