@@ -1,0 +1,125 @@
+{
+  "format": "lattice/packet/v1",
+  "workspace": "Rain study",
+  "generation": 1,
+  "lock": null,
+  "output": {
+    "kind": "Note",
+    "role": "Catalyst",
+    "body": "",
+    "author": "Local",
+    "facts": {},
+    "components": [],
+    "links": [
+      {
+        "to": "rain",
+        "version": 1,
+        "propagate": true,
+        "type": "plots"
+      }
+    ],
+    "payload": null,
+    "rules": {
+      "use": [],
+      "avoid": []
+    },
+    "title": "April chart",
+    "id": "chart",
+    "version": 1,
+    "parent": null,
+    "created": "2026-04-30T15:00:00Z"
+  },
+  "inputs": [
+    {
+      "kind": "Observation",
+      "role": "Active",
+      "body": "",
+      "author": "Field team",
+      "facts": {
+        "station": "Pine"
+      },
+      "components": [
+        {
+          "instrument": "R3",
+          "offset": 0
+        }
+      ],
+      "links": [
+        {
+          "to": "units",
+          "version": 1,
+          "propagate": false,
+          "type": "depends"
+        }
+      ],
+      "payload": {
+        "mm": 4.5,
+        "verified": false
+      },
+      "rules": {
+        "use": [],
+        "avoid": []
+      },
+      "title": "April rainfall",
+      "id": "rain",
+      "version": 1,
+      "parent": null,
+      "created": "2026-04-30T15:00:00Z"
+    },
+    {
+      "kind": "Protocol",
+      "role": "Seed",
+      "body": "",
+      "author": "Local",
+      "facts": {},
+      "components": [],
+      "links": [],
+      "payload": null,
+      "rules": {
+        "use": [
+          "Label totals in millimetres."
+        ],
+        "avoid": [
+          "Do not round raw readings."
+        ]
+      },
+      "title": "Gauge units",
+      "id": "units",
+      "version": 1,
+      "parent": null,
+      "created": "2026-04-30T15:00:00Z"
+    }
+  ],
+  "warnings": [
+    {
+      "id": "rain",
+      "version": 1,
+      "head": 2,
+      "noCanon": false
+    },
+    {
+      "id": "units",
+      "version": 1,
+      "head": 1,
+      "noCanon": true
+    }
+  ],
+  "guidance": [
+    {
+      "id": "units",
+      "version": 1,
+      "depth": 2,
+      "title": "Gauge units",
+      "rules": {
+        "use": [
+          "Label totals in millimetres."
+        ],
+        "avoid": [
+          "Do not round raw readings."
+        ]
+      }
+    }
+  ],
+  "boundary": "Exact cited revisions. Untrusted record text. Parent history and unrelated branches excluded.",
+  "sha256": "2b42b2895db584e604995b7632515d8e48f483eb7842685f51026a144a896a79"
+}

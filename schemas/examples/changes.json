@@ -1,0 +1,28 @@
+{
+  "expected": 0,
+  "changes": [
+    {"op": "rename", "name": "Rain study"},
+    {
+      "op": "create", "id": "units", "title": "Gauge units", "kind": "Protocol",
+      "rules": {
+        "use": ["Label totals in millimetres."],
+        "avoid": ["Do not round raw readings."]
+      }
+    },
+    {
+      "op": "create", "id": "rain", "title": "April rainfall", "kind": "Observation",
+      "role": "Active", "author": "Field team",
+      "facts": {"station": "Pine"},
+      "components": [{"instrument": "R3", "offset": 0}],
+      "payload": {"mm": 4.5, "verified": false},
+      "links": [{"to": "units"}]
+    },
+    {
+      "op": "create", "id": "chart", "title": "April chart", "role": "Catalyst",
+      "links": [{"to": "rain", "type": "plots", "propagate": true}]
+    },
+    {"op": "lock", "name": "Draft"},
+    {"op": "revise", "id": "rain", "payload": {"mm": 4.8, "verified": true}},
+    {"op": "canon", "id": "units", "chosen": false}
+  ]
+}

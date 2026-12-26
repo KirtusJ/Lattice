@@ -1,0 +1,148 @@
+{
+  "format": "lattice/v1",
+  "name": "Rain study",
+  "generation": 1,
+  "revisions": [
+    {
+      "kind": "Protocol",
+      "role": "Seed",
+      "body": "",
+      "author": "Local",
+      "facts": {},
+      "components": [],
+      "links": [],
+      "payload": null,
+      "rules": {
+        "use": [
+          "Label totals in millimetres."
+        ],
+        "avoid": [
+          "Do not round raw readings."
+        ]
+      },
+      "title": "Gauge units",
+      "id": "units",
+      "version": 1,
+      "parent": null,
+      "created": "2026-04-30T15:00:00Z"
+    },
+    {
+      "kind": "Observation",
+      "role": "Active",
+      "body": "",
+      "author": "Field team",
+      "facts": {
+        "station": "Pine"
+      },
+      "components": [
+        {
+          "instrument": "R3",
+          "offset": 0
+        }
+      ],
+      "links": [
+        {
+          "to": "units",
+          "version": 1,
+          "propagate": false,
+          "type": "depends"
+        }
+      ],
+      "payload": {
+        "mm": 4.5,
+        "verified": false
+      },
+      "rules": {
+        "use": [],
+        "avoid": []
+      },
+      "title": "April rainfall",
+      "id": "rain",
+      "version": 1,
+      "parent": null,
+      "created": "2026-04-30T15:00:00Z"
+    },
+    {
+      "kind": "Note",
+      "role": "Catalyst",
+      "body": "",
+      "author": "Local",
+      "facts": {},
+      "components": [],
+      "links": [
+        {
+          "to": "rain",
+          "version": 1,
+          "propagate": true,
+          "type": "plots"
+        }
+      ],
+      "payload": null,
+      "rules": {
+        "use": [],
+        "avoid": []
+      },
+      "title": "April chart",
+      "id": "chart",
+      "version": 1,
+      "parent": null,
+      "created": "2026-04-30T15:00:00Z"
+    },
+    {
+      "kind": "Observation",
+      "role": "Active",
+      "body": "",
+      "author": "Local",
+      "facts": {
+        "station": "Pine"
+      },
+      "components": [
+        {
+          "instrument": "R3",
+          "offset": 0
+        }
+      ],
+      "links": [
+        {
+          "to": "units",
+          "version": 1,
+          "propagate": false,
+          "type": "depends"
+        }
+      ],
+      "payload": {
+        "mm": 4.8,
+        "verified": true
+      },
+      "rules": {
+        "use": [],
+        "avoid": []
+      },
+      "title": "April rainfall",
+      "id": "rain",
+      "version": 2,
+      "parent": 1,
+      "created": "2026-04-30T15:00:00Z"
+    }
+  ],
+  "heads": {
+    "units": 1,
+    "rain": 2,
+    "chart": 1
+  },
+  "unsettled": [
+    "units"
+  ],
+  "locks": [
+    {
+      "name": "Draft",
+      "created": "2026-04-30T15:00:00Z",
+      "heads": {
+        "units": 1,
+        "rain": 1,
+        "chart": 1
+      },
+      "unsettled": []
+    }
+  ]
+}

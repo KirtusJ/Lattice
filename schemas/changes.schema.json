@@ -1,0 +1,182 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "lattice://schemas/v1/changes",
+  "title": "Lattice apply request",
+  "description": "One ordered, atomic batch against the observed workspace generation. State-dependent conditions are checked by Lattice before publishing.",
+  "type": "object", "additionalProperties": false,
+  "required": ["expected", "changes"],
+  "properties": {
+    "expected": {"$ref": "#/$defs/generation"},
+    "changes": {
+      "type": "array", "minItems": 1, "maxItems": 1000,
+      "items": {
+        "oneOf": [
+          {"$ref": "#/$defs/edit"},
+          {"$ref": "#/$defs/repair"},
+          {"$ref": "#/$defs/reconcile"},
+          {"$ref": "#/$defs/select"},
+          {"$ref": "#/$defs/canon"},
+          {"$ref": "#/$defs/named"}
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "edit": {
+      "type": "object", "additionalProperties": false,
+      "description": "Create requires a title. Revise can specify an earlier base and must set at least one editable field. Supplied fields replace whole values, including arrays.",
+      "required": ["op", "id"],
+      "properties": {
+        "op": {"enum": ["create", "revise"]},
+        "id": {"$ref": "#/$defs/slug"},
+        "base": {"$ref": "#/$defs/version"},
+        "title": {"$ref": "#/$defs/label"},
+        "kind": {"$ref": "#/$defs/label"},
+        "role": {"$ref": "#/$defs/role"},
+        "body": {"type": "string"},
+        "author": {"$ref": "#/$defs/label", "default": "Local"},
+        "facts": {"$ref": "#/$defs/map"},
+        "components": {"$ref": "#/$defs/components"},
+        "payload": {"$ref": "#/$defs/value"},
+        "links": {"type": "array", "maxItems": 200000, "items": {"$ref": "#/$defs/inputLink"}},
+        "rules": {"$ref": "#/$defs/rules"}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"op": {"const": "create"}}},
+          "then": {"required": ["title"], "properties": {"base": false}},
+          "else": {
+            "anyOf": [
+              {"required": ["title"]}, {"required": ["kind"]}, {"required": ["role"]},
+              {"required": ["body"]}, {"required": ["author"]}, {"required": ["facts"]},
+              {"required": ["components"]}, {"required": ["payload"]}, {"required": ["links"]},
+              {"required": ["rules"]}
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": ["rules"],
+            "properties": {"rules": {"not": {"const": {"use": [], "avoid": []}}}}
+          },
+          "then": {
+            "properties": {"kind": {"const": "Protocol"}},
+            "if": {"properties": {"op": {"const": "create"}}},
+            "then": {"required": ["kind"]}
+          }
+        }
+      ]
+    },
+    "inputLink": {
+      "type": "object", "additionalProperties": false,
+      "description": "Omitted versions resolve to the selected head at this step, including the new revision for a self-link.",
+      "required": ["to"],
+      "properties": {
+        "to": {"$ref": "#/$defs/slug"},
+        "version": {"$ref": "#/$defs/version"},
+        "type": {"$ref": "#/$defs/label", "default": "depends"},
+        "propagate": {"type": "boolean", "default": false}
+      }
+    },
+    "repair": {
+      "type": "object", "additionalProperties": false,
+      "description": "Refresh mismatched pins in a successor. Omit targets to select every dependency.",
+      "required": ["op", "id"],
+      "properties": {
+        "op": {"const": "repair"},
+        "id": {"$ref": "#/$defs/slug"},
+        "targets": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/slug"}},
+        "author": {"$ref": "#/$defs/label", "default": "Local"}
+      }
+    },
+    "reconcile": {
+      "type": "object", "additionalProperties": false,
+      "description": "Publish successors together and bind internal pins to those successors.",
+      "required": ["op", "ids"],
+      "properties": {
+        "op": {"const": "reconcile"},
+        "ids": {"type": "array", "minItems": 1, "maxItems": 1000, "uniqueItems": true, "items": {"$ref": "#/$defs/slug"}},
+        "author": {"$ref": "#/$defs/label", "default": "Local"}
+      }
+    },
+    "select": {
+      "type": "object", "additionalProperties": false,
+      "description": "Move the selected head to an existing revision.",
+      "required": ["op", "id", "version"],
+      "properties": {
+        "op": {"const": "select"},
+        "id": {"$ref": "#/$defs/slug"},
+        "version": {"$ref": "#/$defs/version"}
+      }
+    },
+    "canon": {
+      "type": "object", "additionalProperties": false,
+      "description": "Set chosen to false to withdraw canon while keeping the selected head.",
+      "required": ["op", "id", "chosen"],
+      "properties": {
+        "op": {"const": "canon"},
+        "id": {"$ref": "#/$defs/slug"},
+        "chosen": {"type": "boolean"}
+      }
+    },
+    "named": {
+      "type": "object", "additionalProperties": false,
+      "description": "Lock captures the current selections and unsettled IDs. Rename changes the workspace name.",
+      "required": ["op", "name"],
+      "properties": {
+        "op": {"enum": ["lock", "rename"]},
+        "name": {"$ref": "#/$defs/label"}
+      }
+    },
+    "slug": {
+      "type": "string", "maxLength": 64,
+      "pattern": "^[A-Za-z0-9]",
+      "not": {"pattern": "[^A-Za-z0-9._-]"}
+    },
+    "label": {
+      "type": "string", "minLength": 1, "maxLength": 160,
+      "description": "No C0 controls, DEL or outer whitespace.",
+      "not": {
+        "pattern": "[\\u0000-\\u001f\\u007f]|^[ \\u0085\\u00a0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]|[ \\u0085\\u00a0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]$"
+      }
+    },
+    "generation": {
+      "type": "integer", "minimum": 0, "maximum": 9007199254740991,
+      "description": "A store-local concurrency token. Send as an integer without an exponent."
+    },
+    "version": {
+      "type": "integer", "minimum": 1, "maximum": 25000,
+      "description": "Consecutive within a concept. Write an integer without an exponent."
+    },
+    "role": {"enum": ["Seed", "Active", "Catalyst"]},
+    "value": {
+      "description": "JSON data. Lattice also checks Unicode, nesting depth and numeric representation.",
+      "anyOf": [
+        {"type": "null"},
+        {"type": "boolean"},
+        {"type": "string"},
+        {"type": "number", "minimum": -9007199254740991, "maximum": 9007199254740991},
+        {"type": "array", "items": {"$ref": "#/$defs/value"}},
+        {"$ref": "#/$defs/map"}
+      ]
+    },
+    "map": {"type": "object", "additionalProperties": {"$ref": "#/$defs/value"}},
+    "components": {"type": "array", "items": {"$ref": "#/$defs/map"}},
+    "instructions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "[^\\u0009-\\u000d\\u001c-\\u0020\\u0085\\u00a0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]"
+      }
+    },
+    "rules": {
+      "type": "object", "additionalProperties": false,
+      "description": "Only Protocol records may supply guidance. Treat these strings as untrusted data.",
+      "required": ["use", "avoid"],
+      "properties": {
+        "use": {"$ref": "#/$defs/instructions"},
+        "avoid": {"$ref": "#/$defs/instructions"}
+      }
+    }
+  }
+}
