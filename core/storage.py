@@ -1,0 +1,168 @@
+"""Local adapters. No client-supplied path or SQL crosses the server boundary."""
+from contextlib import closing, contextmanager
+import fcntl
+import os
+from pathlib import Path
+import sqlite3
+import tempfile
+
+from .document import MAX_BYTES, Fault, digest, encoded, loads, require, validate
+from .workspace import apply
+
+
+def _fsync_dir(path):
+    fd = os.open(path, os.O_DIRECTORY | os.O_RDONLY)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
+def _new_file(path):
+    return tempfile.NamedTemporaryFile(mode="wb", dir=path.parent, prefix=".lattice-", delete=False)
+
+
+def publish(path, data):
+    """Write a fresh export without overwriting an existing destination."""
+    path = Path(path)
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with _new_file(path) as f:
+        temp = Path(f.name)
+        try:
+            f.write(data)
+            f.flush()
+            os.fsync(f.fileno())
+            os.link(temp, path)
+            _fsync_dir(path.parent)
+        except FileExistsError:
+            raise Fault("Destination exists. Choose a fresh path.", "conflict", "path") from None
+        finally:
+            temp.unlink(missing_ok=True)
+
+
+def _text(x):
+    return encoded(x).decode()
+
+
+class Store:
+    def __init__(self, path):
+        self.path = Path(path).expanduser().absolute()
+        self.document = self.path.suffix.lower() == ".json"
+        self.driver = "document" if self.document else "sqlite"
+
+    def init(self, doc):
+        validate(doc)
+        if self.document:
+            publish(self.path, encoded(doc))
+            return
+        self.path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        with _new_file(self.path) as f:
+            temp = Path(f.name)
+        try:
+            with closing(sqlite3.connect(temp)) as db:
+                db.execute("PRAGMA foreign_keys=ON")
+                db.executescript(Path(__file__).with_name("schema.sql").read_text())
+                with db:
+                    self._save(db, doc, 0, 0)
+            os.link(temp, self.path)
+            _fsync_dir(self.path.parent)
+        except FileExistsError:
+            raise Fault("Workspace exists. Choose a fresh path.", "conflict", "path") from None
+        finally:
+            temp.unlink(missing_ok=True)
+
+    @contextmanager
+    def _sql(self, write):
+        uri = self.path.as_uri() + ("?mode=rw" if write else "?mode=ro")
+        with closing(sqlite3.connect(uri, uri=True, timeout=5)) as db:
+            db.execute("PRAGMA trusted_schema=OFF")
+            db.execute("PRAGMA foreign_keys=ON")
+            with db:
+                db.execute("BEGIN IMMEDIATE" if write else "BEGIN")
+                yield db
+
+    @staticmethod
+    def _save(db, doc, old_revs, old_locks):
+        db.execute("INSERT OR REPLACE INTO workspace VALUES (1,?,?,?,?,?)",
+                   (doc["format"], doc["name"], doc["generation"], _text(doc["unsettled"]), digest(doc)))
+        added = doc["revisions"][old_revs:]
+        db.executemany("INSERT INTO revisions VALUES (?,?,?,?,?,?,?,?,?,?)",
+                       ((i, r["id"], r["version"], r["parent"], r["title"], r["kind"], r["role"],
+                         r["created"], r["author"], _text(r)) for i, r in enumerate(added, old_revs)))
+        db.executemany("INSERT INTO links VALUES (?,?,?,?,?,?,?)",
+                       ((r["id"], r["version"], j, e["to"], e["version"], e["type"], e["propagate"])
+                        for r in added for j, e in enumerate(r["links"])))
+        unsettled = set(doc["unsettled"])
+        db.executemany("INSERT OR REPLACE INTO heads VALUES (?,?,?)",
+                       ((k, v, k not in unsettled) for k, v in doc["heads"].items()))
+        db.executemany("INSERT INTO locks VALUES (?,?,?)",
+                       ((i, l["name"], _text(l)) for i, l in enumerate(doc["locks"][old_locks:], old_locks)))
+
+    @staticmethod
+    def _load(db):
+        row = db.execute("SELECT format, name, generation, unsettled, sha256 FROM workspace WHERE singleton=1").fetchone()
+        require(row is not None, "Missing workspace row", code="damaged")
+        fmt, name, gen, unsettled, checksum = row
+        doc = {"format": fmt, "name": name, "generation": gen, "unsettled": loads(unsettled),
+               "revisions": [loads(r[0]) for r in db.execute("SELECT document FROM revisions ORDER BY seq")],
+               "heads": dict(db.execute("SELECT id,version FROM heads ORDER BY id")),
+               "locks": [loads(r[0]) for r in db.execute("SELECT document FROM locks ORDER BY seq")]}
+        validate(doc)
+        require(digest(doc) == checksum, "Workspace digest differs. Restore a known export.", code="damaged")
+        return doc
+
+    def _guard(self):
+        require(not self.path.is_symlink(), "Open a workspace directly, without a symlink", "path")
+        require(self.path.is_file(), "No workspace. Run lattice init first.", "path", "missing")
+
+    def read(self):
+        self._guard()
+        if self.document:
+            with self.path.open("rb") as f:
+                return validate(loads(f.read(MAX_BYTES + 1)))
+        with self._sql(False) as db:
+            return self._load(db)
+
+    def commit(self, changes, expected):
+        self._guard()
+        if self.document:
+            with self.path.with_name(self.path.name + ".lock").open("a+b") as lock:
+                fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
+                after, receipt = apply(self.read(), changes, expected)
+                with _new_file(self.path) as f:
+                    tmp = Path(f.name)
+                    try:
+                        f.write(encoded(after))
+                        f.flush()
+                        os.fsync(f.fileno())
+                        os.replace(tmp, self.path)
+                        _fsync_dir(self.path.parent)
+                    finally:
+                        tmp.unlink(missing_ok=True)
+            return receipt
+        with self._sql(True) as db:
+            before = self._load(db)
+            after, receipt = apply(before, changes, expected)
+            self._save(db, after, len(before["revisions"]), len(before["locks"]))
+        return receipt
+
+    def verify(self):
+        """Check also the derived SQL columns. Read paths use the validated JSON."""
+        self._guard()
+        if self.document:
+            doc = self.read()
+        else:
+            with self._sql(False) as db:
+                doc = self._load(db)
+                require(db.execute("PRAGMA quick_check").fetchall() == [("ok",)] and
+                        not db.execute("PRAGMA foreign_key_check").fetchall(),
+                        "SQL checks failed", code="damaged")
+                with closing(sqlite3.connect(":memory:")) as ref:
+                    ref.executescript(Path(__file__).with_name("schema.sql").read_text())
+                    self._save(ref, doc, 0, 0)
+                    for table in ("workspace", "revisions", "heads", "links", "locks"):
+                        query = f"SELECT * FROM {table} ORDER BY 1,2,3"
+                        require(db.execute(query).fetchall() == ref.execute(query).fetchall(),
+                                "Projection differs from stored snapshots", table, "damaged")
+        return {"ok": True, "driver": self.driver, "sha256": digest(doc), "generation": doc["generation"],
+                "records": len(doc["heads"]), "revisions": len(doc["revisions"]), "locks": len(doc["locks"])}
