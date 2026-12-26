@@ -1,0 +1,766 @@
+{
+  "date_utc": "2026-12-26",
+  "runtime": {
+    "python": "3.12.16",
+    "playwright": "1.62.0",
+    "firefox": "153.0",
+    "playwright_firefox_build": 1538,
+    "platform": "Linux x86-64",
+    "headless": true
+  },
+  "runner_sha256": "8ecf3749b75e8c18fa17e645bd2d28485a6e6290a1715c5b2e5221663bad480b",
+  "test_dependencies_sha256": {
+    "test/browser.py": "144e167c3097832b2b4b1fb21183ac0748af1bf9f97cb901f926fdc792732356",
+    "audit/reader/replay.py": "4d125bc93a5458052cda6a1189c43847c041bf3159db8e1106a2c27d8fa00067",
+    "audit/mesh/replay.py": "94f5554bd681275ee485d0537ad363bea6d3a26bc9174dd1fd393afc3db8bc33",
+    "audit/mesh/geometry.js": "c4138edc4a1fe8eba11df2347e20991527476bb73d08c858df0204fbfe32993b",
+    "audit/mesh/regressions.py": "ab989505e036bdfefc2666a462a2d885de361295c97e34a5c99426e99bd89bd5",
+    "audit/mesh/fixtures.py": "17aa20cb70fcc218325d6ef3760e90bc0298898861668bc2e18ae0333b82ac40"
+  },
+  "runs": [
+    {
+      "baseline": "B7.1",
+      "tree": "6b1d7f774682dbdeef625ca48d05e32ab6fcffda",
+      "elapsed_seconds": 216.043,
+      "passed": 38,
+      "total": 39,
+      "failed_checks": 2,
+      "methods": {
+        "Firefox.test_baseline_and_canon": "ok",
+        "Firefox.test_baseline_compare_and_fork": "ok",
+        "Firefox.test_baseline_compare_and_fork_light": "ok",
+        "Firefox.test_bounded_mesh_and_list": "ok",
+        "Firefox.test_decision_and_successive_repairs": "ok",
+        "Firefox.test_delayed_download": "ok",
+        "Firefox.test_delayed_inspector": "ok",
+        "Firefox.test_delayed_workspace_preserves_draft": "ok",
+        "Firefox.test_desktop_mesh": "ok",
+        "Firefox.test_duplicate_preserves_filtered_view": "ok",
+        "Firefox.test_exchange_both_drivers": "ok",
+        "Firefox.test_exchange_both_drivers_light": "ok",
+        "Firefox.test_float_sibling": "ok",
+        "Firefox.test_graph_navigation": "ok",
+        "Firefox.test_group_repair": "ok",
+        "Firefox.test_history_actions_fork_and_reversal": "ok",
+        "Firefox.test_inspect_path": "ok",
+        "Firefox.test_inspect_path_light": "ok",
+        "Firefox.test_integrated_cli_and_concurrent_writer": "ok",
+        "Firefox.test_json_boundaries": "ok",
+        "Firefox.test_keyboard_origins": "ok",
+        "Firefox.test_keyboard_route": "ok",
+        "Firefox.test_mesh_interactions": "ok",
+        "Firefox.test_portrait_mesh": "FAIL",
+        "Firefox.test_self_pin_successor": "ok",
+        "Firefox.test_server_delayed_download": "ok",
+        "Firefox.test_settings_and_pins": "ok",
+        "Firefox.test_short_landscape": "ok",
+        "Firefox.test_small_portrait": "ok",
+        "Firefox.test_template_and_guidance": "ok",
+        "Firefox.test_unchanged_content_and_svg_revision": "ok",
+        "FirefoxReader.test_browser_exchange": "ok",
+        "FirefoxReader.test_browser_exchange_light": "ok",
+        "FirefoxReader.test_cli_identity": "ok",
+        "FirefoxReader.test_modal_focus": "ok",
+        "FirefoxReader.test_narrow_handoff": "ok",
+        "FirefoxReader.test_offline_document": "ok",
+        "FirefoxReader.test_reader_limits": "ok",
+        "FirefoxReader.test_tab_focus": "ok"
+      },
+      "failures": [
+        "Firefox.test_portrait_mesh (view='390x844 dark')",
+        "Firefox.test_portrait_mesh (view='390x844 light')"
+      ],
+      "views": [
+        {
+          "size": "1024x768",
+          "theme": "dark",
+          "min_label_px": 11.67,
+          "label_hits": 0,
+          "gauge_impact_including_self": 6
+        },
+        {
+          "size": "1024x768",
+          "theme": "light",
+          "min_label_px": 11.67,
+          "label_hits": 0,
+          "gauge_impact_including_self": 6
+        },
+        {
+          "size": "1280x720",
+          "theme": "dark",
+          "min_label_px": 11.5,
+          "label_hits": 0,
+          "gauge_impact_including_self": 6
+        },
+        {
+          "size": "1280x720",
+          "theme": "light",
+          "min_label_px": 11.5,
+          "label_hits": 0,
+          "gauge_impact_including_self": 6
+        },
+        {
+          "size": "1366x768",
+          "theme": "dark",
+          "min_label_px": 12.0,
+          "label_hits": 0,
+          "gauge_impact_including_self": 6
+        },
+        {
+          "size": "1366x768",
+          "theme": "light",
+          "min_label_px": 12.0,
+          "label_hits": 0,
+          "gauge_impact_including_self": 6
+        },
+        {
+          "size": "1440x900",
+          "theme": "dark",
+          "min_label_px": 12.16,
+          "label_hits": 0,
+          "gauge_impact_including_self": 6
+        },
+        {
+          "size": "1440x900",
+          "theme": "light",
+          "min_label_px": 12.16,
+          "label_hits": 0,
+          "gauge_impact_including_self": 6
+        },
+        {
+          "size": "390x844",
+          "theme": "dark",
+          "min_label_px": 11.48,
+          "label_hits": 1,
+          "gauge_impact_including_self": 6
+        },
+        {
+          "size": "390x844",
+          "theme": "light",
+          "min_label_px": 11.48,
+          "label_hits": 1,
+          "gauge_impact_including_self": 6
+        }
+      ],
+      "runner_sha256": "8239dfcb6550add53565a765e1f96a3bdd6d78974d1459025584d2b74f5d9cca"
+    },
+    {
+      "baseline": "B7",
+      "tree": "2898b6b2aef0774d8d29f8fa89a795a31bf55d8f",
+      "elapsed_seconds": 200.768,
+      "passed": 36,
+      "total": 39,
+      "failed_checks": 7,
+      "methods": {
+        "Firefox.test_baseline_and_canon": "ok",
+        "Firefox.test_baseline_compare_and_fork": "ok",
+        "Firefox.test_baseline_compare_and_fork_light": "ok",
+        "Firefox.test_bounded_mesh_and_list": "ok",
+        "Firefox.test_decision_and_successive_repairs": "ok",
+        "Firefox.test_delayed_download": "ok",
+        "Firefox.test_delayed_inspector": "ok",
+        "Firefox.test_delayed_workspace_preserves_draft": "ok",
+        "Firefox.test_desktop_mesh": "ok",
+        "Firefox.test_duplicate_preserves_filtered_view": "ok",
+        "Firefox.test_exchange_both_drivers": "ok",
+        "Firefox.test_exchange_both_drivers_light": "ok",
+        "Firefox.test_float_sibling": "ok",
+        "Firefox.test_graph_navigation": "ok",
+        "Firefox.test_group_repair": "ok",
+        "Firefox.test_history_actions_fork_and_reversal": "ok",
+        "Firefox.test_inspect_path": "ok",
+        "Firefox.test_inspect_path_light": "ok",
+        "Firefox.test_integrated_cli_and_concurrent_writer": "ok",
+        "Firefox.test_json_boundaries": "ok",
+        "Firefox.test_keyboard_origins": "FAIL",
+        "Firefox.test_keyboard_route": "FAIL",
+        "Firefox.test_mesh_interactions": "ok",
+        "Firefox.test_portrait_mesh": "FAIL",
+        "Firefox.test_self_pin_successor": "ok",
+        "Firefox.test_server_delayed_download": "ok",
+        "Firefox.test_settings_and_pins": "ok",
+        "Firefox.test_short_landscape": "ok",
+        "Firefox.test_small_portrait": "ok",
+        "Firefox.test_template_and_guidance": "ok",
+        "Firefox.test_unchanged_content_and_svg_revision": "ok",
+        "FirefoxReader.test_browser_exchange": "ok",
+        "FirefoxReader.test_browser_exchange_light": "ok",
+        "FirefoxReader.test_cli_identity": "ok",
+        "FirefoxReader.test_modal_focus": "ok",
+        "FirefoxReader.test_narrow_handoff": "ok",
+        "FirefoxReader.test_offline_document": "ok",
+        "FirefoxReader.test_reader_limits": "ok",
+        "FirefoxReader.test_tab_focus": "ok"
+      },
+      "failures": [
+        "Firefox.test_keyboard_origins (action='pin')",
+        "Firefox.test_keyboard_origins (action='version')",
+        "Firefox.test_keyboard_origins (action='row')",
+        "Firefox.test_keyboard_origins (action='citation')",
+        "Firefox.test_keyboard_route",
+        "Firefox.test_portrait_mesh (view='390x844 dark')",
+        "Firefox.test_portrait_mesh (view='390x844 light')"
+      ],
+      "views": [
+        {
+          "size": "1024x768",
+          "theme": "dark",
+          "min_label_px": 11.67,
+          "label_hits": 0,
+          "gauge_impact_including_self": 6
+        },
+        {
+          "size": "1024x768",
+          "theme": "light",
+          "min_label_px": 11.67,
+          "label_hits": 0,
+          "gauge_impact_including_self": 6
+        },
+        {
+          "size": "1280x720",
+          "theme": "dark",
+          "min_label_px": 11.5,
+          "label_hits": 0,
+          "gauge_impact_including_self": 6
+        },
+        {
+          "size": "1280x720",
+          "theme": "light",
+          "min_label_px": 11.5,
+          "label_hits": 0,
+          "gauge_impact_including_self": 6
+        },
+        {
+          "size": "1366x768",
+          "theme": "dark",
+          "min_label_px": 12.0,
+          "label_hits": 0,
+          "gauge_impact_including_self": 6
+        },
+        {
+          "size": "1366x768",
+          "theme": "light",
+          "min_label_px": 12.0,
+          "label_hits": 0,
+          "gauge_impact_including_self": 6
+        },
+        {
+          "size": "1440x900",
+          "theme": "dark",
+          "min_label_px": 12.16,
+          "label_hits": 0,
+          "gauge_impact_including_self": 6
+        },
+        {
+          "size": "1440x900",
+          "theme": "light",
+          "min_label_px": 12.16,
+          "label_hits": 0,
+          "gauge_impact_including_self": 6
+        },
+        {
+          "size": "390x844",
+          "theme": "dark",
+          "min_label_px": 11.48,
+          "label_hits": 1,
+          "gauge_impact_including_self": 6
+        },
+        {
+          "size": "390x844",
+          "theme": "light",
+          "min_label_px": 11.48,
+          "label_hits": 1,
+          "gauge_impact_including_self": 6
+        }
+      ],
+      "runner_sha256": "8239dfcb6550add53565a765e1f96a3bdd6d78974d1459025584d2b74f5d9cca"
+    }
+  ],
+  "follow_up": {
+    "baseline": "B8",
+    "tree": "24fe5a9853d0923c6cc5db8185be1ca2802e9004",
+    "elapsed_seconds": 235.79,
+    "passed": 39,
+    "total": 40,
+    "failed_checks": 2,
+    "methods": {
+      "Firefox.test_baseline_and_canon": "ok",
+      "Firefox.test_baseline_compare_and_fork": "ok",
+      "Firefox.test_baseline_compare_and_fork_light": "ok",
+      "Firefox.test_bounded_mesh_and_list": "ok",
+      "Firefox.test_decision_and_successive_repairs": "ok",
+      "Firefox.test_delayed_download": "ok",
+      "Firefox.test_delayed_inspector": "ok",
+      "Firefox.test_delayed_workspace_preserves_draft": "ok",
+      "Firefox.test_desktop_mesh": "ok",
+      "Firefox.test_duplicate_preserves_filtered_view": "ok",
+      "Firefox.test_exchange_both_drivers": "ok",
+      "Firefox.test_exchange_both_drivers_light": "ok",
+      "Firefox.test_float_sibling": "ok",
+      "Firefox.test_graph_navigation": "ok",
+      "Firefox.test_group_repair": "ok",
+      "Firefox.test_history_actions_fork_and_reversal": "ok",
+      "Firefox.test_inspect_path": "ok",
+      "Firefox.test_inspect_path_light": "ok",
+      "Firefox.test_integrated_cli_and_concurrent_writer": "ok",
+      "Firefox.test_json_boundaries": "ok",
+      "Firefox.test_keyboard_origins": "ok",
+      "Firefox.test_keyboard_route": "ok",
+      "Firefox.test_mesh_interactions": "ok",
+      "Firefox.test_open_example_without_replacing_active": "ok",
+      "Firefox.test_portrait_mesh": "FAIL",
+      "Firefox.test_self_pin_successor": "ok",
+      "Firefox.test_server_delayed_download": "ok",
+      "Firefox.test_settings_and_pins": "ok",
+      "Firefox.test_short_landscape": "ok",
+      "Firefox.test_small_portrait": "ok",
+      "Firefox.test_template_and_guidance": "ok",
+      "Firefox.test_unchanged_content_and_svg_revision": "ok",
+      "FirefoxReader.test_browser_exchange": "ok",
+      "FirefoxReader.test_browser_exchange_light": "ok",
+      "FirefoxReader.test_cli_identity": "ok",
+      "FirefoxReader.test_modal_focus": "ok",
+      "FirefoxReader.test_narrow_handoff": "ok",
+      "FirefoxReader.test_offline_document": "ok",
+      "FirefoxReader.test_reader_limits": "ok",
+      "FirefoxReader.test_tab_focus": "ok"
+    },
+    "failures": [
+      "Firefox.test_portrait_mesh (view='390x844 dark')",
+      "Firefox.test_portrait_mesh (view='390x844 light')"
+    ],
+    "views": [
+      {
+        "size": "1024x768",
+        "theme": "dark",
+        "min_label_px": 11.67,
+        "label_hits": 0,
+        "gauge_impact_including_self": 6
+      },
+      {
+        "size": "1024x768",
+        "theme": "light",
+        "min_label_px": 11.67,
+        "label_hits": 0,
+        "gauge_impact_including_self": 6
+      },
+      {
+        "size": "1280x720",
+        "theme": "dark",
+        "min_label_px": 11.5,
+        "label_hits": 0,
+        "gauge_impact_including_self": 6
+      },
+      {
+        "size": "1280x720",
+        "theme": "light",
+        "min_label_px": 11.5,
+        "label_hits": 0,
+        "gauge_impact_including_self": 6
+      },
+      {
+        "size": "1366x768",
+        "theme": "dark",
+        "min_label_px": 12.0,
+        "label_hits": 0,
+        "gauge_impact_including_self": 6
+      },
+      {
+        "size": "1366x768",
+        "theme": "light",
+        "min_label_px": 12.0,
+        "label_hits": 0,
+        "gauge_impact_including_self": 6
+      },
+      {
+        "size": "1440x900",
+        "theme": "dark",
+        "min_label_px": 12.16,
+        "label_hits": 0,
+        "gauge_impact_including_self": 6
+      },
+      {
+        "size": "1440x900",
+        "theme": "light",
+        "min_label_px": 12.16,
+        "label_hits": 0,
+        "gauge_impact_including_self": 6
+      },
+      {
+        "size": "390x844",
+        "theme": "dark",
+        "min_label_px": 11.48,
+        "label_hits": 1,
+        "gauge_impact_including_self": 6
+      },
+      {
+        "size": "390x844",
+        "theme": "light",
+        "min_label_px": 11.48,
+        "label_hits": 1,
+        "gauge_impact_including_self": 6
+      }
+    ],
+    "test_dependencies_sha256": {
+      "test/browser.py": "3753b62372ace53f69e6ffd06833fc9499d7c61c599707fe31abed7b3680084f",
+      "audit/reader/replay.py": "4d125bc93a5458052cda6a1189c43847c041bf3159db8e1106a2c27d8fa00067",
+      "audit/mesh/replay.py": "f7b4ae7693e280c6df55feb4789edc4a914f9bcde0328c6925c29291c1ebe754",
+      "audit/mesh/geometry.js": "c4138edc4a1fe8eba11df2347e20991527476bb73d08c858df0204fbfe32993b",
+      "audit/mesh/regressions.py": "ab989505e036bdfefc2666a462a2d885de361295c97e34a5c99426e99bd89bd5",
+      "audit/mesh/fixtures.py": "17aa20cb70fcc218325d6ef3760e90bc0298898861668bc2e18ae0333b82ac40"
+    },
+    "runner_sha256": "8239dfcb6550add53565a765e1f96a3bdd6d78974d1459025584d2b74f5d9cca"
+  },
+  "additional_probes": {
+    "runner_sha256": "8ecf3749b75e8c18fa17e645bd2d28485a6e6290a1715c5b2e5221663bad480b",
+    "test_dependencies_sha256": {
+      "test/browser.py": "6494958f72490b10b98b88de5bea055f1791610bb2b78f8b9475a65a857626dc",
+      "audit/reader/replay.py": "4d125bc93a5458052cda6a1189c43847c041bf3159db8e1106a2c27d8fa00067",
+      "audit/mesh/replay.py": "f7b4ae7693e280c6df55feb4789edc4a914f9bcde0328c6925c29291c1ebe754",
+      "audit/mesh/geometry.js": "c4138edc4a1fe8eba11df2347e20991527476bb73d08c858df0204fbfe32993b",
+      "audit/mesh/regressions.py": "ab989505e036bdfefc2666a462a2d885de361295c97e34a5c99426e99bd89bd5",
+      "audit/mesh/fixtures.py": "17aa20cb70fcc218325d6ef3760e90bc0298898861668bc2e18ae0333b82ac40"
+    },
+    "runs": [
+      {
+        "baseline": "B8 with seven added tests",
+        "tree": "d029ccad5ce9038ec0382a4224b1e4f7cfc9983c",
+        "elapsed_seconds": 32.259,
+        "passed": 0,
+        "total": 7,
+        "failed_checks": 7,
+        "methods": {
+          "Firefox.test_export_generation_after_external_rename": "FAIL",
+          "Firefox.test_delayed_export_preserves_editor": "FAIL",
+          "Firefox.test_delayed_apply_preserves_editor": "FAIL",
+          "Firefox.test_delayed_example_preserves_editor": "FAIL",
+          "Firefox.test_historical_shortcut": "FAIL",
+          "Firefox.test_refresh_preserves_cited_revision": "FAIL",
+          "Firefox.test_live_path_is_not_a_citation_chain": "FAIL"
+        },
+        "failures": [
+          "Firefox.test_export_generation_after_external_rename",
+          "Firefox.test_delayed_export_preserves_editor",
+          "Firefox.test_delayed_apply_preserves_editor",
+          "Firefox.test_delayed_example_preserves_editor",
+          "Firefox.test_historical_shortcut",
+          "Firefox.test_refresh_preserves_cited_revision",
+          "Firefox.test_live_path_is_not_a_citation_chain"
+        ],
+        "views": [],
+        "runner_sha256": "8ecf3749b75e8c18fa17e645bd2d28485a6e6290a1715c5b2e5221663bad480b"
+      },
+      {
+        "baseline": "B8.1",
+        "tree": "2c548bb9b7e77b64ab4605094270c19ee8cec0a8",
+        "elapsed_seconds": 264.624,
+        "passed": 45,
+        "total": 47,
+        "failed_checks": 10,
+        "methods": {
+          "Firefox.test_baseline_and_canon": "ok",
+          "Firefox.test_baseline_compare_and_fork": "ok",
+          "Firefox.test_baseline_compare_and_fork_light": "ok",
+          "Firefox.test_bounded_mesh_and_list": "ok",
+          "Firefox.test_decision_and_successive_repairs": "ok",
+          "Firefox.test_delayed_apply_preserves_editor": "ok",
+          "Firefox.test_delayed_download": "ok",
+          "Firefox.test_delayed_example_preserves_editor": "ok",
+          "Firefox.test_delayed_export_preserves_editor": "ok",
+          "Firefox.test_delayed_inspector": "ok",
+          "Firefox.test_delayed_workspace_preserves_draft": "ok",
+          "Firefox.test_desktop_mesh": "FAIL",
+          "Firefox.test_duplicate_preserves_filtered_view": "ok",
+          "Firefox.test_exchange_both_drivers": "ok",
+          "Firefox.test_exchange_both_drivers_light": "ok",
+          "Firefox.test_export_generation_after_external_rename": "ok",
+          "Firefox.test_float_sibling": "ok",
+          "Firefox.test_graph_navigation": "ok",
+          "Firefox.test_group_repair": "ok",
+          "Firefox.test_historical_shortcut": "ok",
+          "Firefox.test_history_actions_fork_and_reversal": "ok",
+          "Firefox.test_inspect_path": "ok",
+          "Firefox.test_inspect_path_light": "ok",
+          "Firefox.test_integrated_cli_and_concurrent_writer": "ok",
+          "Firefox.test_json_boundaries": "ok",
+          "Firefox.test_keyboard_origins": "ok",
+          "Firefox.test_keyboard_route": "ok",
+          "Firefox.test_live_path_is_not_a_citation_chain": "ok",
+          "Firefox.test_mesh_interactions": "ok",
+          "Firefox.test_open_example_without_replacing_active": "ok",
+          "Firefox.test_portrait_mesh": "FAIL",
+          "Firefox.test_refresh_preserves_cited_revision": "ok",
+          "Firefox.test_self_pin_successor": "ok",
+          "Firefox.test_server_delayed_download": "ok",
+          "Firefox.test_settings_and_pins": "ok",
+          "Firefox.test_short_landscape": "ok",
+          "Firefox.test_small_portrait": "ok",
+          "Firefox.test_template_and_guidance": "ok",
+          "Firefox.test_unchanged_content_and_svg_revision": "ok",
+          "FirefoxReader.test_browser_exchange": "ok",
+          "FirefoxReader.test_browser_exchange_light": "ok",
+          "FirefoxReader.test_cli_identity": "ok",
+          "FirefoxReader.test_modal_focus": "ok",
+          "FirefoxReader.test_narrow_handoff": "ok",
+          "FirefoxReader.test_offline_document": "ok",
+          "FirefoxReader.test_reader_limits": "ok",
+          "FirefoxReader.test_tab_focus": "ok"
+        },
+        "failures": [
+          "Firefox.test_desktop_mesh (view='1024x768 dark')",
+          "Firefox.test_desktop_mesh (view='1024x768 light')",
+          "Firefox.test_desktop_mesh (view='1280x720 dark')",
+          "Firefox.test_desktop_mesh (view='1280x720 light')",
+          "Firefox.test_desktop_mesh (view='1366x768 dark')",
+          "Firefox.test_desktop_mesh (view='1366x768 light')",
+          "Firefox.test_desktop_mesh (view='1440x900 dark')",
+          "Firefox.test_desktop_mesh (view='1440x900 light')",
+          "Firefox.test_portrait_mesh (view='390x844 dark')",
+          "Firefox.test_portrait_mesh (view='390x844 light')"
+        ],
+        "views": [
+          {
+            "size": "1024x768",
+            "theme": "dark",
+            "min_label_px": 11.67,
+            "label_hits": 0,
+            "gauge_impact_including_self": 6
+          },
+          {
+            "size": "1024x768",
+            "theme": "light",
+            "min_label_px": 11.67,
+            "label_hits": 0,
+            "gauge_impact_including_self": 6
+          },
+          {
+            "size": "1280x720",
+            "theme": "dark",
+            "min_label_px": 11.5,
+            "label_hits": 0,
+            "gauge_impact_including_self": 6
+          },
+          {
+            "size": "1280x720",
+            "theme": "light",
+            "min_label_px": 11.5,
+            "label_hits": 0,
+            "gauge_impact_including_self": 6
+          },
+          {
+            "size": "1366x768",
+            "theme": "dark",
+            "min_label_px": 12.0,
+            "label_hits": 0,
+            "gauge_impact_including_self": 6
+          },
+          {
+            "size": "1366x768",
+            "theme": "light",
+            "min_label_px": 12.0,
+            "label_hits": 0,
+            "gauge_impact_including_self": 6
+          },
+          {
+            "size": "1440x900",
+            "theme": "dark",
+            "min_label_px": 12.16,
+            "label_hits": 0,
+            "gauge_impact_including_self": 6
+          },
+          {
+            "size": "1440x900",
+            "theme": "light",
+            "min_label_px": 12.16,
+            "label_hits": 0,
+            "gauge_impact_including_self": 6
+          },
+          {
+            "size": "390x844",
+            "theme": "dark",
+            "min_label_px": 11.48,
+            "label_hits": 1,
+            "gauge_impact_including_self": 6
+          },
+          {
+            "size": "390x844",
+            "theme": "light",
+            "min_label_px": 11.48,
+            "label_hits": 1,
+            "gauge_impact_including_self": 6
+          }
+        ],
+        "runner_sha256": "8ecf3749b75e8c18fa17e645bd2d28485a6e6290a1715c5b2e5221663bad480b"
+      },
+      {
+        "baseline": "B8.1 with endpoint versions in mesh check",
+        "tree": "5b5d349a2f5a79f605f6acfdf89c0d984dfed3cc",
+        "elapsed_seconds": 45.676,
+        "passed": 1,
+        "total": 2,
+        "failed_checks": 2,
+        "methods": {
+          "Firefox.test_desktop_mesh": "ok",
+          "Firefox.test_portrait_mesh": "FAIL"
+        },
+        "failures": [
+          "Firefox.test_portrait_mesh (view='390x844 dark')",
+          "Firefox.test_portrait_mesh (view='390x844 light')"
+        ],
+        "views": [
+          {
+            "size": "1024x768",
+            "theme": "dark",
+            "min_label_px": 11.67,
+            "label_hits": 0,
+            "gauge_impact_including_self": 6
+          },
+          {
+            "size": "1024x768",
+            "theme": "light",
+            "min_label_px": 11.67,
+            "label_hits": 0,
+            "gauge_impact_including_self": 6
+          },
+          {
+            "size": "1280x720",
+            "theme": "dark",
+            "min_label_px": 11.5,
+            "label_hits": 0,
+            "gauge_impact_including_self": 6
+          },
+          {
+            "size": "1280x720",
+            "theme": "light",
+            "min_label_px": 11.5,
+            "label_hits": 0,
+            "gauge_impact_including_self": 6
+          },
+          {
+            "size": "1366x768",
+            "theme": "dark",
+            "min_label_px": 12.0,
+            "label_hits": 0,
+            "gauge_impact_including_self": 6
+          },
+          {
+            "size": "1366x768",
+            "theme": "light",
+            "min_label_px": 12.0,
+            "label_hits": 0,
+            "gauge_impact_including_self": 6
+          },
+          {
+            "size": "1440x900",
+            "theme": "dark",
+            "min_label_px": 12.16,
+            "label_hits": 0,
+            "gauge_impact_including_self": 6
+          },
+          {
+            "size": "1440x900",
+            "theme": "light",
+            "min_label_px": 12.16,
+            "label_hits": 0,
+            "gauge_impact_including_self": 6
+          },
+          {
+            "size": "390x844",
+            "theme": "dark",
+            "min_label_px": 11.48,
+            "label_hits": 1,
+            "gauge_impact_including_self": 6
+          },
+          {
+            "size": "390x844",
+            "theme": "light",
+            "min_label_px": 11.48,
+            "label_hits": 1,
+            "gauge_impact_including_self": 6
+          }
+        ],
+        "test_dependencies_sha256": {
+          "test/browser.py": "6494958f72490b10b98b88de5bea055f1791610bb2b78f8b9475a65a857626dc",
+          "audit/reader/replay.py": "4d125bc93a5458052cda6a1189c43847c041bf3159db8e1106a2c27d8fa00067",
+          "audit/mesh/replay.py": "5578bb69aec5f7ae7ebe17ec4e21cf8786b2a97620d403a0b2b0470a0849e9ba",
+          "audit/mesh/geometry.js": "c4138edc4a1fe8eba11df2347e20991527476bb73d08c858df0204fbfe32993b",
+          "audit/mesh/regressions.py": "ab989505e036bdfefc2666a462a2d885de361295c97e34a5c99426e99bd89bd5",
+          "audit/mesh/fixtures.py": "17aa20cb70fcc218325d6ef3760e90bc0298898861668bc2e18ae0333b82ac40"
+        },
+        "runner_sha256": "8ecf3749b75e8c18fa17e645bd2d28485a6e6290a1715c5b2e5221663bad480b"
+      }
+    ]
+  },
+  "visual_inspection": {
+    "baselines": [
+      "B8",
+      "B8.1"
+    ],
+    "viewport": [
+      390,
+      844
+    ],
+    "themes": [
+      "dark",
+      "light"
+    ],
+    "device_scale_factors": [
+      1,
+      4
+    ],
+    "full_view_scale": 1,
+    "clip_at_4x_css_px": {
+      "x": 155,
+      "y": 304,
+      "width": 205,
+      "height": 250
+    },
+    "paired_screenshots_match": true,
+    "unrelated_edge": [
+      "report",
+      "pack"
+    ],
+    "caption": "sheets",
+    "sampled_rightmost_x_css_px": 243.48036,
+    "caption_left_css_px": 242.83333,
+    "text_obscured_on_inspection": false
+  },
+  "pilots": [
+    {
+      "baseline": "B7",
+      "scope": "Initial 22 browser methods, original page route teardown",
+      "elapsed_seconds": 86.671,
+      "passed": 21,
+      "total": 22,
+      "failed_checks": 1,
+      "failures": [
+        "Firefox.test_delayed_download"
+      ]
+    },
+    {
+      "baseline": "B7.1",
+      "scope": "Pilot added reader suite, original offline navigation assertion",
+      "elapsed_seconds": 230.308,
+      "passed": 35,
+      "total": 37,
+      "failed_checks": 4,
+      "failures": [
+        "Firefox.test_portrait_mesh (width=390, height=844, theme='dark')",
+        "Firefox.test_portrait_mesh (width=390, height=844, theme='light')",
+        "FirefoxReader.test_offline_document (locked=True, theme='light')",
+        "FirefoxReader.test_offline_document (locked=False, theme='dark')"
+      ]
+    },
+    {
+      "baseline": "B8 with seven added tests",
+      "scope": "Workspace download with original page route teardown",
+      "elapsed_seconds": 10.355,
+      "passed": 0,
+      "total": 1,
+      "failed_checks": 1,
+      "failures": [
+        "Firefox.test_delayed_export_preserves_editor"
+      ]
+    }
+  ]
+}
