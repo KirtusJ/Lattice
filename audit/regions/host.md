@@ -73,3 +73,22 @@ leaves semaphore operations to the accept loop. A stop is not a deadline
 or protection against forced termination. Slow clients, long tasks and
 external file locks can delay shutdown. The [standard HTTP server](https://docs.python.org/3/library/http.server.html)
 is intended for a trusted local user. There is no hardened network service.
+
+## R5 · sustained challenge design
+
+Alternate real CLI processes on SQLite WAL and JSON every two seconds.
+In each round race one Store writer against one HTTP writer, rotating
+which gets a 40 ms delay. Four HTTP readers attempt to inspect the old
+snapshot concurrently. Both writers try to rename from the same generation.
+Exactly one must commit. A reader may get the old intact ring or a conflict.
+After the writers finish, the old root must always conflict. Validate the
+next name and generation and finish by verifying both stores and stopping
+the processes. Exercise the coincident-position correction continuously.
+
+The first harness incorrectly used HTTPConnection as a context manager.
+The second expected 16 closed rings while pinning old versions, which
+properly promoted warnings. Corrected the fixture to bind the selected
+versions before canonical validation. Short smoke runs are excluded from
+the sustained trial. Duration target 2,100 seconds. Successful child timings
+are end-to-end including local scheduling. No inference to open-loop
+throughput, storage growth, power loss or adversarial networks.

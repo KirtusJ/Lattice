@@ -86,8 +86,8 @@ Moving a record does not rename a group for everyone else.
 At most 16 records and outlines combined appear in one frame. Large sibling
 lists are paged in label order. Automatic subdivisions are navigation aids,
 never authored classifications. **Area** uses median splits along the widest
-remaining coordinate when all records being split have valid XYZ. Ties use
-record order. **Set** packs nearby entries in a deterministic traversal of
+remaining coordinate when all records being split have valid XYZ and
+there is some variation. Exact spatial ties use graph traversal order. **Set** packs nearby entries in a deterministic traversal of
 the undirected link graph, including isolates. Neither guarantees a semantic
 community. Within an overfull layer, up to four featured or warning-bearing
 records can remain directly visible, with featured records ranked first,

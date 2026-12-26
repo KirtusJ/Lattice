@@ -82,7 +82,7 @@ def _order(view):
     return degree, order
 
 
-def _areas(ids, points, n):
+def _areas(ids, points, order, n):
     """Split at medians on the longest axis, breaking all ties deterministically."""
     if n == 1:
         yield ids
@@ -91,11 +91,11 @@ def _areas(ids, points, n):
         values = [points[i][axis] for i in ids]
         return max(values) - min(values)
     axis = max(range(3), key=extent)
-    ids.sort(key=lambda i: (points[i][axis], i))
+    ids.sort(key=lambda i: (points[i][axis], points[i], order[i]))
     left = n // 2
     stop = left * len(ids) // n
-    yield from _areas(ids[:stop], points, left)
-    yield from _areas(ids[stop:], points, n - left)
+    yield from _areas(ids[:stop], points, order, left)
+    yield from _areas(ids[stop:], points, order, n - left)
 
 
 @dataclass(slots=True)
@@ -199,9 +199,10 @@ class Regions:
                 cell.records = direct[:keep]
                 rest = direct[keep:]
                 n = min(free - keep, max(2, ceil(len(rest) / FANOUT)))
-                spatial = all(points[i] is not None for i in rest)
+                spatial = (all(points[i] is not None for i in rest)
+                           and any(points[i] != points[rest[0]] for i in rest))
                 if spatial:
-                    groups = _areas(rest, points, n)
+                    groups = _areas(rest, points, order, n)
                 else:
                     rest.sort(key=order.get)
                     groups = _chunks(rest, n)

@@ -171,9 +171,9 @@ class Index(unittest.TestCase):
         doc = make(changes)
         tree = self.run_index(doc)
         root = tree.frame()
-        self.assertEqual(tree.frame(root["groups"][0]["key"])["groups"][0]["title"], "Area 01.01")
+        self.assertEqual(tree.frame(root["groups"][0]["key"])["groups"][0]["title"], "Set 01.01")
         self.assertEqual([v["id"] for v in root["nodes"]], ["n3"])
-        self.assertTrue(all(g["title"].startswith("Area") for g in root["groups"]))
+        self.assertTrue(all(g["title"].startswith("Set") for g in root["groups"]))
 
     def test_fresh_concurrent_reads(self):
         doc = make([put("n" + str(i), [str(i % 33)]) for i in range(171)])
