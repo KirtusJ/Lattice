@@ -1,3 +1,4 @@
+import {Captions} from './captions.js'
 import {Detail} from './detail.js'
 // The overview groups positions without merging evidence identities.
 const $=id=>document.getElementById(id)
@@ -406,10 +407,11 @@ export class Field {
       const x=p.x,y=p.y,s=p.radiusOnScreen+2.8
       ctx.beginPath();ctx.arc(x,y,s,0,2*Math.PI);ctx.stroke()
     }
+    const ring=focused?Math.max(5,Math.max(8,selected.radiusOnScreen+4)*Math.min(1,Math.sqrt(m.scale))):0
     if(focused){
       const p=selected,c=colors[p.node.role]
       ctx.fillStyle=c;ctx.strokeStyle=c;ctx.setLineDash([])
-      const s=Math.max(8,p.radiusOnScreen+4)
+      const s=ring
       ctx.fillStyle=bg
       ctx.beginPath();ctx.arc(p.x,p.y,s+7,0,Math.PI*2);ctx.fill()
       ctx.fillStyle=c;ctx.lineWidth=2
@@ -424,6 +426,17 @@ export class Field {
     ctx.textAlign='center';ctx.font='530 12px Inter'
     ctx.lineWidth=4;ctx.lineJoin='round';ctx.strokeStyle=bg
 
+    // A small graph at minimum zoom can be denser than the full survey.
+    // Use exact marker obstacles in small frames and a bounded caption
+    // pass on large ones, where testing every possible pair is too costly.
+    let planner
+    if(this.visible.length<=650&&m.scale<3&&this.app.settings.labels!=='all'){
+      planner=new Captions(w,h,this.visible.map(p=>({x:p.x+m.x,y:p.y+m.y,
+        r:p===selected?ring+7:p.radiusOnScreen+(p.count||p.landmark||p.node.risk===1||p.node.unsettled?4:2)})))
+      planner.block(0,0,Math.min(440,w),80)
+      planner.block(w-88,0,88,88)
+      planner.block(0,h-58,w,58)
+    }
     const cap=this.app.settings.labels==='none'?1:Math.min(75,Math.max(4,w*h/42000)*Math.pow(m.scale,.3))
     for(const p of candidates){
       if(occupied.length>=cap)break
@@ -432,14 +445,25 @@ export class Field {
       const label=Array.from(p.node.title)
       const title=label.length<=20?p.node.title:label.slice(0,18).join('')+'…'
       let width=ctx.measureText(title).width/2+4
-      const x=p.x,y=p.y+p.radiusOnScreen+(p===selected?25:16)
+      let x=p.x,y=p.y+p.radiusOnScreen+(p===selected?25:16)
+      if(planner){
+        const spot=planner.place({x:p.x+m.x,y:p.y+m.y,r:p===selected?ring+7:p.radiusOnScreen+4},width*2-8,p===selected)
+        if(!spot)continue
+        x=spot.x-m.x;y=spot.y-m.y+4
+        if(spot.leader){
+          ctx.save();ctx.lineWidth=1;ctx.strokeStyle=accent
+          ctx.beginPath();ctx.moveTo(p.x,p.y)
+          ctx.lineTo(clamp(p.x,x-spot.w,x+spot.w),clamp(p.y,y-4-spot.h,y-4+spot.h))
+          ctx.stroke();ctx.restore()
+        }
+      }
       const sx=x+m.x,sy=y+m.y
-      if(sx<width||sx>w-width||sy<15||sy>h-40||
+      if(!planner&&(sx<width||sx>w-width||sy<15||sy>h-40||
         (sy<82&&(sx-width<360||sx+width>w-85))||
-        (sy>h-72&&(sx-width<175||sx+width>w-230)))continue
+        (sy>h-72&&(sx-width<175||sx+width>w-230))))continue
       const conflict=(span,row)=>occupied.some(([a,b,v,t])=>Math.abs(a-x)<span+v+6&&b-y<21+row&&y-b<21+t)
-      if(conflict(width,0))continue
-      if(focused&&p!==selected&&Math.abs(x-selected.x)<width+18&&Math.abs(y-selected.y)<24)continue
+      if(!planner&&conflict(width,0))continue
+      if(!planner&&focused&&p!==selected&&Math.abs(x-selected.x)<width+18&&Math.abs(y-selected.y)<24)continue
       if(p!==selected&&m.scale<1.8&&!related.has(p)&&occupied.length>=(large?6:12))continue
       const span=Math.max(width,95)
       const long=close&&targets.length<8&&sx>span+5&&sx<w-span-5&&sy>85&&sy<h-100&&

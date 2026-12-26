@@ -108,3 +108,19 @@ runner=unittest.TextTestRunner(verbosity=2)
 raise SystemExit(not runner.run(unittest.TestSuite([Traverse('test_profile')])).wasSuccessful())
 PY
 ```
+
+## A flat view of a three-level survey
+
+The first flat view exposed a separate readability problem. With 40 plotted records at 1480 × 950, the initial Chromium run counted **224 intersecting pairs** of SVG text rectangles. On ten records sharing one point all 45 pairs collided. Automatic captions now reserve space for the selection first, try both sides vertically, avoid round markers where possible and suppress an unplaceable secondary name. Keyboard targets and full accessible names remain on the records. The **all** setting still permits overlap. **None** keeps the selected caption.
+
+Zoom had a second failure. A compact set of three markers kept only two labels even at 450%. After reducing text growth, the selected marker still grew from 47.6 to 153 CSS pixels. Then arrow geometry reached 27 pixels across. Above 140%, marker size, hit area, caption and arrowhead now hold their 140% dimensions while the anchors continue to separate. For flat strokes above 100% the renderer uses the [SVG vector effect in §13.6](https://www.w3.org/TR/SVG2/painting.html). Arrowheads are separate geometry, so they need a separate adjustment. The prior failures remain in the local history at `1e484de`, `b2cb8b3`, `84f13dd` and `1c88122`.
+
+A clean build of local commit `6a7981f` ran the following [flat layout checks](../../test/flat_labels.py), pointer controls, navigation, settings and placement checks. Set `LATTICE_ENGINE=firefox` to repeat with that engine.
+
+```sh
+PYTHONPATH=test python3 -B -m unittest flat_labels volume_picking \
+  browser.Browser.test_graph_navigation browser.Browser.test_settings_and_pins \
+  adaptive_browser.Adaptive.test_keep_flat_drag -v
+```
+
+All 14 tests passed in each engine. The tested automatic layouts had zero intersecting caption rectangles. At 450% the compact row showed all three names with the same anchor transforms, allowed selection by pointer, and returned to two names after Fit. The marker diameter and arrow extent stayed within 0.2 CSS pixels of their 140% values in their respective fixtures. These checks cover layout rectangles and computed styles under the sampled conditions. They cannot exclude overlap with a wire, individual stroke pixels, unrelated overlays or other marker centers. The selected caption always takes priority and can intersect a marker when both candidate positions are crowded.

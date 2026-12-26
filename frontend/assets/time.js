@@ -445,7 +445,7 @@ export class TimeRoom{
     const selected=this.live.nodes.find(n=>n.id===this.app.key)
     const tick=selected?.span?.[0]
     this.seek(mode==='step'?this.max:mode==='lock'&&lock>=0?lock:
-      mode==='tick'&&['Archipelago','Strata'].includes(this.app.data.name)&&tick!==undefined?this.ticks.indexOf(tick):0)
+      mode==='tick'&&(this.app.data.survey||this.app.data.name==='Archipelago')&&tick!==undefined?this.ticks.indexOf(tick):0)
   }
   advance(delta){this.seek(clamp(this.index+delta,0,this.max))}
   async seek(index,auto=false,retain=false,scrub=false){
@@ -530,7 +530,7 @@ export class TimeRoom{
           (d.omitted?' · '+d.omitted+' outside':'')
         const errors=d.nodes.filter(n=>n.spanError).length
         $('frameInfo').textContent=(time?stamp(time)+' · ':'')+explanation[mode]+
-          (errors?' '+errors+' invalid spans treated as untimed.':'')+
+          (errors?' '+errors+(errors===1?' invalid span':' invalid spans')+' treated as untimed.':'')+
           (world&&!this.hasTime?' Set a range under World time when revising a record.':'')
         if(redraw){
           this.list()
@@ -683,7 +683,9 @@ export class TimeRoom{
         const extra=here?(target.version!==e.version?' · shows v'+target.version:''):' · outside frame'
         return `<button class="timePin" ${here?'data-jump="'+e.to+'"':'disabled'}><strong>${E(e.to)} · v${e.version}</strong><small>${E(e.type)}${extra}</small></button>`
       }
-      $('frameText').innerHTML=`<p>${E(r.body)}${r.long?'…':''}</p>
+      $('frameText').innerHTML=`
+        ${r.reviewInvalid?'<div class="frameWarn">Review binding is invalid in this revision or its history.</div>':''}
+        <p>${E(r.body)}${r.long?'…':''}</p>
         <button data-open="${n.id}" data-rev="${n.version}" class="thin">Open v${n.version} in live workspace ${this.icon('arrow-right')}</button>
         <h3>Inputs · ${r.count}${n.outside?' · '+n.outside+' outside':''}</h3>
         ${r.links.map(pin).join('')}${r.count>100?'<p>First 100 inputs. Open the revision for all pins.</p>':''}
@@ -711,18 +713,22 @@ export class TimeRoom{
     m.points.clear();m.wires=[];m.allPoints=[]
     m.orbit.ctx.clearRect(-10000,-10000,20000,20000)
     this.placeholder.replaceWith($('map'))
+    // Closing the modal exposes the live inspector immediately. Do not let
+    // the previous revision's buttons act while this return is unresolved.
+    if(id)a.invalidatePanel()
+    const panel=a.panelSeq
     this.room.close()
     const next=this.ticket
     const g=await a.api({action:'generation',withSnapshot:true})
     if(next!==this.ticket||this.opened)return
     const changed=g.generation!==this.expected||g.snapshot!==this.stream.identity.snapshot
-    if(id&&!changed){
+    if(id&&!changed&&panel===a.panelSeq){
       a.lock=null;a.inspector=true;a.reset()
-      return a.load(id,true,false,version)
+      return a.load(id,true,false,version,{source:this.stream.identity.snapshot})
     }
     if(changed||a.data.lock!==a.lock||
       a.inspector&&$('panel').getAttribute('aria-busy')==='true'){
-      await a.load(null,true,true)
+      await a.load(null,true,!changed)
       if(changed)this.notify('Workspace changed during playback. Showing the refreshed selection.')
       return
     }

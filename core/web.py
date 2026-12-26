@@ -25,7 +25,7 @@ from .cli import read_command
 
 ASSETS = ROOT / "frontend" / "assets"
 MIME = {"css": "text/css", "js": "text/javascript", "svg": "image/svg+xml", "woff2": "font/woff2"}
-FILES = {"app.css", "app.js", "mesh.js", "editor.css", "volume.css", "orbit.js", "time.js", "delta.js", "field.js", "detail.js", "actions.js", "mark.svg", "icons.svg", "inter.woff2", "plex.woff2"}
+FILES = {"app.css", "app.js", "mesh.js", "editor.css", "volume.css", "orbit.js", "captions.js", "time.js", "delta.js", "field.js", "detail.js", "actions.js", "mark.svg", "icons.svg", "inter.woff2", "plex.woff2"}
 # Retain at most four immutable field replies per workspace. Across the
 # library's four resident workspaces the payload budget is at most 12 MiB.
 FIELD_REPLY_BUDGET = 3 * 1024 * 1024
@@ -239,11 +239,17 @@ class Workspace:
                         "_linkTitles": [v.index[e["to"], e["version"]]["title"] for e in r["links"]],
                         "_generation": doc["generation"]}
             if op == "timeDetail":
+                from .review import TAG, assessment
                 require(number(p.get("expected"), "expected", 0) == doc["generation"],
                         "Workspace changed. Close time and refresh.", code="conflict")
                 r = v.get(p.get("id"), p.get("version"))
-                return {"body": r["body"][:800], "long": len(r["body"]) > 800,
-                        "links": r["links"][:100], "count": len(r["links"]), "parent": r["parent"]}
+                detail = {"body": r["body"][:800], "long": len(r["body"]) > 800,
+                          "links": r["links"][:100], "count": len(r["links"]), "parent": r["parent"]}
+                # Only this revision's binding survives across frames. Selected
+                # judgments on a subject depend on the frame's own selection.
+                if any(o.get("type") == TAG for o in r["components"]) and not assessment(v, r):
+                    detail["reviewInvalid"] = True
+                return detail
             if op == "timeIndex":
                 require(number(p.get("expected"), "expected", 0) == doc["generation"],
                         "Workspace changed. Close time and refresh.", code="conflict")
@@ -285,7 +291,8 @@ class Workspace:
                 key, version = p.get("id"), p.get("version")
                 record = v.get(key, version)
                 return {"html": panel(v, default, key, version, p.get("tab", 0), p.get("pages")),
-                        "version": record["version"], "generation": doc["generation"]}
+                        "version": record["version"], "generation": doc["generation"],
+                        "snapshot": self.snapshot}
             raise Fault("Unknown action")
 
 

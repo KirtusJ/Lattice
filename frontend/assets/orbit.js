@@ -1,3 +1,4 @@
+import {Captions} from './captions.js'
 // Camera is presentation state. Axes are layout coordinates with +Y down.
 // Humboldt places records in [-1,1]^3. Camera distance 5 > sqrt(3).
 const $=id=>document.getElementById(id)
@@ -91,6 +92,7 @@ export class Orbit{
   }
   resize(){
     const m=this.mesh,w=m.el.clientWidth,h=m.el.clientHeight
+    if(this.lastSize?.[0]===w&&this.lastSize?.[1]===h)return this.paint()
     if(!this.lastSize||!m.viewer&&m.scale===1)return this.fit(false)
     const [pw,ph]=this.lastSize
     // A mobile caption can wrap as playback advances. A temporary resize
@@ -286,28 +288,46 @@ export class Orbit{
     }
   }
   labels(list){
-    const m=this.mesh
-    const boxes=list.map(p=>[p.x,p.y,p.radiusOnScreen+3,p.radiusOnScreen+3])
-    const w=m.el.clientWidth,h=m.el.clientHeight
-    const score=p=>Number(p.id===m.key)*100+Number(!!p.near)*10+Number(p.node.risk===1)*4+p.d
-    list.sort((a,b)=>score(b)-score(a))
-    for(const p of list){
-      const selected=p.id===m.key, pref=m.app.settings.labels
-      const half=p.width/2+4,gap=p.radiusOnScreen+14
-      const candidates=[[0,gap],[0,-gap],[gap+half,0],[-gap-half,0]]
-      const free=([x,y])=>{
-        const l=p.x+x,t=p.y+y
-        return l+m.x>half&&l+m.x<w-half&&t+m.y>10&&t+m.y<h-55&&
-          !boxes.some(([cx,cy,rx,ry])=>Math.abs(l-cx)<half+rx&&Math.abs(t-cy)<10+ry)
-      }
-      const spot=candidates.find(free)
-      const hide=!selected&&(pref==='none'||(pref==='auto'&&(!spot||list.length>42&&!p.near&&m.scale<1.25)))
-      p.label.style.display=hide?'none':''
-      if(hide)continue
-      const [x,y]=spot||candidates[0]
-      boxes.push([p.x+x,p.y+y,half,10])
+    const m=this.mesh,w=m.el.clientWidth,h=m.el.clientHeight,pref=m.app.settings.labels
+    const key=m.key,rank=m.app.settings.rank
+    const nodes=list.map(p=>({x:p.x+m.x,y:p.y+m.y,r:p.radiusOnScreen+(p.id===key?6:3),p}))
+    const planner=new Captions(w,h,nodes)
+    planner.block(0,0,150,48)
+    planner.block(w-86,0,86,86)
+    planner.block(0,h-54,w,54)
+    if(!$('overflow').hidden)planner.block(0,0,w,$('overflow').offsetHeight+14)
+    const priority=({p})=>{
+      const n=p.node
+      const review=n.risk===1||n.unsettled||n.spanError
+      const score=rank==='links'?Math.min(n.incoming+n.outgoing,100)/5:
+        rank==='role'?(n.role==='Catalyst'?20:n.role==='Active'?10:0):review?20:n.risk?10:0
+      return (p.id===key?500:0)+(p.landmark?120:0)+(p.near?40:0)+score+p.d
+    }
+    nodes.sort((a,b)=>priority(b)-priority(a))
+    for(const q of nodes){
+      const p=q.p,selected=p.id===key
+      const eligible=selected||pref!=='none'&&
+        (pref!=='auto'||list.length<=42||p.near||p.landmark||m.scale>=1.25)
+      const spot=eligible&&planner.place(q,p.width,selected)
+      const force=eligible&&!spot&&pref==='all'
+      p.label.style.display=spot||force?'':'none'
+      if(p.leader)p.leader.style.display='none'
+      if(!spot&&!force)continue
+      const x=spot?spot.x-q.x:0,y=spot?spot.y-q.y:q.r+16
       p.label.setAttribute('x',x)
       p.label.setAttribute('y',y+4)
+      if(spot?.leader){
+        if(!p.leader){
+          p.leader=document.createElementNS('http://www.w3.org/2000/svg','line')
+          p.leader.setAttribute('stroke','var(--c)')
+          p.leader.setAttribute('stroke-opacity','.7')
+          p.leader.setAttribute('pointer-events','none')
+          p.el.prepend(p.leader)
+        }
+        p.leader.setAttribute('x2',clamp(0,x-spot.w,x+spot.w))
+        p.leader.setAttribute('y2',clamp(0,y-spot.h,y+spot.h))
+        p.leader.style.display=''
+      }
     }
   }
 }

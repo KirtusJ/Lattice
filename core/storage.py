@@ -1,7 +1,6 @@
 """Local adapters. No client-supplied path or SQL crosses the server boundary."""
 from contextlib import closing, contextmanager
 import errno
-import fcntl
 import os
 from pathlib import Path
 import sqlite3
@@ -26,6 +25,10 @@ def _new_file(path):
 
 @contextmanager
 def _document_lock(path):
+    try:
+        import fcntl
+    except ImportError:
+        raise Fault("Document updates require a POSIX file lock", field="path") from None
     # Lock the stable companion, since each publication replaces the document.
     # Refuse a symlink during open, without a check-then-open race.
     lock = path.with_name(path.name + ".lock")

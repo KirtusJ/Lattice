@@ -26,7 +26,7 @@ def capture(name, days, selection, start):
         store.init(sample(name))
         w = Workspace(store)
         doc = w.current()
-        meta = {"name": doc["name"], "placements": positions(doc), "generation": doc["generation"],
+        meta = {"name": doc["name"], "survey": name == "strata", "placements": positions(doc), "generation": doc["generation"],
                 "locks": [{"name": b["name"], "created": b["created"]} for b in doc["locks"]]}
         def request(action, **args):
             return w.handle({"action": action, "expected": doc["generation"], **args})
@@ -73,7 +73,7 @@ def build():
     mesh = shell[shell.index("<section id='map'"):].split("</section>")[0] + "</section>"
     room = native("time", b"").decode()
     icons = (ASSETS / "icons.svg").read_text(encoding="utf-8").replace('<svg ', '<svg aria-hidden="true" style="display:none" ')
-    scripts = "".join(script(m) for m in ("orbit", "mesh", "detail", "field", "delta", "time"))
+    scripts = "".join(script(m) for m in ("captions", "orbit", "mesh", "detail", "field", "delta", "time"))
     credits = [ROOT / "LICENSE", *sorted(ASSETS.glob("LICENSE-*"))]
     notices = "\n\n".join(p.read_text(encoding="utf-8") for p in credits)
     parts = {"TITLE": "Lattice · "+VERSION, "STYLE": styles, "MESH": mesh, "TIME": room,

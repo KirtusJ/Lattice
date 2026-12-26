@@ -276,6 +276,103 @@ class Stream(browser.Browser):
         expect(self.find("#timeTitle")).to_contain_text("Replacement data")
         expect(self.find("#frameName")).to_have_text("World tick 1")
 
+    def replace_during_exact_open(self,stage):
+        self.begin([
+            dict(op="create",id="a",title="Initial",body="Original archive"),
+            dict(op="revise",id="a",title="Current",body="Current selection"),
+        ])
+        self.click("#earlier")
+        expect(self.find("#frameText [data-rev='1']")).to_be_visible()
+        self.p.evaluate("""stage=>{
+            streamRoom.app.settings.refresh=false
+            const before=window.fetch
+            window.wrong=[]
+            new MutationObserver(()=>{
+                if(document.querySelector('#panel')?.textContent.includes('Substituted'))
+                    wrong.push(true)
+            }).observe(document.getElementById('panel'),{childList:true,subtree:true})
+            let hold=true
+            window.fetch=async(url,opts)=>{
+                const p=JSON.parse(opts.body)
+                if(hold&&p.action===stage){
+                    hold=false
+                    if(stage==='generation'){
+                        const reply=await before(url,opts)
+                        await new Promise(resolve=>window.resumeOpen=resolve)
+                        return reply
+                    }
+                    await new Promise(resolve=>window.resumeOpen=resolve)
+                }
+                return before(url,opts)
+            }
+        }""",stage)
+        self.click("#frameText [data-open]")
+        self.p.wait_for_function("()=>!!window.resumeOpen")
+        replacement=self.db.with_name("replacement"+self.db.suffix)
+        doc=json.loads(self.before)
+        doc["name"]="Replacement"
+        doc["revisions"][0]["title"]="Substituted"
+        doc["revisions"][0]["body"]="Substituted historical text"
+        self.cli("import","-",data=json.dumps(doc).encode(),db=replacement)
+        os.replace(replacement,self.db)
+        self.p.evaluate("resumeOpen()")
+        expect(self.find("#name")).to_have_text("Replacement")
+        expect(self.find("#panel")).to_have_attribute("aria-busy","false")
+        self.assertEqual(self.p.evaluate("window.wrong"),[])
+        self.panel("Current",2)
+        expect(self.find("#toast")).to_contain_text("Workspace changed")
+
+    def test_replaced_after_generation(self):
+        self.replace_during_exact_open("generation")
+
+    def test_replaced_after_state(self):
+        self.replace_during_exact_open("panel")
+
+    def test_old_panel_inert_before_generation(self):
+        self.begin([
+            dict(op="create",id="a",title="First"),
+            dict(op="revise",id="a",title="Current"),
+        ])
+        self.click("#earlier")
+        expect(self.find("#frameText [data-rev='1']")).to_be_visible()
+        self.p.evaluate("""()=>{
+            const before=window.fetch
+            window.fetch=async(url,opts)=>{
+                const p=JSON.parse(opts.body)
+                if(p.action==='generation'&&p.withSnapshot)
+                    await new Promise(resolve=>window.finishProbe=resolve)
+                return before(url,opts)
+            }
+        }""")
+        self.click("#frameText [data-open]")
+        self.p.wait_for_function("()=>!!window.finishProbe")
+        self.assertEqual(self.find("#panel .phead").count(),0)
+        self.assertEqual(self.find("#panel button").count(),0)
+        self.p.evaluate("finishProbe()")
+        self.panel("First",1)
+        self.assertEqual(self.before,self.raw("export"))
+
+    def test_repeated_panel_conflict_is_bounded(self):
+        self.begin("nine-knocks")
+        self.p.evaluate("""()=>{
+            const before=window.fetch
+            window.attempts=0
+            window.fetch=async(url,opts)=>{
+                const p=JSON.parse(opts.body)
+                if(p.action==='panel'&&++attempts<=4){
+                    p.snapshot='0'.repeat(64)
+                    return before(url,{...opts,body:JSON.stringify(p)})
+                }
+                return before(url,opts)
+            }
+        }""")
+        self.click("#frameText [data-open]")
+        self.p.wait_for_function("()=>window.attempts>=2&&panel.getAttribute('aria-busy')==='false'")
+        self.assertEqual(self.p.evaluate("window.attempts"),2)
+        expect(self.find("#panel")).to_contain_text("Workspace changed repeatedly")
+        self.assertEqual(self.find("#panel button").count(),0)
+        self.assertEqual(self.before,self.raw("export"))
+
     def test_same_generation_open_guard(self):
         self.begin("nine-knocks")
         # An opening may be stale without a seek or a periodic poll.

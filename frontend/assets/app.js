@@ -66,7 +66,7 @@ class Lattice {
     const r=await fetch(path,{method:'POST',signal,headers:{'Content-Type':'application/json','X-Lattice':session},body:payload})
     if(asText&&r.ok)return r.text()
     const data=await r.json()
-    if(!r.ok)throw new Error([data.message,data.field].filter(Boolean).join(' · '))
+    if(!r.ok)throw Object.assign(new Error([data.message,data.field].filter(Boolean).join(' · ')),{status:r.status})
     return data
   }
   async raw(p){
@@ -78,7 +78,7 @@ class Lattice {
   query(query,params={}){
     return this.api({action:'query',expected:this.data?.generation,request:{query,...(this.lock&&!['diff','summary'].includes(query)?{lock:this.lock}:{}),...params}})
   }
-  async load(prefer,reset=false,passive=false,exact=null){
+  async load(prefer,reset=false,passive=false,exact=null,{source,retry=true}={}){
     if(this.time.opened)return
     const seq=++this.counter
     this.invalidatePanel()
@@ -86,6 +86,12 @@ class Lattice {
     const panel=this.panelSeq
     const d=await this.api({action:'state',compact:true})
     if(seq!==this.counter)return
+    // A replacement may preserve generation, id and revision number.
+    // Never resolve an exact time selection against a different opening.
+    if(source&&source!==d.snapshot){
+      prefer=null;exact=null;passive=false
+      notify('Workspace changed during playback. Showing the refreshed selection.')
+    }
     // A record chosen during a delayed state fetch owns the inspector.
     if(panel!==this.panelSeq){
       prefer=null;exact=null;passive=true
@@ -95,6 +101,9 @@ class Lattice {
       d.edges=d.displayEdges.map(([i,j,f])=>({source:rows[i].id,to:rows[j].id,drift:f&3,noCanon:!!(f&4)}))
       delete d.displayEdges
     }
+    // A same-generation replacement also invalidates a passive historical
+    // selection. An ordinary append can still preserve a cited revision.
+    if(this.data?.generation===d.generation&&this.data.snapshot!==d.snapshot)passive=false
     this.data=d
     this.byID=new Map(d.nodes.map(n=>[n.id,n]))
     if(!this.field.initialized&&!this.lock){
@@ -125,7 +134,14 @@ class Lattice {
     if(!this.key)this.inspector=false
     if(this.lens&&this.key)await this.calculateLens()
     this.navigation()
-    await Promise.all([this.draw(reset),this.inspect()])
+    try{await Promise.all([this.draw(reset),this.inspect(null,null,retry)])}
+    catch(e){
+      if(e.status!==409)throw e
+      if(seq!==this.counter)return
+      if(!retry)throw e
+      notify('Workspace changed. Showing the refreshed selection.')
+      return this.load(null,true,false,null,{retry:false})
+    }
     $('boot').hidden=true
   }
   async edit(changes,expected,prefer,toast,jsonFields,worldSpan,placement){
@@ -185,16 +201,28 @@ class Lattice {
     $('panel').replaceChildren()
     $('panel').setAttribute('aria-busy','true')
   }
-  async inspect(section,index){
+  async inspect(section,index,retry=true){
     this.invalidatePanel()
     const seq=this.panelSeq
     this.navigation()
     if(!this.inspector||!this.key)return
     if(section)this.pages[section]=index
     else this.pages={}
-    const res=await this.api({action:'panel',id:this.key,version:this.version,tab:this.tab,pages:this.pages})
+    let res
+    try{
+      res=await this.api({action:'panel',id:this.key,version:this.version,tab:this.tab,
+        pages:this.pages,snapshot:this.data.snapshot})
+    }catch(e){if(e.status!==409)throw e}
     if(seq!==this.panelSeq)return
-    if(res.generation!==this.data.generation){await this.load(null,false,true);return}
+    if(!res||res.generation!==this.data.generation||res.snapshot!==this.data.snapshot){
+      if(!retry){
+        $('panel').textContent='Workspace changed repeatedly. Refresh before continuing.'
+        $('panel').setAttribute('aria-busy','false')
+        return
+      }
+      notify('Workspace changed. Showing the refreshed selection.')
+      return this.load(null,false,false,null,{retry:false})
+    }
     $('panel').innerHTML=res.html
     $('panel').setAttribute('aria-busy','false')
     if(section){

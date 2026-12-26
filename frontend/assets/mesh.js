@@ -225,25 +225,38 @@ export class Mesh {
   }
   relabel(force=false){
     const boost=this.spatial?12:clamp(Math.round(11.5/this.scale*10)/10,12,21)
+    // Fit tops out at 140%. Beyond that, increase the distance between
+    // anchors, keeping each marker, its hit surface and text at fitted size.
+    const glyph=this.spatial?1:Math.min(1,1.4/this.scale)
     const thin=this.scale<.66&&this.points.size>29
-    if(!force&&this.boost===boost&&this.thinLabels===thin)return
+    const measure=force||this.boost!==boost||this.thinLabels!==thin
+    if(!measure&&this.glyph===glyph)return
+    this.glyph=glyph
+    if(!this.spatial)this.world.style.setProperty('--flat-glyph',glyph)
     this.boost=boost
     this.thinLabels=thin
     for(const p of this.points.values()){
-      const sel=p.id===this.key
-      const size=boost+(sel?1.5:0)
-      const y=(sel?41:32)+.7*(boost-12)
-      const limit=boost>12?Math.min(128,...this.allPoints.filter(q=>q!==p&&Math.abs(q.y-p.y)<size+12)
-        .map(q=>Math.max(66,Math.abs(q.x-p.x)-9))):108
-      const [title,width]=caption(p.node.title,sel,size,limit)
-      p.width=width;p.captionY=y;p.size=size
-      p.label.style.fontSize=size+'px'
-      p.label.textContent=title
-      p.label.setAttribute('y',y)
-      p.hit.setAttribute('r',Math.max(sel?24:18,boost*1.28))
+      if(measure){
+        const sel=p.id===this.key
+        const size=boost+(sel?1.5:0)
+        const y=(sel?41:32)+.7*(boost-12)
+        const limit=boost>12?Math.min(128,...this.allPoints.filter(q=>q!==p&&Math.abs(q.y-p.y)<size+12)
+          .map(q=>Math.max(66,Math.abs(q.x-p.x)-9))):108
+        const [title,width]=caption(p.node.title,sel,size,limit)
+        if(!this.spatial&&!p.metrics)for(const part of p.el.children)
+          part.style.transform='scale(var(--flat-glyph))'
+        p.metrics={width,y,size}
+        p.label.style.fontSize=size+'px'
+        p.label.textContent=title
+        p.label.setAttribute('y',y)
+        p.hit.setAttribute('r',Math.max(sel?24:18,boost*1.28))
+      }
+      p.width=p.metrics.width*glyph
+      p.captionY=p.metrics.y*glyph
+      p.size=p.metrics.size*glyph
     }
     if(!this.spatial)this.flatLabels()
-    for(const w of this.wires)if(w.c)this.positionArrow(w)
+    if(measure)for(const w of this.wires)if(w.c)this.positionArrow(w)
   }
   flatLabels(){
     // Flat coordinates are fixed. Negotiate space for the captions alone,
@@ -256,14 +269,20 @@ export class Mesh {
     const pinned=new Set((this.app.pins||[]).map(id=>id.split('@')[0]))
     const priority=p=>p.id===key?5:p.landmark||pinned.has(p.id)?4:p.near?3:
       p.node.unsettled||p.node.risk===1?2:p.node.risk?1:0
-    const boxes=this.allPoints.map(p=>{
-      const radius=p.id===key?24:p.radius+2
-      return [p.x,p.y,radius,radius]
-    })
+    const radius=p=>(p.id===key?24:p.radius+2)*this.glyph
+    const boxes=[]
     for(const p of this.allPoints.slice().sort((a,b)=>priority(b)-priority(a))){
-      const w=p.width/2+5,h=p.size*.66+3
-      const gap=Math.max(p.captionY-p.size*.35,(p.id===key?24:p.radius+2)+h+1)
-      const free=dy=>!boxes.some(([x,y,a,b])=>Math.abs(p.x-x)<a+w&&Math.abs(p.y+dy-y)<b+h)
+      const w=p.width/2+Math.min(5,p.size/2),h=p.size*.66+Math.min(3,p.size/4)
+      const gap=Math.max(p.captionY-p.size*.35,radius(p)+h+this.glyph)
+      const free=dy=>{
+        const cy=p.y+dy
+        if(boxes.some(([x,y,a,b])=>Math.abs(p.x-x)<a+w&&Math.abs(cy-y)<b+h))return false
+        // Closest point of the text box to each round marker.
+        return !this.allPoints.some(q=>{
+          const x=Math.max(0,Math.abs(p.x-q.x)-w),y=Math.max(0,Math.abs(cy-q.y)-h)
+          return x*x+y*y<radius(q)**2
+        })
+      }
       const dy=[gap,-gap].find(free)??(p.id===key?gap:null)
       if(dy===null||this.thinLabels&&priority(p)<3){
         p.label.style.display='none'
@@ -271,7 +290,7 @@ export class Mesh {
       }
       p.label.style.display=''
       p.captionY=dy+p.size*.35
-      p.label.setAttribute('y',p.captionY)
+      p.label.setAttribute('y',p.captionY/this.glyph)
       boxes.push([p.x,p.y+dy,w,h])
     }
   }
@@ -280,6 +299,20 @@ export class Mesh {
     this.hide()
     this.relabel()
     this.world.setAttribute('transform',`translate(${this.x} ${this.y}) scale(${this.scale})`)
+    // Keep high zoom from broadening a link into a band. Only the arrow's
+    // local shape scales with the markers. Its position stays on the curve.
+    const fixed=this.scale>1
+    for(const w of this.wires){
+      if(w.fixed!==fixed){
+        for(const path of [...w.strokes,w.arrow])path.style.vectorEffect=fixed?'non-scaling-stroke':''
+        w.fixed=fixed
+      }
+      if(w.glyph!==this.glyph){
+        const x=4*this.glyph,y=3*this.glyph
+        w.arrow.setAttribute('d',`M-${x} -${y} 0 0 -${x} ${y}`)
+        w.glyph=this.glyph
+      }
+    }
     $('scale').textContent=Math.round(this.scale*100)+'%'
   }
   hide(){

@@ -1,0 +1,23 @@
+{
+  "expected": 0,
+  "changes": [
+    {"op": "create", "id": "swatch", "title": "Swatch", "body": "Poppy",
+     "components": [{"type": "lattice/time/v1", "start": 1, "end": 1}]},
+    {"op": "create", "id": "check", "title": "Reviewed · Swatch v1",
+     "kind": "Assessment", "body": "Matches <Poppy>.",
+     "links": [{"to": "swatch", "type": "reviews"}],
+     "components": [
+       {"type": "lattice/time/v1", "start": 1, "end": 2},
+       {"type": "lattice/review/v1", "subject": "swatch", "version": 1, "outcome": "Reviewed"}
+     ]},
+    {"op": "lock", "name": "Original"},
+    {"op": "revise", "id": "swatch", "body": "Indigo"},
+    {"op": "repair", "id": "check"},
+    {"op": "select", "id": "swatch", "version": 1},
+    {"op": "repair", "id": "check"},
+    {"op": "lock", "name": "Restored pin"},
+    {"op": "revise", "id": "check", "base": 1, "body": "Confirmed Poppy on a separate branch."},
+    {"op": "revise", "id": "check", "components": [{"type": "lattice/review/v1"}]},
+    {"op": "select", "id": "check", "version": 4}
+  ]
+}

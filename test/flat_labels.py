@@ -84,15 +84,46 @@ class FlatLabels(browser.Browser):
         points = self.find('.vertex')
         positions = 'els=>els.map(el=>el.getAttribute("transform"))'
         fixed = points.evaluate_all(positions)
+        diameters = lambda: self.find('.vertex .outline').evaluate_all(
+            'els=>els.map(el=>el.getBoundingClientRect().width)')
+        fitted = diameters()
         self.assertEqual(self.disjoint(),2)
         self.find('#canvas').focus()
         for _ in range(6):
             self.p.keyboard.press('=')
             self.disjoint()
         self.disjoint(3)
+        for old,new in zip(fitted, diameters(), strict=True):
+            self.assertAlmostEqual(old, new, delta=.2)
+        self.find('[data-node=p2] .core').click()
+        self.panel('Measurement 2', 1)
+        self.find('#canvas').focus()
         self.p.keyboard.press('0')
         self.assertEqual(self.disjoint(),2)
         self.assertEqual(points.evaluate_all(positions),fixed)
+
+    def test_flat_arrows_keep_their_extent_across_zoom(self):
+        self.cli('init')
+        rows = [dict(op='create', id=f'p{i}', title=f'Anchor {i}',
+                     components=[dict(type='lattice/placement/v1', featured=False, xyz=[x,0,0])],
+                     links=[dict(to='p0')] if i else []) for i,x in enumerate((-.15,.15))]
+        self.cli('apply','-', data=json.dumps(dict(expected=0, changes=rows)).encode())
+        self.flat(2)
+        arrow = self.find('.thread .arrow')
+        def extent():
+            return arrow.evaluate("""el=>{
+                const b=el.getBBox(), m=el.getScreenCTM()
+                return b.height*Math.hypot(m.c,m.d)
+            }""")
+        start = extent()
+        self.find('#canvas').focus()
+        for _ in range(6):
+            self.p.keyboard.press('=')
+        self.assertAlmostEqual(extent(),start,delta=.2)
+        expect(self.find('.thread .fiber')).to_have_css('vector-effect','non-scaling-stroke')
+        self.click('[data-projection="3d"]')
+        expect(self.find('.vertex[data-xyz]')).to_have_count(2)
+        expect(self.find('.thread .fiber')).to_have_css('vector-effect','none')
 
 
 def load_tests(loader, tests, pattern):
