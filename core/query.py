@@ -1,4 +1,5 @@
 """Read models for people, JSON callers, and bounded agent handoff packets."""
+import json
 from backend import mesh
 from .document import Fault, digest, encoded, fields, number, require, slug
 from .workspace import View, compare, get_version
@@ -40,10 +41,13 @@ def packet(view, key, version=None, budget=65536):
            "guidance": view.trace(key, version, True),
            "boundary": BOUNDARY}
     obj["sha256"] = digest(obj)
-    size = len(encoded(obj))
+    wire = encoded(obj)
+    size = len(wire)
     require(number(budget, "budget") >= size, f"Complete packet needs {size} bytes. Increase budget or choose a smaller root.",
             "budget", "too_large")
-    return obj
+    # Keep the public handoff independent of the workspace and of itself.
+    # In particular, guidance must not alias rules inside a cited snapshot.
+    return json.loads(wire)
 
 
 def versions(view, key):

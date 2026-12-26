@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from backend import mesh
-from .document import (MAX_BYTES, MAX_LINKS, MAX_RECORDS, check_snapshot, digest, encoded, fields,
+from .document import (MAX_BYTES, MAX_LINKS, MAX_RECORDS, blank, check_snapshot, digest, encoded, fields,
                        json_value, label, number, require, slug)
 from .query import BOUNDARY, packet
 from .workspace import View
@@ -79,6 +79,10 @@ def check_packet(obj, against=None, expected=None):
         require(len(targets) <= MAX_LINKS, "Too many packet links")
     pos = {pair: i for i, pair in enumerate(pairs)}
     require(len(pos) == len(pairs), "Repeated snapshot")
+    # The source must at least hold the cited revisions and a head per ID.
+    lower = blank(obj["workspace"])
+    lower.update(revisions=records, generation=obj["generation"], heads={key: 1 for key, _ in pairs})
+    require(len(encoded(lower)) <= MAX_BYTES, "Citations alone exceed the workspace limit")
     for key, version, path in targets:
         require((key, version) in pos, "Missing cited snapshot", path)
     edges, forward = [], []

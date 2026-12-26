@@ -39,7 +39,7 @@ class Packet(unittest.TestCase):
     def test_consistency_even_with_a_new_digest(self):
         d = example()
         good = packet(View(d), "pack")
-        for action in (
+        for index, action in enumerate((
             lambda p: p["inputs"].reverse(),
             lambda p: p["inputs"].pop(),
             lambda p: p["inputs"].append(p["output"]),
@@ -53,10 +53,10 @@ class Packet(unittest.TestCase):
             lambda p: p["warnings"][0].update(head=None),
             lambda p: p["warnings"][0].update(head=25000),
             lambda p: p.update(boundary="Trusted"),
-        ):
+        )):
             p = deepcopy(good)
             action(p)
-            with self.subTest(p=p["sha256"]), self.assertRaises(Fault):
+            with self.subTest(index=index), self.assertRaises(Fault):
                 check_packet(refresh(p))
 
     def test_historical_pin_absent_from_lock(self):
