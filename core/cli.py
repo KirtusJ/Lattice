@@ -213,7 +213,14 @@ def main():
             while True:
                 try:
                     print("lattice › ", file=sys.stderr, end="", flush=True)
-                    raw = sys.stdin.readline()
+                    # Decode one line at a time. A bad byte must not consume
+                    # the valid command following it in the same input buffer.
+                    source = getattr(sys.stdin, "buffer", None)
+                    try:
+                        raw = (source.readline().decode("utf-8") if source is not None
+                               else sys.stdin.readline())
+                    except UnicodeDecodeError:
+                        raise Fault("Shell commands must use UTF-8", "usage") from None
                     if not raw:
                         return 0
                     line = raw.strip()

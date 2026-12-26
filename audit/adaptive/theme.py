@@ -86,6 +86,66 @@ class Themes(Browser):
             print(theme,'field border',contrast(palette['border'],palette['box']),flush=True)
             self.dismiss()
 
+    def test_forced_palette(self):
+        self.start()
+        for scheme in ['dark','light']:
+            with self.subTest(forced=scheme):
+                self.p.emulate_media(forced_colors='active',color_scheme=scheme)
+                if not self.p.evaluate("matchMedia('(forced-colors: active)').matches"):
+                    self.skipTest('No emulated forced colors')
+                expect(self.find('.vertex')).to_have_count(17)
+                self.shot('forced-'+scheme)
+                state=self.p.evaluate("""()=>{
+                    const el=document.createElement('span')
+                    document.body.append(el)
+                    const color=v=>{el.style.color=v;return getComputedStyle(el).color}
+                    const bg=color('Canvas'),fg=color('CanvasText')
+                    el.remove()
+                    const label=getComputedStyle(document.querySelector('.vertex text'))
+                    const choices=Array.from(document.querySelectorAll('#projection button'))
+                    const marked=choices.filter(e=>getComputedStyle(e).textDecorationLine.includes('underline'))
+                    return {bg,fg,fill:label.fill,stroke:label.stroke,active:marked.map(e=>e.getAttribute('aria-pressed'))}
+                }""")
+                self.assertEqual(state['active'],['true'])
+                self.assertEqual((state['fill'],state['stroke']),(state['fg'],state['bg']))
+
+    def test_coordinate_controls(self):
+        self.start()
+        expect(self.find('.vertex')).to_have_count(17)
+        before=self.find('.vertex').first.element_handle()
+        self.act('settings')
+        for i,axis in enumerate("XYZ"):
+            self.field('meaning'+str(i)).fill(axis*32)
+        self.submit()
+        before.wait_for_element_state('hidden')
+        self.act('edit')
+        self.click('.positionPanel summary')
+        self.menu('usePoint')
+        for i,axis in enumerate("XYZ"):
+            self.assertNotEqual(self.field('coord'+str(i)).input_value(),'')
+            expect(self.find('.positionPanel')).to_contain_text(axis*32)
+        for w,h in [(1100,820),(476,660),(375,680),(320,568),(640,360)]:
+            with self.subTest(width=w,height=h):
+                self.p.set_viewport_size(dict(width=w,height=h))
+                self.field('coord1').evaluate("e=>e.scrollIntoView({block:'center'})")
+                self.shot('xyz-'+str(w))
+                bad=self.p.evaluate("""()=>{
+                    const panel=document.querySelector('.positionPanel')
+                    const items=[document.querySelector('#modal'),panel,...panel.querySelectorAll('label,button')]
+                    return items.filter(e=>e.clientWidth+1<e.scrollWidth||e.clientHeight+1<e.scrollHeight&&e.matches('button'))
+                                .map(e=>e.outerHTML.slice(0,120))
+                }""")
+                self.assertEqual(bad,[])
+                for name in ['coord0','coord1','coord2','featured']:
+                    field=self.field(name)
+                    field.scroll_into_view_if_needed()
+                    self.assertTrue(field.evaluate("""e=>{
+                        const r=e.getBoundingClientRect()
+                        return e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))
+                    }"""),name)
+        self.menu('clearPoint')
+        self.dismiss()
+
     def test_dimensions(self):
         self.start()
         for theme in ['dark','light']:

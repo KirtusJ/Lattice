@@ -1,5 +1,13 @@
 #!/usr/bin/env python3
+from io import TextIOWrapper
+import sys
+
 from core.cli import main
 
 if __name__ == "__main__":
+    # Help, prompts and formatted JSON share the wire encoding. Only the
+    # executable owns these streams. Importing core.cli leaves the host alone.
+    for stream in (sys.stdout, sys.stderr):
+        if isinstance(stream, TextIOWrapper):
+            stream.reconfigure(encoding="utf-8", errors=stream.errors)
     raise SystemExit(main())

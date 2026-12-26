@@ -226,6 +226,11 @@ export class Orbit{
     $('scale').textContent=Math.round(m.scale*100)+'%'
     if(this.pivot!==m.key)this.pivot=null
     $('locate').disabled=!m.points.has(m.key)
+    const legend=$('axisLegend'),current=m.points.get(m.key)
+    if(legend){
+      const caption=current?.manual?'Fixed · '+m.description(current):'Automatic layout · no axis units'
+      if(legend.textContent!==caption)legend.textContent=caption
+    }
     if(m.app.field.active)return m.app.field.paint(this.ctx,project,r,this.cut)
     const list=[]
     for(const p of m.points.values()){

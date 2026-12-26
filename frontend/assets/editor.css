@@ -42,7 +42,21 @@ dialog :is(input,select,textarea):disabled{opacity:.7;cursor:wait}
 .preferences label.check+label.check{margin-top:3px}
 .preferences p{font-size:12px;line-height:1.58;margin:10px 0}
 .preferences [data-do=reset]{font-size:12px;margin:3px 0}
-.preferences>:not(section){grid-column:1/-1}
+.preferences>:not(section),.preferences>section:has(#axesNames){grid-column:1/-1}
+#axesNames,.positionPanel .horizontal:has(label){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:12px}
+#axesNames label,.positionPanel .horizontal label{min-width:0;overflow-wrap:anywhere}
+.positionPanel{margin:0 0 14px}
+.positionPanel summary{color:var(--mint);font-size:12px;font-weight:520;margin:0;line-height:1.6;padding:6px 0}
+.positionPanel[open]{background:var(--map);border:1px solid var(--line);padding:6px 14px 12px;border-radius:10px}
+.positionPanel p{font-size:12px;margin:3px 0;line-height:1.55}
+.positionPanel label{margin:8px 0 2px}
+.positionPanel .horizontal input{font-variant-numeric:tabular-nums}
+.positionPanel .horizontal:has(button){gap:7px;margin:8px 0 10px}
+.positionPanel button.thin{font-size:12px}
+@media(max-width:475px){
+ #axesNames,.positionPanel .horizontal:has(label){grid-template-columns:1fr;gap:1px}
+ #axesNames label{margin-top:8px}
+}
 @media(max-width:720px){
  .preferences{grid-template-columns:minmax(0,1fr);padding:0 18px}
  .preferences>section{padding:14px 0}

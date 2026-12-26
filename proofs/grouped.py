@@ -103,7 +103,7 @@ def exhaustive():
                         orderings.append((outcome, selection))
                 demand(orderings[0] == orderings[1], "commit depends on group order")
     demand(sum(result.values()) == 5184, "incomplete grid")
-    print("Group grid:", dict(result), "· 1,296 order comparisons")
+    print("Group grid:", dict(result), "with 1,296 order comparisons")
 
 
 def sensitivity():

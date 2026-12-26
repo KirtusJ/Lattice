@@ -321,3 +321,19 @@ dialog.wide .delta{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0
 #delta h3{text-transform:capitalize;font-weight:610}
 .diff-list{max-height:38vh;overflow:auto}
 @media(max-width:600px){dialog.wide .delta{grid-template-columns:minmax(0,1fr)}}
+
+/* Keep state legible when the browser supplies the palette. */
+@media(forced-colors:active){
+ nav button.active,.row[aria-current=true],button[aria-pressed=true]:not(#roles button){
+  outline:2px solid Highlight;outline-offset:-3px
+ }
+ button:focus-visible{outline:2px dashed Highlight!important;outline-offset:1px!important}
+ .ico{stroke:ButtonText}
+ .dot{background:CanvasText}
+ #canvas .vertex text{fill:CanvasText;stroke:Canvas}
+ #canvas .vertex .outline,#canvas .vertex .point{fill:Canvas}
+ #canvas .vertex .ring,#canvas .vertex .outline{stroke:CanvasText}
+ #canvas .vertex .core{fill:CanvasText}
+ #canvas .vertex .attention{fill:Highlight;stroke:Canvas}
+ #canvas .thread .fiber,#canvas .thread .arrow{stroke:CanvasText}
+}

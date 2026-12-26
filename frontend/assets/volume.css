@@ -15,11 +15,18 @@
 #projection{display:flex;position:absolute;left:24px;top:9px;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:3px;gap:2px}
 #projection button{padding:0 10px;height:26px;font:12px var(--mono);border-radius:6px}
 #projection button[aria-pressed=true]{background:var(--mintbg);color:var(--mint)}
-#attitude{position:absolute;right:16px;top:0}
-#orientation{height:70px;width:70px;padding:0;border-radius:50%;background:radial-gradient(circle, var(--high), transparent 85%)}
-#orientation canvas{width:68px;height:68px}
+/* Position both tools relative to the actual map, including the smaller time view. */
+#attitude{display:contents;--inset:16px;--compass:70px}
+#orientation{position:absolute;top:0;right:var(--inset);height:var(--compass);width:var(--compass);padding:0;border-radius:50%;background:radial-gradient(circle, var(--high), transparent 85%)}
+#orientation canvas{width:100%;height:100%}
 #orientation:is(:hover,[aria-expanded=true]){border-color:var(--line2)}
-#adjust{position:absolute;z-index:3;padding:13px;right:0;top:100%;width:180px;background:var(--panel);border:1px solid var(--line2);border-radius:12px;box-shadow:var(--shadow);font-size:12px;max-height:calc(100dvh - 260px);overflow:auto}
+#adjust{position:absolute;z-index:3;right:var(--inset);top:var(--compass);padding:13px;
+ width:min(224px,calc(100% - var(--inset) - 6px));max-height:calc(100% - var(--compass) - 4px);
+ background:var(--panel);border:1px solid var(--line2);border-radius:12px;box-shadow:var(--shadow);
+ font-size:12px;overflow:auto;overscroll-behavior:contain;scroll-padding:7px;overflow-wrap:anywhere}
+#axisLegend:not(:empty){display:block;font-size:12px;line-height:1.55;color:var(--muted);padding:8px 0}
+#adjust button{height:32px}
+#adjust button:is(#resetOrbit,#frameAngle){display:block}
 .orbitSteps{display:flex;gap:2px;margin:7px 0 14px}
 .orbitSteps button{flex:1;border:1px solid var(--line);font-size:17px}
 #adjust input{width:100%;height:24px;padding:0;accent-color:var(--mint)}
@@ -30,14 +37,19 @@
 #empty.inCube p{font-size:12px;margin-bottom:10px}
 #empty.inCube button{pointer-events:auto}
 #map #overflow{max-width:calc(100% - 244px)}
-@media(max-width:1080px){#projection{left:13px}#attitude{right:9px}#map #overflow{max-width:calc(100% - 206px)}}
+@media(max-width:1080px){#projection{left:13px}#attitude{--inset:9px}#map #overflow{max-width:calc(100% - 206px)}}
 @media(max-width:610px){
  #projection{left:10px;top:3px}
  #projection button{height:24px;padding:0 6px}
- #orientation,#orientation canvas{width:56px;height:56px}
+ #attitude{--compass:56px}
  #map #overflow{max-width:calc(100% - 166px);font-size:10px;top:0}
 }
-@media(max-height:500px){#attitude{top:0}#orientation,#orientation canvas{width:44px;height:44px}#adjust{top:0;right:46px;max-height:46dvh}}
+@media(max-height:510px){
+ #attitude{--compass:44px}
+ #adjust{top:1px;right:calc(var(--inset) + 48px);max-height:calc(100% - 3px);
+  width:min(224px,calc(100% - var(--inset) - 52px));padding:9px}
+ .orbitSteps button{padding:0}
+}
 
 /* A temporal view borrows the working mesh but has no write affordances. */
 #timeRail{padding:0 24px 16px}
@@ -163,7 +175,7 @@
 }
 @media(max-height:299px){
  #timeRoom #fullField{left:2px}
- #timeRoom #attitude{right:2px}
+ #timeRoom #attitude{--inset:2px}
  #timeRoom #fieldReadout{left:48px;max-width:calc(100% - 97px);top:0;padding:1px;line-height:1.1}
 }
 @media(max-height:299px) and (min-width:611px){
@@ -244,3 +256,13 @@
 @media(max-width:730px){#toggleDetails{right:8px;bottom:8px;height:34px}}
 @media(max-width:360px){#toggleDetails span{position:absolute;clip-path:inset(50%)}}
 @media(max-height:360px){#reelBody[aria-busy=false] #reelStatus{display:none}}
+
+#timeModes [aria-pressed=true],#projection button[aria-pressed=true]{
+ text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px
+}
+@media(forced-colors:active){
+ #frame::-webkit-slider-runnable-track{background:ButtonText}
+ #frame::-webkit-slider-thumb{background:Highlight;border-color:Canvas}
+ #frame::-moz-range-track{background:ButtonText}
+ #frame::-moz-range-thumb{background:Highlight}
+}

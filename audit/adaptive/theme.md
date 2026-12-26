@@ -29,3 +29,28 @@ python3 -B audit/adaptive/theme_controls.py --shots ../world-frames
 The readout now reserves space for the compass, wraps text and moves up between tools when height is short. The first correction cleared Chromium while Firefox still overlapped the bottom dock at 320 × 256. Seven additional viewport sizes caught three further landscape collisions in both engines. With the next correction Chromium 158.0.8127.0 and Firefox 153.0 passed 25 sizes for live and 25 for World each. The tests below use headless Playwright 1.62.0, Linux and CSS pixels. Very small displays can leave little area for the graph itself.
 
 A Firefox run of the settings probe also reported an aborted operation during a series of immediate reloads. The cause was not isolated. We now wait for the SVG replacement after saving, and for the live renderer after leaving time, instead of relying on the modal already being closed. The console and error gates remain in place. Both browsers passed this revision.
+
+## Long coordinate labels
+
+Before adding the axis legend, we inserted a temporary span of three 32-character names into the existing depth panel and checked its containing rectangle. In Chromium using the styles at 5a5bacf, all 25 live sizes needed horizontal scrolling and 12 World sizes extended past the map. This is a prospective stress input for the new axis labels, not evidence that the earlier application had those labels.
+
+## Forced colors
+
+With Chromium emulating a forced palette, switching to a white system canvas left the active projection almost indistinguishable from its inactive neighbor. A strong black stroke surrounded light graph labels. The probe asks specifically for a non-color selection cue on the active projection and for computed SVG label fill and stroke matching CanvasText and Canvas. Prior to the adjustment, the underline check failed with both emulated palettes in both engines. See [W3C use of color](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html) and [CSS Color Adjustment](https://www.w3.org/TR/css-color-adjust-1/). Emulation does not cover actual Windows themes, arbitrary native widgets or the pixels drawn in the canvas renderer.
+
+## Results for the placement candidate
+
+The revised CSS in 8842457 was tested on a disposable build of 1457714. We ran the three color and dimension checks together, the placement form check separately and the toolbar checks separately in each engine. The colors and the keyboard traversal were obtained from the live app with a fresh workspace. Target sizes and camera bounds were measured on Nine Knocks. The placement form used maximum length axis labels and actual autofilled coordinates on Glass Bay, with no save required.
+
+| Observation | Chromium 158.0.8127.0 | Firefox 153.0 |
+| --- | --- | --- |
+| Minimum of 52 text pairs per theme, dark / light | 6.292 / 5.510 | 6.292 / 5.510 |
+| Field edge against fill, dark / light | 4.099 / 3.437 | 4.099 / 3.437 |
+| Settings keyboard traversal and width, six sizes × both themes | 12 passed | 12 passed |
+| Long readout and camera panel, live and World combined | 50 passed | 50 passed |
+| Placement form with long labels, width and hit checks | 5 passed | 5 passed |
+| Emulated forced colors, both polarities | 2 passed | 2 passed |
+
+The camera now sizes to the map, with internal scrolling for its depth controls and wrapped axis description. The four settings sections and the extra placement section share a scrolling body. On shorter displays more text is available by scrolling while Save stays in place. The placement rows stack on phones. The app palette uses a black volume surface in dark mode, cool neutrals, blue actions and amber warnings. Projection and time mode also carry an underline. We inspected headless screenshots of the mesh, the Field canvas, time, settings, placement and forced colors. Tiny time views still offer limited room to interpret points. These observations do not establish a human task advantage, all contrast combinations on a translucent map or behavior under simultaneous overlays.
+
+The original control predates the axis editor and the forced color treatment. To isolate its color and keyboard checks, run the initial theme.py probe as it was in 5b90bff against 8a88aea. Use the current scripts for the candidate.

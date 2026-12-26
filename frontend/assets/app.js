@@ -9,7 +9,7 @@ const mobile=()=>matchMedia('(max-width:800px)').matches
 const session=document.querySelector('meta[name="lattice-session"]').content
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const icon=name=>`<svg aria-hidden="true" class="ico"><use href="/icons.svg#${name}"/></svg>`
-const defaults={detail:'auto',rank:'review',projection:'3d',dust:true,theme:'dark',motion:true,density:'comfortable',labels:'auto',max:40,depth:2,author:'Local',refresh:true}
+const defaults={placements:true,detail:'auto',rank:'review',projection:'3d',dust:true,theme:'dark',motion:true,density:'comfortable',labels:'auto',max:40,depth:2,author:'Local',refresh:true}
 const pageNames={mesh:'Dependency mesh',records:'All records',review:'Review',protocols:'Protocols',locks:'Baselines'}
 const roles=['Catalyst','Active','Seed']
 function read(name,other){
@@ -108,6 +108,9 @@ class Lattice {
     this.key=[prefer,this.key,suggested[0],d.nodes[0]?.id].find(k=>this.byID.has(k))||null
     if(!retain){this.requested=this.key===prefer?exact:null;this.tab=0}
     this.version=this.requested&&this.requested!==this.node?.version?this.requested:null
+    this.axisKey='axes.'+d.preferenceKey
+    const axes=read(this.axisKey,[])
+    this.axes=[0,1,2].map(i=>typeof axes[i]==='string'?axes[i].slice(0,32):'')
     this.pinName='pins.'+d.preferenceKey
     this.pins=read(this.pinName,suggested)
     if(!Array.isArray(this.pins))this.pins=suggested
@@ -125,12 +128,12 @@ class Lattice {
     await Promise.all([this.draw(reset),this.inspect()])
     $('boot').hidden=true
   }
-  async edit(changes,expected,prefer,toast,jsonFields,worldSpan){
+  async edit(changes,expected,prefer,toast,jsonFields,worldSpan,placement){
     if(this.lock)throw new Error('Exit the baseline to edit the working mesh.')
     const seq=this.actions.seq
     const snapshot=this.actions.editSnapshot
     if(!snapshot)throw new Error('Reopen the editor to bind this change to its source.')
-    const result=await this.api({action:'apply',changes,expected,snapshot,jsonFields,worldSpan})
+    const result=await this.api({action:'apply',changes,expected,snapshot,jsonFields,worldSpan,placement})
     if(seq!==this.actions.seq){
       notify(`Earlier save completed at g${result.generation}. Review the new generation before saving another draft.`)
       if(!$('modal').open)await this.load(null,false,true)
@@ -144,6 +147,10 @@ class Lattice {
     this.inspector=true
     await this.load(prefer)
     notify(toast||`Saved generation ${result.generation}`)
+  }
+  setAxes(axes){
+    this.axes=axes
+    save(this.axisKey,axes)
   }
   pinKey(){
     const exact=this.key+'@'+(this.version||this.node?.version)

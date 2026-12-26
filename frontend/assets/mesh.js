@@ -47,6 +47,13 @@ function caption(text,selected,size=selected?13.5:12,width=108) {
 }
 
 export class Mesh {
+  placement(n){
+    return this.app.settings.placements===false?null:this.app.data.placements?.[n.id+'@'+n.version]
+  }
+  description(p){
+    if(!p?.manual)return 'Automatic coordinates'
+    return ['X','Y','Z'].map((k,i)=>(this.app.axes?.[i]||k)+' '+p.manual[i]).join(' · ')
+  }
   get key(){return this.viewer?this.viewer.key:this.app.key}
   get spatial(){return !!this.viewer||this.app.settings.projection!=='2d'}
   select(id){return (this.viewer||this.app).select(id)}
@@ -244,6 +251,8 @@ export class Mesh {
     if(this.drag)return
     const el=$('hint'),n=p.node
     el.textContent=p.count?`${p.count} records · ${p.flags} with warnings or no canon\n${p.changed?p.changed+' comparison marks · ':''}Top · ${p.top.node.title}\nSelect to zoom into this group`:`${n.title} · v${n.version}\n${n.kind} · ${n.role}\n${n.outgoing} inputs · ${n.incoming} incoming links`
+    if(p.manual)el.textContent+='\nFixed · '+this.description(p)
+    if(p.landmark)el.textContent+='\nKept outside groups'
     el.hidden=false
     const r=this.el.getBoundingClientRect()
     const f=this.spatial?1:this.scale, x=p.x*f+this.x,y=p.y*f+this.y
@@ -388,7 +397,7 @@ export class Mesh {
       const k=edge.source+' '+edge.to
       if(!pairs.has(k)||edge.drift||edge.noCanon)pairs.set(k,edge)
     }
-    const identity=JSON.stringify([this.spatial,nodes,Array.from(pairs),positions])
+    const identity=JSON.stringify([this.spatial,nodes,Array.from(pairs),positions,nodes.map(n=>this.placement(n))])
     if(this.identity===identity&&!reset){this.selected();return}
     const xy=positions||(ids.length&&this.spatial?
       await this.app.api({action:'volume',snapshot:this.app.data.snapshot,expected:this.app.data.generation,ids,hub,trail:!!this.app.trail}):
@@ -403,7 +412,12 @@ export class Mesh {
     const dy=Math.max(...xy.map(p=>p[1]))-Math.min(...xy.map(p=>p[1]))
     const stretch=el.clientWidth<510&&dy&&dx?clamp((el.clientHeight-96)*(dx+146)/(el.clientWidth*(dy+100)),1,1.5):1
     nodes.forEach((n,i)=>{
-      const p={id:n.id,xyz:this.spatial?xy[i]:null,index:i,x:xy[i][0],y:xy[i][1]*stretch,node:n,radius:9+Math.min(4,Math.sqrt(n.incoming+n.outgoing)*1.65)}
+      const place=this.placement(n),manual=place?.xyz
+      const loc=manual&&!this.spatial?
+        [80+(manual[0]+1)*(clamp(el.clientWidth,400,3200)-160)/2,
+         60+(manual[1]+1)*(clamp(el.clientHeight-62,400,3200)-120)/2]:null
+      const p={id:n.id,xyz:this.spatial?manual||xy[i]:null,index:i,manual,landmark:place?.featured,
+        x:loc?loc[0]:xy[i][0],y:loc?loc[1]:xy[i][1]*stretch,node:n,radius:9+Math.min(4,Math.sqrt(n.incoming+n.outgoing)*1.65)}
       this.points.set(n.id,p)
     })
     this.allPoints=Array.from(this.points.values())

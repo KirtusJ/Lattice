@@ -154,7 +154,16 @@ export class TimeRoom{
       const m=this.app.mesh,panel=$('timePanel')
       panel.hidden=!panel.hidden
       $('toggleDetails').setAttribute('aria-expanded',!panel.hidden)
-      if(!panel.hidden)this.pause()
+      if(panel.hidden){
+        this.inspection++
+        $('frameDetail').replaceChildren()
+        $('reelList').replaceChildren()
+      }else{
+        this.pause()
+        if(!this.failed&&this.painted&&$('reelBody').getAttribute('aria-busy')==='false'){
+          this.list();this.inspect()
+        }
+      }
       // A fitted overview should use the space we just made available.
       if(m.scale===1)m.orbit.fit(false)
     }
@@ -183,7 +192,7 @@ export class TimeRoom{
     }
   }
   get opened(){return this.room.open}
-  get max(){return this.mode==='step'?this.edits.length:this.mode==='lock'?this.locks.length:this.ticks.length-1}
+  get max(){return this.mode==='step'?this.revisionCount:this.mode==='lock'?this.locks.length:this.ticks.length-1}
   rail(map){
     const el=$('timeRail'),a=this.app,d=a.data
     el.hidden=!map
@@ -247,12 +256,20 @@ export class TimeRoom{
     this.room.showModal()
     this.busy('Opening the mesh…',true)
     try{
-      const [info,live]=await Promise.all([
-        this.stream.request({action:'timeIndex'}),this.stream.read({},()=>ticket===this.ticket)])
+      const live=await this.stream.read({},()=>ticket===this.ticket)
+      if(ticket!==this.ticket)return
+      // State already reports the revision count. The offline tour has
+      // its own index. Live nodes carry the exact validated world spans.
+      const count=a.data.revisions??(await this.stream.request({action:'timeIndex'})).edits.length
       if(ticket!==this.ticket)return
       this.live=live
-      this.edits=info.edits
-      const spans=info.spans.flatMap(([v])=>v?[v]:[])
+      this.revisionCount=count
+      const spans=live.nodes.flatMap(n=>n.span?[n.span]:[])
+      this.fullStart=-Infinity;this.fullEnd=Infinity
+      for(const [x,y] of spans){
+        this.fullStart=Math.max(this.fullStart,x)
+        this.fullEnd=Math.min(this.fullEnd,y)
+      }
       const boundaries=unique(spans.flat())
       this.stream.marks=unique(spans.flatMap(([x,y])=>[x,y,y+1]))
       const hi=boundaries.at(-1)??0,lo=boundaries[0]??0
@@ -265,6 +282,9 @@ export class TimeRoom{
       this.axis(a.lock?'lock':this.hasTime?'tick':'step')
     }catch(e){if(ticket===this.ticket)this.error(e)}
   }
+  // Inside this intersection no record or link can be omitted. Untimed
+  // records (including malformed intervals) are present throughout.
+  covers(tick){return this.fullStart<=tick&&tick<=this.fullEnd}
   preload(ticket,direction){
     // Do not speculate across irregular gaps, arbitrary revision forks,
     // expensive reference graphs or a hidden tab. Never interrupt a seek.
@@ -275,7 +295,7 @@ export class TimeRoom{
     stream.preload=setTimeout(async()=>{
       for(const offset of [1,-1,2,3,-2,4]){
         const tick=this.ticks[this.index+direction*offset]
-        if(tick===undefined)continue
+        if(tick===undefined||this.covers(tick))continue
         if(!current()||stream.pending.size)return
         try{
           const d=await stream.read({tick},current)
@@ -376,13 +396,15 @@ export class TimeRoom{
         if(ticket!==this.ticket)return
       }
       const key=stream.key(params)
-      const same=world&&this.result?.mode==='tick'&&stream.key(this.result)===key
-      const cached=same||stream.frames.has(key)
-      const source=same?this.result:await stream.read(params,()=>ticket===this.ticket)
+      const full=world&&this.covers(tick)
+      const same=world&&this.result?.mode==='tick'&&
+        (full?this.result.nodes===this.live.nodes:stream.key(this.result)===key)
+      const cached=same||full||stream.frames.has(key)
+      const source=same?this.result:full?this.live:await stream.read(params,()=>ticket===this.ticket)
       if(ticket!==this.ticket)return
       // Only the outer tick changes in a quiet interval. Never change the
       // object in the cache or prior comparison. A renderer switch still draws.
-      const d=world&&source.tick!==tick?{...source,tick}:source
+      const d=world&&source.tick!==tick?{...source,mode:'tick',tick}:source
       const redraw=!same||!this.painted||retain
       this.result=d
       if(redraw){
@@ -408,13 +430,15 @@ export class TimeRoom{
       $('frameInfo').textContent=(time?stamp(time)+' · ':'')+explanation[mode]+
         (errors?' '+errors+' invalid spans treated as untimed.':'')+
         (world&&!this.hasTime?' Set a range under World time when revising a record.':'')
-      if(redraw)this.list()
-      this.delta.update(name)
+      if(redraw){
+        this.list()
+        this.delta.update(name)
+      }
       clearTimeout(this.pendingStatus)
       $('reelBody').removeAttribute('data-hold')
       $('map').inert=false
       $('timePanel').inert=false
-      this.inspect(scrub)
+      if(redraw||!$('frameDetail').querySelector('[data-open]'))this.inspect(scrub)
       if(cached)this.revalidate(stream)
       this.preload(ticket,direction)
       $('reelStatus').hidden=!!d.nodes.length
@@ -471,6 +495,7 @@ export class TimeRoom{
     await m.show(nodes,edges,first,null,nodes.map(n=>this.positions.get(n.id)))
   }
   list(){
+    if($('timePanel').hidden)return
     const select=$('reelList')
     select.disabled=!this.key
     select.hidden=!this.key
@@ -521,6 +546,7 @@ export class TimeRoom{
     }catch(e){if(ticket===this.ticket)this.error(e)}
   }
   async inspect(scrub=false){
+    if($('timePanel').hidden)return
     const token=++this.inspection,el=$('frameDetail')
     const n=this.nodes.get(this.key),E=this.esc
     el.replaceChildren()
@@ -571,7 +597,7 @@ export class TimeRoom{
     const a=this.app,m=a.mesh
     m.seq++;m.viewer=null;m.identity=null;m.orbit.close()
     this.live=this.result=this.nodes=null
-    this.ids=[];this.positions.clear();this.edits=[]
+    this.ids=[];this.positions.clear();this.revisionCount=0
     $('frameDetail').replaceChildren()
     $('reelList').replaceChildren()
     this.delta.clear()

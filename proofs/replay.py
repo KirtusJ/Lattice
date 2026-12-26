@@ -122,4 +122,7 @@ def replay(splendida, lean, rustc):
 
 
 if __name__ == "__main__":
+    # Native proof receipts can contain Unicode even under a C locale.
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
     replay(Path(sys.argv[1]).resolve(), *sys.argv[2:])

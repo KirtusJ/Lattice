@@ -53,9 +53,9 @@ export class Field {
     $('overflow').hidden=true
     m.orbit.mode()
     for(const node of nodes){
-      const xyz=byID.get(node.id)
+      const manual=m.placement(node)?.xyz,xyz=manual||byID.get(node.id)
       if(!xyz)throw new Error('Record outside the reference field')
-      m.points.set(node.id,{id:node.id,xyz,node,el:m.el,radiusOnScreen:3,deg:node.incoming+node.outgoing})
+      m.points.set(node.id,{id:node.id,xyz,manual,node,el:m.el,radiusOnScreen:3,deg:node.incoming+node.outgoing})
     }
     this.total=edges.length
     this.selection=null
@@ -74,7 +74,7 @@ export class Field {
       const warning=n.unsettled||n.risk===1?2:n.risk>1?1:0
       const level=rank==='review'?warning:rank==='role'?(n.role==='Catalyst'?2:n.role==='Active'?1:0):0
       p.score=level*1e6+p.deg
-      p.landmark=saved.has(p.id)
+      p.landmark=saved.has(p.id)||m.placement(n)?.featured
     }
     this.order=rows.slice().sort((a,b)=>Number(b.landmark)-Number(a.landmark)||b.score-a.score)
     this.index=new Detail(rows,p=>p.score)

@@ -171,6 +171,16 @@ export class Actions{
     }
     const initial=r||{id:t?.id||'',title:t?.title||'',kind:t?'Protocol':'Note',role:'Seed',facts:{},components:[],payload:null,
       body:'',rules:{use:t?[t.use]:[],avoid:t?[t.avoid]:[]},links:[]}
+    const [position,badPlace]=initial._placement||[null,false]
+    const current=r&&a.mesh.points.get(r.id)
+    const canUse=a.mesh.spatial&&current?.xyz&&current.node.version===r?.version
+    const places=badPlace?'<p>Invalid placement. Using automatic layout. Repair the lattice/placement/v1 entry in Components.</p>':
+      `<details class="positionPanel" ${position?'open':''}><summary>Placement · ${position?.xyz?'fixed':position?.featured?'featured':'automatic'}</summary>
+      <p>Set all three coordinates from −1 to 1, or leave all blank for automatic layout. The flat view uses X and Y. Positive Y points down before rotation.</p>
+      <div class="horizontal">${['X','Y','Z'].map((axis,i)=>`<label>${axis}${a.axes[i]?' · '+E(a.axes[i]):''}<input name="coord${i}" type="number" step="any" min="-1" max="1" value="${position?.xyz?.[i]??''}" placeholder="Auto"></label>`).join('')}</div>
+      <label class="check"><input type="checkbox" name="featured" ${position?.featured?'checked':''}>Keep visible outside groups</label>
+      <div class="horizontal">${canUse?this.button('usePoint','Use current point'):''}${this.button('clearPoint','Automatic position')}</div>
+      <p>Saved with this revision and included in exports. Other revisions keep their own placement.</p></details>`
     const [range,badTime]=initial._time||[null,false]
     const period=badTime?'<p>Invalid world time. Repair the lattice/time/v1 entry in Components.</p>':
       `<div class="worldInput"><button id="timeBounds" type="button" aria-controls="timeInputs" aria-expanded="${!!range}">World time · ${range?'ticks '+range.join(' – '):'optional'} ${this.icon('chevron-down')}</button><div id="timeInputs" ${range?'':'hidden'}>
@@ -191,7 +201,7 @@ export class Actions{
       <div id="guidanceFields"><h3>Guidance</h3><p>Each rule can span multiple lines. Add a rule for a separate instruction.</p>
       <div id="useRules"></div><div id="avoidRules"></div></div>
       ${changes.length?`<h3>Changed inputs</h3>${changes.map((e,i)=>`<label class="check"><input type="checkbox" name="update${i}" ${repins.has(e.to)?'checked':''}>Update ${E(e.to)} (${E(e.type)}) from v${e.version} to ${e.to===r.id?'the new revision':'v'+a.byID.get(e.to).version}</label>`).join('')}`:''}
-      ${period}
+      ${period}${places}
       <details><summary>Facts, components and payload</summary>${text('Facts · JSON object','facts',initial.facts)}
       ${text('Components · array of objects','components',initial.components)}
       ${text('Payload · JSON value','payload',initial.payload,5)}</details>
@@ -227,7 +237,24 @@ export class Actions{
             jsonFields.components=data.components
           }
         }
-        await a.edit([op],expected,id,null,jsonFields,worldSpan)
+        let placement
+        if(!badPlace){
+          const parts=[data.coord0,data.coord1,data.coord2]
+          const supplied=parts.filter(s=>s!=='').length
+          if(supplied&&supplied!==3)throw new Error('Supply all three coordinates, or clear them all.')
+          const xyz=supplied?parts.map(Number):null
+          const featured=!!data.featured
+          if(JSON.stringify(position?.xyz??null)!==JSON.stringify(xyz)||!!position?.featured!==featured){
+            if(data.components!==(r?r._text.components:pretty([])))
+              throw new Error('Edit placement and raw components in separate revisions.')
+            placement=xyz||featured?{xyz,featured}:null
+            jsonFields.components=data.components
+          }
+        }
+        await a.edit([op],expected,id,null,jsonFields,worldSpan,placement)
+      },{
+        clearPoint:()=>[0,1,2].forEach(i=>this.box.querySelector('[name=coord'+i+']').value=''),
+        usePoint:()=>current.xyz.forEach((x,i)=>this.box.querySelector('[name=coord'+i+']').value=x)
       })
     this.box.querySelector('[name=body]').value=initial.body
     const bounds=this.$('timeBounds')
@@ -589,11 +616,17 @@ export class Actions{
       <section><h3>Workspace</h3><label>Default author<input required name="author" maxlength="160" value="${E(s.author)}"></label>
       ${check('refresh','Refresh after CLI and MCP changes')}
       <p>Preferences and pins stay in this browser. Lattice ${a.data.version} · ${a.data.driver}</p>
-      ${this.button('reset','Restore defaults','rotate-ccw')}</section></div>`,'Save settings',async d=>{
+      ${this.button('reset','Restore defaults','rotate-ccw')}</section>
+      <section><h3>Placement</h3>${check('placements','Use saved coordinates and featured records')}
+      <div id="axesNames" class="horizontal">${['X','Y','Z'].map((axis,i)=>`<label>${axis} meaning<input name="meaning${i}" maxlength="32" value="${E(a.axes[i])}" placeholder="Unspecified"></label>`).join('')}</div>
+      <p>Axis names apply only to fixed coordinates in this workspace and browser. To set a point, open Revise → Placement. Automatic coordinates have no semantic units.</p></section></div>`,'Save settings',async d=>{
         if(!d.author.trim())throw new Error('Enter an author name.')
-        a.settings={...d,author:d.author.trim(),motion:!!d.motion,dust:!!d.dust,refresh:!!d.refresh,max:Number(d.max),depth:Number(d.depth)}
+        const axes=[0,1,2].map(i=>d['meaning'+i].trim())
+        for(let i=0;i<3;i++)delete d['meaning'+i]
+        a.setAxes(axes)
+        a.settings={...d,placements:!!d.placements,author:d.author.trim(),motion:!!d.motion,dust:!!d.dust,refresh:!!d.refresh,max:Number(d.max),depth:Number(d.depth)}
         this.close();a.applySettings()
-      },{reset:()=>{a.settings={...this.defaults};a.applySettings();this.settings()}})
+      },{reset:()=>{a.setAxes(['','','']);a.settings={...this.defaults};a.applySettings();this.settings()}})
   }
   filters(){
     const a=this.app

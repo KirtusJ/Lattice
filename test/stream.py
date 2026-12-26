@@ -227,6 +227,40 @@ class Stream(browser.Browser):
         self.assertEqual(self.before,self.raw("export"))
 
 
+    def test_full_coverage_is_live_graph(self):
+        self.begin([
+            dict(op="create",id="a",title="Anchor",
+                 components=[dict(type="lattice/time/v1",start=1,end=20)]),
+            dict(op="create",id="b",title="Timed",links=[dict(to="a",propagate=True)],
+                 components=[dict(type="lattice/time/v1",start=3,end=10)]),
+            dict(op="create",id="c",title="Untimed",links=[dict(to="b")]),
+            dict(op="revise",id="a",title="Changed"),
+            dict(op="canon",id="b",chosen=False),
+        ])
+        # At ticks 3 through 10 the visible graph is exactly the live graph.
+        for t in [5,10,11,6]:
+            self.seek([t])
+            self.assertEqual(self.p.evaluate("readback().frame"),self.cli("slice","--tick",str(t)))
+        self.assertEqual(self.p.evaluate("requests.filter(([a,p])=>p?.tick>=3&&p?.tick<=10)"),[])
+        self.assertEqual(self.p.evaluate("requests.filter(([a,p])=>a==='timeIndex')"),[])
+        self.assertEqual(self.before,self.raw("export"))
+
+    def test_hidden_inspector(self):
+        self.begin([dict(op="create",id=f"r{i}",title=f"Day {i}",
+                         components=[dict(type="lattice/time/v1",start=i,end=i)])
+                    for i in range(1,4)])
+        self.click("#toggleDetails")
+        self.p.evaluate("requests.length=0")
+        self.seek([2,3])
+        expect(self.find("#reelBody")).to_have_attribute("aria-busy","false")
+        expect(self.find("#reelList option")).to_have_count(0)
+        expect(self.find("#frameDetail [data-open]")).to_have_count(0)
+        self.assertEqual(self.p.evaluate("requests.filter(([a])=>a==='timeDetail')"),[])
+        self.click("#toggleDetails")
+        expect(self.find("#reelList")).to_have_value("r3")
+        expect(self.find("#frameDetail [data-open=r3]")).to_be_visible()
+        self.assertEqual(self.before,self.raw("export"))
+
     def test_epoch_membership_and_compact_payload(self):
         def card(key, a=None, b=None, links=None):
             return dict(op="create",id=key,title="Record "+key,links=links or [],

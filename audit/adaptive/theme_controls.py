@@ -46,6 +46,27 @@ READOUT = """()=>{
     }finally{ f.hidden=hidden;f.textContent=before }
 }"""
 
+# The depth controls must scroll within the graph, even with three long axis names.
+CAMERA = """()=>{
+    const $=s=>document.getElementById(s)
+    const box=$('adjust'), legend=$('axisLegend'), before=legend?.textContent, hidden=box.hidden
+    const item=legend||document.createElement('span')
+    try{
+        box.hidden=false
+        if(!legend)box.append(item)
+        item.textContent=[...'XYZ'].map(x=>x+' · '+x.repeat(32)).join(' / ')
+        const r=box.getBoundingClientRect(), frame=$('map').getBoundingClientRect()
+        const errors=[]
+        if(r.left<frame.left||r.top<frame.top||r.right>frame.right||r.bottom>frame.bottom)
+            errors.push('outside')
+        if(box.scrollWidth>box.clientWidth+1) errors.push('overflow')
+        if(box.clientHeight<55) errors.push('short')
+        const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)
+        if(!box.contains(hit)) errors.push('behind '+(hit?.id||hit?.nodeName))
+        return errors.length?[errors,[r.x,r.y,r.width,r.height,frame.width,frame.height].map(Math.round)]:[]
+    }finally{box.hidden=hidden;if(legend)legend.textContent=before;else item.remove()}
+}"""
+
 
 class Bars(Browser):
     def test_toolbar(self):
@@ -61,6 +82,7 @@ class Bars(Browser):
                 self.p.evaluate('document.fonts.ready')
                 self.assertEqual(self.p.evaluate(LAYOUT,'header button,.stage-head button,#map button,#exploreTime'),[])
                 self.assertEqual(self.p.evaluate(READOUT),[])
+                self.assertEqual(self.p.evaluate(CAMERA),[])
         self.p.set_viewport_size(dict(width=1440,height=900))
         self.click('#exploreTime')
         self.click('[data-axis=tick]')
@@ -74,6 +96,7 @@ class Bars(Browser):
                 self.assertEqual(self.p.evaluate(LAYOUT,
                     '.timeHead button,#timeRoom #map button,#toggleDetails,#transport button,#transport input'),[])
                 self.assertEqual(self.p.evaluate(READOUT),[])
+                self.assertEqual(self.p.evaluate(CAMERA),[])
 
 
 if __name__=='__main__':
