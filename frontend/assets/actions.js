@@ -627,7 +627,7 @@ export class Actions{
       ${pick('detail','Spatial groups',{auto:'Automatic · dense fields',always:'Group at any size',off:'Off · individual points'})}
       ${pick('rank','Label priority',{review:'Review warnings first',links:'Most connections first',role:'Catalysts first'})}
       ${check('excerpts','Show note excerpts at 300% zoom')}
-      <p>Click a group to zoom. In Field, open the compass or focus the graph and press G to list visible records, including overlapping points.</p></section>
+      <p>Click a group to zoom. Shift-click to list its members. In Field, open the compass or focus the graph and press G to list visible records, including overlapping points.</p></section>
       <section><h3>Workspace</h3><label>Default author<input required name="author" maxlength="160" value="${E(s.author)}"></label>
       ${check('refresh','Refresh after CLI and MCP changes')}
       <p>Preferences and pins stay in this browser. Lattice ${a.data.version} · ${a.data.driver}</p>

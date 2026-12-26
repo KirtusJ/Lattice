@@ -373,6 +373,39 @@ class Stream(browser.Browser):
         self.assertEqual(self.find("#panel button").count(),0)
         self.assertEqual(self.before,self.raw("export"))
 
+    def test_missing_baseline_after_restore(self):
+        self.begin([
+            dict(op="create",id="a",title="Original"),
+            dict(op="lock",name="Prior"),
+            dict(op="revise",id="a",title="Current"),
+        ])
+        self.click("#leaveTime")
+        expect(self.find("#exploreTime")).to_be_visible()
+        self.click('[data-page="locks"]')
+        self.click('[data-lock="0"]')
+        self.panel("Original",1)
+        self.click("#exploreTime")
+        expect(self.find("#frameName")).to_have_text("Prior")
+        doc=json.loads(self.before)
+        doc["name"]="Replacement"
+        doc["locks"]=[]
+        replacement=self.db.with_name("replacement"+self.db.suffix)
+        self.cli("import","-",data=json.dumps(doc).encode(),db=replacement)
+        os.replace(replacement,self.db)
+        self.click("#leaveTime")
+        expect(self.find("#name")).to_have_text("Replacement")
+        self.panel("Current",2)
+        expect(self.find('[data-a="live"]')).to_have_count(0)
+        expect(self.find("#toast")).to_contain_text("Workspace changed")
+        notice=self.find('[data-a="dismissRestore"]')
+        expect(notice).to_contain_text("Live editing enabled")
+        expect(notice).to_contain_text("baseline missing")
+        self.click('[data-page="records"]')
+        expect(notice).to_be_visible()
+        self.click('[data-a="dismissRestore"]')
+        expect(notice).to_have_count(0)
+        self.assertEqual(self.cli("export"),doc)
+
     def test_same_generation_open_guard(self):
         self.begin("nine-knocks")
         # An opening may be stale without a seek or a periodic poll.

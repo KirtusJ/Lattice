@@ -1,0 +1,5 @@
+issue,gesture,expected,stop
+Wrong ring,Select ring B after A then press G,Only B members appear once,Stop if IDs or counts differ
+Revision drift,Save X at east -8 then +8 and reopen v1,X returns to -8,Stop if v1 shows +8
+Queue overflow,Request 3 uncached dates in one queue,Third waits for a free slot,Stop if 3 run at once
+Stale verdict,Open an obsolete review titled Verified,Obsolete appears beside title,Stop if warning needs a click

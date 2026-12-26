@@ -195,8 +195,10 @@ export class Mesh {
       this.relabel(true)
       this.app.actions?.notify('Temporary move. Select this record, then Revise → Placement → Use current point to keep it.')
     }
-    if(e.type==='pointerup'&&d?.p?.count&&!d.moved&&!d.pan){
-      this.app.field.expand(d.p)
+    if(e.type==='pointerup'&&d?.p?.count&&!d.moved){
+      const field=this.app.field
+      if(e.shiftKey&&field.visible.includes(d.p))field.browse(d.p)
+      else if(!d.pan)field.expand(d.p)
       return
     }
     if(e.type==='pointerup'&&d?.id&&!d.moved&&!(this.spatial&&d.pan)&&this.points.get(d.id)===d.p&&!d.p.off&&(!this.app.field.active||d.p.frame===this.app.field.index?.frame))
@@ -326,7 +328,7 @@ export class Mesh {
   hint(p){
     if(this.drag)return
     const el=$('hint'),n=p.node
-    el.textContent=p.count?`${p.count} records · ${p.flags} with warnings or no canon\n${p.changed?p.changed+' comparison marks · ':''}Top · ${p.top.node.title}\nSelect to zoom into this group`:`${n.title} · v${n.version}\n${n.kind} · ${n.role}\n${n.outgoing} inputs · ${n.incoming} incoming links`
+    el.textContent=p.count?`${p.count} records · ${p.flags} with warnings or no canon\n${p.changed?p.changed+' comparison marks · ':''}Top · ${p.top.node.title}\nSelect to zoom · Shift-click to list members`:`${n.title} · v${n.version}\n${n.kind} · ${n.role}\n${n.outgoing} inputs · ${n.incoming} incoming links`
     if(p.moved)el.textContent+='\nUnsaved 2D position'
     else if(p.manual)el.textContent+='\nFixed · '+this.description(p)
     if(p.landmark)el.textContent+='\nKept outside groups'

@@ -66,7 +66,7 @@ class Lattice {
     const r=await fetch(path,{method:'POST',signal,headers:{'Content-Type':'application/json','X-Lattice':session},body:payload})
     if(asText&&r.ok)return r.text()
     const data=await r.json()
-    if(!r.ok)throw Object.assign(new Error([data.message,data.field].filter(Boolean).join(' · ')),{status:r.status})
+    if(!r.ok)throw Object.assign(new Error([data.message,data.field].filter(Boolean).join(' · ')),{status:r.status,code:data.code,field:data.field})
     return data
   }
   async raw(p){
@@ -84,8 +84,22 @@ class Lattice {
     this.invalidatePanel()
     this.trail=null
     const panel=this.panelSeq
-    const d=await this.api({action:'state',compact:true})
+    let d
+    try{d=await this.api({action:'state',compact:true})}
+    catch(e){
+      if(seq!==this.counter)return
+      if(!this.lock||e.code!=='missing'||e.field!=='lock')throw e
+      // A restored workspace need not include this baseline. Keep its
+      // read-only guard until a valid live snapshot has actually arrived.
+      d=await this.api({action:'state',compact:true,lock:null})
+      if(seq!==this.counter)return
+      this.lock=null
+      this.lostBaseline=true
+      prefer=null;exact=null;passive=false;retry=false
+      notify('Workspace changed. The previous baseline is unavailable. Live editing is enabled.')
+    }
     if(seq!==this.counter)return
+    if(this.lock)this.lostBaseline=false
     // A replacement may preserve generation, id and revision number.
     // Never resolve an exact time selection against a different opening.
     if(source&&source!==d.snapshot){
@@ -362,6 +376,7 @@ class Lattice {
       `${nodes.length} record${nodes.length===1?'':'s'}  ·  ${links.length} link${links.length===1?'':'s'}`
     const filters=[this.kind,this.filter,this.lens&&this.lens+' · '+this.node?.title+' · '+this.settings.depth+' hops',this.roles.size!==3&&'Role filter'].filter(Boolean).join(' · ')
     $('context').innerHTML=(this.lock?`<button data-a="live" title="${esc(this.lock)}">${icon('lock')}<span class="truncate">${esc(this.lock)}</span>Return to live ${icon('x')}</button>`:'')+
+      (this.lostBaseline?`<button data-a="dismissRestore" aria-label="Dismiss notice. Previous baseline missing. Live editing enabled."><span role="status" class="truncate">Live editing enabled · baseline missing</span>${icon('x')}</button>`:'')+
       (filters?`<button data-a="clear" title="${esc(filters)}"><span class="truncate">${esc(filters)}</span> ${icon('x')}</button>`:'')
     if(this.trail){
       const p=this.trail.path,i=p.indexOf(this.key)
@@ -510,6 +525,7 @@ class Lattice {
         this.navigation()
         if(!this.inspector&&mobile()&&this.page==='mesh')this.mesh.points.get(this.key)?.el.focus()
         return this.inspect()
+      case 'dismissRestore':this.lostBaseline=false;return this.draw()
       case 'clear':this.reset();return this.draw(true)
       case 'live':this.lock=null;this.reset();return this.load(null,true)
       case 'openSelected':return this.select(this.key,null,'panel')
