@@ -68,7 +68,7 @@ export class Actions{
     const editing=['create','edit','link','repair','more','reconcile','lock','select','templates']
     if(editing.includes(name)&&app.lock){this.notify('Return to live to make changes.');return}
     const fn=({create:()=>this.editor(),edit:async()=>this.editor(await this.record()),link:()=>this.links(),repair:()=>this.repair(),
-      copy:async()=>{await navigator.clipboard.writeText(await app.raw({action:'query',request:{query:'show',id:app.key,...(app.version?{version:app.version}:{}),...(app.lock?{lock:app.lock}:{})}}));this.notify('Snapshot copied.')},
+      copy:async()=>{await navigator.clipboard.writeText(await app.raw({action:'query',request:{query:'show',id:app.key,version:app.version||app.node.version,...(app.lock?{lock:app.lock}:{})}}));this.notify('Snapshot copied.')},
       packet:()=>this.packet(),more:()=>this.more(),select:()=>this.choose(),settings:()=>this.settings(),search:()=>this.search(),
       filters:()=>this.filters(),workspace:()=>this.workspace(),help:()=>this.help(),console:()=>this.console(),
       templates:()=>this.templates(),diagnostics:()=>this.report(),lock:()=>this.lock(),explain:()=>this.explain(),
@@ -218,7 +218,7 @@ export class Actions{
   }
   async packet(){
     const a=this.app,seq=this.seq
-    const raw=await a.raw({action:'query',request:{query:'packet',id:a.key,...(a.version?{version:a.version}:{}),...(a.lock?{lock:a.lock}:{}),budget:64*1024*1024}})
+    const raw=await a.raw({action:'query',request:{query:'packet',id:a.key,version:a.version||a.node.version,...(a.lock?{lock:a.lock}:{}),budget:64*1024*1024}})
     const p=JSON.parse(raw)
     download(raw,p.output.id+'-v'+p.output.version+'.packet.json')
     if(seq===this.seq)this.close()

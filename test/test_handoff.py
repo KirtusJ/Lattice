@@ -89,6 +89,11 @@ class Packet(unittest.TestCase):
         with patch("core.render.native", return_value=b"0\n1\n1\n2\n3\n4\n"):
             with self.assertRaises(RuntimeError):
                 crosscheck(6, edges)
+        for bad in ([0, 0, 1, 2, 3, -1], [0, 1, 1, 3, 4, -1], [0, 1, 1, 2, 3, 4]):
+            wire = "".join(f"{x}\n" for x in bad).encode()
+            with patch("core.render.native", return_value=wire), patch("backend.mesh.propagate", return_value=bad):
+                with self.assertRaises(RuntimeError):
+                    crosscheck(6, edges)
         # Test the full numeric input envelope, including duplicates.
         n = 25_000
         chain = [(i, i+1) for i in range(n-1)]

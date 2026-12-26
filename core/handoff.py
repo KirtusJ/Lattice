@@ -18,6 +18,20 @@ def crosscheck(n, edges):
     replay = native("depth", message.encode("ascii"))
     if replay != "".join(f"{x}\n" for x in distances).encode("ascii"):
         raise RuntimeError("Canary and Humboldt disagree on distances")
+    # Check the local conditions behind proofs/packet/Packet.lean:certify
+    # even when the two traversals happen to return the same table.
+    if len(distances) != n or distances[0] != 0 or any(d < -1 or d == 0 for d in distances[1:]):
+        raise RuntimeError("Invalid distance origin")
+    witnessed = {0}
+    for a, b in edges:
+        if distances[a] < 0:
+            continue
+        if not 0 <= distances[b] <= distances[a] + 1:
+            raise RuntimeError("Invalid distance along edge")
+        if distances[b] == distances[a] + 1:
+            witnessed.add(b)
+    if any(i not in witnessed and d != -1 for i, d in enumerate(distances)):
+        raise RuntimeError("Distance lacks a predecessor")
     return distances
 
 

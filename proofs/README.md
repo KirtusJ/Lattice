@@ -9,7 +9,7 @@ Use Linux x86-64, Python 3.11+, Rust (tested with 1.101.0), [Lean 4.19.0](https:
 ```sh
 git clone https://github.com/KirtusJ/Splendida.git ../splendida
 git -C ../splendida checkout --detach 229b72d5b2b566f139eb50a7de7455df45afa2bc
-make -C backend
+make all
 make -C proofs test SPLENDIDA_DIR="$PWD/../splendida" LEAN="$(command -v lean)" RUSTC="$(command -v rustc)"
 ```
 
@@ -19,6 +19,7 @@ Use absolute tool and Splendida paths when overriding the defaults. No network o
 
 | Evidence | What it checks |
 | --- | --- |
+| [Packet.lean and fixture](packet/README.md) | Under agreement about outgoing citations, closure and reachability characterize the exact inputs. A missing-edge control separates internal consistency from agreement with a source. |
 | [Pin.lean](Pin.lean) | Either direction of inequality implies drift, including a rollback. Code 2 is exactly Catalyst drift. A missing canon suffices for a warning. A successful one-target repair preserves role and aligns the pin with the selected target or the supplied self successor. A denied repair leaves the model unchanged. |
 | [Splendida finite invariant](https://github.com/KirtusJ/Splendida/blob/229b72d5b2b566f139eb50a7de7455df45afa2bc/docs/invariant.md) | The projection has two flags. A change flips one or neither. Lean proves this simulation for every model event and closure over arbitrary finite sequences. The four-state certificate has both outgoing branches per state. All four states are reachable. This small graph alone cannot establish correct drift or repair logic. |
 | [History.lean](History.lean) | Existing revision values and named locks survive arbitrary finite sequences of fresh insertions, head selections and lock captures. A previously successful locked pin inspection returns the same observation. The set of reachable endpoints from an existing exact snapshot stays the same, provided the old graph had no dangling pins. Cycles are allowed. |

@@ -27,7 +27,7 @@ check-layout: ui
 	$(PYTHON) frontend/layout/qa.py --humboldt $(H) --stress
 sdk: native
 	$(PYTHON) test/sdk_client.py
-proofs: native
+proofs: all
 	$(MAKE) -C proofs test
 clean:
 	$(MAKE) -C backend clean
