@@ -1,0 +1,18 @@
+test_cli_round_trip (__main__.Exchange.test_cli_round_trip) ... ok
+test_examples_and_operations (__main__.Exchange.test_examples_and_operations) ... ok
+test_explicit_version_outside_lock (__main__.Exchange.test_explicit_version_outside_lock) ... ok
+test_packet_byte_limits (__main__.Exchange.test_packet_byte_limits) ... ok
+test_packets_for_every_sample_revision (__main__.Exchange.test_packets_for_every_sample_revision) ... 58 exact packets checked
+ok
+test_python_whitespace_and_boundaries (__main__.Exchange.test_python_whitespace_and_boundaries) ... ok
+test_receipts_and_source_comparison (__main__.Exchange.test_receipts_and_source_comparison) ... ok
+test_schemas_and_shared_definitions (__main__.Exchange.test_schemas_and_shared_definitions) ... ok
+test_structural_mutations_and_runtime_checks (__main__.Exchange.test_structural_mutations_and_runtime_checks) ... workspace · 32 structural cases · 11 runtime-only cases
+changes · 25 structural cases · 7 runtime-only cases
+packet · 15 structural cases · 9 runtime-only cases
+ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 11.643s
+
+OK

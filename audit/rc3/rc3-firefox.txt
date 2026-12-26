@@ -1,0 +1,66 @@
+Python 3.12.16 Playwright 1.62.0 Firefox 153.0
+test_baseline_and_canon (__main__.Firefox.test_baseline_and_canon) ... ok
+test_baseline_compare_and_fork (__main__.Firefox.test_baseline_compare_and_fork) ... ok
+test_baseline_compare_and_fork_light (__main__.Firefox.test_baseline_compare_and_fork_light) ... ok
+test_bounded_mesh_and_list (__main__.Firefox.test_bounded_mesh_and_list) ... ok
+test_decision_and_successive_repairs (__main__.Firefox.test_decision_and_successive_repairs) ... ok
+test_delayed_apply_preserves_editor (__main__.Firefox.test_delayed_apply_preserves_editor) ... ok
+test_delayed_download (__main__.Firefox.test_delayed_download) ... ok
+test_delayed_example_preserves_editor (__main__.Firefox.test_delayed_example_preserves_editor) ... ok
+test_delayed_export_preserves_editor (__main__.Firefox.test_delayed_export_preserves_editor) ... ok
+test_delayed_inspector (__main__.Firefox.test_delayed_inspector) ... ok
+test_delayed_workspace_preserves_draft (__main__.Firefox.test_delayed_workspace_preserves_draft) ... ok
+test_desktop_mesh (__main__.Firefox.test_desktop_mesh) ... 1024x768 dark minimum label px 11.67 label contacts 0 gauge impact 6
+1024x768 light minimum label px 11.67 label contacts 0 gauge impact 6
+1280x720 dark minimum label px 11.5 label contacts 0 gauge impact 6
+1280x720 light minimum label px 11.5 label contacts 0 gauge impact 6
+1366x768 dark minimum label px 12 label contacts 0 gauge impact 6
+1366x768 light minimum label px 12 label contacts 0 gauge impact 6
+1440x900 dark minimum label px 12.16 label contacts 0 gauge impact 6
+1440x900 light minimum label px 12.16 label contacts 0 gauge impact 6
+ok
+test_duplicate_preserves_filtered_view (__main__.Firefox.test_duplicate_preserves_filtered_view) ... ok
+test_exchange_both_drivers (__main__.Firefox.test_exchange_both_drivers) ... ok
+test_exchange_both_drivers_light (__main__.Firefox.test_exchange_both_drivers_light) ... ok
+test_export_generation_after_external_rename (__main__.Firefox.test_export_generation_after_external_rename) ... ok
+test_float_sibling (__main__.Firefox.test_float_sibling) ... ok
+test_graph_navigation (__main__.Firefox.test_graph_navigation) ... ok
+test_group_repair (__main__.Firefox.test_group_repair) ... ok
+test_historical_shortcut (__main__.Firefox.test_historical_shortcut) ... ok
+test_history_actions_fork_and_reversal (__main__.Firefox.test_history_actions_fork_and_reversal) ... ok
+test_inspect_path (__main__.Firefox.test_inspect_path) ... ok
+test_inspect_path_light (__main__.Firefox.test_inspect_path_light) ... ok
+test_integrated_cli_and_concurrent_writer (__main__.Firefox.test_integrated_cli_and_concurrent_writer) ... ok
+test_json_boundaries (__main__.Firefox.test_json_boundaries) ... ok
+test_keyboard_origins (__main__.Firefox.test_keyboard_origins) ... ok
+test_keyboard_route (__main__.Firefox.test_keyboard_route) ... ok
+test_live_path_is_not_a_citation_chain (__main__.Firefox.test_live_path_is_not_a_citation_chain) ... ok
+test_manual_refresh_keeps_snapshot_and_tab (__main__.Firefox.test_manual_refresh_keeps_snapshot_and_tab) ... ok
+test_mesh_interactions (__main__.Firefox.test_mesh_interactions) ... ok
+test_open_example_without_replacing_active (__main__.Firefox.test_open_example_without_replacing_active) ... ok
+test_portrait_mesh (__main__.Firefox.test_portrait_mesh) ... 390x844 dark minimum label px 11.48 label contacts 0 gauge impact 6
+390x844 light minimum label px 11.48 label contacts 0 gauge impact 6
+ok
+test_refresh_preserves_cited_revision (__main__.Firefox.test_refresh_preserves_cited_revision) ... ok
+test_self_pin_successor (__main__.Firefox.test_self_pin_successor) ... ok
+test_server_delayed_download (__main__.Firefox.test_server_delayed_download)
+Hold a completed packet on the server, with zero browser routing. ... ok
+test_settings_and_pins (__main__.Firefox.test_settings_and_pins) ... ok
+test_short_landscape (__main__.Firefox.test_short_landscape) ... ok
+test_small_portrait (__main__.Firefox.test_small_portrait) ... ok
+test_template_and_guidance (__main__.Firefox.test_template_and_guidance) ... ok
+test_unchanged_content_and_svg_revision (__main__.Firefox.test_unchanged_content_and_svg_revision) ... ok
+Python 3.12.16 Playwright 1.62.0 Firefox 153.0
+test_browser_exchange (__main__.FirefoxReader.test_browser_exchange) ... ok
+test_browser_exchange_light (__main__.FirefoxReader.test_browser_exchange_light) ... ok
+test_cli_identity (__main__.FirefoxReader.test_cli_identity) ... ok
+test_modal_focus (__main__.FirefoxReader.test_modal_focus) ... ok
+test_narrow_handoff (__main__.FirefoxReader.test_narrow_handoff) ... ok
+test_offline_document (__main__.FirefoxReader.test_offline_document) ... ok
+test_reader_limits (__main__.FirefoxReader.test_reader_limits) ... ok
+test_tab_focus (__main__.FirefoxReader.test_tab_focus) ... ok
+
+----------------------------------------------------------------------
+Ran 48 tests in 412.246s
+
+OK

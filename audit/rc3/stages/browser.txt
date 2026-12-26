@@ -1,0 +1,37 @@
+Playwright 1.62.0 Chromium 158.0.8127.0
+test_baseline_and_canon (__main__.Browser.test_baseline_and_canon) ... ok
+test_baseline_compare_and_fork (__main__.Browser.test_baseline_compare_and_fork) ... ok
+test_bounded_mesh_and_list (__main__.Browser.test_bounded_mesh_and_list) ... ok
+test_decision_and_successive_repairs (__main__.Browser.test_decision_and_successive_repairs) ... ok
+test_delayed_apply_preserves_editor (__main__.Browser.test_delayed_apply_preserves_editor) ... ok
+test_delayed_download (__main__.Browser.test_delayed_download) ... ok
+test_delayed_example_preserves_editor (__main__.Browser.test_delayed_example_preserves_editor) ... ok
+test_delayed_export_preserves_editor (__main__.Browser.test_delayed_export_preserves_editor) ... ok
+test_delayed_inspector (__main__.Browser.test_delayed_inspector) ... ok
+test_delayed_workspace_preserves_draft (__main__.Browser.test_delayed_workspace_preserves_draft) ... ok
+test_duplicate_preserves_filtered_view (__main__.Browser.test_duplicate_preserves_filtered_view) ... ok
+test_exchange_both_drivers (__main__.Browser.test_exchange_both_drivers) ... ok
+test_export_generation_after_external_rename (__main__.Browser.test_export_generation_after_external_rename) ... ok
+test_float_sibling (__main__.Browser.test_float_sibling) ... ok
+test_graph_navigation (__main__.Browser.test_graph_navigation) ... ok
+test_group_repair (__main__.Browser.test_group_repair) ... ok
+test_historical_shortcut (__main__.Browser.test_historical_shortcut) ... ok
+test_history_actions_fork_and_reversal (__main__.Browser.test_history_actions_fork_and_reversal) ... ok
+test_inspect_path (__main__.Browser.test_inspect_path) ... ok
+test_integrated_cli_and_concurrent_writer (__main__.Browser.test_integrated_cli_and_concurrent_writer) ... ok
+test_json_boundaries (__main__.Browser.test_json_boundaries) ... ok
+test_live_path_is_not_a_citation_chain (__main__.Browser.test_live_path_is_not_a_citation_chain) ... ok
+test_manual_refresh_keeps_snapshot_and_tab (__main__.Browser.test_manual_refresh_keeps_snapshot_and_tab) ... ok
+test_open_example_without_replacing_active (__main__.Browser.test_open_example_without_replacing_active) ... ok
+test_refresh_preserves_cited_revision (__main__.Browser.test_refresh_preserves_cited_revision) ... ok
+test_self_pin_successor (__main__.Browser.test_self_pin_successor) ... ok
+test_settings_and_pins (__main__.Browser.test_settings_and_pins) ... ok
+test_short_landscape (__main__.Browser.test_short_landscape) ... ok
+test_small_portrait (__main__.Browser.test_small_portrait) ... ok
+test_template_and_guidance (__main__.Browser.test_template_and_guidance) ... ok
+test_unchanged_content_and_svg_revision (__main__.Browser.test_unchanged_content_and_svg_revision) ... ok
+
+----------------------------------------------------------------------
+Ran 31 tests in 164.650s
+
+OK

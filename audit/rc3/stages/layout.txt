@@ -1,0 +1,24 @@
+<temporary>/layout.hb: 3513 bytes
+HB03 563ea1e6156e9a2f363d6dc1296b45cff001e44e161897502d148724590d8261
+fixture       n    m   boxes  crossings   nodes  labels    median ms
+singleton     1    0       0          0       0       0        15.86
+pair          2    1       0          0       0       0         6.05
+tide          6    6       0          0       0       0        17.96
+field        16   21       0          0       0       0        11.02
+glass-bay    17   23       0          1       0       0        23.60
+path         24   23       0          0       0       0        35.01
+star         22   21       0          0       0       2        69.61
+tree         23   22       0          0       0       0        37.40
+ring         21   21       0          0       0       0        22.70
+islands      20   14       0          0       0       0        31.42
+isolated     18    0       0          0       0       0        21.95
+twins        18   32       0         56       1       5        33.31
+braid        19   25       0          1       0       0        12.70
+clique       16  120       0       1312      23      52        12.98
+ladder       24   34       0          1       0       0        23.59
+23 malformed packets rejected without positions
+150 stress cases, median 23.06 ms, maximum 220.66 ms
+seed 3391, 40 drawings, sums (0, 159, 3, 22), median 22.35 ms, maximum 55.89 ms
+seed 20261226, 40 drawings, sums (0, 157, 0, 24), median 40.82 ms, maximum 154.99 ms
+18 long paths and rings, no measured conflicts
+4080 single-byte replacements, 58 accepted, 4022 rejected

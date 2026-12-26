@@ -1,0 +1,3 @@
+{"driver": "sqlite", "accepted_bytes": 16777216, "rejected_bytes": 16777217, "before": "386a3adde963c83348c95689871ff6d73571b0d058d50ed3364500390f0856d0", "after": "ab73ade0b30e429a31ccabee9f232c80f30dc53de46f35e23ed626dab6f0efb4"}
+{"driver": "document", "accepted_bytes": 16777216, "rejected_bytes": 16777217, "before": "386a3adde963c83348c95689871ff6d73571b0d058d50ed3364500390f0856d0", "after": "ab73ade0b30e429a31ccabee9f232c80f30dc53de46f35e23ed626dab6f0efb4"}
+{"peak_rss_kib": 122716}

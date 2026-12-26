@@ -1,0 +1,3 @@
+The B4.3 decision cites Browser run v3. Run v4 flagged three claims and one downstream decision.
+Pins alone cleared every warning and kept the old list of failed methods.
+Revised the claims and plan for B4.5. All 18 common methods passed. B4.3 inputs survived.

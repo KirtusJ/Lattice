@@ -1,0 +1,14 @@
+test_both_drivers_exact_history_and_opaque_payload (__main__.Offline.test_both_drivers_exact_history_and_opaque_payload) ... ok
+test_complete_bson_size_not_just_payload (__main__.Offline.test_complete_bson_size_not_just_payload) ... ok
+test_damaged_and_noncanonical_snapshots_never_install (__main__.Offline.test_damaged_and_noncanonical_snapshots_never_install) ... ok
+test_failed_directory_sync_requires_verified_readback (__main__.Offline.test_failed_directory_sync_requires_verified_readback) ... ok
+test_identity_capacity_and_address_guards (__main__.Offline.test_identity_capacity_and_address_guards) ... ok
+test_invisible_bad_pin_rejected (__main__.Offline.test_invisible_bad_pin_rejected) ... ok
+test_malformed_and_duplicate_bson (__main__.Offline.test_malformed_and_duplicate_bson) ... ok
+test_no_implicit_connection_or_argument_echo (__main__.Offline.test_no_implicit_connection_or_argument_echo) ... ok
+test_source_change_during_capture (__main__.Offline.test_source_change_during_capture) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 6.687s
+
+OK

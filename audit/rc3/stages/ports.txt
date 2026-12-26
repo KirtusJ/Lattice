@@ -1,0 +1,6 @@
+test_open_web_session (__main__.Crossover.test_open_web_session) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 4.593s
+
+OK

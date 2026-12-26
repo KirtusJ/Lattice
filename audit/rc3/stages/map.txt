@@ -1,0 +1,11 @@
+Python 3.12.16 Playwright 1.62.0 Chromium 158.0.8127.0
+test_fallbacks (__main__.ExactMap.test_fallbacks) ... ok
+test_limits (__main__.ExactMap.test_limits) ... ok
+test_minimum (__main__.ExactMap.test_minimum) ... ok
+test_navigation (__main__.ExactMap.test_navigation) ... ok
+test_revisions (__main__.ExactMap.test_revisions) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 29.253s
+
+OK

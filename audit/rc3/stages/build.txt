@@ -1,0 +1,12 @@
+make -C backend
+make[1]: Entering directory '<checkout>/backend'
+Matched 1923 native code bytes across seven functions
+make[1]: Leaving directory '<checkout>/backend'
+build/humboldt make frontend/layout/layout.txt --output build/layout.hb
+build/layout.hb: 3513 bytes
+build/humboldt make frontend/view.txt --output build/view.hb
+build/view.hb: 7052 bytes
+build/humboldt make taylor/Hops.hn --output build/depth.hb
+build/depth.hb: 453 bytes
+build/humboldt make frontend/report.txt --output build/report.hb
+build/report.hb: 5318 bytes
