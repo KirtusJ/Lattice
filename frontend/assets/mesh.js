@@ -1,0 +1,288 @@
+// Local SVG interaction surface. Native Humboldt supplies the ordered positions.
+const $ = id => document.getElementById(id)
+const sv = (name, props, parent) => {
+  const el=document.createElementNS('http://www.w3.org/2000/svg', name)
+  for(const [k,v] of Object.entries(props)) el.setAttribute(k,v)
+  parent.append(el)
+  return el
+}
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x))
+const unit = p => Math.hypot(p.x,p.y)||1
+const gap = (a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
+const curve=(a,b,c,t)=>({x:(1-t)**2*a.x+2*t*(1-t)*c.x+t*t*b.x,
+                        y:(1-t)**2*a.y+2*t*(1-t)*c.y+t*t*b.y})
+function bend(a,b,points,extra) {
+  const dx=b.x-a.x, dy=b.y-a.y, d=Math.hypot(dx,dy)||1
+  let best,low=Infinity
+  const sign=(a.index+b.index)%2===0?1:-1
+  const options=extra?[.19,.3,.43]:[.12*sign,-.15*sign,.24*sign,-.27*sign,0,.4,-.4]
+  for(let k=0;k<options.length;k++) {
+    const z=options[k]*Math.min(1,400/d)
+    let score=k*6
+    const c={x:(a.x+b.x)/2+dy*z,y:(a.y+b.y)/2-dx*z}
+    for(let i=1;i<16;i++){
+      const p=curve(a,b,c,i/16)
+      for(const q of points) {
+        if(q!==a&&q!==b&&gap(p,q)<21) score+=80
+        if(Math.abs(p.x-q.x)<q.width/2+4 && Math.abs(p.y-q.y-29)<10) score+=24
+      }
+    }
+    if(score<low){low=score;best=c}
+    if(!score)break
+  }
+  return best
+}
+const measure=document.createElement('canvas').getContext('2d')
+function caption(text,selected) {
+  measure.font=selected?'680 13.5px Inter':'500 12px Inter'
+  const chars=Array.from(text)
+  let s=chars.slice(0,30).join('')
+  while(measure.measureText(s+(s===text?'':'…')).width>108&&s.length){chars.pop();s=chars.join('')}
+  if(s!==text)s+='…'
+  return [s,measure.measureText(s).width]
+}
+
+export class Mesh {
+  constructor(host) {
+    this.app=host
+    this.el=$('canvas')
+    this.world=$('world')
+    this.points=new Map()
+    this.wires=[]
+    this.seq=0
+    this.scale=1
+    this.x=this.y=0
+    this.pointers=new Map()
+    this.el.addEventListener('wheel',e=>{
+      e.preventDefault()
+      const r=this.el.getBoundingClientRect()
+      this.zoom(Math.exp(clamp(-e.deltaY*.0016,-.6,.6)),e.clientX-r.x,e.clientY-r.y)
+    },{passive:false})
+    this.el.addEventListener('pointerdown',e=>this.down(e))
+    this.el.addEventListener('pointermove',e=>this.move(e))
+    for(const type of ['pointerup','pointercancel','lostpointercapture'])this.el.addEventListener(type,e=>this.up(e))
+    this.el.addEventListener('dblclick', e=>{if(!e.target.closest('.vertex'))this.fit()})
+    this.el.addEventListener('keydown',e=>{
+      if(['+','=','-','0'].includes(e.key)){
+        e.preventDefault()
+        if(e.key==='0')this.fit()
+        else this.zoom(e.key==='-'?.8:1.25)
+      }
+      const v={ArrowLeft:[1,0],ArrowRight:[-1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key]
+      if(v){e.preventDefault();this.x+=v[0]*48;this.y+=v[1]*48;this.transform()}
+    })
+    new ResizeObserver(()=>{
+      if(!this.el.clientWidth||!this.points.size)return
+      this.fit()
+    }).observe(this.el)
+  }
+  down(e){
+    if(e.button!==0)return
+    this.hide()
+    this.el.setPointerCapture(e.pointerId)
+    this.pointers.set(e.pointerId,{x:e.clientX,y:e.clientY})
+    const id=e.target.closest('.vertex')?.dataset.node
+    this.drag={id,x:e.clientX,y:e.clientY,startX:this.x,startY:this.y,p:this.points.get(id),moved:false}
+    if(this.drag.p){this.drag.px=this.drag.p.x;this.drag.py=this.drag.p.y}
+    this.el.classList.add('grabbing')
+    if(this.pointers.size>1){this.drag=null;this.pinch=gap(...this.pointers.values())}
+  }
+  move(e){
+    if(!this.pointers.has(e.pointerId))return
+    this.pointers.set(e.pointerId,{x:e.clientX,y:e.clientY})
+    if(this.pointers.size>1){
+      const [a,b]=this.pointers.values(), r=this.el.getBoundingClientRect(),dist=gap(a,b)
+      this.zoom(dist/(this.pinch||dist||1),(a.x+b.x)/2-r.x,(a.y+b.y)/2-r.y)
+      this.pinch=dist
+      return
+    }
+    const d=this.drag
+    if(!d)return
+    const dx=e.clientX-d.x,dy=e.clientY-d.y
+    if(!d.moved&&Math.hypot(dx,dy)<5)return
+    d.moved=true
+    if(!d.p){this.x=d.startX+dx;this.y=d.startY+dy;this.transform();return}
+    d.p.x=d.px+dx/this.scale
+    d.p.y=d.py+dy/this.scale
+    d.p.el.setAttribute('transform',`translate(${d.p.x} ${d.p.y})`)
+    for(const w of this.wires)if(w.a===d.p||w.b===d.p)this.drawWire(w,true)
+  }
+  up(e){
+    if(!this.pointers.has(e.pointerId))return
+    this.pointers.delete(e.pointerId)
+    const d=this.drag
+    this.drag=null
+    this.el.classList.remove('grabbing')
+    if(e.type==='pointerup'&&d?.id&&!d.moved)this.app.select(d.id)
+  }
+  zoom(by,cx=this.el.clientWidth/2,cy=this.el.clientHeight/2) {
+    const next=clamp(this.scale*by,.07,4.5)
+    this.x=cx-(cx-this.x)*next/this.scale
+    this.y=cy-(cy-this.y)*next/this.scale
+    this.scale=next
+    this.transform()
+  }
+  fit() {
+    const p=[...this.points.values()]
+    const w=this.el.clientWidth,h=this.el.clientHeight
+    if(!p.length||!w||!h)return
+    const x=p.map(q=>q.x),y=p.map(q=>q.y)
+    const left=Math.min(...x)-73,top=Math.min(...y)-45
+    const width=Math.max(...x)+73-left,height=Math.max(...y)+55-top
+    this.scale=clamp(Math.min((w-10)/width,(h-77)/height),.07,1.4)
+    this.x=(w-width*this.scale)/2-left*this.scale
+    this.y=(h-65-height*this.scale)/2-top*this.scale
+    this.transform()
+  }
+  transform(){
+    this.hide()
+    this.world.setAttribute('transform',`translate(${this.x} ${this.y}) scale(${this.scale})`)
+    $('scale').textContent=Math.round(this.scale*100)+'%'
+    for(const p of this.points.values()){
+      p.label.style.display=this.app.settings.labels==='none'&&p.id!==this.app.key?'none':''
+      if(this.scale<.66&&this.app.settings.labels==='auto'&&this.points.size>29&&p.id!==this.app.key&&!p.near)p.label.style.display='none'
+    }
+  }
+  hide(){$('hint').hidden=true}
+  hint(p){
+    if(this.drag)return
+    const el=$('hint'),n=p.node
+    el.textContent=`${n.title} · v${n.version}\n${n.kind} · ${n.role}\n${n.outgoing} inputs · ${n.incoming} incoming links`
+    el.hidden=false
+    const r=this.el.getBoundingClientRect()
+    const x=p.x*this.scale+this.x,y=p.y*this.scale+this.y
+    el.style.left=clamp(x+18,5,r.width-el.offsetWidth-4)+'px'
+    el.style.top=clamp(y-el.offsetHeight-15,4,r.height-el.offsetHeight-4)+'px'
+  }
+  highlight(id){
+    const near=new Set([id])
+    for(const w of this.wires){
+      const lit=w.a.id===id||w.b.id===id
+      w.el.classList.toggle('lit',lit)
+      w.el.classList.toggle('faint',!!id&&id!==this.app.key&&!lit)
+      if(lit){near.add(w.a.id);near.add(w.b.id)}
+    }
+    for(const p of this.points.values()){
+      p.near=near.has(p.id)
+      p.el.classList.toggle('faint',!!id&&id!==this.app.key&&!p.near)
+    }
+  }
+  selected(){
+    for(const p of this.points.values()){
+      const selected=p.id===this.app.key
+      p.el.classList.toggle('selected',selected)
+      p.el.setAttribute('aria-pressed',selected)
+      p.label.textContent=caption(p.node.title,selected)[0]
+      p.hit.setAttribute('r',selected?24:18)
+      p.ring.setAttribute('r',selected?23:p.radius+6)
+      p.outer.setAttribute('r',selected?17:p.radius)
+      p.core.setAttribute('r',selected?11:p.radius-4)
+      p.glow.setAttribute('r',selected?30:p.radius+5)
+      p.label.setAttribute('y',selected?41:32)
+      p.flag.setAttribute('cx',selected?15:p.radius*.8)
+      p.flag.setAttribute('cy',selected?-14:-p.radius*.8)
+    }
+    this.highlight(this.app.key)
+    this.transform()
+  }
+  makeNode(p){
+    const n=p.node,r=p.radius
+    const el=sv('g',{'class':'vertex '+n.role,'data-node':n.id,transform:`translate(${p.x} ${p.y})`,
+      'aria-label':`${n.title}, ${n.role}, version ${n.version}${n.risk===1?', needs review':''}`,role:'button',tabindex:0},$('vertices'))
+    p.el=el
+    p.hit=sv('circle',{fill:'transparent',r:22},el)
+    p.glow=sv('circle',{'class':'halo',r:r+5},el)
+    p.ring=sv('circle',{'class':'ring',r:r+6},el)
+    p.outer=sv('circle',{'class':'outline',r},el)
+    if(this.points.size<60)sv('circle',{'class':'light',r:r+2},el)
+    p.core=sv('circle',{'class':'core',r:r-4},el)
+    if(n.role==='Catalyst')sv('path',{'class':'point',d:'M0 -4 4 0 0 4 -4 0Z'},el)
+    if(n.role==='Seed')sv('circle',{'class':'point',r:2},el)
+    p.flag=sv('circle',{'class':'attention',r:n.risk===1||n.unsettled?4.7:0},el)
+    p.label=sv('text',{y:32},el)
+    el.addEventListener('pointerenter',e=>{
+      if(e.pointerType!=='touch'&&!this.drag){this.highlight(n.id);this.hint(p)}
+    })
+    el.addEventListener('pointerleave',()=>{this.highlight(this.app.key);this.hide()})
+    el.addEventListener('focus',()=>{
+      const x=p.x*this.scale+this.x,y=p.y*this.scale+this.y
+      if(x<55||y<30||x>this.el.clientWidth-55||y>this.el.clientHeight-95){
+        this.x=this.el.clientWidth/2-p.x*this.scale
+        this.y=this.el.clientHeight/2-p.y*this.scale
+        this.transform()
+      }
+      this.hint(p)
+    })
+    el.addEventListener('blur',()=>this.hide())
+    el.addEventListener('keydown',e=>{
+      if(e.key==='Enter'||e.key===' '){e.preventDefault();this.app.select(n.id)}
+    })
+    el.addEventListener('click',e=>{if(!e.detail)this.app.select(n.id)})
+  }
+  drawWire(w,fast=false){
+    const {a,b,el,grad}=w
+    let c=fast?{x:(a.x+b.x)/2,y:(a.y+b.y)/2}:bend(a,b,this.allPoints,w.twin)
+    let path=`M${a.x} ${a.y} Q${c.x} ${c.y} ${b.x} ${b.y}`
+    const pos=curve(a,b,c,.6)
+    const angle=Math.atan2(.4*(c.y-a.y)+.6*(b.y-c.y),.4*(c.x-a.x)+.6*(b.x-c.x))*180/Math.PI
+    if(a===b)path=`M${a.x+6} ${a.y-7} c55 -62 -55 -62 -12 0`
+    if(grad){
+      for(const [k,n] of [['x1',a.x],['y1',a.y],['x2',b.x],['y2',b.y]])grad.setAttribute(k,n)
+    }
+    for(const stroke of w.strokes)stroke.setAttribute('d',path)
+    w.arrow.setAttribute('transform',a===b?`translate(${a.x} ${a.y-53}) rotate(180)`:`translate(${pos.x} ${pos.y}) rotate(${angle})`)
+  }
+  makeWire(a,b,stale,twin){
+    const i=this.wires.length
+    const group=sv('g',{'class':'thread'+(stale?' stale':'')},$('threads'))
+    let grad=null
+    let stroke=stale?'var(--warn)':`var(--${a.node.role.toLowerCase()})`
+    const target=stale?'var(--warn)':`var(--${b.node.role.toLowerCase()})`
+    if(!stale&&a!==b&&this.allPoints.length<75&&stroke!==target){
+      grad=sv('linearGradient',{id:'grad'+i,gradientUnits:'userSpaceOnUse'},this.defs)
+      sv('stop',{offset:0,'stop-color':stroke},grad)
+      sv('stop',{offset:1,'stop-color':target},grad)
+      stroke=`url(#grad${i})`
+    }
+    const strokes=[sv('path',{'class':'fiber',stroke},group)]
+    if(this.allPoints.length<55){
+      const anim=sv('path',{'class':'flow',stroke:target},group)
+      anim.style.animationDelay=-(i%13)*.43+'s'
+      strokes.push(anim)
+    }
+    const arrow=sv('path',{'class':'arrow',d:'M-4 -3 0 0 -4 3',stroke:target},group)
+    const w={a,b,strokes,arrow,grad,twin,el:group}
+    this.wires.push(w)
+    this.drawWire(w)
+  }
+  async show(nodes,edges,reset=false){
+    const seq=++this.seq
+    const el=this.el
+    const ids=nodes.map(n=>n.id)
+    const chosen=new Set(ids)
+    const pairs=new Map()
+    for(const edge of edges){
+      if(!chosen.has(edge.source)||!chosen.has(edge.to))continue
+      const k=edge.source+' '+edge.to
+      if(!pairs.has(k)||edge.drift||edge.noCanon)pairs.set(k,edge)
+    }
+    const identity=JSON.stringify([ids,Array.from(pairs),nodes.map(n=>[n.title,n.role,n.risk,n.unsettled])])
+    if(this.identity===identity&&!reset){this.selected();return}
+    const xy=ids.length?await this.app.api({action:'layout',ids,
+        width:clamp(el.clientWidth,400,3200),height:clamp(el.clientHeight-62,400,3200)}):[]
+    if(this.seq!==seq)return
+    this.identity=identity
+    this.points.clear();this.wires=[];this.hide()
+    $('threads').replaceChildren();$('vertices').replaceChildren()
+    this.defs=sv('defs',{},$('threads'))
+    nodes.forEach((n,i)=>{
+      const [label,width]=caption(n.title,false)
+      const p={id:n.id,index:i,x:xy[i][0],y:xy[i][1],node:n,width,radius:9+Math.min(4,Math.sqrt(n.incoming+n.outgoing)*1.65)}
+      this.points.set(n.id,p)
+    })
+    this.allPoints=Array.from(this.points.values())
+    for(const e of pairs.values())this.makeWire(this.points.get(e.source),this.points.get(e.to),e.drift||e.noCanon,pairs.has(e.to+' '+e.source))
+    for(const p of this.allPoints)this.makeNode(p)
+    this.selected();this.fit()
+  }
+}

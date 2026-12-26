@@ -1,6 +1,8 @@
 # CLI, MCP and local HTTP review · 26 December 2026
 
-**C5 passed the corrected cases.** Five of eleven CLI and MCP test methods failed on the first implementation. The same eleven passed after four source files changed. One additional test exercised two live local web sessions. The Python MCP SDK completed four sessions. These findings apply to the inputs recorded in [before.json](before.json) and [after.json](after.json).
+**[C5](../plan.md) failed on the first implementation and passed the corrected interface cases.** Five of eleven CLI and MCP test methods failed initially. The same eleven passed after four source files changed. One additional test exercised two live local web sessions. The Python MCP SDK completed four sessions.
+
+This internal check followed the [relayed commission](../commission.md) and [exchange contract](../../docs/contract.md). For CLI and MCP composition in the tested cases, the [initial finding](before.json) is REFUTED_IN_SCOPE and the [corrected finding](after.json) is SUPPORTED_IN_SCOPE. An accepted malformed command, unintended write, incomplete packet or changed exchange bytes would defeat the latter finding. Wider UI and release decisions remain with the director.
 
 ## What changed
 
@@ -32,5 +34,7 @@ python3 audit/ports/replay.py
 ```
 
 For the earlier result, use a disposable copy of the first B3 implementation with the CLI digest beginning `e0b727a2`. Copy the current port tests and [replay script](replay.py) into their matching paths there. Run `make -C backend` and `python3 audit/ports/replay.py --stdio-only`. Expect exit status 1. The common input hashes differ only for the CLI, MCP server, query handler and workspace transitions.
+
+A fresh archive of B3.1 was rebuilt with `make all` and replayed at 13:04:22 UTC. Every field in [after.json](after.json) matched except the run start time, including the hashes of the rebuilt native library and Humboldt view.
 
 The runner checks input digests before and after each run. SHA-256 detects accidental drift. The CLI, MCP and HTTP processes share application code, so agreement does not independently establish every graph answer. The controlled fixtures target specific counterexamples and became regression cases during repair. HTTP checks stop at the response body. Browser downloads, rendering, remote storage and full protocol conformance require separate evidence.

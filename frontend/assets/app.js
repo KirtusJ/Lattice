@@ -1,0 +1,341 @@
+import {Mesh} from './mesh.js'
+import {Actions} from './actions.js'
+
+const $=id=>document.getElementById(id)
+const all=s=>Array.from(document.querySelectorAll(s))
+const mobile=()=>matchMedia('(max-width:800px)').matches
+const session=document.querySelector('meta[name="lattice-session"]').content
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const icon=name=>`<svg aria-hidden="true" class="ico"><use href="/icons.svg#${name}"/></svg>`
+const defaults={theme:'dark',motion:true,density:'comfortable',labels:'auto',max:40,depth:2,author:'Local',refresh:true}
+const pageNames={mesh:'Dependency mesh',records:'All records',review:'Review',protocols:'Protocols',locks:'Baselines'}
+const roles=['Catalyst','Active','Seed']
+function read(name,other){
+  try{return JSON.parse(localStorage.getItem('lattice.v1.'+name))??other}catch{return other}
+}
+function save(name,value){
+  try{localStorage.setItem('lattice.v1.'+name,JSON.stringify(value))}catch{notify('Preferences are temporary in this browser.')}
+}
+let timeout
+function notify(text){
+  $('toast').textContent=text
+  clearTimeout(timeout)
+  timeout=setTimeout(()=>$('toast').textContent='',4200)
+}
+function fail(error){
+  console.error(error)
+  if($('modal').open&&$('error'))$('error').textContent=error.message
+  else notify(error.message)
+}
+window.addEventListener('unhandledrejection',e=>{fail(e.reason);e.preventDefault()})
+
+class Lattice {
+  constructor(){
+    this.settings={...defaults,...read('settings',{})}
+    this.space=new URLSearchParams(location.search).get('space')||'main'
+    this.page='mesh'
+    this.roles=new Set(roles)
+    this.inspector=!mobile()
+    this.lens=''
+    this.tab=0
+    this.lock=null
+    this.kind=''
+    this.filter=''
+    this.key=null
+    this.version=null
+    this.offset=0
+    this.counter=this.panelSeq=this.drawSeq=0
+    this.applySettings()
+    this.mesh=new Mesh(this)
+    this.actions=new Actions(this,{$,esc,icon,notify,fail,defaults})
+    this.bind()
+  }
+  get node(){return this.byID.get(this.key)}
+  applySettings(){
+    const s=this.settings
+    document.documentElement.dataset.theme=s.theme==='system'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):s.theme
+    document.documentElement.dataset.motion=s.motion?'on':'off'
+    document.body.classList.toggle('compact',s.density==='compact')
+    if(this.data){save('settings',s);this.draw(true)}
+  }
+  async post(path,payload){
+    const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-Lattice':session},body:payload})
+    const data=await r.json()
+    if(!r.ok)throw new Error([data.message,data.field].filter(Boolean).join(' · '))
+    return data
+  }
+  async raw(p){
+    const r=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json','X-Lattice':session},body:JSON.stringify({lock:this.lock,space:this.space,...p})})
+    if(!r.ok)throw new Error((await r.json()).message)
+    return r.text()
+  }
+  api(p){return this.post('/api',JSON.stringify({lock:this.lock,space:this.space,...p}))}
+  query(query,params={}){
+    return this.api({action:'query',request:{query,...(this.lock&&!['diff','summary'].includes(query)?{lock:this.lock}:{}),...params}})
+  }
+  async load(prefer,reset=false){
+    const seq=++this.counter
+    const d=await this.api({action:'state'})
+    if(seq!==this.counter)return
+    this.data=d
+    this.byID=new Map(d.nodes.map(n=>[n.id,n]))
+    this.key=[prefer,this.key,'camera',d.nodes[0]?.id].find(k=>this.byID.has(k))||null
+    this.version=null
+    this.tab=0
+    this.pins=read('pins.'+this.space,d.name==='Glass Bay'?['camera','gauge','pack']:[])
+    document.title=d.name+' · Lattice'
+    $('name').textContent=d.name
+    $('local').innerHTML=`${d.driver==='sqlite'?'SQLite':'Document'} · Local<span class="mono">g${d.generation}</span>`
+    this.counts={records:d.nodes.length,review:d.nodes.filter(n=>n.risk===1||n.unsettled||n.orphan||n.cycle).length,
+                 protocols:d.nodes.filter(n=>n.kind==='Protocol').length}
+    for(const [k,v] of Object.entries(this.counts))$('count-'+k).textContent=v||''
+    for(const role of roles)$('role-'+role).textContent=d.nodes.filter(n=>n.role===role).length
+    if(!this.key)this.inspector=false
+    if(this.lens&&this.key)await this.calculateLens()
+    this.navigation()
+    await Promise.all([this.draw(reset),this.inspect()])
+    $('boot').hidden=true
+  }
+  async edit(changes,expected,prefer,toast){
+    if(this.lock)throw new Error('Exit the baseline to edit the working mesh.')
+    const result=await this.api({action:'apply',changes,expected})
+    this.actions.close()
+    this.inspector=true
+    await this.load(prefer)
+    notify(toast||`Saved generation ${result.generation}`)
+  }
+  navigation(){
+    for(const b of all('[data-page]')){
+      b.classList.toggle('active',b.dataset.page===this.page)
+      if(b.dataset.page===this.page)b.setAttribute('aria-current','page')
+      else b.removeAttribute('aria-current')
+    }
+    for(const b of all('[data-filter]'))b.setAttribute('aria-pressed',this.roles.has(b.dataset.filter))
+    $('pinned').innerHTML=this.pins.filter(k=>this.byID.has(k)).map(k=>
+      `<button data-id="${esc(k)}">${icon('pin')}<span class="truncate">${esc(this.byID.get(k).title)}</span></button>`).join('')||
+        '<p>Pin a record from the inspector.</p>'
+    all('[data-a="create"]').forEach(b=>b.disabled=!!this.lock)
+    $('aside').hidden=!this.inspector||!this.key
+    all('[data-a="inspect"]').forEach(b=>b.setAttribute('aria-pressed',this.inspector))
+    all('[data-a="pin"]').forEach(b=>b.setAttribute('aria-pressed',this.pins.includes(this.key)))
+  }
+  async inspect(){
+    const seq=++this.panelSeq
+    this.navigation()
+    if(!this.inspector||!this.key)return
+    const res=await this.api({action:'panel',id:this.key,version:this.version,tab:this.tab})
+    if(seq!==this.panelSeq)return
+    if(res.generation!==this.data.generation){await this.load();return}
+    $('panel').innerHTML=res.html
+  }
+  async select(key,version=null,fromMap=false){
+    if(!this.byID.has(key))return
+    if($('modal').open)this.actions.close()
+    document.body.classList.remove('nav-on')
+    const same=this.key===key
+    this.key=key
+    this.version=version&&version!==this.node.version?version:null
+    this.inspector=true
+    this.tab=0
+    this.mesh.selected()
+    this.navigation()
+    if(this.lens&&!same)await this.calculateLens()
+    if(this.page!=='mesh'||this.lens||!this.mesh.points.has(key))await this.draw()
+    await this.inspect()
+    if(mobile())$('aside').querySelector('[data-a=close]').focus()
+  }
+  async calculateLens(){
+    if(!this.lens||!this.key)return
+    const graph=await this.query('graph',{id:this.key})
+    if(graph.root===this.key)this.distances=new Map(graph.nodes.map(n=>[n.id,n]))
+  }
+  async changeLens(lens){
+    if(!this.key)return
+    this.page='mesh'
+    this.lens=this.lens===lens?'':lens
+    await this.calculateLens()
+    this.offset=0
+    this.navigation()
+    await this.draw(true)
+  }
+  reset(){
+    this.roles=new Set(roles)
+    this.kind=this.filter=this.lens=''
+    this.offset=0
+    this.navigation()
+  }
+  go(page){
+    document.body.classList.remove('nav-on')
+    this.page=page
+    this.reset()
+    if(mobile())this.inspector=false
+    this.navigation()
+    return this.draw()
+  }
+  filtered(){
+    let nodes=this.data.nodes
+    if(this.page==='review')nodes=nodes.filter(n=>n.risk===1||n.cycle||n.orphan||n.unsettled)
+    if(this.page==='protocols')nodes=nodes.filter(n=>n.kind==='Protocol')
+    if(this.page==='mesh'&&this.lens){
+      nodes=nodes.filter(n=>{
+        const t=this.distances?.get(n.id)
+        if(!t)return false
+        const ds=this.lens==='impact'?[t.impact]:[t.impact,t.dependencies]
+        return ds.some(x=>x>=0&&x<=this.settings.depth)
+      })
+    }
+    return nodes.filter(n=>this.roles.has(n.role)&&(!this.kind||n.kind===this.kind)&&(!this.filter||
+      (this.filter==='direct'?n.risk===1:this.filter==='indirect'?n.risk>1:n[this.filter])))
+  }
+  visible(nodes){
+    const max=this.settings.max
+    if(nodes.length<=max&&this.data.edges.length<=2000)return nodes
+    const allowed=new Set(nodes.map(n=>n.id))
+    const links=new Map(nodes.map(n=>[n.id,new Set()]))
+    for(const e of this.data.edges)if(allowed.has(e.source)&&allowed.has(e.to)){
+      links.get(e.source).add(e.to)
+      links.get(e.to).add(e.source)
+    }
+    const queue=allowed.has(this.key)?[this.key]:[]
+    const chosen=new Set(queue)
+    for(const n of nodes){
+      if(!chosen.has(n.id)&&!queue.length){queue.push(n.id);chosen.add(n.id)}
+      while(queue.length&&chosen.size<max){
+        const k=queue.shift()
+        for(const id of links.get(k))if(!chosen.has(id)){
+          queue.push(id);chosen.add(id)
+          if(chosen.size===max)break
+        }
+      }
+      if(chosen.size===max)break
+    }
+    const result=nodes.filter(n=>chosen.has(n.id))
+    if(this.data.edges.length>2000&&result.length>44){
+      const top=new Set(Array.from(chosen).slice(0,44))
+      return result.filter(n=>top.has(n.id))
+    }
+    return result
+  }
+  async draw(reset=false){
+    const seq=++this.drawSeq
+    const map=this.page==='mesh',locks=this.page==='locks',d=this.data
+    $('heading').textContent=pageNames[this.page]
+    const nodes=this.filtered()
+    const ids=new Set(nodes.map(n=>n.id))
+    const links=d.edges.filter(e=>ids.has(e.source)&&ids.has(e.to))
+    $('counts').textContent=locks?`${d.locks.length} saved · ${d.revisions} revisions`:
+      `${nodes.length} record${nodes.length===1?'':'s'}  ·  ${links.length} link${links.length===1?'':'s'}`
+    $('context').innerHTML=(this.lock?`<button data-a="live">${icon('lock')}${esc(this.lock)} · Return to live ${icon('x')}</button>`:'')+
+      (this.lens||this.kind||this.filter||this.roles.size!==3?`<button data-a="clear">${esc([this.kind,this.filter,this.lens&&this.lens+' · '+this.settings.depth+' hops',this.roles.size!==3&&'Role filter'].filter(Boolean).join(' · '))} ${icon('x')}</button>`:'')
+    const noData=!nodes.length&&!locks&&this.page!=='protocols'
+    $('map').hidden=!map||noData
+    $('table').hidden=map||noData
+    $('empty').hidden=!noData
+    all('[data-a="filters"]').forEach(b=>b.hidden=locks)
+    if(noData){
+      const blank=!d.nodes.length,review=this.page==='review'&&this.counts.review===0
+      $('empty').innerHTML=`<h2>${review?'No open checks':blank?'Start a mesh':'No matching records'}</h2><p>${review?'No direct drift, unchosen canon, cycles or orphans in this selection.':blank?'Create a record, then pin it as an input to another record.':'Change the filters to expand this view.'}</p>`+
+        (review?'':`<button class="thin" data-a="${blank?'create':'clear'}">${blank?'New record':'Clear filters'}</button>`)
+      return
+    }
+    if(map){
+      const shown=this.visible(nodes)
+      $('overflow').hidden=nodes.length===shown.length
+      $('overflow').textContent=`Showing ${shown.length} of ${nodes.length}. Search or use Records.`
+      for(const b of all('#lens button'))b.setAttribute('aria-pressed',b.dataset.a===this.lens)
+      await this.mesh.show(shown,links,reset)
+      return
+    }
+    const head=this.page==='protocols'?`<div class="tile"><h3>Reusable guidance</h3><p>Link a protocol to a record. Choose which connections pass its guidance on.</p><button data-a="templates" class="thin">${icon('layers')}Browse templates</button></div>`:
+      this.page==='review'?`<div class="tile"><h3>Checks on selected versions</h3><p>Direct input changes, missing canon, cycles and isolated records. A warning never changes a role.</p><button data-a="diagnostics" class="thin">Open report</button><button data-a="reconcile" class="thin">Group repair</button></div>`:''
+    if(locks){
+      $('table').innerHTML=`<div class="tile"><h3>Capture a baseline</h3><p>Keep the selected versions and canon choices. New revisions remain possible.</p><button class="thin" data-a="lock">${icon('plus')}Save baseline</button></div>`+
+        [...d.locks].reverse().map((x,i)=>`<div class="tile"><h3>${esc(x.name)}</h3><p>${x.records} records · ${esc(x.created.slice(0,16).replace('T',' '))} UTC</p><button data-lock="${d.locks.length-1-i}" class="thin">Open</button><button data-diff="${d.locks.length-1-i}">Compare with live</button></div>`).join('')
+      return
+    }
+    if(this.offset>=nodes.length)this.offset=0
+    const slice=nodes.slice(this.offset,this.offset+50)
+    const res=await this.api({action:'rows',ids:slice.map(n=>n.id)})
+    if(seq!==this.drawSeq)return
+    $('table').innerHTML=head+res.html+(nodes.length>50?`<div class="foot"><button data-a="prev" ${this.offset?'':'disabled'}>Previous</button>${this.offset+1}–${this.offset+slice.length} / ${nodes.length}<button data-a="next" ${this.offset+50<nodes.length?'':'disabled'}>Next</button></div>`:'')
+    for(const el of all('.row')){
+      const n=this.byID.get(el.dataset.id)
+      if(n.id===this.key)el.setAttribute('aria-current','true')
+      const warn=el.querySelector('span:nth-child(4)')
+      if(n.cycle||n.orphan||n.unsettled){
+        warn.textContent=n.unsettled?'No canon':n.cycle?'Cycle':'Isolated'
+        warn.classList.add('warn')
+      }
+    }
+  }
+  bind(){
+    document.addEventListener('click',e=>{
+      if(e.target.closest('dialog'))return
+      const b=e.target.closest('button')
+      if(!b)return
+      const d=b.dataset
+      if(d.id)return this.select(d.id,Number(d.version)||null)
+      if(d.page)return this.go(d.page)
+      if(d.filter){
+        if(this.roles.has(d.filter))this.roles.delete(d.filter);else this.roles.add(d.filter)
+        this.navigation();this.draw()
+        return
+      }
+      if(d.tab!==undefined){this.tab=Number(d.tab);return this.inspect()}
+      if(d.v){this.version=Number(d.v)===this.node.version?null:Number(d.v);this.tab=0;return this.inspect()}
+      if(d.lock!==undefined){this.lock=this.data.locks[Number(d.lock)].name;this.reset();this.page='mesh';this.navigation();return this.load(null,true)}
+      if(d.diff!==undefined)return this.actions.diff(this.data.locks[Number(d.diff)].name)
+      if(d.a)this.act(d.a)
+    })
+    $('veil').onclick=()=>document.body.classList.remove('nav-on')
+    document.addEventListener('keydown',e=>{
+      if($('modal').open)return
+      const k=e.key.toLowerCase()
+      if((e.ctrlKey||e.metaKey)&&k==='k'){e.preventDefault();this.act('search');return}
+      if(e.altKey||e.ctrlKey||e.metaKey)return
+      const action=({'/':'search','n':'create','?':'help','f':'fit','i':'inspect','\x60':'console'})[k]
+      if(action){e.preventDefault();this.act(action)}
+      if(k==='escape'){
+        if(document.body.classList.contains('nav-on'))document.body.classList.remove('nav-on')
+        else if(mobile()&&this.inspector)this.act('close')
+        else this.act('clear')
+      }
+    })
+    matchMedia('(prefers-color-scheme: light)').onchange=()=>this.applySettings()
+    setInterval(async()=>{
+      if(!this.data||!this.settings.refresh||document.hidden||$('modal').open)return
+      try{
+        const g=await this.api({action:'generation'})
+        if(g.generation!==this.data.generation&&!$('modal').open){
+          await this.load()
+          notify('Workspace updated from another client.')
+        }
+      }catch{notify('Connection lost. Reload after restarting Lattice.')}
+    },4500)
+  }
+  act(name){
+    if(name!=='menu')document.body.classList.remove('nav-on')
+    switch(name){
+      case 'menu':document.body.classList.toggle('nav-on');return
+      case 'zoom':case 'plus':this.mesh.zoom(1.25);return
+      case 'minus':this.mesh.zoom(.8);return
+      case 'fit':this.mesh.fit();return
+      case 'focus':case 'impact':return this.changeLens(name)
+      case 'inspect':case 'close':
+        this.inspector=name==='inspect'&&!this.inspector
+        this.navigation();return this.inspect()
+      case 'clear':this.reset();return this.draw(true)
+      case 'live':this.lock=null;this.reset();return this.load(null,true)
+      case 'pin':
+        this.pins=this.pins.includes(this.key)?this.pins.filter(k=>k!==this.key):[this.key,...this.pins]
+        save('pins.'+this.space,this.pins);this.navigation();return
+      case 'next':case 'prev':this.offset+=(name==='next'?50:-50);$('table').scrollTop=0;return this.draw()
+      default:return this.actions.run(name)
+    }
+  }
+}
+const app=new Lattice()
+document.fonts.load('500 12px Inter').catch(()=>{}).then(()=>app.load()).catch(e=>{
+  $('boot').textContent='Could not open the workspace. '+e.message
+  console.error(e)
+})

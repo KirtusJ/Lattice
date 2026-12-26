@@ -1,0 +1,344 @@
+// Event adapter for the native record views. No arbitrary shell or SQL input.
+const options=(items,chosen,esc)=>items.map(k=>`<option value="${esc(k)}" ${k===chosen?'selected':''}>${esc(k)}</option>`).join('')
+const roles=['Seed','Active','Catalyst']
+const pretty=x=>JSON.stringify(x,null,2)
+const json=(s,name)=>{
+  try{return JSON.parse(s)}catch{throw new Error(name+' needs valid JSON.')}
+}
+const download=(text,name,type='application/json')=>{
+  const u=URL.createObjectURL(new Blob([text],{type}))
+  const a=document.createElement('a')
+  a.href=u;a.download=name;a.click()
+  setTimeout(()=>URL.revokeObjectURL(u),5000)
+}
+export class Actions{
+  constructor(app,helpers){
+    this.app=app
+    Object.assign(this,helpers)
+    this.box=this.$('modal')
+    this.box.addEventListener('click',e=>{
+      const b=e.target.closest('[data-do]')
+      if(!b)return
+      const key=b.dataset.do
+      if(key==='cancel')this.close()
+      else if(this.handlers[key])this.safely(()=>this.handlers[key](b),b)
+    })
+    this.box.addEventListener('submit',e=>{
+      e.preventDefault()
+      if(this.submit)this.safely(()=>this.submit(Object.fromEntries(new FormData(e.target))),e.submitter)
+    })
+    this.seq=0
+  }
+  async safely(task,b){
+    if(this.$('error'))this.$('error').textContent=''
+    if(b)b.disabled=true
+    try{await task()}catch(e){
+      if(this.box.open&&this.$('error'))this.$('error').textContent=e.message
+      else this.notify(e.message)
+    }finally{if(b)b.disabled=false}
+  }
+  close(){this.seq++;if(this.box.open)this.box.close()}
+  modal(title,body,submit,fn,handlers={}){
+    this.seq++
+    this.submit=fn;this.handlers=handlers
+    this.box.innerHTML=`<form><div class="between"><h2 id="mtitle">${this.esc(title)}</h2><button type="button" class="ib" aria-label="Close" data-do="cancel">${this.icon('x')}</button></div>
+    ${body}<div id="error" class="err" role="alert"></div>
+    ${submit?`<div class="foot"><button type="button" data-do="cancel">Cancel</button><button class="primary">${submit}</button></div>`:''}</form>`
+    this.box.setAttribute('aria-labelledby','mtitle')
+    if(!this.box.open)this.box.showModal()
+    this.box.scrollTop=0
+    this.box.querySelector('[autofocus]')?.focus()
+  }
+  button(key,label,ico=''){
+    return `<button class="thin" type="button" data-do="${key}">${ico?this.icon(ico):''}${this.esc(label)}</button>`
+  }
+  opt(key,title,desc='',ico='arrow-right',index=''){
+    return `<button class="option" type="button" data-do="${key}" data-index="${index}">${this.icon(ico)}<span>${this.esc(title)}${desc?`<small>${this.esc(desc)}</small>`:''}</span></button>`
+  }
+  record(k=this.app.key,v=this.app.version){
+    return this.app.query('show',{id:k,...(v?{version:v}:{})})
+  }
+  async run(name){
+    const app=this.app
+    const editing=['create','edit','link','repair','more','reconcile','lock','select','templates']
+    if(editing.includes(name)&&app.lock){this.notify('Return to live to make changes.');return}
+    const fn=({create:()=>this.editor(),edit:async()=>this.editor(await this.record()),link:()=>this.links(),repair:()=>this.repair(),
+      copy:async()=>{await navigator.clipboard.writeText(await app.raw({action:'query',request:{query:'show',id:app.key,...(app.version?{version:app.version}:{}),...(app.lock?{lock:app.lock}:{})}}));this.notify('Snapshot copied.')},
+      packet:()=>this.packet(),more:()=>this.more(),select:()=>this.choose(),settings:()=>this.settings(),search:()=>this.search(),
+      filters:()=>this.filters(),workspace:()=>this.workspace(),help:()=>this.help(),console:()=>this.console(),
+      templates:()=>this.templates(),diagnostics:()=>this.report(),lock:()=>this.lock(),explain:()=>this.explain(),
+      reconcile:()=>this.reconcile()})[name]
+    if(fn)return this.safely(fn)
+  }
+  editor(r=null,template=null){
+    const {app:a,esc:E}=this
+    const expected=a.data.generation
+    const t=template
+    const initial=r||{id:t?.id||'',title:t?.title||'',kind:t?'Protocol':'Note',role:'Seed',facts:{},components:[],payload:null,
+      body:'',rules:{use:t?[t.use]:[],avoid:t?[t.avoid]:[]},links:[]}
+    const old=r&&r.version!==a.byID.get(r.id).version
+    const changes=initial.links.filter(e=>a.byID.get(e.to).version!==e.version&&!a.byID.get(e.to).unsettled)
+    const text=(label,name,value,n=3)=>`<label>${label}<textarea name="${name}" rows="${n}" class="code" spellcheck="false">${E(pretty(value))}</textarea></label>`
+    this.modal(!r?'New record':old?`Fork from v${r.version}`:'Revise record',
+      `<label>Title<input autofocus required name="title" value="${E(initial.title)}" maxlength="160" placeholder="What are you working on?"></label>
+      ${r?'':`<label>Record ID<input name="id" placeholder="Generated from title" value="${E(initial.id)}"></label>`}
+      <div class="horizontal"><label>Kind<input name="kind" list="kinds" required value="${E(initial.kind)}"></label>
+      <datalist id="kinds">${options([...new Set(['Note','Observation','Decision','Protocol','Plan','Source',...a.data.nodes.map(n=>n.kind)])],'',E)}</datalist>
+      <label>Role<select name="role">${options(roles,initial.role,E)}</select></label></div>
+      <label>Details<textarea rows="4" name="body" placeholder="What should a reader know?">${E(initial.body)}</textarea></label>
+      <div id="guidanceFields"><label>Use · one rule per line<textarea name="use" rows="2">${E(initial.rules.use.join('\n'))}</textarea></label>
+      <label>Avoid · one rule per line<textarea name="avoid" rows="2">${E(initial.rules.avoid.join('\n'))}</textarea></label></div>
+      ${changes.length?`<h3>Changed inputs</h3>${changes.map((e,i)=>`<label class="check"><input type="checkbox" name="update${i}">Update ${E(e.to)} from v${e.version} to v${a.byID.get(e.to).version}</label>`).join('')}`:''}
+      <details><summary>Facts, components and payload</summary>${text('Facts · JSON object','facts',initial.facts)}
+      ${text('Components · array of objects','components',initial.components)}
+      ${text('Payload · JSON value','payload',initial.payload,5)}</details>
+      <label>Author<input name="author" required value="${E(a.settings.author)}"></label>`,
+      r?'Save revision':'Create record',async data=>{
+        const id=r?.id||data.id.trim()||data.title.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,64)||'record-'+crypto.randomUUID().slice(0,8)
+        const lines=s=>s.split('\n').map(x=>x.trim()).filter(Boolean)
+        const op={op:r?'revise':'create',id,kind:data.kind.trim(),title:data.title.trim(),author:data.author.trim(),role:data.role,body:data.body,
+          rules:data.kind.trim()==='Protocol'?{use:lines(data.use),avoid:lines(data.avoid)}:{use:[],avoid:[]}}
+        for(const k of ['facts','components','payload'])if(!r||data[k]!==pretty(r[k]))op[k]=json(data[k],k)
+        if(r){
+          op.base=r.version
+          op.links=r.links.map(e=>data['update'+changes.indexOf(e)]?{...e,version:a.byID.get(e.to).version}:e)
+        }
+        a.reset()
+        if(!r)a.page='mesh'
+        await a.edit([op],expected,id)
+      })
+    const kind=this.box.querySelector('[name=kind]')
+    const reveal=()=>this.$('guidanceFields').hidden=kind.value.trim()!=='Protocol'
+    kind.addEventListener('input',reveal);reveal()
+  }
+  async links(){
+    const {app:a,esc:E}=this
+    const expected=a.data.generation,r=await this.record()
+    const items=[...r.links]
+    const opts=a.data.nodes.map(n=>`<option value="${E(n.id)}">${E(n.title)} · ${E(n.id)} v${n.version}</option>`).join('')
+    this.modal('Edit inputs',`<p>Each link cites a specific revision. Removing a link keeps the original snapshot available.</p>
+      <div id="existing"></div><h3>Add a dependency</h3>
+      <label>Record<select id="dest" name="target"><option value="">Choose a record</option>${opts}</select></label>
+      <div class="horizontal"><label>Relationship<input name="type" value="depends" list="relations"></label>
+      <datalist id="relations">${options(['depends','uses','cites','includes','follows','supports','contradicts'],'',E)}</datalist>
+      <label>Version<select name="version" id="link-v"><option value="">Selected</option></select></label></div>
+      <label class="check"><input type="checkbox" name="propagate">Forward guidance from deeper inputs</label>
+      <p>Direct protocols always apply. Forwarding also includes protocols inherited by the linked record.</p>`,'Save revision',async d=>{
+        const links=items.filter((e,i)=>!d['remove'+i]).map(e=>({...e,propagate:!!d['forward'+items.indexOf(e)]}))
+        if(d.target)links.push({to:d.target,type:d.type.trim(),version:Number(d.version)||a.byID.get(d.target).version,propagate:!!d.propagate})
+        if(JSON.stringify(links)===JSON.stringify(r.links))throw new Error('Choose a target or edit an existing link first.')
+        await a.edit([{op:'revise',id:r.id,links,author:a.settings.author}],expected,r.id)
+      })
+    this.$('existing').innerHTML=items.map((e,i)=>`<div class="tile"><strong>${E(a.byID.get(e.to).title)} · v${e.version}</strong> <small>${E(e.type)}</small>
+      <div class="horizontal"><label class="check"><input type="checkbox" name="forward${i}" ${e.propagate?'checked':''}>Forward</label>
+      <label class="check"><input type="checkbox" name="remove${i}">Remove</label></div></div>`).join('')
+    this.$('dest').onchange=async e=>{
+      const id=e.target.value
+      this.$('link-v').innerHTML='<option value="">Selected</option>'
+      if(!id)return
+      const history=await a.query('versions',{id})
+      if(this.$('dest')?.value===id)this.$('link-v').innerHTML=history.reverse().map(v=>`<option value="${v.version}" ${v.selected?'selected':''}>v${v.version} · ${E(v.title)}</option>`).join('')
+    }
+  }
+  async repair(){
+    const {app:a,esc:E}=this
+    const expected=a.data.generation,r=await this.record()
+    const links=new Map(r.links.filter(e=>e.version!==a.byID.get(e.to).version||a.byID.get(e.to).unsettled).map(e=>[e.to,e]))
+    this.modal('Review pinned inputs',`<p>Choose which records to cite at their selected versions. All link types to each checked record will update.</p>
+      ${Array.from(links.values()).map(e=>`<label class="check"><input type="checkbox" name="${E(e.to)}" ${a.byID.get(e.to).unsettled?'disabled':'checked'}>
+        ${E(a.byID.get(e.to).title)} · v${e.version} → ${a.byID.get(e.to).unsettled?'No canon':'v'+a.byID.get(e.to).version}</label>`).join('')}
+      <div class="alert"><div><strong>Check the decision too</strong><p>Updating citations preserves the body, facts and payload. Revise them together if the conclusion has changed.</p>
+      ${this.button('revise','Revise with inputs','pencil')}</div></div>`,'Update citations',async d=>{
+        const targets=Array.from(links.keys()).filter(k=>Object.hasOwn(d,k))
+        if(!targets.length)throw new Error('Select a changed input with a chosen canon.')
+        await a.edit([{op:'repair',id:r.id,targets,author:a.settings.author}],expected,r.id)
+      },{revise:()=>this.editor(r)})
+  }
+  reconcile(){
+    const {app:a,esc:E}=this
+    const expected=a.data.generation
+    const candidates=a.data.nodes.filter(n=>n.risk||n.cycle)
+    this.modal('Repair a group',`<p>Creates one successor for every checked record. Updates all their inputs at once, including circular references. Body and payload stay unchanged. Other records may need review afterwards.</p>
+      ${candidates.map((n,i)=>`<label class="check"><input name="r${i}" type="checkbox">${E(n.title)} · v${n.version}${n.cycle?' · cycle':''}</label>`).join('')||'<p>No open drift or cycles.</p>'}`,'Create revisions',d=>
+        a.edit([{op:'reconcile',ids:candidates.filter((n,i)=>d['r'+i]).map(n=>n.id),author:a.settings.author}],expected))
+  }
+  more(){
+    const a=this.app,n=a.node,expected=a.data.generation
+    this.modal('Record actions',this.opt('canon',n.unsettled?'Choose this head as canon':'Withdraw canon','Keep the record and all its pins.','bookmark')+
+      this.opt('packet','Export packet','Exact inputs, output, warnings and guidance.','package')+
+      this.opt('trace','Trace citations','See every pinned input.','git-branch')+
+      this.opt('guide','View guidance','Follow opted-in paths.','shield-check')+
+      this.opt('path','Find a path','Explain a dependency or impact.','route')+
+      this.opt('command','Copy CLI command','Inspect this exact snapshot from a terminal.','terminal'),null,null,{
+      canon:()=>a.edit([{op:'canon',id:n.id,chosen:n.unsettled}],expected,n.id),
+      packet:()=>this.packet(),trace:()=>this.result('Exact inputs',a.query('trace',{id:n.id})),
+      guide:()=>this.result('Guidance',a.query('guidance',{id:n.id})),path:()=>this.path(),
+      command:async()=>{await navigator.clipboard.writeText(`./lattice show ${n.id} --version ${n.version}`);this.close();this.notify('Command copied for the active CLI database.')},
+    })
+  }
+  choose(){
+    const a=this.app,expected=a.data.generation
+    this.modal('Choose v'+a.version,`<p>Change the selected version of ${this.esc(a.node.title)}. Existing links still cite their original versions. This can change warnings across the mesh.</p>`,
+      'Select version',()=>a.edit([{op:'select',id:a.key,version:a.version}],expected,a.key))
+  }
+  async packet(){
+    const a=this.app
+    const raw=await a.raw({action:'query',request:{query:'packet',id:a.key,...(a.version?{version:a.version}:{}),...(a.lock?{lock:a.lock}:{}),budget:64*1024*1024}})
+    const p=JSON.parse(raw)
+    download(raw,a.key+'-v'+p.output.version+'.packet.json')
+    this.close()
+    this.notify(`Exported one output and ${p.inputs.length} exact inputs.`)
+  }
+  async result(title,promise){
+    const data=await promise
+    this.modal(title,`<pre>${this.esc(pretty(data))}</pre>`+this.button('copy','Copy JSON','copy'),null,null,
+      {copy:async()=>{await navigator.clipboard.writeText(pretty(data));this.close();this.notify('Copied JSON.')}})
+  }
+  async explain(){
+    const a=this.app
+    const g=await a.query('graph',{id:a.key})
+    const first=g.nodes.filter(n=>n.risk===1&&n.dependencies>0).sort((a,b)=>a.dependencies-b.dependencies)[0]
+    if(first)await this.showPath(a.key,first.id,false)
+  }
+  path(){
+    const a=this.app
+    this.modal('Find a path',`<p>From ${this.esc(a.node.title)} along the selected mesh.</p><label>To<select name="target">${a.data.nodes.map(n=>`<option value="${n.id}">${this.esc(n.title)} · ${n.id}</option>`).join('')}</select></label>
+      <label class="check"><input type="checkbox" name="reverse">Follow impact instead of dependencies</label>`,'Find shortest path',d=>this.showPath(a.key,d.target,!!d.reverse))
+  }
+  async showPath(id,target,reverse){
+    const x=await this.app.query('why',{id,target,reverse})
+    this.modal(reverse?'Impact path':'Dependency path',x.found?x.path.map((k,i)=>this.opt('open',this.app.byID.get(k).title,
+      x.relations[i]?.map(e=>e.source+' '+e.type+' '+e.to+' v'+e.version).join(' · ')||'Destination','circle-dot',i)).join(''):'<p>No directed path in this view.</p>',
+      null,null,{open:b=>this.app.select(x.path[Number(b.dataset.index)])})
+  }
+  report(){return this.result('Review report',this.app.query('diagnostics'))}
+  diff(before){return this.result('Changes since '+before,this.app.query('diff',{before}))}
+  lock(){
+    const a=this.app, expected=a.data.generation
+    this.modal('Save baseline','<label>Name<input name="name" placeholder="Before review" autofocus required maxlength="160"></label><p>The baseline holds selected versions and canon choices. You can continue working on new revisions.</p>','Save baseline',async d=>{
+      await a.edit([{op:'lock',name:d.name.trim()}],expected,null,'Baseline saved.')
+      a.go('locks')
+    })
+  }
+  templates(){
+    this.modal('Protocol templates','<p>Six starting points from Taylor. Each opens as an editable Seed.</p>'+
+      this.app.data.templates.map((t,i)=>this.opt('template',t.title,t.use,'shield-check',i)).join(''),null,null,
+      {template:b=>this.editor(null,this.app.data.templates[Number(b.dataset.index)])})
+  }
+  settings(){
+    const a=this.app,s=a.settings,E=this.esc
+    const sel=(k,title,values)=>`<label>${title}<select name="${k}">${options(values,s[k],E)}</select></label>`
+    this.modal('Settings',`<h3>Appearance</h3><div class="horizontal">${sel('theme','Theme',['dark','light','system'])}${sel('density','Density',['comfortable','compact'])}</div>
+      <label class="check"><input type="checkbox" name="motion" ${s.motion?'checked':''}>Animate connections</label>
+      <h3>Mesh</h3><div class="horizontal">${sel('labels','Labels',['auto','all','none'])}${sel('max','Visible records',[12,24,40,60,100,180])}${sel('depth','Focus depth',[1,2,3,4,5,8])}</div>
+      <p>Smaller views keep labels readable. All records remain available in Records.</p>
+      <h3>Editing</h3><label>Default author<input required name="author" value="${E(s.author)}" maxlength="160"></label>
+      <label class="check"><input type="checkbox" name="refresh" ${s.refresh?'checked':''}>Refresh after CLI and MCP changes</label>
+      <p>Preferences and pins stay in this browser. Lattice ${a.data.version} · ${a.data.driver}</p>
+      ${this.button('reset','Restore defaults','rotate-ccw')}`,'Save settings',async d=>{
+        if(!d.author.trim())throw new Error('Enter an author name.')
+        a.settings={...d,author:d.author.trim(),motion:!!d.motion,refresh:!!d.refresh,max:Number(d.max),depth:Number(d.depth)}
+        this.close();a.applySettings()
+      },{reset:()=>{a.settings={...this.defaults};a.applySettings();this.settings()}})
+  }
+  filters(){
+    const a=this.app
+    this.modal('Filters',`<h3>Roles</h3><div class="horizontal">${roles.map(k=>`<label class="check"><input name="${k}" type="checkbox" ${a.roles.has(k)?'checked':''}>${k}</label>`).join('')}</div>
+      <label>Kind<select name="kind"><option value="">Any kind</option>${options([...new Set(a.data.nodes.map(n=>n.kind))].sort(),a.kind,this.esc)}</select></label>
+      <label>Condition<select name="filter"><option value="">All records</option>${Object.entries({direct:'Direct change',indirect:'Indirect change',cycle:'In a cycle',orphan:'Isolated',unsettled:'No canon'}).map(([k,v])=>`<option value="${k}" ${a.filter===k?'selected':''}>${v}</option>`).join('')}</select></label>
+      ${this.button('reset','Clear all')}`,'Apply filters',d=>{
+        a.roles=new Set(roles.filter(k=>d[k]));a.kind=d.kind;a.filter=d.filter;a.offset=0
+        this.close();a.navigation();a.draw(true)
+      },{reset:()=>{this.close();a.act('clear')}})
+  }
+  search(){
+    const a=this.app
+    let hits=[],seq=0
+    const choose=async i=>{
+      const n=hits[i]
+      if(!n)return
+      this.close();a.reset();a.page='mesh'
+      await a.select(n.id);await a.draw()
+    }
+    this.modal('Search workspace','<input autofocus type="search" aria-label="Search text" id="term" autocomplete="off" maxlength="512" placeholder="Title, ID, facts, details or payload"><p class="muted" id="matches"></p><div id="results"></div>',null,()=>choose(0),
+      {pick:b=>choose(Number(b.dataset.index))})
+    const entry=this.$('term'),results=this.$('results')
+    const refresh=async()=>{
+      const n=++seq
+      const res=await a.query('search',{text:entry.value,limit:60})
+      if(n!==seq||!entry.isConnected)return
+      hits=res.matches
+      this.$('matches').textContent=`${res.total} matches${res.total>60?' · Showing 60. Narrow your search.':''}`
+      results.innerHTML=hits.map((x,i)=>this.opt('pick',x.title,`${x.kind} · ${x.role} · ${x.id} v${x.version}`,'circle-dot',i)).join('')
+    }
+    entry.oninput=()=>{hits=[];this.safely(refresh)}
+    entry.onkeydown=e=>{if(e.key==='ArrowDown'){e.preventDefault();results.firstElementChild?.focus()}}
+    results.onkeydown=e=>{
+      if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+        e.preventDefault()
+        const b=e.target
+        const target=e.key==='ArrowDown'?b.nextElementSibling:(b.previousElementSibling||entry)
+        target?.focus()
+      }
+    }
+    return refresh()
+  }
+  console(){
+    const a=this.app
+    this.modal('Lattice CLI',`<p>Read the live workspace with the same commands as the terminal. No shell or writes. Use a lock name explicitly for a baseline.</p>
+      <label>Command<input id="prompt" name="cmd" autofocus spellcheck="false" autocomplete="off" value="${a.key?'show '+a.key:'summary'}"></label>
+      <div class="horizontal">${this.button('guide','Examples')}${this.button('copy','Copy command','copy')}</div>
+      <pre id="answer" hidden tabindex="0"></pre>`,'Run command',async d=>{
+        const out=this.$('answer')
+        out.hidden=true
+        out.textContent=pretty(JSON.parse(await a.raw({action:'command',text:d.cmd})))
+        out.hidden=false
+      },{guide:()=>{
+        const k=a.key||'camera'
+        this.$('answer').hidden=false
+        this.$('answer').textContent=['summary','search "field"','diagnostics','graph --id '+k,'versions '+k,'impact '+k,'dependencies '+k,'trace '+k,'packet '+k,'guidance '+k,'why '+k+' '+(a.data.nodes[0]?.id||'gauge'),'show '+k+' --version 1','diff "First survey"'].join('\n')
+      },copy:async()=>{
+        const input=this.$('prompt')
+        await a.api({action:'command',text:input.value})
+        await navigator.clipboard.writeText(input.value)
+        input.select()
+      }})
+  }
+  async workspace(){
+    const a=this.app,E=this.esc
+    const items=await a.api({action:'spaces'})
+    const current=items.find(s=>s.key===a.space)
+    const dest=key=>{location.href='/?space='+encodeURIComponent(key)}
+    this.modal('Workspace data',`<p>${E(current?.path||'Local data')} · ${a.data.records} records · ${a.data.revisions} revisions</p>
+      <div class="horizontal">${this.button('new','New','plus')}${this.button('import','Import','upload')}${this.button('export','Export','download')}${this.button('verify','Verify','check-check')}</div>
+      <h3>Local workspaces</h3>${items.map((s,i)=>this.opt('open',s.name,s.disabled?'Unable to read':`${s.driver} · ${s.records} records · ${s.path}`,s.key===a.space?'check':'database',i)).join('')}
+      <h3>Current workspace</h3>${this.button('rename','Rename','pencil')} ${this.button('reload','Refresh','refresh-cw')}
+      <p>Export includes all versions and baselines in one portable file. Import creates a separate workspace.</p>`,null,null,{
+      open:b=>{const s=items[Number(b.dataset.index)];if(!s.disabled)dest(s.key)},
+      new:()=>this.modal('New workspace',`<label>Name<input name="name" autofocus required maxlength="160"></label>${this.driver()}`,'Create',async d=>dest((await a.api({action:'new',name:d.name.trim(),driver:d.driver})).key)),
+      import:()=>this.modal('Import workspace',`<label>Lattice JSON<input type="file" name="file" accept=".json,application/json" required></label>${this.driver()}<p>Import only complete lattice/v1 documents. A packet is a handoff that may omit history.</p>`,'Import',async d=>{
+        if(d.file.size>16777216)throw new Error('Workspace is larger than 16 MiB.')
+        const result=await a.post('/import/'+d.driver,await d.file.arrayBuffer())
+        dest(result.key)
+      }),
+      export:async()=>{download(await a.raw({action:'export'}),'lattice-g'+a.data.generation+'.json');this.close()},
+      verify:()=>this.result('Integrity check',a.api({action:'verify'})),
+      rename:()=>{
+        if(a.lock)throw new Error('Return to live to rename the workspace.')
+        const expected=a.data.generation
+        this.modal('Rename workspace',`<label>Name<input name="name" required autofocus maxlength="160" value="${E(a.data.name)}"></label>`,
+          'Rename',d=>a.edit([{op:'rename',name:d.name.trim()}],expected))
+      },
+      reload:async()=>{this.close();await a.load(null,true)}
+    })
+  }
+  driver(){return '<label>Storage<select name="driver"><option value="sqlite">SQLite · relational</option><option value="document">JSON · local document</option></select></label>'}
+  help(){
+    this.modal('Working in Lattice',`<p>Each circle is a record. Arrows point toward its inputs. Amber dashed links need review. A dot marks a direct warning or a missing canon.</p>
+      <h3>Trace a decision</h3><p>Select a record, then choose <b>Focus</b> for its neighborhood or <b>Impact</b> for records that rely on it. Set the depth in Settings. Drag to move a node or pan the view. Fit resets the camera. Use Records for the same data without dragging.</p>
+      <h3>Keep a version</h3><p>Seed is an idea. Active is work in progress. A Catalyst is a chosen reference. Every revision keeps its own pins. A warning leaves that decision in your hands.</p>
+      <p>Use Baselines to save the current selections. A baseline opens read-only. Find an older snapshot on Versions and fork it if needed.</p>
+      <h3>Keyboard</h3><p><kbd>Ctrl K</kbd> Search &nbsp; <kbd>N</kbd> Create &nbsp; <kbd>I</kbd> Inspector &nbsp; <kbd>F</kbd> Fit<br><kbd>&#96;</kbd> Command line &nbsp; <kbd>?</kbd> Guide &nbsp; <kbd>Esc</kbd> Dismiss</p>
+      <p>Tab to any vertex. Use Enter to inspect, arrow keys to pan, + or − to zoom and 0 to fit.</p>`,null,null)
+  }
+}
