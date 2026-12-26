@@ -116,7 +116,9 @@ def parser():
     mcp = sub.add_parser("mcp", help="Run the local MCP stdio server")
     mcp.add_argument("--allow-write", action="store_true", help="Enable the generation-checked apply tool")
     regions = sub.add_parser("regions", help="Read one section frame. Start at the root.")
-    regions.add_argument("key", nargs="?", default="root", help="Opaque child key from a frame")
+    route = regions.add_mutually_exclusive_group()
+    route.add_argument("key", nargs="?", help="Opaque child key from a frame")
+    route.add_argument("--locate", metavar="ID", help="Open the frame containing one exact record ID")
     regions.add_argument("--snapshot", help="Root snapshot, required below the root")
     regions.add_argument("--lock", help="Named baseline, identical across the walk")
     web = sub.add_parser("serve", help="Start the loopback web interface for this database")
@@ -139,7 +141,15 @@ def from_file(name, limit=MAX_BYTES):
 def execute(store, cmd, a):
     if cmd == "regions":
         from .web import Workspace
-        request = {"action": "region", "key": a["key"], "lock": a["lock"]}
+        if a["locate"] is not None:
+            from .document import digest
+            from .regions import Regions
+            doc = store.read()
+            snapshot = digest(doc)
+            require(a["snapshot"] is None or snapshot == a["snapshot"],
+                    "Workspace changed. Refresh before locating a record.", code="conflict")
+            return Regions(View(doc, a["lock"]), snapshot).locate(a["locate"])
+        request = {"action": "region", "key": "root" if a["key"] is None else a["key"], "lock": a["lock"]}
         if a["snapshot"] is not None:
             request["snapshot"] = a["snapshot"]
         return Workspace(store).handle(request)

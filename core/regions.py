@@ -10,7 +10,7 @@ from math import cos, pi, sin
 import json
 import unicodedata
 
-from .document import digest, require
+from .document import Fault, digest, require, slug
 from .placement import placement
 
 SECTION_TAG = "lattice/section/v1"
@@ -282,6 +282,14 @@ class Regions:
                 pages.append(page)
             groups = pages
         return groups
+
+    def locate(self, record):
+        """Exact-ID CLI lookup. Avoid a persistent reverse index on the server."""
+        slug(record)
+        for cell in self._cells.values():
+            if any(self._nodes[i]["id"] == record for i in cell.records):
+                return self.frame(cell.key)
+        raise Fault("No selected record with that ID", "missing", "id")
 
     def frame(self, key="root"):
         require(type(key) is str and 1 <= len(key) <= 64, "Invalid region key", "key")

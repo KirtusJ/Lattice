@@ -113,3 +113,21 @@ An unopened group transmits its label, kind, total, local position and
 navigation key. It sends no leaf sample. Names and counts may be sensitive,
 and a client can request descendants. This is a display policy with no
 access-control guarantee. The server still reads the entire workspace.
+
+## Find a disconnected record
+
+A section does not need a citation to be navigable. Its outline and count
+provide an entry point. For an exact ID from a ticket or a handoff, use the
+CLI to enter the matching frame directly. For example, from a built checkout
+
+```sh
+./lattice --db examples/Coast.json --pretty regions --locate survey-4
+./lattice --db examples/Coast.json regions --locate survey-5 --lock 'First survey'
+```
+
+The first result includes the path to Quadrat 7. The second finds Meteor
+watch in Desert sky without any links. This explicit lookup is local to
+the CLI. It returns the same bounded frame as following its key and
+snapshot. For a previous opening supply `--snapshot` as well. An unknown
+or unselected ID is an error. Fuzzy search and whole-workspace triage
+belong in the ordinary workbench.

@@ -240,9 +240,16 @@ class Operator(unittest.TestCase):
             walk = cmd + ["regions", key]
             self.assertEqual(subprocess.run(walk, capture_output=True, timeout=5).returncode, 2)
             walk += ["--snapshot", frame["snapshot"]]
-            self.assertEqual(json.loads(subprocess.check_output(walk, timeout=5))["nodes"][0]["id"], "test")
+            selected = subprocess.check_output(walk, timeout=5)
+            self.assertEqual(json.loads(selected)["nodes"][0]["id"], "test")
+            locate = cmd+["regions", "--locate", "test", "--snapshot", frame["snapshot"]]
+            self.assertEqual(subprocess.check_output(locate, timeout=5), selected)
+            for invalid in (["--locate", "other"], ["--locate", "test", "root"]):
+                self.assertEqual(subprocess.run(cmd+["regions", *invalid], capture_output=True,
+                                                timeout=5).returncode, 2)
             store.commit([{"op": "rename", "name": "Replaced"}], 1)
             self.assertEqual(subprocess.run(walk, capture_output=True, timeout=5).returncode, 3)
+            self.assertEqual(subprocess.run(locate, capture_output=True, timeout=5).returncode, 3)
             for sig in (signal.SIGTERM, signal.SIGINT):
                 with subprocess.Popen(serve+["--regions-only"], stdout=subprocess.PIPE,
                                       stderr=subprocess.PIPE) as proc:
