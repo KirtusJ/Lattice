@@ -9,6 +9,9 @@ Start on Linux x86-64 with Python 3.11 or newer, GNU Make, GCC, binutils, coreut
 | A panel or label | [Humboldt panel](frontend/view.txt) and [binding](core/render.py) | `make all` followed by `python3 -B test/browser.py -v` |
 | A button or form | [Browser events](frontend/assets/actions.js), [styles](frontend/assets/editor.css) and [server](core/web.py) | `python3 -B test/revision_editor.py -v` |
 | Local geometry or whole Field | [Local solver](frontend/layout/volume.txt), [field solver](frontend/layout/field.txt) and [camera](frontend/assets/orbit.js) | `make all`, then `python3 -B -m unittest test.test_volume test.test_field` |
+| Viewport groups and text | [Spatial partition](frontend/assets/detail.js), [Field](frontend/assets/field.js) and [captions](frontend/assets/captions.js) | `node audit/adaptive/fresh_control.mjs`, then `python3 -B test/screen.py -v` |
+| Authored coordinates | [Placement rules](core/placement.py), [editor](frontend/assets/actions.js) and [controls](docs/placement.md) | `python3 -B audit/adaptive/station.py -v` and `python3 -B test/restored_browser.py -v` |
+| Time cache and cancellation | [Time room](frontend/assets/time.js) and [indexed rows](core/temporal.py) | `node audit/adaptive/field-control.mjs .` and `python3 -B test/stream.py -v` |
 | What a tick contains | [Slice selection](core/temporal.py), [Time interface](frontend/time.txt) and [playback](frontend/assets/time.js) | `python3 -B -m unittest test.test_temporal` then `python3 -B test/volume_time.py -v` |
 | Saved evidence and version changes | [Contract](docs/contract.md), [operations](core/workspace.py) and [storage](core/storage.py) | `make test` |
 | Native graph behavior | [Compiler pin and writer contract](backend/README.md) | `make -C backend verify` and `make -C backend reproduce` with the pinned tools |

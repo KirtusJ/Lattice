@@ -1,5 +1,7 @@
 # Evidence index
 
+For **alpha.3**, see the [adaptive review](../audit/adaptive/README.md), [QA catalogue](../audit/adaptive/qa/README.md) and [construction bundle](../audit/adaptive/construction.bundle). The rest of this index describes alpha.2 and earlier work.
+
 The [main release review](../audit/promotion/README.md) concerns promotion of the published [alpha.2 candidate](https://github.com/KirtusJ/Lattice/commit/28eda7b77a9a38bea2eeab7cfbe6e3ce546eb82a). This directory preserves the evidence distributed **before** promotion. Statements about branch status in the [original distribution record](RELEASE.md) and [volume review](../audit/volume/README.md) describe that moment.
 
 | Material | Purpose |

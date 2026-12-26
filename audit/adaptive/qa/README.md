@@ -15,7 +15,7 @@ git diff --exit-code recovered-adaptive HEAD -- core frontend runtime backend pr
 sha256sum -c --quiet audit/adaptive/SHA256SUMS
 ```
 
-The manifest covers tracked files except itself. A downloaded distribution may include extra administrative receipts and a full Git bundle. Neither the manifest nor the Git history authenticates an author. Verify against an independently obtained trusted revision when provenance matters.
+The manifest covers tracked files except itself. Earlier manifests, including audit/promotion/SHA256SUMS, describe their original locks. Use the matching revision to verify them. A downloaded distribution may include extra administrative receipts and a full Git bundle. Neither the manifest nor the Git history authenticates an author. Verify against an independently obtained trusted revision when provenance matters.
 
 ## Evidence map
 

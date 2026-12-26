@@ -65,6 +65,32 @@ Use at most one component with this exact type and these three fields. Other com
 
 Only edges between visible records contribute to `incoming`, `outgoing` and risk propagation. Each visible source counts hidden links as `outside`. The slice totals them as `omitted`. In a revision prefix, a pin to a future snapshot is omitted and marks the source for review, even if a different version of that target is visible. In a tick view, an inactive destination is simply outside the view. Check full `diagnostics` and a `packet` before relying on a filtered graph.
 
+## Place a station without losing its time range
+
+A location is optional revision data. In this disposable example the station moves from 8 m west to 8 m east. Both revisions retain the interval from 1 through 4. Tick 5 has no visible station. The component array is replaced as a whole when supplied. To edit an existing dataset, preserve any other components, including ones the client does not recognize.
+
+```sh
+export LATTICE_DB="$(mktemp -d)/station.sqlite"
+./lattice init
+./lattice create station "Survey station" --expected 0 --data '{
+  "facts":{"east_m":-8,"metres_per_x":80},
+  "components":[
+    {"type":"lattice/time/v1","start":1,"end":4},
+    {"type":"lattice/placement/v1","xyz":[-0.1,0,0],"featured":true}]}'
+./lattice revise station --expected 1 --data '{
+  "facts":{"east_m":8,"metres_per_x":80},
+  "components":[
+    {"type":"lattice/time/v1","start":1,"end":4},
+    {"type":"lattice/placement/v1","xyz":[0.1,0,0],"featured":true}]}'
+./lattice show station --version 1
+./lattice show station
+./lattice slice --tick 5
+./lattice verify
+unset LATTICE_DB
+```
+
+The JSON contract is the same for CLI, imported workspaces and MCP changes. In a handoff, read the exact revision's components and facts. The `featured` flag changes visual priority only. It cannot make a record active outside its interval. The [placement guide](placement.md) covers malformed values, axis meanings and automatic layout.
+
 ## Write deliberately
 
 Use the browser for one operation at a time or submit a [batch](../schemas/changes.schema.json) to `apply FILE`, `apply -` or MCP. The input is an object containing `expected` and an ordered `changes` array of 1–1,000 entries. A successful batch advances the generation once. A failed operation discards the draft. On a stale generation read the actual state before retrying. The single-operation CLI accepts `--expected N` and otherwise uses the generation it reads when the command starts.
