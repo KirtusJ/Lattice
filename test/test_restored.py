@@ -22,7 +22,7 @@ class WriterSnapshot(TestCase):
                 before = encoded(other.read())
                 commit = store.commit
 
-                def replace_then_write(*args, **kwargs):
+                def replace_then_write(*args, other=other, store=store, commit=commit, **kwargs):
                     # Even a correct web-layer preflight would be stale by now.
                     other.path.replace(store.path)
                     return commit(*args, **kwargs)

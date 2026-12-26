@@ -13,6 +13,22 @@ const kinds={root:'Workspace',authored:'Named section',unnamed:'Unnamed section'
   derived:'Derived region',unsectioned:'No section',invalid:'Invalid section',page:'Page'}
 const fresh=()=>({scale:1,x:0,y:0,yaw:-.25,pitch:.16})
 const cameras=new Map()
+const captions=new WeakMap()
+const plural=(n,label)=>n+' '+label+(n===1?'':'s')
+// Keep ordinary scripts and grapheme joiners. A blank-looking title, bidi
+// override or excessive accent stack must never cover another item. This
+// projection leaves the source document, including its name, untouched.
+function readable(text,fallback){
+  return /[\p{Bidi_Control}\u2028\u2029]|\p{M}{9}|^[\p{C}\p{Z}\p{M}\u2800\u3164]+$/u.test(text)
+    ?fallback:text
+}
+function presentation(data){
+  const heading=s=>readable(s,'Section title limited')
+  return {...data,name:readable(data.name,'Workspace title limited'),title:heading(data.title),
+    trail:data.trail.map(p=>({...p,title:heading(p.title)})),
+    groups:data.groups.map((g,i)=>({...g,title:readable(g.title,'Section '+(i+1)+' · title limited')})),
+    nodes:data.nodes.map(n=>({...n,title:readable(n.title,n.id+' · title limited')}))}
+}
 let frame, items=[], marks=[], focus=-1, selected=-1, camera=fresh(), drag, pending
 let queued=0, lastWheel=-Infinity
 let settings={}
@@ -53,8 +69,8 @@ if(restricted){
 }else $('editor').href=editor()
 function status(){
   if(pending){$('status').textContent=pending.detail?'Reading revision…':'Opening level…';return}
-  $('status').textContent=frame?[frame.groups.length+' regions',frame.nodes.length+' records here',
-    frame.edges.length+' local links',frame.omitted+' omitted pins'].join(' · '):'No frame loaded'
+  $('status').textContent=frame?[plural(frame.groups.length,'region'),plural(frame.nodes.length,'record')+' here',
+    plural(frame.edges.length,'local link'),plural(frame.omitted,'omitted pin')].join(' · '):'No frame loaded'
 }
 function abort(){
   if(!pending)return
@@ -66,7 +82,7 @@ function close(){
   if(pending?.detail)abort()
   selected=-1
   $('read').hidden=true
-  for(const id of ['role','caption','identity','excerpt'])$(id).replaceChildren()
+  for(const id of ['role','caption','identity','excerpt','localLinks'])$(id).replaceChildren()
   $('live').removeAttribute('href')
   for(const row of $('items').children)row.removeAttribute('aria-expanded')
   schedule()
@@ -151,7 +167,7 @@ function level(key='root',snapshot=frame?.snapshot){
     camera=cameras.get(key)||fresh()
     const ancestors=new Set(next.trail.map(o=>o.key))
     for(const k of cameras.keys())if(!ancestors.has(k))cameras.delete(k)
-    frame=next
+    frame=presentation(next)
     items=[...frame.groups,...frame.nodes]
     focus=-1; drag=null
     paintLevel()
@@ -174,7 +190,12 @@ function activate(i){
     $('read').hidden=false
     $('role').textContent=describe(item)
     $('caption').textContent=item.title
-    $('identity').textContent=item.id+' · '+d.count+' pins'
+    $('identity').textContent=item.id+' · '+plural(d.count,'pin')
+    const local=i-frame.groups.length
+    for(const [axis,name] of [[0,'Local targets'],[1,'Local sources']]){
+      const ids=frame.edges.filter(pair=>pair[axis]===local).map(pair=>frame.nodes[pair[1-axis]].id)
+      if(ids.length)$('localLinks').append(span(name+' · '+ids.join(', ')))
+    }
     $('excerpt').textContent=(d.reviewInvalid?'Invalid assessment binding. ':'')+
       (d.body||'No body text.')+(d.long?'…':'')
     if(!restricted)$('live').href=editor(item.id)
@@ -231,12 +252,14 @@ function paintLevel(){
   items.forEach((o,i)=>{
     const row=document.createElement('button'),meta=span(''),end=span('','end')
     const group=o.key!==undefined
-    row.title=o.title+' · '+describe(o)+(group?' · '+o.count+' records':' · '+o.id)
-    meta.append(span(o.title,'name'),span(describe(o),'sub'))
+    row.title=o.title+' · '+describe(o)+(group?' · '+plural(o.count,'record'):' · '+o.id)
+    const sub=group?({unnamed:'Blank path segment',unsectioned:'No path assigned',
+      invalid:'Check section metadata'})[o.kind]||describe(o):describe(o)+' · '+o.id
+    meta.append(span(o.title,'name'),span(sub,'sub'))
     if(group)end.append(span(o.count),icon('chevron-right'))
     else if(o.risk||o.unsettled)end.append(icon('circle-alert','warn'))
     row.append(icon(group?'box':'circle-dot',tint(o)),meta,end)
-    row.onpointerenter=row.onfocus=()=>highlight(i)
+    row.onpointermove=row.onfocus=()=>highlight(i)
     row.onpointerleave=row.onblur=()=>highlight(-1)
     row.onclick=()=>activate(i)
     $('items').append(row)
@@ -257,7 +280,7 @@ function projection(w,h){
   const cube=Array.from({length:8},(_,i)=>transform([i&1?1:-1,i&2?1:-1,i&4?1:-1]))
   const extent=axis=>{
     const values=cube.map(q=>q[axis]),lo=Math.min(...values),hi=Math.max(...values)
-    return [(lo+hi)/2,hi-lo]
+    return items.length===1?[0,2*Math.max(-lo,hi)]:[(lo+hi)/2,hi-lo]
   }
   const [cx,dx]=extent('x'),[cy,dy]=extent('y')
   const unit=.94*Math.min(w/dx,h/dy)*scale
@@ -281,7 +304,7 @@ function basis(project,colors){
     lines([-1,i,z],[1,i,z])
   }
   for(const k of spatial?[-1,1]:[0]){
-    ctx.globalAlpha=.5
+    ctx.globalAlpha=.34
     for(const t of [-1,1]){
       lines([t,-1,k],[t,1,k])
       lines([-1,t,k],[1,t,k])
@@ -293,9 +316,9 @@ function basis(project,colors){
 function link(a,b,emphasis,colors){
   const dx=b.x-a.x,dy=b.y-a.y,D=Math.hypot(dx,dy)
   ctx.save()
-  ctx.globalAlpha=emphasis?.95:frame.edges.length>44?.22:.54
+  ctx.globalAlpha=!emphasis&&frame.edges.length>44?.27:1
   ctx.strokeStyle=emphasis?colors.accent:colors.edge
-  ctx.lineWidth=emphasis?1.75:1.1
+  ctx.lineWidth=emphasis?2:1.5
   ctx.translate(a.x,a.y)
   ctx.beginPath()
   if(a===b){
@@ -311,10 +334,11 @@ function link(a,b,emphasis,colors){
       ctx.translate(end,0)
       ctx.rotate(Math.atan2(-8,end-D/2))
       ctx.beginPath()
-      ctx.moveTo(-5,-3)
+      ctx.moveTo(-7,-3.5)
       ctx.lineTo(0,0)
-      ctx.lineTo(-5,3)
-      ctx.stroke()
+      ctx.lineTo(-7,3.5)
+      ctx.fillStyle=ctx.strokeStyle
+      ctx.fill()
     }
   }
   ctx.restore()
@@ -376,11 +400,21 @@ function marker(p,colors){
 }
 function label(p,plan,colors,w){
   ctx.font='550 12px Inter,system-ui,sans-serif'
-  const chars=Array.from(p.item.title)
-  let title=chars.slice(0,38).join('')
-  while(title&&ctx.measureText(title).width>Math.min(176,w*.42))title=chars.slice(0,Array.from(title).length-1).join('')
-  if(title.length<p.item.title.length)title+='…'
-  const spot=plan.place(p,ctx.measureText(title).width)
+  const cap=Math.min(176,w*.42)
+  let metrics=captions.get(p.item)
+  if(metrics?.cap!==cap||metrics.fonts!==document.fonts.status){
+    const chars=Array.from(p.item.title)
+    let n=Math.min(chars.length,38),title,width
+    do{
+      title=chars.slice(0,n).join('')+(n<chars.length?'…':'')
+      const m=ctx.measureText(title)
+      width=Math.max(m.width,2*m.actualBoundingBoxRight,2*m.actualBoundingBoxLeft)
+    }while(width>cap&&--n)
+    metrics={title,width,cap,fonts:document.fonts.status}
+    captions.set(p.item,metrics)
+  }
+  const {title,width}=metrics
+  const spot=plan.place(p,width)
   if(!spot)return
   p.label=spot
   ctx.fillStyle=p.hot?colors.zone:colors.map
@@ -388,7 +422,10 @@ function label(p,plan,colors,w){
   ctx.roundRect(spot.x-spot.w,spot.y-spot.h,2*spot.w,2*spot.h,5)
   ctx.fill()
   ctx.fillStyle=p.hot?colors.accent:colors.ink
+  ctx.save()
+  ctx.clip()
   ctx.fillText(title,spot.x,spot.y)
+  ctx.restore()
 }
 function schedule(){
   if(!queued)queued=requestAnimationFrame(draw)
@@ -409,9 +446,9 @@ function draw(){
   const styles=getComputedStyle(canvas)
   const colors=Object.fromEntries(['ink','edge','map','warn','active','seed','catalyst','muted','accent','zone']
     .map(k=>[k,styles.getPropertyValue('--'+(k==='zone'?'active-bg':k))]))
-  const current=focus<0?selected:focus
+  const current=selected<0?focus:selected
   const pointed=items[current]
-  $('hint').textContent=pointed?pointed.title+' · '+(pointed.key?pointed.count+' records':describe(pointed)):
+  $('hint').textContent=pointed?pointed.title+' · '+(pointed.key?plural(pointed.count,'record'):describe(pointed)):
     frame.groups.length?'Select an outline or zoom into it':'Select a record to inspect'
   const project=projection(w,h)
   basis(project,colors)
@@ -439,6 +476,7 @@ function draw(){
 function hit(x,y){
   let best=Infinity,result=-1
   for(const p of marks){
+    if(p.x<0||p.y<0||p.x>canvas.clientWidth||p.y>canvas.clientHeight)continue
     const b=p.label
     if(b&&Math.abs(b.x-x)<=b.w&&Math.abs(b.y-y)<=b.h)return p.i
     const d=Math.hypot(x-p.x,y-p.y)

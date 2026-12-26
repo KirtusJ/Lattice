@@ -67,7 +67,7 @@ class Screen(browser.Browser):
             if field:
                 self.click('#fullField')
                 expect(self.find('#fieldReadout')).to_contain_text('18 / 18')
-            for i in range(10):
+            for _ in range(10):
                 self.find('#canvas').press('-')
             expect(self.find('#scale')).to_have_text('16%')
             for scale in ['minimum','fitted']:
@@ -75,7 +75,7 @@ class Screen(browser.Browser):
                     if scale=='fitted':
                         self.click('#scale')
                     results=[]
-                    for k in range(16):
+                    for _ in range(16):
                         data=self.p.evaluate(OBSERVE,field)
                         results.append(data)
                         self.find('#canvas').press('Shift+ArrowLeft')

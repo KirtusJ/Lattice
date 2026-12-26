@@ -28,8 +28,8 @@ def running(**options):
                 assert not worker.is_alive()
 
 
-def post(server, body, *, path='/api', short=False):
-    client = http.client.HTTPConnection(server.host, timeout=6)
+def post(server, body, *, path='/api', short=False, timeout=6):
+    client = http.client.HTTPConnection(server.host, timeout=timeout)
     try:
         data = encoded(body)
         headers = {'Origin': 'http://' + server.host, 'X-Lattice': server.token,
@@ -163,6 +163,16 @@ def get(server, path):
 
 
 class Operator(unittest.TestCase):
+    def test_startup_reuses_validated_opening(self):
+        from unittest.mock import patch
+        with patch.object(Store, "_load", wraps=Store._load) as load:
+            with running(regions_only=True) as (server, store):
+                self.assertEqual(load.call_count, 1)
+                self.assertEqual(post(server, {"action": "region"})[0], 200)
+                self.assertEqual(load.call_count, 1)
+                store.commit([{"op": "rename", "name": "Edited"}], 0)
+                self.assertIn(b'"name":"Edited"', post(server, {"action": "region"})[1])
+
     def test_reader_scope(self):
         from core.document import loads
         with running(regions_only=True) as (server, store):

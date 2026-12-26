@@ -58,6 +58,40 @@ def launch(stack, directory, ext):
     return SimpleNamespace(store=store, host=host, token=token.decode(), proc=proc, generation=1)
 
 
+def race(pool, barrier, server, frame, snapshot, generation, changes, turn, name):
+    def compete(index):
+        barrier.wait(10)
+        begin = time.perf_counter()
+        if index == (turn // 2) % 2:
+            time.sleep(.04)  # vary which writer gets a head start
+        if index == 0:
+            try:
+                server.store.commit(changes, generation, snapshot=snapshot)
+                return "disk", 200, 0
+            except Fault as exc:
+                require(exc.code == "conflict", exc)
+                return "disk", 409, 0
+        if index == 1:
+            code, _ = post(server, dict(action="apply", expected=generation, snapshot=snapshot,
+                                        changes=changes))
+            return "http", code, 0
+        key = frame["groups"][(turn+index) % 16]["key"]
+        code, response = post(server, dict(action="region", key=key, snapshot=snapshot))
+        elapsed = (time.perf_counter()-begin)*1000
+        if code == 200:
+            child = loads(response)
+            require((child["key"], child["name"], child["generation"], child["snapshot"]) ==
+                    (key, name, generation, snapshot), "mixed frame")
+            require(len(child["nodes"]) == len(child["edges"]) == 16 and not child["omitted"],
+                    "spatial tie lost a ring")
+            ids = [int(n["id"][4:]) for n in child["nodes"]]
+            require({(ids[i], ids[j]) for i, j in child["edges"]} ==
+                    {(i, (i+16) % 256) for i in ids}, "wrong ring")
+        return "read", code, elapsed
+
+    return list(pool.map(compete, range(6)))
+
+
 def measure(seconds):
     stats = Counter()
     latencies = []
@@ -79,37 +113,7 @@ def measure(seconds):
             changes = [{"op": "rename", "name": "Run " + str(generation+1)}]
             barrier = threading.Barrier(6)
 
-            def compete(index):
-                barrier.wait(10)
-                begin = time.perf_counter()
-                if index == (turn // 2) % 2:
-                    time.sleep(.04)  # vary which writer gets a head start
-                if index == 0:
-                    try:
-                        server.store.commit(changes, generation, snapshot=snapshot)
-                        return "disk", 200, 0
-                    except Fault as exc:
-                        require(exc.code == "conflict", exc)
-                        return "disk", 409, 0
-                if index == 1:
-                    code, _ = post(server, dict(action="apply", expected=generation, snapshot=snapshot,
-                                                changes=changes))
-                    return "http", code, 0
-                key = frame["groups"][(turn+index) % 16]["key"]
-                code, response = post(server, dict(action="region", key=key, snapshot=snapshot))
-                elapsed = (time.perf_counter()-begin)*1000
-                if code == 200:
-                    child = loads(response)
-                    require((child["key"], child["name"], child["generation"], child["snapshot"]) ==
-                            (key, name, generation, snapshot), "mixed frame")
-                    require(len(child["nodes"]) == len(child["edges"]) == 16 and not child["omitted"],
-                            "spatial tie lost a ring")
-                    ids = [int(n["id"][4:]) for n in child["nodes"]]
-                    require({(ids[i], ids[j]) for i, j in child["edges"]} ==
-                            {(i, (i+16) % 256) for i in ids}, "wrong ring")
-                return "read", code, elapsed
-
-            batch = list(pool.map(compete, range(6)))
+            batch = race(pool, barrier, server, frame, snapshot, generation, changes, turn, name)
             require(sorted([batch[0][1], batch[1][1]]) == [200, 409], batch)
             for method, code, elapsed in batch:
                 require(code in (200, 409), batch)

@@ -2,14 +2,14 @@
 @font-face{font-family:Plex;src:url(/plex.woff2) format("woff2");font-weight:500;font-display:swap}
 :root{
  color-scheme:dark;--panel:#0e1015;--map:#000;--aura:#0b1323;--ink:#f3f5fa;--muted:#a8b2c7;
- --line:#282d39;--edge:#62769a;--tool:#151821;--hover:#202632;--active-bg:#192a47;
+ --line:#282d39;--edge:#748db6;--tool:#151821;--hover:#202632;--active-bg:#192a47;
  --active:#77b5ff;--catalyst:#63e0ec;--seed:#ceb3ff;--warn:#ffc379;--accent:#a0bfff;
  --mono:Plex,ui-monospace,monospace;
  font:14px Inter,system-ui,sans-serif;letter-spacing:-.01em;background:var(--panel);color:var(--ink)
 }
 :root[data-theme=light]{
  color-scheme:light;--panel:#fff;--map:#f8faff;--aura:#e7efff;--ink:#131c2d;--muted:#495973;
- --line:#d8dfe9;--edge:#627ba2;--tool:#f5f7fb;--hover:#e9eef5;--active-bg:#dfeaff;
+ --line:#d8dfe9;--edge:#52658a;--tool:#f5f7fb;--hover:#e9eef5;--active-bg:#dfeaff;
  --active:#1254b7;--catalyst:#006676;--seed:#683ba9;--warn:#994702;--accent:#1c4eab
 }
 *{box-sizing:border-box;min-width:0;scrollbar-width:thin}
@@ -79,7 +79,8 @@ aside{display:flex;flex-direction:column;border-left:1px solid var(--line);min-h
 .indexHead{padding:19px 17px;border-bottom:1px solid var(--line)}
 #items{overflow:auto;padding:7px;overscroll-behavior:contain}
 #items button{width:100%;height:57px;text-align:left;justify-content:flex-start;gap:12px;padding:0 11px}
-#items button.hot,#items button[aria-expanded=true]{background:var(--active-bg)}
+#items button.hot{background:var(--hover)}
+#items button[aria-expanded=true]{background:var(--active-bg);border-color:var(--accent)}
 .name{display:block;color:var(--ink);font-weight:560}
 .sub{display:block;font-size:12px;margin-top:4px;color:var(--muted);font-weight:430}
 .end{display:flex;align-items:center;gap:4px;flex:none;font:12px var(--mono);margin-left:auto}
@@ -123,3 +124,5 @@ dialog .indexHead{padding:5px 0 12px}
 #copied{min-height:21px}
 .restricted{margin-left:auto;margin-right:10px;font-size:12px;color:var(--accent)}
 @media(max-width:460px){.restricted{font-size:11px;margin-right:0}}
+#localLinks span{display:block;margin-bottom:10px;color:var(--muted);font-size:12px;line-height:1.5}
+#excerpt,#caption,#trail span{overflow:hidden;unicode-bidi:plaintext}

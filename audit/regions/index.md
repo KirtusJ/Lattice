@@ -57,3 +57,22 @@ The minimal test with two chains cut only two links (28/30). Using 16
 independent pairs on opposite sides of the median gives **0/16**.
 Address this by using link order when there is no geometry to discriminate.
 Keep the actual measured coordinates unchanged.
+
+## R2 · Cost of repeated paths
+
+2722d59 corrected equal XYZ ties by consulting traversal order. The minimal
+control now shows 16/16 directed pairs. The full cycle stress shows 4,096/4,096
+with or without the repeated position. [The first complete run](index-r1.ndjson)
+also exposed a 1,996 ms index build for a 15,154,261-byte history with 11,000
+identical deep paths. Timing starts **after** document validation, digest,
+View construction and Canary analysis. Those costs remain.
+
+Following the [cache reference](https://docs.python.org/3/library/functools.html),
+1a2a638 scopes the 2,048-entry name validation cache to one build and walks
+one representative per distinct path. [Alternating pairs](index-routes.ndjson)
+showed a useful change on this deep input but a real regression on 25,000
+singleton sections. Median index cost went from 408 to 602 ms on that case.
+The next candidate avoids allocating and walking an extra group list for every
+singleton, and skips neighbor sets for linkless collections. Keep the simpler
+version as a comparator. Link visibility and every returned record still need
+to agree despite any cost reduction.

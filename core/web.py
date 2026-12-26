@@ -398,6 +398,10 @@ class Local(ThreadingHTTPServer):
         self._shell_gate = threading.Lock()
         self._regions_page = None
         if regions_only:
+            # Validate exactly the opening we intend to serve. Prime the
+            # bounded root before advertising readiness. Each actual request
+            # still rechecks the source under the workspace mutex.
+            self.library.task({"action": "region"})
             self.regions_page()
         else:
             shell = render("shell").replace("</body>", native("time", b"").decode() + "</body>")
@@ -557,7 +561,7 @@ def serve(store, port, auto_open, *, workers=12, regions_only=False, announce=Fa
     require(0 <= port <= 65535, "Invalid port")
     require(1 <= workers <= 12, "Workers must be between 1 and 12")
     if regions_only:
-        store.read()  # never seed an absent reader source
+        require(store.path.is_file(), "Choose an existing workspace", "path", "missing")
     elif not store.path.exists():
         store.init(example())
     stopping = False

@@ -32,7 +32,7 @@ class Placement(unittest.TestCase):
                 store=Store(Path(d)/('map.'+ext))
                 store.init(blank("Placement"))
                 w=Workspace(store)
-                def save(pos,items,create=False):
+                def save(pos, items, create=False, w=w):
                     state=w.handle(dict(action='state'))
                     changes=[dict(op='create',title='Study',id='study')] if create else [dict(op='revise',id='study')]
                     return w.handle(dict(action='apply',expected=state['generation'],snapshot=state['snapshot'],

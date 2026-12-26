@@ -122,6 +122,38 @@ class Disclosure(browser.Browser):
         self.p.mouse.click(x + 19, y)
         expect(self.find("#nearCount")).to_contain_text("99 in group")
 
+    def test_caption_ink(self):
+        self.cli("init")
+        titles = ["x" + "\u0301" * 159, "\u200b", "\u2800",
+                  "سلام عليكم", "मुंबई", "เก้า", "José", "中文标题", "👩🏽‍💻", "Свет", "헬로"]
+        changes = [dict(op="create", id=f"z{i:02}", title=t) for i, t in enumerate(titles)]
+        self.cli("apply", "-", data=json.dumps(dict(expected=0, changes=changes)).encode())
+        before = self.raw("export")
+        self.start(width=1480, height=950)
+        self.p.evaluate("document.fonts.ready")
+        svg = self.p.evaluate("""()=>Object.fromEntries(
+            [...document.querySelectorAll('.vertex text')].map(el=>[el.parentElement.dataset.node,el.textContent]))""")
+        for i, t in enumerate(titles[3:], 3):
+            self.assertEqual(svg[f"z{i:02}"], t)
+        self.click("#fullField")
+        observed = self.p.evaluate("""()=>{
+          const ctx=spaceDust.getContext('2d'),old=ctx.fillText,rows=[]
+          ctx.fillText=function(s,...args){
+            const m=this.measureText(s)
+            rows.push([s,m.actualBoundingBoxAscent,m.actualBoundingBoxDescent])
+            return old.call(this,s,...args)
+          }
+          peel.dispatchEvent(new Event('input'))
+          ctx.fillText=old
+          return rows
+        }""")
+        self.assertTrue(observed)
+        self.assertTrue(all(a<=20 and d<=10 for _, a, d in observed), observed)
+        self.assertIn("#z00", [s for s, _, _ in observed])
+        for i in range(3):
+            self.assertEqual(svg[f"z{i:02}"], f"#z{i:02}")
+        self.assertEqual(before, self.raw("export"))
+
     def test_disclosure(self):
         first = self.trial(0)
         second = self.trial(1)
@@ -130,7 +162,8 @@ class Disclosure(browser.Browser):
 
 
 def load_tests(loader, tests, pattern):
-    return unittest.TestSuite([Disclosure("test_disclosure"), Disclosure("test_shared_center")])
+    return unittest.TestSuite([Disclosure("test_disclosure"), Disclosure("test_shared_center"),
+                               Disclosure("test_caption_ink")])
 
 
 if __name__ == "__main__":
