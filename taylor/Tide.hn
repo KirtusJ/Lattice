@@ -1,0 +1,354 @@
+use os, gui, words
+# Lattice Tide follows pinned observations through a coastal photo survey.
+data TIDE_CM = 52 67 61 50
+
+fn tide_drift(head, pin) { return head != pin }
+
+fn tide_start() {
+    s = list(6)
+    s[0] = bytes(6)
+    s[1] = bytes(48)
+    s[2] = bytes(48)
+    for i in 0 .. 6 {
+        s[0][i] = 1
+        s[1][8 * i + 1] = 1
+        s[2][8 * i + 1] = 1
+    }
+    s[3] = 2
+    s[4] = 1
+    s[5] = 0
+    return s
+}
+
+fn tide_parent(i, k) {
+    if i == 2 { return k }
+    if i == 5 { return 3 + k }
+    if i >= 3 and k == 0 { return 2 }
+    return -1
+}
+
+fn tide_reaches(a, i) {
+    for k in 0 .. 2 {
+        p = tide_parent(i, k)
+        if p >= 0 and (p == a or tide_reaches(a, p)) { return 1 }
+    }
+    return 0
+}
+
+fn tide_status(s, i) {
+    v = s[0][i]
+    risk = 0
+    for k in 0 .. 2 {
+        p = tide_parent(i, k)
+        if p >= 0 {
+            if tide_drift(s[0][p], s[k + 1][8 * i + v]) { return 1 }
+            if tide_status(s, p) { risk = 2 }
+        }
+    }
+    return risk
+}
+
+fn tide_select(s, i) {
+    s[3] = i
+    s[4] = s[0][i]
+}
+
+fn tide_apply(s, i) {
+    if i < 0 or i > 5 or i == 1 { return 0 }
+    if i == 0 {
+        if s[0][0] >= len(TIDE_CM) { return 0 }
+    } else {
+        if tide_status(s, i) != 1 { return 0 }
+        for k in 0 .. 2 {
+            p = tide_parent(i, k)
+            if p >= 0 and tide_status(s, p) { return 0 }
+        }
+    }
+    v = s[0][i] + 1
+    for k in 0 .. 2 {
+        p = tide_parent(i, k)
+        if p >= 0 { s[k + 1][8 * i + v] = s[0][p] }
+    }
+    s[0][i] = v
+    if i == 0 { tide_select(s, 2) } else { tide_select(s, i) }
+    return 1
+}
+
+fn tide_name(i) {
+    if i == 0 { return "Tide gauge" }
+    if i == 1 { return "Photo rule" }
+    if i == 2 { return "Camera" }
+    if i == 3 { return "Shot list" }
+    if i == 4 { return "Crew note" }
+    return "Field pack"
+}
+
+fn tide_role(i, k) {
+    if i == 2 {
+        if k == 0 { return "Catalyst" }
+        return "Rule"
+    }
+    if i == 5 {
+        if k == 0 { return "Shots" }
+        return "Equipment"
+    }
+    return "Decision"
+}
+
+fn tide_ver(v) { return join("v", decimal(v)) }
+
+fn tide_high(s, i, v) {
+    if i == 0 { return TIDE_CM[v - 1] >= 90 }
+    return tide_high(s, tide_parent(i, 0), s[1][8 * i + v])
+}
+
+fn tide_value(s, i, v) {
+    if i == 0 { return join(decimal(TIDE_CM[v - 1]), " cm") }
+    if i == 1 { return "90 cm cutoff" }
+    h = tide_high(s, i, v)
+    if i == 3 {
+        if h { return "Wide angle" }
+        return "Close-up"
+    }
+    if i == 4 {
+        if h { return "Wide lens" }
+        return "Macro lens"
+    }
+    if h { return "Dune" }
+    return "Reef"
+}
+
+fn tide_box(i) {
+    if i == 0 { return box(16, 76, 134, 78) }
+    if i == 1 { return box(16, 174, 134, 78) }
+    if i == 2 { return box(194, 125, 134, 78) }
+    if i == 3 { return box(372, 76, 134, 78) }
+    if i == 4 { return box(372, 174, 134, 78) }
+    return box(550, 125, 134, 78)
+}
+
+fn tide_colour(g, r) {
+    if r == 1 { return tint(g, T_CORAL) }
+    if r == 2 { return tint(g, T_OCHRE) }
+    return tint(g, T_MOSS)
+}
+
+fn tide_label(i, r) {
+    if r == 1 { return "DRIFT" }
+    if r == 2 { return "INDIRECT" }
+    if i == 0 { return "SENSOR" }
+    if i == 1 { return "RULE" }
+    return "PINNED"
+}
+
+fn tide_line(c, a, b, col) {
+    stroke(c, a, b, col | 32 << 32)
+}
+
+fn tide_wire(c, x, pair, col) {
+    y = (pair & 65535) * 16
+    z = (pair >> 16) * 16
+    a = x * 16
+    b = (x + 22) * 16
+    d = (x + 42) * 16
+    tide_line(c, at16(a, y), at16(b, y), col)
+    tide_line(c, at16(b, y), at16(b, z), col)
+    tide_line(c, at16(b, z), at16(d, z), col)
+    tide_line(c, at16(d - 80, z - 80), at16(d, z), col)
+    tide_line(c, at16(d - 80, z + 80), at16(d, z), col)
+}
+
+fn tide_edge(g, s, i, k) {
+    p = tide_parent(i, k)
+    if p < 0 { return 0 }
+    a = tide_box(p)
+    b = tide_box(i)
+    y = by(a) + 39
+    z = by(b) + 39
+    if p == 2 { y += (i * 2 - 7) * 14 } else { z += (k * 2 - 1) * 14 }
+    col = tint(g, T_LINE)
+    if p == s[3] or tide_reaches(s[3], p) { col = tint(g, T_SEA) }
+    if tide_status(s, p) { col = tint(g, T_OCHRE) }
+    if tide_drift(s[0][p], s[k + 1][8 * i + s[0][i]]) { col = tint(g, T_CORAL) }
+    tide_wire(g[G_C], bx(a) + bw(a), y | z << 16, col)
+}
+
+fn tide_card(g, s, i) {
+    c = g[G_C]
+    b = tide_box(i)
+    x = bx(b) + 12
+    y = by(b)
+    v = s[0][i]
+    r = tide_status(s, i)
+    bg = tint(g, T_FIELD)
+    border = tint(g, T_LINE)
+    if hot(g, b) { border = tint(g, T_SEA) }
+    if i == s[3] {
+        border = tint(g, T_SEA)
+        bg = tint(g, T_CHOSEN)
+        pill(c, box(bx(b) - 1, y - 1, 136, 80), border, 11)
+    }
+    plate(c, b, border | bg << 32, 10)
+    face(g, MONO | 12 << 8)
+    left(c, box(x, y + 6, 83, 18), tide_label(i, r), tide_colour(g, r))
+    left(c, box(x + 93, y + 6, 22, 18), tide_ver(v), tint(g, T_FAINT))
+    face(g, BOLD | 15 << 8)
+    left(c, box(x, y + 25, 114, 22), tide_name(i), tint(g, T_INK))
+    face(g, SANS | 14 << 8)
+    left(c, box(x, y + 47, 114, 22), tide_value(s, i, v), tint(g, T_INK))
+    if clicked(g, b) { tide_select(s, i) again(g) }
+}
+
+fn tide_impact(g, s) {
+    c = g[G_C]
+    n = 0
+    d = 0
+    r = 0
+    for i in 0 .. 6 {
+        n += tide_reaches(s[3], i)
+        d += tide_status(s, i) == 1
+        r += tide_status(s, i) == 2
+    }
+    face(g, BOLD | 13 << 8)
+    left(c, box(18, 264, 70, 30), "Impact", tint(g, T_SEA))
+    face(g, SANS | 13 << 8)
+    t = join(tide_name(s[3]), " reaches ", decimal(n), " downstream records")
+    left(c, box(78, 264, 340, 30), t, tint(g, T_INK))
+    disc(c, 927, 558, tint(g, T_CORAL) | 8 << 32)
+    left(c, box(475, 264, 97, 30), join(decimal(d), " in drift"), tint(g, T_INK))
+    disc(c, 1147, 558, tint(g, T_OCHRE) | 8 << 32)
+    left(c, box(585, 264, 100, 30), join(decimal(r), " indirect"), tint(g, T_INK))
+}
+
+fn tide_history(g, s) {
+    i = s[3]
+    c = g[G_C]
+    face(g, BOLD | 18 << 8)
+    left(c, box(28, 309, 150, 35), tide_name(i), tint(g, T_INK))
+    face(g, MONO | 13 << 8)
+    for v in 1 .. s[0][i] + 1 {
+        b = box(160 + 38 * (v - 1), 312, 34, 28)
+        col = tint(g, T_FAINT)
+        if s[4] == v or hot(g, b) {
+            pill(c, b, tint(g, T_CHOSEN), 7)
+            col = tint(g, T_SEA)
+        }
+        centred(c, b, tide_ver(v), col)
+        if clicked(g, b) { s[4] = v again(g) }
+    }
+    face(g, SANS | 14 << 8)
+    left(c, box(334, 309, 165, 35), tide_value(s, i, s[4]), tint(g, T_INK))
+}
+
+fn tide_pin(g, s, i, k) {
+    p = tide_parent(i, k)
+    if p < 0 { return 0 }
+    v = s[k + 1][8 * i + s[4]]
+    h = s[0][p]
+    y = 351 + 29 * k
+    c = g[G_C]
+    face(g, BOLD | 14 << 8)
+    left(c, box(28, y, 105, 26), tide_role(i, k), tint(g, T_INK))
+    face(g, SANS | 14 << 8)
+    t = join(tide_name(p), " ", tide_ver(v), "  /  ", tide_value(s, p, v))
+    left(c, box(151, y, 280, 26), t, tint(g, T_INK))
+    if tide_drift(h, v) {
+        t = join("Latest  ", tide_ver(h), "  /  ", tide_value(s, p, h))
+        left(c, box(441, y, 220, 26), t, tint(g, T_CORAL))
+    } else {
+        left(c, box(441, y, 220, 26), "Current", tint(g, T_MOSS))
+    }
+}
+
+fn tide_blocked(s, i) {
+    for k in 0 .. 2 {
+        p = tide_parent(i, k)
+        if p >= 0 and tide_status(s, p) { return 1 }
+    }
+    return 0
+}
+
+fn tide_hint(s, i) {
+    if s[4] != s[0][i] { return "Earlier version. Choose the last version above to inspect the current record." }
+    if i == 0 { return "Revising the gauge leaves the Camera decision pinned to its earlier reading." }
+    if i == 1 { return "The rule stays fixed across all four gauge readings." }
+    if tide_blocked(s, i) { return "Repair the upstream records first. Follow the arrows from left to right." }
+    if tide_status(s, i) == 1 {
+        if i == 2 {
+            t = "Reef"
+            if tide_high(s, 0, s[0][0]) { t = "Dune" }
+            return join("Repair keeps the Catalyst role and creates Camera ", tide_ver(s[0][2] + 1), " for ", t, ".")
+        }
+        return join("Repair creates ", tide_name(i), " ", tide_ver(s[0][i] + 1), " using the latest inputs.")
+    }
+    if s[0][0] == 1 { return "Revise the sensor to simulate a correction. Select any record to inspect its inputs." }
+    return "Pins match. Select a record in drift to repair its inputs, or select a version to review it."
+}
+
+fn tide_inspect(g, s) {
+    c = g[G_C]
+    i = s[3]
+    tide_history(g, s)
+    if i < 2 {
+        t = "Four simulated revisions of one coastal tide reading, measured in centimetres."
+        if i == 1 { t = "Use the Reef camera below 90 cm and the Dune camera at 90 cm or above." }
+        left(c, box(28, 355, 640, 40), t, tint(g, T_INK))
+    } else {
+        tide_pin(g, s, i, 0)
+        tide_pin(g, s, i, 1)
+    }
+    face(g, SANS | 14 << 8)
+    pill(c, box(16, 417, 668, 51), tint(g, T_SHADE), 9)
+    left(c, box(29, 417, 642, 51), tide_hint(s, i), tint(g, T_INK))
+    if s[4] == s[0][i] and tide_status(s, i) == 1 and not tide_blocked(s, i) {
+        if main_button(g, box(538, 309, 134, 34), "Repair pins") {
+            tide_apply(s, i)
+            again(g)
+        }
+    }
+}
+
+fn tide_banner(g, s) {
+    c = g[G_C]
+    disc(c, 75, 47, tint(g, T_OCHRE) | 15 << 32)
+    for j in 0 .. 3 {
+        pill(c, box(18 + j * 3, 32 + 5 * j, 38 - j * 6, 3), tint(g, T_SEA), 2)
+    }
+    face(g, BOLD | 21 << 8)
+    left(c, box(67, 11, 146, 40), "Lattice Tide", tint(g, T_INK))
+    face(g, SANS | 14 << 8)
+    left(c, box(211, 11, 228, 40), "Glass Bay Observatory", tint(g, T_FAINT))
+    if button(g, box(446, 14, 82, 34), "Reset") { s[5] = 1 again(g) }
+    if s[0][0] < len(TIDE_CM) {
+        if main_button(g, box(538, 14, 146, 34), "Revise sensor") {
+            tide_apply(s, 0)
+            again(g)
+        }
+    } else {
+        centred(c, box(538, 14, 146, 34), "All 4 readings", tint(g, T_FAINT))
+    }
+}
+
+fn tide_draw(g, s) {
+    clear(g)
+    tide_banner(g, s)
+    fill(g[G_C], box(0, 62, 700, 239), tint(g, T_SHADE))
+    for i in 2 .. 6 {
+        tide_edge(g, s, i, 0)
+        tide_edge(g, s, i, 1)
+    }
+    for i in 0 .. 6 { tide_card(g, s, i) }
+    tide_impact(g, s)
+    tide_inspect(g, s)
+    face(g, SANS | 15 << 8)
+    show(g)
+}
+
+fn main() {
+    g = ui("Lattice Tide", 700, 486, FIXED)
+    s = tide_start()
+    while step(g, EVER) {
+        tide_draw(g, s)
+        if s[5] { s = tide_start() }
+    }
+}

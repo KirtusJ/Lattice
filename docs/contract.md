@@ -19,3 +19,7 @@ The working mesh projects current source heads onto concept IDs. Reverse travers
 ## Acceptance example from the Taylor brief
 
 Tide gauge and Photo rule feed Camera. Shot list and Crew note depend on Camera. Field pack needs both. Updating the gauge leaves Camera at Catalyst v1, directly stale. The two notes and Field pack are indirectly exposed. Updating Camera leaves the original gauge pin intact on v1 and surfaces two direct warnings. Repairing just one branch cannot settle both. Moving any head backwards must still surface mismatch. This example tests the transition rule and direction rather than prescribing the whole product.
+
+### B1a · explicit absence of canon
+
+More of the original design surfaced during construction. A concept may lack a current canon. A document and each lock therefore include an unsettled array of concept IDs. The selected head remains available to explore. Pins to an unsettled concept carry a distinct warning even when the selected version matches. Repair must never infer canon in this case. A separate decision restores canon. Revision timestamps are bookkeeping. No domain object requires a date or a chronological workflow.

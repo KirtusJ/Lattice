@@ -1,0 +1,1 @@
+Build Lattice Tide. Interactive mesh of six coastal observatory records. Show drift when a sensor is revised. Keep the Catalyst pinned until explicit repair. Include reset and impact.
