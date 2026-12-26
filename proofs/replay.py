@@ -15,9 +15,13 @@ PRINTS = {
     "Pin": {"driftIff", "catalystIff", "warningIff", "repairSpec", "roleHistory",
             "accepted", "exactStates", "simulation", "closure"},
     "History": {"appendOnly", "sealCaptures", "inspectionStable", "exactPaths"},
+    "Authoring": {"immediatelyClosed", "unresolvedAtBoundary"},
+    "Reconcile": {"result", "targetsChosen", "oldEvidence", "completeAfter", "headOrder"},
+    "Cycle": {"atomicBoundary"},
     "Observe": set(),
 }
-INPUTS = ["backend/build/liblattice.so", "backend/mesh.py", "core/document.py", "core/workspace.py"]
+INPUTS = ["backend/build/liblattice.so", "backend/mesh.py", "core/document.py", "core/workspace.py",
+          "core/sample.py"]
 
 
 def demand(ok, why):
@@ -53,6 +57,17 @@ def check_axioms(text, names):
     demand(seen == names, f"axiom reports differ: {seen ^ names}")
 
 
+def check_statements(rows):
+    # Detect a missing example or a disagreement between what Lean and
+    # Splendida actually receive. Keep the kernel transcript data-only.
+    lines = (BUILD / "Observed.lean").read_text().splitlines()
+    demand(lines[:2] == ["import Observe", "open Lattice"], "unexpected generated preamble")
+    demand(len(lines) == 866, "wrong number of generated kernel statements")
+    for line, row in zip(lines[2:], rows.splitlines(), strict=True):
+        match = re.fullmatch(r"example : expectation ([0-9 ]+) = \[([0-9,]+)\] := by decide \+kernel", line)
+        demand(match and " ".join(match.groups()).replace(",", " ") == row, "evidence mismatch")
+
+
 def replay(splendida, lean, rustc):
     demand((ROOT / INPUTS[0]).is_file(), "Build the graph engine with make -C backend first")
     before = inputs()
@@ -77,7 +92,10 @@ def replay(splendida, lean, rustc):
     run(rustc, "--edition=2021", "-Dwarnings", "--extern", "splendida=build/libsplendida.rlib",
         "receiver.rs", "-o", "build/receiver")
     run(sys.executable, "-B", "observe.py")
-    run(BUILD / "receiver", data=(BUILD / "rows.txt").read_text())
+    rows = (BUILD / "rows.txt").read_text()
+    run(BUILD / "receiver", data=rows)
+    check_statements(rows)
+    run(sys.executable, "-B", "grouped.py")
     rejected = run(*options, BUILD / "Rejected.lean", reject=True)
     demand("tactic 'decide' proved" in rejected and "is false" in rejected and
            "expectation 0 2 3 1 1 6" in rejected, "lean rejected for an unexpected reason")

@@ -18,3 +18,12 @@ Run from the root with a Linux x86-64 Humboldt 0.6.0 executable.
     python3 taylor/challenge.py taylor/Tide.hn /path/to/humboldt
 
 Raw guest records, disk, settings, and screenshots stay private. Source and tests are the portable part of this experiment.
+
+## Optional editorial templates
+
+A second live request asked Taylor for a table of six opposing use and avoid suggestions. The guest sent the proposed table to a fresh critic. The critic found a real mismatch between the two handoff fields. Checking downstream records and assigning the next reviewer are different decisions. The guest accepted the original as a 7-line table on the sandbox. The CSV here preserves its text with LF line endings. The host uses the corrected handoff pair and marks every template as editable guidance. None of these suggestions change the ACR protocol.
+
+| Turn | Request SHA-256 | Response SHA-256 |
+| --- | --- | --- |
+| 02 | 7ccd9a172492daabcee82b733fee43de6b8230a1450176e00a5791ff3ca6bc87 | 2057e992888de743d604beea2a446bab8eb8bb7719cfd8a6152431105a99d04d |
+| 03 | 1d408df6674e6a87aa674f5574a98c7dbf99a700a1fe0cb3ada942f30aa92355 | fe0143ff469b288cc8af656975e5f586826cc710a13f8aaae1325145a42a6a78 |

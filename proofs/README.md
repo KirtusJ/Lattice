@@ -1,6 +1,6 @@
 # What survives a change?
 
-A version on either side of a pin can be stale. A perfectly matching version can lack canon. A human can decide that a record is a Catalyst even when its inputs need review. These facts use independent fields.
+A pinned version may be older or newer than the selected head. Both cause drift. A perfectly matching version can lack canon. A human can decide that a record is a Catalyst even when its inputs need review. These facts use independent fields.
 
 ## Replay
 
@@ -13,7 +13,7 @@ make -C backend
 make -C proofs test SPLENDIDA_DIR="$PWD/../splendida" LEAN="$(command -v lean)" RUSTC="$(command -v rustc)"
 ```
 
-Use absolute tool and Splendida paths when overriding the defaults. No network or external package resolution occurs during replay. All generated proof data stays in `proofs/build/`. A change to the checked production files during a run invalidates that run. Rebuild the backend after editing it. Run `make -C proofs clean` to remove the local observations and proofs.
+Use absolute tool and Splendida paths when overriding the defaults. No network or external package resolution occurs during replay. All generated proof data stays in `proofs/build/`. A digest difference in the checked production files between the start and end invalidates the run. Rebuild the backend after editing it. Run `make -C proofs clean` to remove the local observations and proofs.
 
 ## Statements and scope
 
@@ -21,16 +21,33 @@ Use absolute tool and Splendida paths when overriding the defaults. No network o
 | --- | --- |
 | [Pin.lean](Pin.lean) | Either direction of inequality implies drift, including a rollback. Code 2 is exactly Catalyst drift. A missing canon suffices for a warning. A successful one-target repair preserves role and aligns the pin with the selected target or the supplied self successor. A denied repair leaves the model unchanged. |
 | [Splendida finite invariant](https://github.com/KirtusJ/Splendida/blob/229b72d5b2b566f139eb50a7de7455df45afa2bc/docs/invariant.md) | The projection has two flags. A change flips one or neither. Lean proves this simulation for every model event and closure over arbitrary finite sequences. The four-state certificate has both outgoing branches per state. All four states are reachable. This small graph alone cannot establish correct drift or repair logic. |
-| [History.lean](History.lean) | Existing revision values and named locks survive arbitrary finite sequences of fresh insertions, head selections and lock captures. A previously successful locked pin inspection returns the same observation. Every exact path from an existing snapshot remains reachable and no new endpoint is reachable from it, provided the old graph had no dangling pins. Cycles are allowed. |
+| [History.lean](History.lean) | Existing revision values and named locks survive arbitrary finite sequences of fresh insertions, head selections and lock captures. A previously successful locked pin inspection returns the same observation. The set of reachable endpoints from an existing exact snapshot stays the same, provided the old graph had no dangling pins. Cycles are allowed. |
+| [Authoring.lean](Authoring.lean) | Adding one fresh revision preserves closure exactly when each pin resolves to an existing snapshot or the key being added. A later allocation cannot fix that earlier boundary. |
+| [Reconcile.lean](Reconcile.lean) | Given a closed starting graph and a group with fresh distinct keys, valid source selections, a mismatch and chosen target heads, the planned rewrite preserves old evidence, keeps source roles, restores closure and gives every successor pin a chosen, existing head. Permuting writes of the same fixed plan preserves the resulting heads. |
+| [Cycle.lean](Cycle.lean) | A two-node cycle satisfies the group hypotheses. Publishing either member first leaves an unresolved pin. Committing both restores complete references. |
 | [observe.py](observe.py), [Observe.lean](Observe.lean), [receiver.rs](receiver.rs) | Test the actual transaction functions, JSON round trip, graph bridge and compiled Canary output. Lean checks the concrete results against the model. A separate Rust receiver checks input coverage and uses native Splendida search and closure over the observations for each source role and link topology. |
 
-Role preservation excludes an explicit editorial change to the source role. The single-pin model covers a consumer with one dependency. Self-link fixtures use the same role and pin on all three source snapshots. A self successor is supplied by the allocator. The model does not establish allocator correctness. A fresh lock captures the whole selection, including canon flags. Record fields outside role and pins are opaque in the history model. Operations that would overwrite a key stutter in this model, while a concrete API may refuse the entire transaction. No theorem here proves the implementation, storage isolation, content accuracy or suitability of a repair. In particular, updating the gauge pin on a camera decision cannot decide which lens the crew ought to pack.
+The role result quantifies over dependency selections, canon changes and one-pin repairs of a fixed source. Choosing a different source revision can display a different role. A concrete control selects an older Catalyst after an Active revision and checks both roles in their respective locks. The single-pin model covers a consumer with one dependency. Self-link fixtures use the same role and pin on all three source snapshots. A self successor is supplied by the allocator. The model does not establish allocator correctness. In group proofs the opaque evidence field denotes content retained on a successor, excluding publication metadata such as author and timestamp. A fresh lock captures the whole selection, including canon flags. Record fields outside role and pins are opaque in the history model. Operations that would overwrite a key stutter in this model, while a concrete API may refuse the entire transaction. No theorem here proves the implementation, storage isolation, content accuracy or suitability of a repair. In particular, updating the gauge pin on a camera decision cannot decide which lens the crew ought to pack.
 
 ## Concrete checks
 
 The fixed grid is two topologies (external and self), three source roles, three pinned versions, three selected versions, both canon states and eight events. Events 1–3 select a version, 4–5 unset and choose canon, 6 requests repair, 7 revises the target, 8 captures a second lock. Every event runs from a fresh equivalent state. Each line of `build/rows.txt` contains the six inputs in that order, then a success bit and three seven-number readings for the original, resulting and locked states. Each reading is role index, pin, target head, canon bit, drift code, direct risk and source version. A denied repair must return the conflict code and leave the input untouched. Historical traces and the complete original revision and lock prefixes are checked separately.
 
 The first corrected run on 26 December 2026 observed 792 accepted transitions and 72 expected refusals, all 864 matching. The generated `build/Observed.lean` contains one kernel comparison per row. The independent Rust checker rejected a missing start, missing unsettled mismatch state, erased canon branch and mutations to acceptance, drift, role and the locked pin. Lean rejected a changed observation claiming a rolled-back Catalyst was aligned. These are deterministic development cases, with no sampling or extrapolation to arbitrary production inputs.
+
+### Group and authoring checks
+
+[The group tests](grouped.py) independently construct two-record histories. Each of four possible directed links is absent, current or stale. Both heads can move back to v1 or select v2. Each canon bit varies independently. Requests select A alone, B alone or both together in either order. The resulting 5,184 concrete cases cover that product exactly.
+
+| Outcome | Cases |
+| --- | ---: |
+| Valid successor sets | 1,104 |
+| No selected mismatch | 1,664 |
+| Mismatch and at least one unsettled target | 2,416 |
+
+Both group orderings agreed in 1,296 comparisons of the heads and keyed successors or failure category. This excludes timestamps outside the fixed test clock and order of append. All accepted cases checked earlier traces, lock reads and record preservation. Three deliberately corrupted but still structurally valid results changed a group pin, an old role or a lock. The comparator rejected all three at the intended check and accepted the unmodified case. Seven authoring probes rejected future references at the offending operation. Three valid controls included a new revision that cites itself. The six-object Glass Bay example also retained its locked trace through four sequential repairs.
+
+The [distinction between immediate and deferred constraints](https://www.sqlite.org/foreignkeys.html#fk_deferred) is useful here. Each ordinary operation is a possible lock boundary. A group is one operation whose intermediate states stay private. The same in-memory contract applies before either storage adapter. Group comparisons use a separate Python oracle. Only the 864 single-link observations are passed individually to both proof checkers.
 
 ### Failure record
 
@@ -40,4 +57,4 @@ The first corrected run on 26 December 2026 observed 792 accepted transitions an
 
 ## Trust boundary
 
-Lean imports the pinned Splendida invariant module from source. The [axiom reports](https://lean-lang.org/theorem_proving_in_lean4/Axioms-and-Computation/) are checked against a list permitting only propositional extensionality and quotient soundness. Concrete equalities use `decide +kernel`. The replay checks source digests to catch accidental changes. It trusts the local tools, Lean kernel, generated inputs and observation code. The Rust checker uses the actual Splendida library, a fixed rule and full equality over its four state labels. A model that omits a transition can pass a closure check, so the receiver also checks that each branch occurs. The Rust and Lean implementations share their specification, fixtures and host. There is no end-to-end refinement proof between either checker and compiled Lattice.
+Lean imports the pinned Splendida invariant module from source. The 21 [axiom reports](https://lean-lang.org/doc/reference/latest/Axioms/) are checked against a list permitting only propositional extensionality and quotient soundness. Concrete equalities use [kernel reduction](https://lean-lang.org/doc/reference/latest/Tactic-Proofs/Tactic-Reference/) with `decide +kernel`. The replay checks source digests to catch accidental changes. It trusts the local tools, Lean kernel, generated inputs and observation code. The Rust checker uses the actual Splendida library, a fixed rule and full equality over its four state labels. A model that omits a transition can pass a closure check, so the receiver also checks that each branch occurs. The Rust and Lean implementations share their specification, fixtures and host. There is no end-to-end refinement proof between either checker and compiled Lattice.

@@ -1,0 +1,130 @@
+"""Bind the document model to the native Humboldt renderer and geometry solver."""
+import json
+from pathlib import Path
+import struct
+import subprocess
+from functools import lru_cache
+
+from .document import ROLES, Fault, encoded, number, require
+from .query import versions
+from .workspace import View
+
+ROOT = Path(__file__).resolve().parents[1]
+BUILD = ROOT / "build"
+
+
+def native(program, data):
+    p = subprocess.run([BUILD / "humboldt", "run", BUILD / (program + ".hb"), "-"],
+                       input=data, capture_output=True, timeout=8, cwd=ROOT)
+    if p.returncode:
+        raise RuntimeError("Humboldt stopped: " + p.stderr.decode("utf-8", "replace")[:180])
+    return p.stdout
+
+
+def render(*parts):
+    out = bytearray()
+    for item in parts:
+        b = str(item).encode()
+        out.extend(struct.pack("<I", len(b)))
+        out.extend(b)
+    return native("view", bytes(out)).decode()
+
+
+@lru_cache(maxsize=48)
+def positions(data):
+    return [list(map(int, line.split())) for line in native("layout", data).decode().splitlines()]
+
+
+def layout(view, ids, width, height):
+    require(type(ids) is list and 1 <= len(ids) <= 180 and
+            all(type(k) is str and k in view.pos for k in ids) and len(set(ids)) == len(ids), "Invalid visible records")
+    w, h = number(width, "width", 400), number(height, "height", 400)
+    require(max(w, h) <= 3200, "Layout dimensions exceed 3200")
+    pos = {k: i for i, k in enumerate(ids)}
+    pairs = set()
+    for e in view.links:
+        if e["source"] in pos and e["to"] in pos:
+            pairs.add((pos[e["source"]], pos[e["to"]]))
+    # The UI limits the visible set to fit the geometry budget. No edge
+    # disappears silently when using the lower-level binding.
+    require(len(pairs) <= 2000, "Too many links. Focus the mesh or reduce its size.")
+    packet = f"{len(ids)} {w} {h} -1\n" + "".join(f"{i} {j}\n" for i, j in sorted(pairs))
+    pts = positions(packet.encode())
+    require(len(pts) == len(ids) and all(len(x) == 2 for x in pts), "Invalid layout response")
+    return pts
+
+
+def render_rows(view, graph, ids):
+    require(type(ids) is list and len(ids) <= 100 and all(type(k) is str and k in view.pos for k in ids),
+            "Invalid record list")
+    args = ["rows", len(ids)]
+    for key in ids:
+        n = graph["nodes"][view.pos[key]]
+        args.extend((key, n["title"], n["kind"], ROLES.index(n["role"]), n["version"],
+                     n["risk"], n["incoming"] + n["outgoing"]))
+    return render(*args)
+
+
+def short(v, limit=500):
+    text = v if type(v) is str else json.dumps(v, ensure_ascii=False)
+    return text if len(text) <= limit else text[:limit] + "…"
+
+
+def panel(view, graph, key, version=None, tab=0):
+    require(type(tab) is int and tab in range(3), "Unknown inspector tab")
+    r = view.get(key, version)
+    v = r["version"]
+    node = graph["nodes"][view.pos[key]]
+    current = v == view.heads[key]
+    editable = 0 if view.lock is not None else (1 if current else 2)
+    warnings = [e for e in r["links"] if e["to"] in view.unsettled or view.heads.get(e["to"]) != e["version"]]
+    risk = node["risk"] if current else int(bool(warnings))
+    parts = ["panel", r["title"], r["kind"], ROLES.index(r["role"]), v, risk,
+             int(key not in view.unsettled), editable, tab]
+    if tab == 1:
+        history = versions(view, key)
+        parts.append(len(history))
+        for row in reversed(history):
+            prev = "from v" + str(row["parent"]) if row["parent"] else "Original"
+            parts.extend([row["version"], int(row["selected"]), f"{row['role']} · {prev}",
+                          f"{row['created'][:10]} · {row['author']}"])
+    elif tab == 2:
+        parts.append(short(json.dumps(r, indent=2, ensure_ascii=False), 60000))
+    else:
+        parts.append(short(r["body"], 4000))
+        if warnings:
+            e = warnings[0]
+            k = e["to"]
+            t = view.index[k, e["version"]]["title"]
+            if k in view.unsettled:
+                text = t + " has no chosen canon."
+            else:
+                text = f"{t} is pinned at v{e['version']}. Selected version is v{view.heads.get(k, '—')}."
+            if len(warnings) > 1:
+                text += f" And {len(warnings)-1} more."
+            parts.append(text)
+        facts = list(r["facts"].items())
+        parts.append(len(facts))
+        for k, x in facts:
+            parts.extend([short(k, 120), short(x, 300)])
+        parts.append(len(r["links"]))
+        for e in r["links"]:
+            target = view.index[e["to"], e["version"]]
+            parts.extend([e["to"], target["title"], ROLES.index(target["role"]), e["type"],
+                          e["version"], int(e in warnings)])
+        back = [e for e in view.links if e["to"] == key and e["version"] == v]
+        parts.append(len(back))
+        for e in back:
+            src = view.get(e["source"])
+            parts.extend([src["id"], src["title"], ROLES.index(src["role"]),
+                          e["type"], src["version"], int(e["drift"] or e["noCanon"])])
+        rules = []
+        for item in view.trace(key, v, True):
+            for kind in ("use", "avoid"):
+                title = item["title"] + " · v" + str(item["version"]) + " · " + kind.title()
+                rules.extend((title, short(t, 800)) for t in item["rules"][kind])
+        parts.append(len(rules))
+        for item in rules:
+            parts.extend(item)
+        parts.append(f"{r['author']} · {r['created'][:10]} · {key}")
+    return render(*parts)

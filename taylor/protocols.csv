@@ -1,0 +1,7 @@
+id,title,use,avoid
+pins,Keep pins stable,Keep the Catalyst pinned to the sensor version it used until you choose to repair the link.,Moving the pin automatically when the sensor changes.
+evidence,Trace each claim,Cite the source ID and version and point to the observation behind the claim.,Presenting an interpretation as a recorded observation.
+measurement,Report tide heights,Give each height a unit and a reference level.,Comparing heights from different reference levels without converting them.
+scope,Bound the claim,Name the stations and sampling period the claim covers.,Extending one station's findings to the whole coast.
+review,Check for drift,Compare each pinned version with the selected version after a rollback.,Checking only for pins older than the selected version.
+handoff,Pass on open work,List each remaining warning with a named reviewer and a next step.,Reporting that one repair cleared every dependent record without checking.
