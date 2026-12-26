@@ -1,0 +1,39 @@
+{
+  "expected": 0,
+  "changes": [
+    {
+      "op": "create", "id": "desk", "kind": "Protocol", "role": "Catalyst",
+      "title": "Proof desk", "rules": {
+        "use": ["Print the provisional plate number on each proof."],
+        "avoid": ["Do not substitute a catalogue number."]
+      }
+    },
+    {
+      "op": "create", "id": "studio", "kind": "Protocol", "role": "Catalyst",
+      "title": "Studio mark", "rules": {
+        "use": ["Use the title alone until the artist checks the edition."],
+        "avoid": ["Do not print a number on an unchecked edition."]
+      }
+    },
+    {
+      "op": "create", "id": "etching", "kind": "Work", "role": "Active",
+      "title": "Night ferry", "payload": {"artistChecked": false, "provisional": "P7", "catalogue": "184"},
+      "links": [{"to":"studio", "type":"follows", "propagate":false}]
+    },
+    {
+      "op": "create", "id": "proof", "kind": "Deliverable", "role": "Active",
+      "title": "Proof slip", "body": "Which number belongs on this slip?",
+      "links": [
+        {"to":"desk", "type":"follows", "propagate":false},
+        {"to":"etching", "type":"reproduces", "propagate":false}
+      ]
+    },
+    {"op": "lock", "name": "First proof"},
+    {
+      "op": "revise", "id": "proof", "links": [
+        {"to":"desk", "type":"follows", "propagate":false},
+        {"to":"etching", "type":"reproduces", "propagate":true}
+      ]
+    }
+  ]
+}
