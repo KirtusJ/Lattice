@@ -69,7 +69,7 @@ export class Actions{
     if(editing.includes(name)&&app.lock){this.notify('Return to live to make changes.');return}
     const fn=({create:()=>this.editor(),edit:async()=>this.editor(await this.record()),link:()=>this.links(),repair:()=>this.repair(),
       copy:async()=>{await navigator.clipboard.writeText(await app.raw({action:'query',request:{query:'show',id:app.key,version:app.version||app.node.version,...(app.lock?{lock:app.lock}:{})}}));this.notify('Snapshot copied.')},
-      packet:()=>this.packet(),more:()=>this.more(),select:()=>this.choose(),settings:()=>this.settings(),search:()=>this.search(),
+      packet:()=>this.packet(),handoff:()=>this.handoff(),more:()=>this.more(),select:()=>this.choose(),settings:()=>this.settings(),search:()=>this.search(),
       filters:()=>this.filters(),workspace:()=>this.workspace(),help:()=>this.help(),console:()=>this.console(),
       templates:()=>this.templates(),diagnostics:()=>this.report(),lock:()=>this.lock(),explain:()=>this.explain(),
       reconcile:()=>this.reconcile()})[name]
@@ -200,13 +200,14 @@ export class Actions{
     const a=this.app,n=a.node,expected=a.data.generation
     const version=a.version||n.version
     this.modal('Record actions',(a.version?'':this.opt('canon',n.unsettled?'Choose this head as canon':'Withdraw canon','Keep the record and all its pins.','bookmark'))+
+      this.opt('handoff','Review handoff','Inspect citations, get a receipt or save an offline reader.','layers')+
       this.opt('packet','Export packet','Exact inputs, output, warnings and guidance.','package')+
       this.opt('trace','Trace citations','See every pinned input.','git-branch')+
       this.opt('guide','View guidance','Follow opted-in paths.','shield-check')+
       this.opt('path','Find a live path','Explain a dependency or impact.','route')+
       this.opt('command','Copy CLI command','Inspect this exact snapshot from a terminal.','terminal'),null,null,{
       canon:()=>a.edit([{op:'canon',id:n.id,chosen:n.unsettled}],expected,n.id),
-      packet:()=>this.packet(),trace:()=>this.result('Exact inputs',a.query('trace',{id:n.id,version})),
+      handoff:()=>this.handoff(),packet:()=>this.packet(),trace:()=>this.result('Exact inputs',a.query('trace',{id:n.id,version})),
       guide:()=>this.result('Guidance',a.query('guidance',{id:n.id,version})),path:()=>this.path(),
       command:async()=>{await navigator.clipboard.writeText(`./lattice show ${n.id} --version ${version}`);this.close();this.notify('Command copied for the active CLI database.')},
     })
@@ -216,9 +217,46 @@ export class Actions{
     this.modal('Choose v'+a.version,`<p>Change the selected version of ${this.esc(a.node.title)}. Existing links still cite their original versions. This can change warnings across the mesh.</p>`,
       'Select version',()=>a.edit([{op:'select',id:a.key,version:a.version}],expected,a.key))
   }
+  packetText(){
+    const a=this.app
+    return a.raw({action:'query',request:{query:'packet',id:a.key,version:a.version||a.node.version,...(a.lock?{lock:a.lock}:{}),budget:64*1024*1024}})
+  }
+  async handoff(input=null){
+    const {app:a,esc:E}=this,seq=this.seq,panel=a.panelSeq
+    const raw=input||await this.packetText()
+    const c=await a.post('/check-packet',raw)
+    if(seq!==this.seq||(!input&&panel!==a.panelSeq))return
+    const p=JSON.parse(typeof raw==='string'?raw:new TextDecoder().decode(raw))
+    const base=c.id+'-v'+c.version
+    const notice=w=>w.head==null?'Outside baseline':w.noCanon?'No canon · v'+w.head:'Selected v'+w.head
+    const notices=new Map(p.warnings.map(w=>[w.id+' '+w.version,notice(w)]))
+    const row=r=>{
+      const issue=notices.get(r.id+' '+r.version)
+      return `<div class="citation"><span>${E(r.title)} · v${r.version}<small>${E(r.id)} · ${E(r.kind)} · ${r.role}</small></span>
+        ${issue?`<span class="warn">${E(issue)}</span>`:''}</div>`
+    }
+    const printable=c.inputs<500&&c.bytes<=2097152&&c.links<=5000
+    this.modal(input?'Check packet':'Evidence handoff',
+      `<p>${E(c.workspace)} · g${c.generation}${c.lock?' · '+E(c.lock):''}</p>
+      <div class="handoff-metrics">${[[c.inputs,'Inputs'],[c.maxDepth,'Depth'],[c.protocols,'Protocols'],[c.warnings,'Warnings']].map(([n,label])=>`<div><strong>${n}</strong><small>${label}</small></div>`).join('')}</div>
+      <div class="section">Output</div>${row(p.output)}
+      ${p.inputs.length?`<div class="section">Exact citations</div><div class="citations">${p.inputs.slice(0,80).map(row).join('')}</div>`:''}
+      ${p.inputs.length>80?'<p>First 80 shown. The JSON includes every cited revision.</p>':''}
+      <div class="section">Packet checksum · ${c.bytes.toLocaleString()} bytes</div>
+      <pre class="receipt">${c.sha256}</pre>
+      <p>Internal checks passed. To compare with the source generation, run <code>check-packet FILE --against</code> in the Lattice CLI.</p>
+      <div class="horizontal">${this.button('receipt','Copy receipt','copy')}
+        ${!input?this.button('save','JSON','download'):''}
+        ${printable?this.button('html','HTML reader','layers'):''}</div>
+      <p>${printable?'The offline reader includes every cited record. Review the contents before sharing.':'The HTML reader is limited to 500 revisions, 5,000 links and 2 MiB.'}</p>`,null,null,{
+        save:()=>download(raw,base+'.packet.json'),
+        html:async()=>download(await a.post('/report',raw,true),base+'.html','text/html;charset=utf-8'),
+        receipt:async()=>{await navigator.clipboard.writeText(c.sha256);this.notify('Receipt copied.')}
+      })
+  }
   async packet(){
     const a=this.app,seq=this.seq
-    const raw=await a.raw({action:'query',request:{query:'packet',id:a.key,version:a.version||a.node.version,...(a.lock?{lock:a.lock}:{}),budget:64*1024*1024}})
+    const raw=await this.packetText()
     const p=JSON.parse(raw)
     download(raw,p.output.id+'-v'+p.output.version+'.packet.json')
     if(seq===this.seq)this.close()
@@ -353,7 +391,7 @@ export class Actions{
     this.modal('Workspace data',`<p>${E(current?.path||'Local data')} · ${a.data.records} records · ${a.data.revisions} revisions</p>
       <div class="horizontal">${this.button('new','New','plus')}${this.button('import','Import','upload')}${this.button('export','Export','download')}${this.button('verify','Verify','check-check')}</div>
       <h3>Local workspaces</h3>${items.map((s,i)=>this.opt('open',s.name,s.disabled?'Unable to read':`${s.driver} · ${s.records} records · ${s.path}`,s.key===a.space?'check':'database',i)).join('')}
-      <h3>Current workspace</h3>${this.button('rename','Rename','pencil')} ${this.button('reload','Refresh','refresh-cw')}
+      <h3>Current workspace</h3>${this.button('rename','Rename','pencil')} ${this.button('reload','Refresh','refresh-cw')} ${this.button('check','Check packet','package')}
       <p>Export includes all versions and baselines in one portable file. Import creates a separate workspace.</p>`,null,null,{
       open:b=>{const s=items[Number(b.dataset.index)];if(!s.disabled)dest(s.key)},
       new:()=>this.modal('New workspace',`<label>Name<input name="name" autofocus required maxlength="160"></label>${this.driver()}`,'Create',async d=>dest((await a.api({action:'new',name:d.name.trim(),driver:d.driver})).key)),
@@ -370,6 +408,10 @@ export class Actions{
         this.modal('Rename workspace',`<label>Name<input name="name" required autofocus maxlength="160" value="${E(a.data.name)}"></label>`,
           'Rename',d=>a.edit([{op:'rename',name:d.name.trim()}],expected))
       },
+      check:()=>this.modal('Check packet','<label>Packet JSON<input type="file" name="file" accept=".json,application/json" required></label><p>Check the receipt, revision closure and guidance locally without importing or editing the workspace.</p>','Check',async d=>{
+        if(d.file.size>64*1024*1024)throw new Error('Packet exceeds 64 MiB.')
+        return this.handoff(await d.file.arrayBuffer())
+      }),
       reload:async()=>{this.close();await a.load(null,true)}
     })
   }

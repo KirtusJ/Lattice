@@ -21,13 +21,13 @@ def native(program, data):
     return p.stdout
 
 
-def render(*parts):
+def render(*parts, program="view"):
     out = bytearray()
     for item in parts:
         b = str(item).encode()
         out.extend(struct.pack("<I", len(b)))
         out.extend(b)
-    return native("view", bytes(out)).decode()
+    return native(program, bytes(out)).decode()
 
 
 @lru_cache(maxsize=48)

@@ -4,13 +4,15 @@ H = build/humboldt
 all: native ui
 native:
 	$(MAKE) -C backend
-ui: $(H) build/layout.hb build/view.hb build/depth.hb
+ui: $(H) build/layout.hb build/view.hb build/depth.hb build/report.hb
 $(H): runtime/humboldt-linux-x86_64.gz
 	@mkdir -p build
 	@gzip -dc $< > $@.new
 	@echo "c78645390d945f449e1641b918d857e2d8fd304234eccc57c333fe3386611294  $@.new" | sha256sum -c --quiet
 	@chmod 755 $@.new && mv -f $@.new $@
 build/layout.hb: frontend/layout/layout.txt $(H)
+	$(H) make $< --output $@
+build/report.hb: frontend/report.txt $(H)
 	$(H) make $< --output $@
 build/view.hb: frontend/view.txt $(H)
 	$(H) make $< --output $@
@@ -32,4 +34,4 @@ proofs: all
 clean:
 	$(MAKE) -C backend clean
 	$(MAKE) -C proofs clean
-	rm -f build/humboldt build/humboldt.new build/layout.hb build/view.hb build/depth.hb
+	rm -f build/humboldt build/humboldt.new build/layout.hb build/view.hb build/depth.hb build/report.hb

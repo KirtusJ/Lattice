@@ -1,0 +1,141 @@
+# Lattice evidence reader in Humboldt. Input is a sequence of little-endian u32 lengths
+# and UTF-8 fields. No powers. Dynamic text goes through esc, never the markup.
+fn main(p) {
+    c = list(2)
+    c[0] = p c[1] = 0
+    brief(c)
+    if c[1] != len(p) { stop("trailing input") }
+    return 0
+}
+fn take(c) {
+    a = c[1] + 4
+    b = a + get4(c[0], c[1])
+    c[1] = b
+    return c[0][a:b]
+}
+fn num(c) { return number(take(c)) }
+fn esc(s) {
+    at = 0
+    for i in 0 .. len(s) {
+        x = s[i]
+        if x == '&' or x == '<' or x == '>' or x == '"' or x == 39 {
+            put(s[at:i])
+            if x == '&' { put("&amp;") }
+            if x == '<' { put("&lt;") }
+            if x == '>' { put("&gt;") }
+            if x == '"' { put("&quot;") }
+            if x == 39 { put("&#39;") }
+            at = i + 1
+        }
+    }
+    put(s[at:len(s)])
+}
+
+# Standalone evidence reader. The first field is the fixed, local print
+# stylesheet. All workspace strings go through esc. Anchors are numeric.
+fn measure(name, amount) {
+    put("<div><strong>", decimal(amount), "</strong><span>", name, "</span></div>")
+}
+fn brief(c) {
+    css = take(c) space = take(c) generation = take(c)
+    lock = take(c) title = take(c) inputs = num(c) depth = num(c)
+    protocols = num(c) warnings = num(c) size = take(c) sha = take(c)
+    put("<!doctype html><html lang='en'><head><meta charset='utf-8'>",
+        "<meta name='viewport' content='width=device-width,initial-scale=1'>",
+        "<meta http-equiv='Content-Security-Policy' content=\"default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'\">",
+        "<title>") esc(title)
+    put(" · Lattice handoff</title><style>", css, "</style></head><body><main>",
+        "<header id='top'><b>Lattice</b><span>Evidence handoff</span></header>",
+        "<p class='origin'>") esc(space) put(" · g") esc(generation)
+    if len(lock) { put(" · Baseline ") esc(lock) }
+    put("</p><h1>") esc(title)
+    put("</h1><nav><a href='#r0'>Output</a>")
+    if inputs { put("<a href='#r1'>Cited inputs</a>") }
+    if protocols { put("<a href='#policy'>Guidance</a>") }
+    put("<a href='#receipt'>Receipt</a></nav><div class='metrics'>")
+    measure("Exact inputs", inputs)
+    measure("Maximum depth", depth)
+    measure("Protocols", protocols)
+    measure("Warnings", warnings)
+    put("</div><p class='note'>Selections and warnings refer to the source at export. ",
+        "Each link opens the exact revision cited. Review imported material before using it.</p>")
+    if warnings {
+        put("<aside><strong class='alert'>Needs review</strong><ul>")
+        for i in 0 .. warnings {
+            id = num(c)
+            put("<li><a href='#r", decimal(id), "'>") esc(take(c))
+            put(" · v", decimal(num(c)), "</a> · ") esc(take(c))
+            put("</li>")
+        }
+        put("</ul></aside>")
+    }
+    evidence(c, 0)
+    if protocols {
+        put("<h2 id='policy'>Applicable guidance</h2>")
+        for i in 0 .. protocols { guidanceBlock(c) }
+    }
+    if inputs {
+        put("<h2>Cited inputs</h2>")
+        for i in 1 .. inputs + 1 { evidence(c, i) }
+    }
+    put("<footer id='receipt'><h2>Packet receipt</h2><p>Compare this digest with the original JSON packet. ",
+        "The receipt covers packet content before the checksum field is added. ",
+        "The reader itself can be edited. No proof of origin is implied.</p><span>SHA-256</span><code>")
+    esc(sha)
+    put("</code><span>Complete packet · ") esc(size)
+    put(" UTF-8 bytes</span><p>Only cited snapshots are included. Parent references can point outside the packet. ",
+        "Full history requires a workspace export.</p><a href='#top'>Back to top</a></footer></main></body></html>")
+}
+fn ruleList(c, name) {
+    amount = num(c)
+    if amount {
+        put("<h4>", name, "</h4><ul>")
+        for j in 0 .. amount { put("<li>") esc(take(c)) put("</li>") }
+        put("</ul>")
+    }
+}
+fn guidanceBlock(c) {
+    ix = num(c) hops = num(c) label = take(c) v = num(c)
+    put("<section><h3><a href='#r", decimal(ix), "'>") esc(label)
+    put(" · v", decimal(v), "</a></h3><span>Depth ", decimal(hops), "</span>")
+    ruleList(c, "Use")
+    ruleList(c, "Avoid")
+    put("</section>")
+}
+fn evidence(c, ix) {
+    key = take(c) v = num(c) state = take(c) category = take(c)
+    title = take(c) description = take(c) author = take(c) when = take(c)
+    base = num(c) alert = num(c) status = take(c) extra = take(c)
+    put("<article id='r", decimal(ix), "'><div class='strip'><b>")
+    if ix { put("Input ", decimal(ix)) } else { put("Output") }
+    put("</b><span")
+    if alert { put(" class='alert'") }
+    put(">") esc(status)
+    put("</span></div><h3>") esc(title)
+    put("</h3><div class='by'><code>") esc(key)
+    put(" · v", decimal(v), "</code> · ") esc(category) put(" · ") esc(state)
+    if base { put(" · from v", decimal(base)) }
+    put("</div>")
+    if len(description) { put("<p class='text'>") esc(description) put("</p>") }
+    briefLinks(c)
+    put("<details open><summary>Facts, components, payload and rules</summary><pre>")
+    esc(extra)
+    put("</pre></details><div class='by'>") esc(author)
+    put(" · ") esc(when)
+    put(" · <a href='#top'>Top</a></div></article>")
+}
+fn briefLinks(c) {
+    n = num(c)
+    if n {
+        put("<table><caption>Pinned inputs</caption><thead><tr><th scope='col'>Relation</th>",
+            "<th scope='col'>Revision</th><th scope='col'>Forward</th></tr></thead><tbody>")
+        for i in 0 .. n {
+            dest = num(c) key = take(c) v = num(c) label = take(c) pass = num(c)
+            put("<tr><td>") esc(label) put("</td><td><a href='#r", decimal(dest), "'>")
+            esc(key) put(" · v", decimal(v), "</a></td><td>")
+            if pass { put("Yes") } else { put("No") }
+            put("</td></tr>")
+        }
+        put("</tbody></table>")
+    }
+}

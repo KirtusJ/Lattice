@@ -75,6 +75,9 @@ def parser():
     checks.add_argument("file", help="Path or - for standard input")
     checks.add_argument("--against", action="store_true", help="Also require the current database to reproduce the packet")
     checks.add_argument("--sha256", help="Require a known packet receipt")
+    report = sub.add_parser("report", help="Render one packet as a self-contained HTML reader")
+    report.add_argument("file", help="Packet path or - for standard input")
+    report.add_argument("output", help="New HTML file")
     sub.add_parser("shell", help="Open an interactive read-only Lattice prompt")
     for name, desc in [("create","Create a record"),("revise","Append a revision, optionally from a prior version"),
                        ("link","Pin a dependency"),("unlink","Remove a link in a new revision"),
@@ -124,6 +127,12 @@ def from_file(name, limit=MAX_BYTES):
 
 
 def execute(store, cmd, a):
+    if cmd == "report":
+        from .handoff import MAX_PACKET
+        from .report import report
+        data = report(from_file(a["file"], MAX_PACKET))
+        publish(a["output"], data)
+        return {"path": a["output"], "bytes": len(data)}
     if cmd == "check-packet":
         from .handoff import MAX_PACKET, check_packet
         return check_packet(from_file(a["file"], MAX_PACKET), store.read() if a["against"] else None,

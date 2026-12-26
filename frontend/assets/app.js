@@ -58,8 +58,9 @@ class Lattice {
     document.body.classList.toggle('compact',s.density==='compact')
     if(this.data){save('settings',s);this.draw(true)}
   }
-  async post(path,payload){
+  async post(path,payload,asText=false){
     const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-Lattice':session},body:payload})
+    if(asText&&r.ok)return r.text()
     const data=await r.json()
     if(!r.ok)throw new Error([data.message,data.field].filter(Boolean).join(' · '))
     return data

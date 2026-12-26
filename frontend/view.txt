@@ -169,6 +169,7 @@ fn panel(c) {
         put("<pre>") esc(take(c)) put("</pre>")
         btn("copy","copy","Copy snapshot","thin")
         btn("packet","package","Export packet","thin")
+        btn("handoff","layers","Review handoff","thin")
     }
     put("</div><div class='panelbar'>")
     if editable {

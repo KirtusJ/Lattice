@@ -227,12 +227,19 @@ class Handler(BaseHTTPRequestHandler):
         s = self.server
         if (self.headers.get("Host") != s.host or self.headers.get("Origin") != "http://" + s.host
             or self.headers.get("X-Lattice") != s.token or self.headers.get_content_type() != "application/json"
-            or self.path not in ("/api", "/import/sqlite", "/import/document")):
+            or self.path not in ("/api", "/import/sqlite", "/import/document", "/report", "/check-packet")):
             return self.reply(b'{"message":"Session expired. Reload this tab."}', status=403)
         try:
             raw = self.headers.get("Content-Length", "")
-            require(raw.isdecimal() and len(raw) <= 9 and int(raw) <= MAX_BYTES, "Invalid or oversized body")
-            body = loads(self.rfile.read(int(raw)))
+            from .handoff import check_packet, MAX_PACKET
+            limit = MAX_PACKET if self.path in ("/report", "/check-packet") else MAX_BYTES
+            require(raw.isdecimal() and len(raw) <= 9 and int(raw) <= limit, "Invalid or oversized body")
+            body = loads(self.rfile.read(int(raw)), limit)
+            if self.path == "/report":
+                from .report import report
+                return self.reply(report(body), "application/octet-stream")
+            if self.path == "/check-packet":
+                return self.reply(encoded(check_packet(body)))
             if self.path.startswith("/import/"):
                 data = s.library.create(validate(body), self.path.rsplit("/", 1)[-1])
             else:
