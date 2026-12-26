@@ -39,6 +39,9 @@ def chain():
         require(d["dependencies"] == [-1]*root + list(range(n-root)), "chain forward")
 
     timed("chain-250000", (n, edges, root), check)
+    target = list(range(n))
+    timed("witness-250000", (n, edges, 0, n-1),
+          lambda out: require(out == target, "full path"), mesh.path)
     edges.append((n-1, 0))
 
     def ring(d):

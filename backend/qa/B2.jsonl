@@ -1,0 +1,8 @@
+{"python": "3.12.16", "machine": "x86_64", "platform": "linux", "timer": "perf_counter_ns"}
+{"fixture": "chain-250000", "elapsed_ms": [167.938, 98.914, 98.738], "median_ms": 98.914}
+{"fixture": "witness-250000", "elapsed_ms": [59.184, 59.304, 58.774], "median_ms": 59.184}
+{"fixture": "ring-250000", "elapsed_ms": [155.685, 138.508, 103.918], "median_ms": 138.508}
+{"fixture": "clique-tail-isolate-262146-edges", "elapsed_ms": [51.148, 53.404, 52.282], "median_ms": 52.282}
+{"fixture": "star-25000-parallel-200000-edges", "elapsed_ms": [48.313, 50.219, 40.54], "median_ms": 48.313}
+{"fixture": "pins-200000", "elapsed_ms": [65.469, 62.056, 62.121], "median_ms": 62.121}
+{"fixture": "four-vertex-all-directed-subsets", "roots_checked": 262144}

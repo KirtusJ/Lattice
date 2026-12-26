@@ -1,0 +1,412 @@
+# Lattice · deterministic mesh layout in Humboldt
+#
+# The only inputs are the ordered vertex count, viewport, optional focus and
+# edges. Multiplicity, direction and self-loops affect rendering, never geometry.
+# Coordinates are world pixels. A camera can fit the returned bounding box.
+#
+#   n width height focus\n     1..180, 400..3200, 400..3200, -1 or [0,n)
+#   from to\n                  zero to 2000 lines of zero-based vertex indices
+#
+# One x y\n per vertex in input order. Failure writes no positions.
+
+const LIMIT = 180
+const EDGES = 2000
+const PAD_X = 116
+const PAD_Y = 72
+
+fn main(input) {
+    if kind(input) != 2 { stop("expected a mesh") }
+    if len(input) > 16100 { stop("mesh input too large") }
+    cursor = bytes(4)
+    n = field(input, cursor, ' ', LIMIT)
+    width = field(input, cursor, ' ', 3200)
+    height = field(input, cursor, ' ', 3200)
+    root = -1
+    at = get4(cursor, 0)
+    if len(input) >= at + 3 and input[at:at+3] == "-1\n" {
+        set4(cursor, 0, at + 3)
+    } else {
+        root = field(input, cursor, '\n', n - 1)
+    }
+    if n < 1 or width < 400 or height < 400 { stop("invalid mesh dimensions") }
+    links = graph(input, cursor, n)
+    p = layout(links, width, height)
+    cx = width / 2
+    cy = height / 2
+    if root >= 0 {
+        cx -= p[0][root]
+        cy -= p[1][root]
+    }
+    for i in 0 .. n {
+        put(decimal(cx + p[0][i]), " ", decimal(cy + p[1][i]), "\n")
+    }
+}
+
+# Canonical base-10 integers. Only the focus field may use the -1 sentinel.
+fn field(input, cursor, sep, upper) {
+    a = get4(cursor, 0)
+    b = find(input, sep, a)
+    if b == len(input) or b == a or b - a > 4 { stop("missing or invalid field") }
+    token = input[a:b]
+    set4(cursor, 0, b + 1)
+    value = number(token)
+    if value < 0 or value > upper or decimal(value) != token { stop("out of range or noncanonical integer") }
+    return value
+}
+
+fn graph(input, cursor, n) {
+    if count(input, '\n') > EDGES + 1 { stop("too many links") }
+    rows = list(n)
+    for i in 0 .. n { rows[i] = bytes(n) }
+    while get4(cursor, 0) < len(input) {
+        i = field(input, cursor, ' ', n - 1)
+        j = field(input, cursor, '\n', n - 1)
+        if i != j {
+            rows[i][j] = 1
+            rows[j][i] = 1
+        }
+    }
+    return rows
+}
+
+fn abs(x) {
+    if x < 0 { return 0 - x }
+    return x
+}
+
+fn min(a, b) { if a < b { return a } return b }
+fn max(a, b) { if a > b { return a } return b }
+
+# Use two coordinate arrays per field. The solver keeps no state
+# outside this invocation, reads no clock and has no random source.
+fn plane(n) {
+    p = list(2)
+    for a in 0 .. 2 {
+        values = list(n)
+        for i in 0 .. n { values[i] = 0 }
+        p[a] = values
+    }
+    return p
+}
+
+# Spiral using a rational approximation to the golden angle. A quadratic
+# sequence of radii would pack the core, so compute an integer square root.
+fn isqrt(q) {
+    if q < 2 { return q }
+    a = q
+    b = (a + 1) / 2
+    while a > b { a = b b = (a + q / a) / 2 }
+    return a
+}
+
+fn spiral(n, seed) {
+    p = plane(n)
+    x = 100000
+    y = 0
+    for i in 0 .. n {
+        radius = isqrt(i * 4000 + 1000)
+        j = (i + seed) % n
+        p[0][j] = x * radius / 100000
+        p[1][j] = y * radius / 100000
+        t = (-73737 * x - 67549 * y) / 100000
+        y = (67549 * x - 73737 * y) / 100000
+        x = t
+    }
+    return p
+}
+
+# A smoothed inverse-square repulsion and a short spring. Accumulate equal
+# and opposite forces once per pair. Approximate distance by an octagonal
+# norm. All arithmetic is integer, positive or negative rounding toward zero.
+fn strength(dx, dy, linked) {
+    a = abs(dx)
+    b = abs(dy)
+    d = max(a, b) + min(a, b) * 3 / 8
+    f = 1024000000 / (60000 + d * d * d)
+    if linked { f -= 1024 - 71680 / max(32, d) }
+    return f
+}
+
+fn forces(p, links, f) {
+    x = p[0] y = p[1]
+    fx = f[0] fy = f[1]
+    for i in 0 .. len(x) {
+        # Slightly stronger vertical confinement leaves room for node titles.
+        fx[i] = -85 * x[i]
+        fy[i] = -116 * y[i]
+        row = links[i]
+        for j in 0 .. i {
+            dx = x[i] - x[j]
+            dy = y[i] - y[j]
+            if dx == 0 and dy == 0 { dx = 5 dy = -4 }
+            k = strength(dx, dy, row[j])
+            fx[i] += k * dx
+            fx[j] -= k * dx
+            fy[i] += k * dy
+            fy[j] -= k * dy
+        }
+    }
+}
+
+fn move(p, velocity, f, bound) {
+    for a in 0 .. 2 {
+        for i in 0 .. len(p[a]) {
+            v = (velocity[a][i] * 10 + f[a][i] / 480) / 16
+            v = min(bound, max(0 - bound, v))
+            p[a][i] += v
+            velocity[a][i] = v
+        }
+    }
+}
+
+# Allow the world to grow when the requested rectangle cannot accommodate
+# readable labels. Leave a little white space around the result.
+fn frame(p, width, height) {
+    n = len(p[0])
+    w = width - 156
+    h = height - 132
+    if n * 15700 > w * h {
+        w = isqrt(n * 15700 * w / h)
+        h = n * 15700 / w
+    }
+    # Extremely narrow views are better served by a wider world and a fit
+    # camera than by shifting every label onto a single vertical line.
+    w = max(w, isqrt(n * 12500))
+    h = max(h, isqrt(n * 8100))
+    # Do not stretch one isolated pair to opposite corners of a large canvas.
+    span = 130 + isqrt(n * 23000)
+    fit(p[0], min(w, span))
+    fit(p[1], min(h, span * 4 / 5))
+}
+
+fn fit(a, span) {
+    lo = a[0] hi = a[0]
+    for i in 1 .. len(a) {
+        lo = min(lo, a[i])
+        hi = max(hi, a[i])
+    }
+    denom = max(hi - lo, span / 6 + 55)
+    for i in 0 .. len(a) {
+        a[i] = (a[i] * 2 - hi - lo) * span / (denom * 2)
+    }
+}
+
+fn push(a, i, j, distance) {
+    delta = a[i] - a[j]
+    d = (distance - abs(delta) + 2) / 2
+    if delta < 0 { d = 0 - d }
+    a[i] += d
+    a[j] -= d
+}
+
+# Label plus node occupy a wider than tall box. Resolve a conflict on the
+# cheaper axis with a slight bias for vertical movement.
+fn separate(p) {
+    x = p[0] y = p[1]
+    for round in 0 .. 24 {
+        conflicts = 0
+        for i in 1 .. len(x) {
+            for j in 0 .. i {
+                dx = abs(x[i] - x[j])
+                if dx >= PAD_X { continue }
+                dy = abs(y[i] - y[j])
+                if dy >= PAD_Y { continue }
+                if PAD_X - dx < PAD_Y - dy {
+                    push(x, i, j, PAD_X)
+                } else {
+                    push(y, i, j, PAD_Y)
+                }
+                conflicts += 1
+            }
+        }
+        if conflicts == 0 { return 0 }
+    }
+}
+
+# Handle any unresolved conflicts after the soft relaxation. Slide only
+# vertex i, leaving its locked prefix untouched. In each direction every
+# move clears at least one more exclusion interval permanently.
+fn clearance(axis, other, i, direction) {
+    pad = PAD_X
+    bridge = PAD_Y
+    if abs(direction) == 2 { pad = PAD_Y bridge = PAD_X }
+    limit = axis[i]
+    loop {
+        start = limit
+        for j in 0 .. i {
+            if abs(other[i] - other[j]) >= bridge { continue }
+            if abs(limit - axis[j]) < pad {
+                if direction > 0 { limit = axis[j] + pad }
+                else { limit = axis[j] - pad }
+            }
+        }
+        if limit == start { break }
+    }
+    return limit - axis[i]
+}
+fn nearest(a, b) {
+    if abs(a) < abs(b) { return a }
+    return b
+}
+fn settle(p) {
+    x = p[0] y = p[1]
+    for i in 1 .. len(x) {
+        dx = clearance(x, y, i, 1)
+        if dx == 0 { continue }
+        dx = nearest(dx, clearance(x, y, i, -1))
+        dy = nearest(clearance(y, x, i, 2), clearance(y, x, i, -2))
+        if abs(dx) < abs(dy) { x[i] += dx }
+        else { y[i] += dy }
+    }
+}
+fn center(a) {
+    lo = a[0] hi = a[0]
+    for i in 1 .. len(a) {
+        lo = min(lo, a[i])
+        hi = max(hi, a[i])
+    }
+    for i in 0 .. len(a) { a[i] -= (lo + hi) / 2 }
+}
+
+# A spiral lays out islands well, but can braid a long chain or a cycle.
+# Also try starting on a loop in a depth-first order, then let the same
+# simulation find a lower-cost arrangement.
+fn visit(links, i, order, seen) {
+    seen[i] = 1
+    order[count(seen, 1) - 1] = i
+    for j in 0 .. len(links) {
+        if links[i][j] and not seen[j] { visit(links, j, order, seen) }
+    }
+}
+
+# Bhaskara's sine approximation. One turn is four times n.
+fn sine(t, n, radius) {
+    t = t % (4 * n)
+    amplitude = radius
+    if t >= 2 * n { t -= 2 * n amplitude = 0 - radius }
+    p = t * (2 * n - t)
+    return amplitude * 4 * p / (5 * n * n - p)
+}
+
+fn circle(links, seed) {
+    n = len(links)
+    order = bytes(n)
+    seen = bytes(n)
+    for k in 0 .. n {
+        i = (seed + k) % n
+        if not seen[i] { visit(links, i, order, seen) }
+    }
+    p = plane(n)
+    r = isqrt(n * 6000)
+    for k in 0 .. n {
+        at = k * 4 + seed
+        p[0][order[k]] = sine(at + n, n, r)
+        p[1][order[k]] = sine(at, n, r)
+    }
+    return p
+}
+
+fn candidate(links, width, height, seed) {
+    n = len(links)
+    p = nil
+    if seed % 2 { p = circle(links, seed / 2) }
+    else { p = spiral(n, (seed * 7 / 2) % n) }
+    f = plane(n)
+    v = plane(n)
+    for step in 0 .. 74 {
+        forces(p, links, f)
+        move(p, v, f, 38 - step / 2)
+    }
+    frame(p, width, height)
+    separate(p)
+    settle(p)
+    center(p[0])
+    center(p[1])
+    return p
+}
+
+# Draw-quality comparisons use centerline segments and axis-aligned labels.
+# Actual browser curves and glyph metrics may differ. A lower cost picks an
+# initial condition. This is neither a proof of planarity nor a QA pass.
+fn turn(p, a, b, c) {
+    x = p[0] y = p[1]
+    return (x[b] - x[a]) * (y[c] - y[a]) - (y[b] - y[a]) * (x[c] - x[a])
+}
+fn opposite(a, b) { return (a > 0 and b < 0) or (a < 0 and b > 0) }
+
+fn crossings(p, e, at) {
+    a = e[at * 2] b = e[at * 2 + 1]
+    cost = 0
+    for j in 0 .. at {
+        c = e[j * 2] d = e[j * 2 + 1]
+        if a == c or b == c or a == d or b == d { continue }
+        if opposite(turn(p, a, b, c), turn(p, a, b, d)) {
+            if opposite(turn(p, c, d, a), turn(p, c, d, b)) { cost += 900 }
+        }
+    }
+    return cost
+}
+
+fn occlusion(p, a, b, i) {
+    dx = p[0][b] - p[0][a]
+    dy = p[1][b] - p[1][a]
+    x = p[0][i] - p[0][a]
+    y = p[1][i] - p[1][a]
+    dist = dx * dx + dy * dy
+    dot = x * dx + y * dy
+    area = dx * y - dy * x
+    cost = 0
+    if dot > 0 and dot < dist {
+        if area * area < 20 * 20 * dist { cost += 1900 }
+        else if area * area < 37 * 37 * dist { cost += 140 }
+    }
+    if x + 52 < min(dx, 0) or x - 52 > max(dx, 0) { return cost }
+    if y + 41 < min(dy, 0) or y + 15 > max(dy, 0) { return cost }
+    if abs(area + 28 * dx) <= 52 * abs(dy) + 13 * abs(dx) { cost += 390 }
+    return cost
+}
+
+fn score(p, e) {
+    cost = 0
+    for k in 0 .. len(e) / 2 {
+        a = e[k * 2] b = e[k * 2 + 1]
+        cost += crossings(p, e, k)
+        for i in 0 .. len(p[0]) {
+            if a != i and b != i { cost += occlusion(p, a, b, i) }
+        }
+        dx = p[0][a] - p[0][b]
+        dy = p[1][a] - p[1][b]
+        error = isqrt(dx * dx + dy * dy) - 158
+        cost += min(error * error / 280, 260)
+    }
+    return cost
+}
+
+fn entries(links) {
+    edges = bytes(EDGES * 2)
+    at = 0
+    for i in 0 .. len(links) {
+        for j in 0 .. i {
+            if links[i][j] {
+                edges[at] = i edges[at + 1] = j
+                at += 2
+            }
+        }
+    }
+    return edges[0:at]
+}
+
+fn layout(links, width, height) {
+    n = len(links)
+    best = candidate(links, width, height, 0)
+    if n < 4 or n > 50 { return best }
+    e = entries(links)
+    if len(e) == 0 or len(e) > 180 { return best }
+    least = score(best, e)
+    for seed in 1 .. 7 {
+        other = candidate(links, width, height, seed)
+        trial = score(other, e)
+        if trial < least { best = other least = trial }
+    }
+    return best
+}

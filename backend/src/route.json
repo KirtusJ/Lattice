@@ -1,0 +1,12 @@
+{
+  "functions": [
+    {
+      "name": "lattice_path",
+      "about": "Reconstruct the lexicographically first shortest path from route[0] by descending reverse distances.",
+      "in": [["first","read u32[n+1]"],["n","size"],["to","read u32[m]"],["m","size"],
+             ["distance","read u32[n]"],["route","write u32[n]"]],
+      "needs": ["n >= 1", "n <= 4294967294", "m <= 4294967294"],
+      "out": "size", "gives": ["result <= n + 1"], "ends": true
+    }
+  ]
+}

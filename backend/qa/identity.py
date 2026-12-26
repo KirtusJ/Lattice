@@ -1,4 +1,4 @@
-"""Compare the six exported function bodies with Canary's exact .byte streams."""
+"""Compare the seven exported function bodies with Canary's exact .byte streams."""
 import ctypes
 from pathlib import Path
 import sys
@@ -26,9 +26,9 @@ def bodies(source):
 def compare(library):
     native = ctypes.CDLL(str(Path(library).resolve()))
     expected = {"canary_links", "canary_reach", "lattice_degrees", "lattice_pins",
-                "lattice_finish", "lattice_cycles"}
+                "lattice_finish", "lattice_cycles", "lattice_path"}
     total = 0
-    for source in ("graph.s", "lattice.s"):
+    for source in ("graph.s", "lattice.s", "route.s"):
         for name, code in bodies(Path(__file__).resolve().parents[1] / "checked" / source):
             expected.remove(name)
             if not code or ctypes.string_at(getattr(native, name), len(code)) != code:
@@ -36,7 +36,7 @@ def compare(library):
             total += len(code)
     if expected:
         raise RuntimeError(f"Missing {expected}")
-    print(f"Matched {total} native code bytes across six functions")
+    print(f"Matched {total} native code bytes across seven functions")
 
 
 if __name__ == "__main__":

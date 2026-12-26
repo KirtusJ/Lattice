@@ -9,7 +9,7 @@ CFLAGS_WRITER := -std=c11 -O1 -fno-tree-loop-optimize -fno-tree-vectorize \
   -fcf-protection=none -mno-red-zone -fno-asynchronous-unwind-tables \
   -Wall -Wextra -Werror
 LIB := build/liblattice.so
-EXPORTS := checked/graph.s checked/lattice.s
+EXPORTS := checked/graph.s checked/lattice.s checked/route.s
 .PHONY: all integrity verify reproduce test stress clean
 all: integrity $(LIB)
 integrity:
@@ -23,8 +23,8 @@ $(LIB): $(EXPORTS) Makefile checked/SHA256SUMS | integrity
 	$(PYTHON) qa/identity.py "$$tmp/liblattice.so"; \
 	mv -f "$$tmp/liblattice.so" $@
 verify: all
-	"$(CANARY)" check --bare checked/graph.canary checked/lattice.canary
-	@set -eu; for name in graph lattice; do \
+	"$(CANARY)" check --bare checked/graph.canary checked/lattice.canary checked/route.canary
+	@set -eu; for name in graph lattice route; do \
 	  "$(CANARY)" object checked/$$name.canary -o build/$$name.s; \
 	  cmp checked/$$name.s build/$$name.s; \
 	done
@@ -32,9 +32,12 @@ verify: all
 reproduce: verify
 	$(WRITER) $(CFLAGS_WRITER) -c src/lattice.c -o build/writer.o
 	"$(CANARY)" adopt build/writer.o src/contracts.json -o build/lattice.canary
+	$(WRITER) $(CFLAGS_WRITER) -c src/route.c -o build/route.o
+	"$(CANARY)" adopt build/route.o src/route.json -o build/route.canary
 	"$(CANARY)" pick "$(CANARY_DIR)/std/x86-64.canary" canary_links canary_reach -o build/graph.canary
 	cmp checked/lattice.canary build/lattice.canary
 	cmp checked/graph.canary build/graph.canary
+	cmp checked/route.canary build/route.canary
 test: all
 	$(PYTHON) qa/identity.py $(LIB)
 	$(PYTHON) -m unittest discover -s qa -v

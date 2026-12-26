@@ -31,6 +31,7 @@ def _library():
             ("lattice_cycles", _I, [_P, _S, _P, _S, _P, _P]),
             ("lattice_degrees", None, [_P, _P, _S, _P, _P, _P]),
             ("lattice_pins", _I, [_P, _S, _P]),
+            ("lattice_path", _S, [_P, _S, _P, _S, _P, _P]),
         ):
             fn = getattr(lib, name)
             fn.argtypes = args
@@ -70,7 +71,7 @@ def _index(count, src, dst):
     return first, count, to, len(src)
 
 
-def _reach(csr, root):
+def _native_distances(csr, root):
     size = csr[1]
     distance, queue = (_U * size)(), (_U * size)()
     c.memset(distance, 255, c.sizeof(distance))
@@ -78,6 +79,11 @@ def _reach(csr, root):
     reached = _library().canary_reach(*csr, distance, queue)
     if not 1 <= reached <= size or distance[root] != 0:
         raise RuntimeError("Inconsistent native reachability result")
+    return distance
+
+
+def _reach(csr, root):
+    distance = _native_distances(csr, root)
     return [-1 if d == _U32_MAX else d for d in distance[:]]
 
 
@@ -136,3 +142,25 @@ def pins(rows: list[tuple[int, int, int]]) -> list[int]:
     if _library().lattice_pins(packed, n, flags) != 1:
         raise RuntimeError("Native pin validation failed")
     return flags[:]
+
+
+def path(count: int, edges: list[tuple[int, int]], root: int, target: int) -> list[int]:
+    """Return the lexicographically first shortest directed witness, or [].
+
+    Both endpoints are included. Reverse the edges to explain impact. Supply
+    only eligible edges to explain propagation through a filtered graph.
+    """
+    src, dst = _columns(count, edges, root)
+    if type(target) is not int or not 0 <= target < count:
+        raise ValueError("Target index outside graph")
+    forward = _index(count, src, dst)
+    distance = _native_distances(_index(count, dst, src), target)
+    route = (_U * count)()
+    route[0] = root
+    length = _library().lattice_path(*forward, distance, route)
+    if length == 0 and distance[root] == _U32_MAX:
+        return []
+    if (not 1 <= length <= count or length != distance[root] + 1 or
+            route[0] != root or route[length - 1] != target):
+        raise RuntimeError("Inconsistent native path witness")
+    return route[:length]
