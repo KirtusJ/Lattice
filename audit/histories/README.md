@@ -46,3 +46,29 @@ nice -n 15 python3 -B audit/histories/replay.py --holdout
 ```
 
 Each run records digests of copied application dependencies and runner inputs. The predictions digest covers the ordered frames and read predictions before inserting timestamps. To repeat a completed range, pass its seed and pair count with `--seed` and `--cases`. For one failure use `--start` with its zero-based case index and `--cases 1`. Preserve the Python version, runner, build and step count. A case used for repair becomes development evidence.
+
+## Reserved run · 826 pairs
+
+The [complete event stream](long.jsonl) reached its finish event after 3,603.162 monotonic seconds on 26 December. The final pair completed just beyond the 3,600-second budget, as planned. The harness reported 1,553.811 CPU seconds including child processes. It ran at nice 15 with background app, browser and compilation work on the same host. Throughput across these builds is not comparable.
+
+No discrepancy was reported in 826 paired histories, cases 0 through 825. The [B6.1 application](https://github.com/KirtusJ/Lattice/tree/9dcb177361106c30a6246163a28c9759969fb701) and frozen runner fingerprints are recorded in the first event. Each store saw the same 57,820 batch predictions. Of these 18,172 were repeats of the fixed opening. The remaining 39,648 were generated. All figures below are **per store**. Each row after the first three can overlap the others.
+
+| Observation | Count |
+| --- | ---: |
+| Fixed opening, accepted / denied | 8,260 / 9,912 |
+| Generated, accepted / denied | 33,840 / 5,808 |
+| Total, accepted / denied | 42,100 / 15,720 |
+| Compared packets | 57,820 |
+| Checked receipts and one-byte-short budget | 11,552 |
+| Locked selection | 22,449 |
+| Explicit revision | 14,029 |
+| Older selection than cited revision among warnings | 13,078 |
+| No canon among warnings | 25,391 |
+| Input outside selected baseline | 1,225 |
+| More than one revision of a concept in trace | 34,561 |
+| Guidance inherited at depth greater than one | 19,842 |
+| Final store verification and retained packet check | 826 |
+
+The prediction digest was `f687aa23d68f89f7a81da9ed21b906c83a7baa846c3adf7f28c81736be59aabc`. This describes finite agreement under the recorded model. The stores share code. Within-history observations are dependent. A rejection count is a count of successful tests of refused operations. It is not an error rate.
+
+The later release changes parts of the code included in this fingerprint. A separate regression replay on [B10.1](https://github.com/KirtusJ/Lattice/tree/4e6a5202e4c1257b61b9682ebf9980b090cf42b6) uses the same seed and order with a ceiling of 826 pairs and 2,490 seconds. It cannot add any new held-out cases to this result.
