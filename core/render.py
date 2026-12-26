@@ -108,7 +108,11 @@ def panel(view, graph, key, version=None, tab=0, pages=None):
     warnings = [e for e in r["links"] if stale(e)]
     risk = node["risk"] if current else int(bool(warnings))
     upstream = None
-    if not current and tab == 0 and r["links"] and not warnings:
+    # Before the first mismatched pin, every exact target is selected.
+    # If all direct pins match and none of their subgraphs has a warning,
+    # another traversal of the full history cannot find one.
+    if (not current and tab == 0 and not warnings and
+            any(graph["nodes"][view.pos[e["to"]]]["risk"] for e in r["links"])):
         # The selected branch may have completely different dependencies.
         # Follow exact pins in depth order, checking edges even on re-entry
         # to this old revision. The old root alone is not an input change.

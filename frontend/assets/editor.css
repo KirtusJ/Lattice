@@ -1,0 +1,9 @@
+#guidanceFields .rule-row{display:flex;align-items:start;gap:12px;margin:10px 0 0}
+#guidanceFields .rule-row label{flex:1;min-width:0;margin:0}
+#guidanceFields .rule-row button.textbtn{margin-top:22px;color:var(--muted)}
+#guidanceFields .rule-row button.textbtn:hover{color:var(--bad)}
+#guidanceFields button.textbtn{margin-block:4px;min-height:32px}
+#guidanceFields #avoidRules{margin-top:12px;border-top:1px solid var(--line);padding-top:4px}
+dialog :is(input,select,textarea):disabled{opacity:.7;cursor:wait}
+#dropGuidance{border-left:2px solid var(--warn);padding:2px 12px;background:var(--warnbg);border-radius:4px}
+#dropGuidance p{color:var(--warn)}

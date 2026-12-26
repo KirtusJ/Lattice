@@ -11,6 +11,62 @@ const download=(text,name,type='application/json')=>{
   a.href=u;a.download=name;a.click()
   setTimeout(()=>URL.revokeObjectURL(u),5000)
 }
+// A rule can span lines. Keep the source alongside each field so a browser's
+// LF normalization cannot rewrite an untouched rule when a neighbour changes.
+function ruleList(root,name,items){
+  const label=name==='use'?'Use':'Avoid'
+  if(items.length>100){
+    // Large imports should not create thousands of form controls.
+    root.innerHTML=`<label>${label} · ${items.length} rules · JSON array of strings<textarea name="${name}" class="code" rows="6" spellcheck="false"></textarea></label>`
+    const area=root.querySelector('textarea')
+    area.value=pretty(items)
+    return ()=>json(area.value,label+' rules')
+  }
+  root.innerHTML=`<div class="rule-list"></div><button type="button" class="textbtn" data-add-rule="${name}">+ Add ${label} rule</button>`
+  const list=root.firstElementChild,add=root.lastElementChild
+  const original=new WeakMap()
+  const fields=()=>[...list.querySelectorAll('textarea')]
+  function number(){
+    fields().forEach((field,i)=>{
+      field.name=i?name+'-'+(i+1):name
+      const caption=label+' '+(i+1)
+      field.previousElementSibling.textContent=caption
+      field.closest('.rule-row').querySelector('button').setAttribute('aria-label','Remove '+caption)
+    })
+  }
+  function append(source){
+    const row=document.createElement('div')
+    row.className='rule-row'
+    row.innerHTML='<label><span></span><textarea rows="2" placeholder="One rule, as many lines as needed"></textarea></label><button type="button" class="textbtn">Remove</button>'
+    const area=row.querySelector('textarea')
+    if(source!==undefined){
+      area.value=source
+      original.set(area,{source,display:area.value})
+    }
+    row.querySelector('button').onclick=()=>{
+      const next=row.nextElementSibling||row.previousElementSibling
+      row.remove()
+      number()
+      ;(next?.querySelector('textarea')||add).focus()
+    }
+    list.append(row)
+    return area
+  }
+  if(items.length)items.forEach(append)
+  else append()
+  number()
+  add.onclick=()=>{
+    const field=append()
+    number()
+    field.focus()
+  }
+  return ()=>fields().flatMap(area=>{
+    const old=original.get(area)
+    if(!old&&area.value==='')return []
+    if(area.value==='')throw new Error('Use Remove to delete an existing rule.')
+    return [old?.display===area.value?old.source:area.value]
+  })
+}
 export class Actions{
   constructor(app,helpers){
     this.app=app
@@ -26,9 +82,28 @@ export class Actions{
     })
     this.box.addEventListener('submit',e=>{
       e.preventDefault()
-      if(this.submit)this.safely(()=>this.submit(Object.fromEntries(new FormData(e.target))),e.submitter)
+      if(this.submit)this.safely(()=>this.submitForm(e.target))
     })
     this.seq=0
+  }
+  async submitForm(form){
+    const primary=this.box.querySelector('.foot .primary')
+    if(primary?.disabled)return
+    const data=Object.fromEntries(new FormData(form))
+    if(!primary)return this.submit(data)
+    // Capture enabled fields before freezing them. Keep dismissal available.
+    // A later dialog must be unaffected even if it opens before this settles.
+    const controls=this.box.querySelectorAll('input:enabled,select:enabled,textarea:enabled,button:enabled:not([data-do=cancel])')
+    const cancel=primary.previousElementSibling,label=primary.textContent
+    for(const field of controls)field.disabled=true
+    primary.textContent=this.$('guidanceFields')?'Saving…':'Working…'
+    cancel.textContent='Dismiss'
+    try{await this.submit(data)}
+    finally{
+      for(const field of controls)field.disabled=false
+      primary.textContent=label
+      cancel.textContent='Cancel'
+    }
   }
   async safely(task,b){
     const seq=this.seq
@@ -104,9 +179,11 @@ export class Actions{
       <div class="horizontal"><label>Kind<input name="kind" list="kinds" required value="${E(initial.kind)}"></label>
       <datalist id="kinds">${options([...new Set(['Note','Observation','Decision','Protocol','Plan','Source',...a.data.nodes.map(n=>n.kind)])],'',E)}</datalist>
       <label>Role<select name="role">${options(roles,initial.role,E)}</select></label></div>
+      <div id="dropGuidance" hidden><p>Only Protocol records carry rules. Choose Protocol to keep the guidance.</p>
+      <label class="check"><input type="checkbox" name="discardRules">Save without these rules</label></div>
       <label>Details<textarea rows="4" name="body" placeholder="What should a reader know?">${E(initial.body)}</textarea></label>
-      <div id="guidanceFields"><label>Use · one rule per line<textarea name="use" rows="2">${E(initial.rules.use.join('\n'))}</textarea></label>
-      <label>Avoid · one rule per line<textarea name="avoid" rows="2">${E(initial.rules.avoid.join('\n'))}</textarea></label></div>
+      <div id="guidanceFields"><h3>Guidance</h3><p>Each rule can span multiple lines. Add a rule for a separate instruction.</p>
+      <div id="useRules"></div><div id="avoidRules"></div></div>
       ${changes.length?`<h3>Changed inputs</h3>${changes.map((e,i)=>`<label class="check"><input type="checkbox" name="update${i}" ${repins.has(e.to)?'checked':''}>Update ${E(e.to)} (${E(e.type)}) from v${e.version} to ${e.to===r.id?'the new revision':'v'+a.byID.get(e.to).version}</label>`).join('')}`:''}
       <details><summary>Facts, components and payload</summary>${text('Facts · JSON object','facts',initial.facts)}
       ${text('Components · array of objects','components',initial.components)}
@@ -114,21 +191,15 @@ export class Actions{
       <label>Author<input name="author" required value="${E(a.settings.author)}"></label>`,
       r?'Save revision':'Create record',async data=>{
         const id=r?.id||data.id.trim()||data.title.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,64)||'record-'+crypto.randomUUID().slice(0,8)
-        const lines=s=>s.split('\n').map(x=>x.trim()).filter(Boolean)
+        if(data.kind.trim()!=='Protocol'&&hasRules()&&!data.discardRules)
+          throw new Error('Choose Protocol or confirm that this record should be saved without rules.')
         const op={op:r?'revise':'create',id,kind:data.kind.trim(),title:data.title.trim(),author:data.author.trim(),role:data.role,body:data.body,
-          rules:data.kind.trim()==='Protocol'?{use:lines(data.use),avoid:lines(data.avoid)}:{use:[],avoid:[]}}
+          rules:data.kind.trim()==='Protocol'?{use:readUse(),avoid:readAvoid()}:{use:[],avoid:[]}}
         const jsonFields={}
         for(const k of ['facts','components','payload'])if(!r||data[k]!==r._text[k])jsonFields[k]=data[k]
         if(r&&data.body===r.body.replace(/\r\n?/g,'\n'))delete op.body
         if(r){
           for(const k of ['title','kind'])if(data[k]===r[k])op[k]=r[k]
-          if(op.kind===r.kind){
-            for(const k of ['use','avoid']){
-              if(data[k]===r.rules[k].join('\n').replace(/\r\n?/g,'\n'))op.rules[k]=r.rules[k]
-            }
-          }
-        }
-        if(r){
           op.base=r.version
           op.links=r.links.map(e=>{
             if(!data['update'+changes.indexOf(e)])return e
@@ -140,9 +211,16 @@ export class Actions{
         await a.edit([op],expected,id,null,jsonFields)
       })
     this.box.querySelector('[name=body]').value=initial.body
-    for(const name of ['use','avoid'])this.box.querySelector('[name='+name+']').value=initial.rules[name].join('\n')
+    const readUse=ruleList(this.$('useRules'),'use',initial.rules.use)
+    const readAvoid=ruleList(this.$('avoidRules'),'avoid',initial.rules.avoid)
     const kind=this.box.querySelector('[name=kind]')
-    const reveal=()=>this.$('guidanceFields').hidden=kind.value.trim()!=='Protocol'
+    const fields=this.$('guidanceFields'),warning=this.$('dropGuidance')
+    const hasRules=()=>[...fields.querySelectorAll('textarea')].some(t=>t.value!=='')
+    const reveal=()=>{
+      fields.hidden=kind.value.trim()!=='Protocol'
+      warning.hidden=!fields.hidden||!hasRules()
+      warning.querySelector('input').checked=false
+    }
     kind.addEventListener('input',reveal);reveal()
   }
   async links(){
@@ -320,8 +398,10 @@ export class Actions{
     if(seq!==this.seq)return
     const label=(v,u)=>v==null?'Absent':'v'+v+(u?' · no canon':'')
     const render=(r,i)=>{
-      const title=a.byID.get(r.id)?.title||r.id
-      const line=`${r.id} · ${label(r.before,r.wasUnsettled)} → ${label(r.after,r.unsettled)}`
+      // The open view can be unrelated to both endpoints. This query returns
+      // IDs and versions only. The pair dialog resolves each exact title.
+      const title=r.id
+      const line=`${label(r.before,r.wasUnsettled)} → ${label(r.after,r.unsettled)}`
       if(r.before&&r.after&&r.before!==r.after)return this.opt('pair',title,line,'git-branch',i)
       return `<div class="citation"><span>${E(title)}<small>${E(line)}</small></span></div>`
     }
