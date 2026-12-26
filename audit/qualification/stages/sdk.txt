@@ -1,0 +1,9 @@
+make -C backend
+make[1]: Entering directory '<checkout>/backend'
+make[1]: Leaving directory '<checkout>/backend'
+python3 test/sdk_client.py
+MCP Python SDK 1.29.0
+2025-11-25 14 tools. Write enabled False
+2025-11-25 15 tools. Write enabled True
+2025-11-25 14 tools. Write enabled False
+2025-11-25 15 tools. Write enabled True

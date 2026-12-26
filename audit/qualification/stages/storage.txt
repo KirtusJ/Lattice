@@ -1,0 +1,220 @@
+{
+  "base_bytes": 2621430,
+  "base_sha256": "915b51a7349dfecc573c8c7fa810b2a490ee65152c1afd974f7b7adb7595233f",
+  "crash": [
+    {
+      "driver": "sqlite",
+      "header": "d9d505f920a163d7",
+      "journal_bytes": 46656,
+      "leftover_temp_files": 0,
+      "observed_generation": 1,
+      "verify_ms": 4.671,
+      "window": "before"
+    },
+    {
+      "driver": "sqlite",
+      "leftover_temp_files": 0,
+      "observed_generation": 2,
+      "verify_ms": 335.252,
+      "window": "after"
+    },
+    {
+      "driver": "document",
+      "leftover_temp_files": 1,
+      "observed_generation": 1,
+      "verify_ms": 0.454,
+      "window": "before"
+    },
+    {
+      "driver": "document",
+      "leftover_temp_files": 0,
+      "observed_generation": 2,
+      "verify_ms": 103.482,
+      "window": "after"
+    }
+  ],
+  "inputs": {
+    "audit/storage/replay.py": "7bec131b3e6fa2018e2b509d3794a90c42808e07897bf8a7cfe9dbce62ba5a29",
+    "core/document.py": "96c41ce05016fb84a851679339974970f0523f03288f53325377b2edacf8ea73",
+    "core/schema.sql": "a45ae2549bfe9fc6ebae3e0e2a69f795501c9c301eaf2653e2fcb2dc53877acf",
+    "core/storage.py": "ddd4ddfea2df0b83222d244b2f3c02fa72951a221510cf6ca838035ae881f535",
+    "core/workspace.py": "226d427bd1c9f34c28f303fb9c39b6d1b9ae4859ccdb5ce263556360d82c22e1",
+    "test/test_storage.py": "41d5e28838b95d3b2a41ab9f3abd4dda1906cc760d1accc1e0353ad528f2ff6b"
+  },
+  "kernel": "6.18.64",
+  "load": [
+    {
+      "commit_ms": [
+        1321.878,
+        1739.14,
+        1511.951
+      ],
+      "driver": "sqlite",
+      "init_ms": 664.016,
+      "links": 16374,
+      "locks": 3,
+      "normalized_sha256": [
+        "f753a61801c4f07f179b43fe0582bd5a3ecd30af5533374af0b3065c187c3ba8",
+        "9b173f1e854ede187a349eb645e258847b9e15f2926558a3dbceeaceb3b2eb55",
+        "a6dd8f490e845cb142b038e7f49732a8b43378a1ed1730db41d6c29bd392ad1f"
+      ],
+      "portable_bytes": 2790563,
+      "read_ms": [
+        858.088,
+        607.698,
+        760.222
+      ],
+      "records": 4000,
+      "revisions": 4096,
+      "sqlite_defaults": {
+        "cache_size": -2000,
+        "cache_spill": 483,
+        "journal_mode": "delete",
+        "page_size": 4096,
+        "synchronous": 2
+      },
+      "stored_bytes": 4657152,
+      "verify_ms": [
+        1117.008,
+        1387.74,
+        1554.623
+      ]
+    },
+    {
+      "commit_ms": [
+        1364.379,
+        1953.16,
+        1807.009
+      ],
+      "driver": "document",
+      "init_ms": 308.924,
+      "links": 16374,
+      "locks": 3,
+      "normalized_sha256": [
+        "f753a61801c4f07f179b43fe0582bd5a3ecd30af5533374af0b3065c187c3ba8",
+        "9b173f1e854ede187a349eb645e258847b9e15f2926558a3dbceeaceb3b2eb55",
+        "a6dd8f490e845cb142b038e7f49732a8b43378a1ed1730db41d6c29bd392ad1f"
+      ],
+      "portable_bytes": 2790563,
+      "read_ms": [
+        493.254,
+        854.279,
+        728.064
+      ],
+      "records": 4000,
+      "revisions": 4096,
+      "stored_bytes": 2790563,
+      "verify_ms": [
+        1124.327,
+        981.765,
+        1088.103
+      ]
+    }
+  ],
+  "machine": "x86_64",
+  "peak_parent_rss_kib": 119756,
+  "platform": "Linux",
+  "python": "3.12.16",
+  "races": {
+    "db": [
+      {
+        "elapsed_ms": 883.059,
+        "records": 17,
+        "retries": [
+          0,
+          0,
+          1,
+          2
+        ],
+        "winners": {
+          "commit": "worker-1",
+          "init": "worker-0",
+          "publish": "worker-2"
+        }
+      },
+      {
+        "elapsed_ms": 894.652,
+        "records": 17,
+        "retries": [
+          1,
+          1,
+          0,
+          1
+        ],
+        "winners": {
+          "commit": "worker-2",
+          "init": "worker-1",
+          "publish": "worker-2"
+        }
+      },
+      {
+        "elapsed_ms": 679.843,
+        "records": 17,
+        "retries": [
+          0,
+          0,
+          5,
+          2
+        ],
+        "winners": {
+          "commit": "worker-0",
+          "init": "worker-2",
+          "publish": "worker-3"
+        }
+      }
+    ],
+    "json": [
+      {
+        "elapsed_ms": 473.82,
+        "records": 17,
+        "retries": [
+          7,
+          5,
+          4,
+          0
+        ],
+        "winners": {
+          "commit": "worker-0",
+          "init": "worker-1",
+          "publish": "worker-2"
+        }
+      },
+      {
+        "elapsed_ms": 439.562,
+        "records": 17,
+        "retries": [
+          9,
+          2,
+          5,
+          0
+        ],
+        "winners": {
+          "commit": "worker-3",
+          "init": "worker-3",
+          "publish": "worker-3"
+        }
+      },
+      {
+        "elapsed_ms": 534.892,
+        "records": 17,
+        "retries": [
+          4,
+          1,
+          5,
+          8
+        ],
+        "winners": {
+          "commit": "worker-2",
+          "init": "worker-3",
+          "publish": "worker-2"
+        }
+      }
+    ]
+  },
+  "retry_writes_per_worker": 4,
+  "sqlite": "3.55.0",
+  "timer": "time.perf_counter_ns",
+  "total_ms": 33065.134,
+  "utc_start": "2026-12-26T14:41:29+00:00",
+  "workers_per_wave": 4
+}

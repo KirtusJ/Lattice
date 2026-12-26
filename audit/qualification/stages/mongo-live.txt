@@ -1,0 +1,25 @@
+{
+  "bson_bytes": 16777216,
+  "conflicting_writers": [
+    "conflict",
+    "conflict",
+    "stored",
+    "unchanged"
+  ],
+  "listed_generations": [
+    3,
+    2,
+    1
+  ],
+  "lost_reply_retry": "unchanged",
+  "mongod_sha256": "c8d5b1e6bb8401f33e00e13c782f3e9c024a75e3ea9db742d89f843caed2e37d",
+  "payload_bytes": 16776966,
+  "post_kill_exact_restores": [
+    "json",
+    "sqlite"
+  ],
+  "pymongo": "4.20.3",
+  "python": "3.12.16",
+  "server": "7.0.50",
+  "source_sha256": "3ddd24270369668fdb842f0b2fa1983756885600b343def42df79b7f81528f93"
+}

@@ -1,0 +1,53 @@
+make: Entering directory '<checkout>/backend'
+"../../tools-local/canary/target/release/canary" check --bare checked/graph.canary checked/lattice.canary checked/route.canary
+checked/graph.canary: 2 functions hold, checked in 1.409966ms, 3e31b80d5724a3ef79fe99fba8493c3daac17c6913a8ac0748d5277165e7299f
+checked/lattice.canary: 4 functions hold, checked in 2.661537ms, eaf130dc0c90d0ebcdf4ac03ebf36f2834bf33fad7acf000adbd0281314ef2c1
+checked/route.canary: 1 functions hold, checked in 508.126µs, 29eb9d47d299de1d4e0ab0df5a73cb80037e7e3c92e88d34204bf84607de8759
+python3 qa/identity.py build/liblattice.so
+Matched 1923 native code bytes across seven functions
+gcc -std=c11 -O1 -fno-tree-loop-optimize -fno-tree-vectorize -ffreestanding -fno-tree-loop-distribute-patterns -fno-stack-protector -fno-jump-tables -ffunction-sections -fno-ipa-ra -fno-ipa-stack-alignment -fcf-protection=none -mno-red-zone -fno-asynchronous-unwind-tables -Wall -Wextra -Werror -c src/lattice.c -o build/writer.o
+"../../tools-local/canary/target/release/canary" adopt build/writer.o src/contracts.json -o build/lattice.canary
+lattice_pins             accepted: 94 bytes, stack 0, always ends, found in 18.928923ms
+lattice_degrees          accepted: 122 bytes, stack 8, always ends, found in 62.113321ms
+lattice_finish           accepted: 395 bytes, stack 56, always ends, found in 454.093989ms
+lattice_cycles           accepted: 451 bytes, stack 56, always ends, found in 3.443112164s
+4 of 4 accepted, 11602 bytes, eaf130dc0c90d0ebcdf4ac03ebf36f2834bf33fad7acf000adbd0281314ef2c1
+gcc -std=c11 -O1 -fno-tree-loop-optimize -fno-tree-vectorize -ffreestanding -fno-tree-loop-distribute-patterns -fno-stack-protector -fno-jump-tables -ffunction-sections -fno-ipa-ra -fno-ipa-stack-alignment -fcf-protection=none -mno-red-zone -fno-asynchronous-unwind-tables -Wall -Wextra -Werror -c src/route.c -o build/route.o
+"../../tools-local/canary/target/release/canary" adopt build/route.o src/route.json -o build/route.canary
+lattice_path             accepted: 187 bytes, stack 24, always ends, found in 98.258813ms
+1 of 1 accepted, 2886 bytes, 29eb9d47d299de1d4e0ab0df5a73cb80037e7e3c92e88d34204bf84607de8759
+"../../tools-local/canary/target/release/canary" pick "../../tools-local/canary/std/x86-64.canary" canary_links canary_reach -o build/graph.canary
+cmp checked/lattice.canary build/lattice.canary
+cmp checked/graph.canary build/graph.canary
+cmp checked/route.canary build/route.canary
+python3 qa/identity.py build/liblattice.so
+Matched 1923 native code bytes across seven functions
+python3 -m unittest discover -s qa -v
+test_bad_data_rejected_before_native (test_mesh.MeshTests.test_bad_data_rejected_before_native) ... ok
+test_concurrent_multigraphs (test_mesh.MeshTests.test_concurrent_multigraphs) ... ok
+test_exhaustive_through_three (test_mesh.MeshTests.test_exhaustive_through_three) ... ok
+test_failure_does_not_publish_partial_data (test_mesh.MeshTests.test_failure_does_not_publish_partial_data) ... ok
+test_hand_fixture_and_mutants (test_mesh.MeshTests.test_hand_fixture_and_mutants) ... ok
+test_missing_library_has_no_fallback (test_mesh.MeshTests.test_missing_library_has_no_fallback) ... ok
+test_pins (test_mesh.MeshTests.test_pins) ... ok
+test_propagation_through_selected_edges (test_mesh.MeshTests.test_propagation_through_selected_edges) ... ok
+test_exhaustive_witnesses_through_three (test_path.PathTests.test_exhaustive_witnesses_through_three) ... ok
+test_invalid_endpoints_before_native (test_path.PathTests.test_invalid_endpoints_before_native) ... ok
+test_reject_inconsistent_results (test_path.PathTests.test_reject_inconsistent_results) ... ok
+test_seeded_multigraphs (test_path.PathTests.test_seeded_multigraphs) ... ok
+test_tie_break_direction_and_filter (test_path.PathTests.test_tie_break_direction_and_filter) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.387s
+
+OK
+python3 qa/stress.py
+{"python": "3.12.16", "machine": "x86_64", "platform": "linux", "timer": "perf_counter_ns"}
+{"fixture": "chain-250000", "elapsed_ms": [302.125, 222.259, 213.174], "median_ms": 222.259}
+{"fixture": "witness-250000", "elapsed_ms": [123.308, 124.626, 86.963], "median_ms": 123.308}
+{"fixture": "ring-250000", "elapsed_ms": [227.384, 197.855, 174.829], "median_ms": 197.855}
+{"fixture": "clique-tail-isolate-262146-edges", "elapsed_ms": [172.131, 109.341, 95.263], "median_ms": 109.341}
+{"fixture": "star-25000-parallel-200000-edges", "elapsed_ms": [92.745, 57.104, 55.793], "median_ms": 57.104}
+{"fixture": "pins-200000", "elapsed_ms": [107.456, 111.519, 164.089], "median_ms": 111.519}
+{"fixture": "four-vertex-all-directed-subsets", "roots_checked": 262144}
+make: Leaving directory '<checkout>/backend'

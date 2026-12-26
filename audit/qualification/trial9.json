@@ -1,0 +1,127 @@
+{
+  "started": "2026-12-26T14:10:15+00:00",
+  "platform": "Linux x86_64",
+  "python": "3.12.16",
+  "full": true,
+  "inputs": "7263c9c976979cf30a27b751827cccb8607aef71e32a06b7ada0cb3ccc44f1c2",
+  "stages": [
+    {
+      "stage": "build",
+      "exit": 0,
+      "seconds": 0.28,
+      "sha256": "e6f36ddf38bf9eae19fde99d4c05a42bf0067171c908d2eae707b4a13a1cfdfd"
+    },
+    {
+      "stage": "functional",
+      "exit": 0,
+      "seconds": 44.939,
+      "sha256": "151f40f3d58ef439b37faded9d3b4699e7fba2b13b0356b2eb468e9c6c2a31ed"
+    },
+    {
+      "stage": "review-example",
+      "exit": 0,
+      "seconds": 5.13,
+      "sha256": "e4296bf6df46bce53d213135f8bcb8bc7ffa58235a2aecedf24d7352ce0c1152"
+    },
+    {
+      "stage": "layout",
+      "exit": 0,
+      "seconds": 102.276,
+      "sha256": "2eb03c065b73490f66f58f0cc56488758eb585a71624d8b996c78de4914fe5b0"
+    },
+    {
+      "stage": "history",
+      "exit": 0,
+      "seconds": 16.955,
+      "sha256": "f3690b6f94d4a513bcc91bb3ea9a75e392b81518a0bc2e7d898831783034d792"
+    },
+    {
+      "stage": "ports",
+      "exit": 0,
+      "seconds": 5.069,
+      "sha256": "44ab8bed8f22220f02f480b7ed9e32b55409ae80219883925d9d0edd2485ce57"
+    },
+    {
+      "stage": "canary",
+      "exit": 0,
+      "seconds": 27.023,
+      "sha256": "1948074a8e57a4c305e3b74f80521c6898fadb842eb39a304e2b2d8b7c7059d3"
+    },
+    {
+      "stage": "proofs",
+      "exit": 0,
+      "seconds": 61.367,
+      "sha256": "690e40a192ce8fc148c5f6afc844bdbe9ce76375db2325ec931a1a2feecc9d7a"
+    },
+    {
+      "stage": "schemas",
+      "exit": 0,
+      "seconds": 7.812,
+      "sha256": "ba3c5de5217875fc9de1ee054b4813a2b735caaaa7a69bf142525ae2e1dc5f82"
+    },
+    {
+      "stage": "sdk",
+      "exit": 0,
+      "seconds": 2.834,
+      "sha256": "0d2126c0cb18b0d1ea11c48c2cf80412b92fe4e002ecfd8bc5f1a7d76409f3b5"
+    },
+    {
+      "stage": "reader",
+      "exit": 0,
+      "seconds": 43.547,
+      "sha256": "217425508b2358b7860987552d92988469daadd6b8b838a7275a07765831e442"
+    },
+    {
+      "stage": "browser",
+      "exit": 0,
+      "seconds": 143.808,
+      "sha256": "617120de9f9fa2d397c424fb2fdff19c489d323cfa905c83964fd0f7ba9c28f5"
+    },
+    {
+      "stage": "mesh",
+      "exit": 0,
+      "seconds": 58.631,
+      "sha256": "b852267f0a5cde2f34bdbf218901c2b0ccb15ae9e601bbc47a9f8d4b5f6cbcad"
+    },
+    {
+      "stage": "inspector",
+      "exit": 0,
+      "seconds": 48.77,
+      "sha256": "bc4cacc44ed548b665120a5cd8980fb21f56b5512091e28c5d68f3e33d7fb50c"
+    },
+    {
+      "stage": "packets",
+      "exit": 0,
+      "seconds": 48.682,
+      "sha256": "49283903c916f64dfbe8a59880b3a23cf0d12e58fa121ef49257ba12b76bf1ef"
+    },
+    {
+      "stage": "storage",
+      "exit": 0,
+      "seconds": 38.84,
+      "sha256": "ce1453173bfb9efb5aa8ff3357b817998215f9ee7c1bbcea8a353305aa3c6229"
+    },
+    {
+      "stage": "envelope",
+      "exit": 0,
+      "seconds": 6.851,
+      "sha256": "9a527a36458d7d1e26451cf8b06871d381e1ffc4a01f17e43b0e452a3d84a088"
+    },
+    {
+      "stage": "mongo-offline",
+      "exit": 0,
+      "seconds": 6.03,
+      "sha256": "f68f396c659069a10d7608104a088f7d0eacf03f5593b268d2ec30d3e62d9b1b"
+    },
+    {
+      "stage": "mongo-live",
+      "exit": 0,
+      "seconds": 22.381,
+      "sha256": "f3bc33d35d12a545281a0836c0e3423a37f7b12ac233ad6eead838e2302c162f"
+    }
+  ],
+  "finished": "2026-12-26T14:21:46+00:00",
+  "elapsed": 691.231,
+  "inputs_unchanged": true,
+  "failed": []
+}
