@@ -157,6 +157,8 @@ h2{font-size:23px;font-weight:625;letter-spacing:-.042em;line-height:1.22;overfl
 .section{gap:7px;margin:22px 0 8px}
 .details>.section:first-child{margin-top:0}
 .section span{font:11px var(--mono);color:var(--muted)}
+.pager{display:flex;align-items:center;justify-content:space-between;gap:4px;font:11px var(--mono);background:var(--high);border-radius:7px;padding:0 5px;scroll-margin-top:32px}
+.pager button{font-size:12px;color:var(--mint)}
 .fact{display:flex;justify-content:space-between;gap:14px;padding:4px 0;font-size:12px}
 .fact strong{color:var(--ink);font-weight:530;text-align:right}
 .rel,.revision{width:calc(100% + 16px);margin:0 -8px;text-align:left;min-height:52px;height:auto;padding:7px 8px;gap:10px;justify-content:flex-start;font-size:13px}

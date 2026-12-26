@@ -129,16 +129,23 @@ class Lattice {
     $('panel').replaceChildren()
     $('panel').setAttribute('aria-busy','true')
   }
-  async inspect(){
+  async inspect(section,index){
     this.invalidatePanel()
     const seq=this.panelSeq
     this.navigation()
     if(!this.inspector||!this.key)return
-    const res=await this.api({action:'panel',id:this.key,version:this.version,tab:this.tab})
+    if(section)this.pages[section]=index
+    else this.pages={}
+    const res=await this.api({action:'panel',id:this.key,version:this.version,tab:this.tab,pages:this.pages})
     if(seq!==this.panelSeq)return
     if(res.generation!==this.data.generation){await this.load();return}
     $('panel').innerHTML=res.html
     $('panel').setAttribute('aria-busy','false')
+    if(section){
+      const pager=$('panel').querySelector(`[data-anchor="${section}"]`)
+      pager?.scrollIntoView({block:'start'})
+      pager?.querySelector('button:last-child')?.focus({preventScroll:true})
+    }
   }
   async select(key,version=null,fromMap=false){
     if(!this.byID.has(key))return
@@ -299,6 +306,7 @@ class Lattice {
       const d=b.dataset
       if(d.id)return this.select(d.id,Number(d.version)||null)
       if(d.page)return this.go(d.page)
+      if(d.list)return this.inspect(d.list,Number(d.index))
       if(d.filter){
         if(this.roles.has(d.filter))this.roles.delete(d.filter);else this.roles.add(d.filter)
         this.navigation();this.draw()

@@ -1,6 +1,7 @@
 """Single-user loopback UI. The browser never supplies a host filesystem path."""
 from __future__ import annotations
 import csv
+import json
 import os
 from pathlib import Path
 import re
@@ -99,6 +100,15 @@ class Workspace:
             if op == "query":
                 return query(doc, p.get("request"))
             v, default = self.view(p.get("lock"))
+            if op == "editor":
+                r = v.get(p.get("id"), p.get("version"))
+                def formatted(field):
+                    value = r[field]
+                    if len(encoded(value)) > 64 * 1024:
+                        return encoded(value).decode()
+                    return json.dumps(value, indent=2, ensure_ascii=False)
+                return {**r, "_text": {k: formatted(k) for k in ("facts", "components", "payload")},
+                        "_generation": doc["generation"]}
             if op == "state":
                 return {**overview(doc), **default, "driver": self.store.driver, "version": VERSION,
                         "lock": p.get("lock"), "templates": templates()}
@@ -109,7 +119,7 @@ class Workspace:
             if op == "panel":
                 key, version = p.get("id"), p.get("version")
                 record = v.get(key, version)
-                return {"html": panel(v, default, key, version, p.get("tab", 0)),
+                return {"html": panel(v, default, key, version, p.get("tab", 0), p.get("pages")),
                         "version": record["version"], "generation": doc["generation"]}
             raise Fault("Unknown action")
 

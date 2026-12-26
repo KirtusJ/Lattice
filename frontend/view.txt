@@ -184,6 +184,19 @@ fn section(name,n) {
     if n >= 0 { put("<span>", decimal(n), "</span>") }
     put("</div>")
 }
+fn pager(key, total, offset, n) {
+    if n < total {
+        put("<div class='pager' data-anchor='", key, "'>")
+        if offset {
+            put("<button data-list='", key, "' data-index='", decimal(offset / 25 - 1), "'>Prev</button>")
+        }
+        put("<span>", decimal(offset + 1), "–", decimal(offset + n), " / ", decimal(total), "</span>")
+        if offset + n < total {
+            put("<button data-list='", key, "' data-index='", decimal(offset / 25 + 1), "'>Next</button>")
+        }
+        put("</div>")
+    }
+}
 fn details(c, risk, editable) {
     body = take(c)
     if len(body) {
@@ -201,19 +214,21 @@ fn details(c, risk, editable) {
         btn("explain","","Trace change","textbtn")
         put("</div></div>")
     }
-    n = num(c)
+    total = num(c) offset = num(c) n = num(c)
     if n {
         section("Facts",-1)
+        pager("facts", total, offset, n)
         for i in 0 .. n {
             put("<div class='fact'><span>") esc(take(c)) put("</span><strong>")
             esc(take(c)) put("</strong></div>")
         }
     }
-    relations(c, "Inputs")
-    relations(c, "Used by")
-    n = num(c)
+    relations(c, "Inputs", "inputs")
+    relations(c, "Used by", "uses")
+    total = num(c) offset = num(c) n = num(c)
     if n {
-        section("Guidance", n)
+        section("Guidance", total)
+        pager("rules", total, offset, n)
         for i in 0 .. n {
             put("<div class='guidance'><strong>") esc(take(c))
             put("</strong><p>") esc(take(c)) put("</p></div>")
@@ -222,9 +237,10 @@ fn details(c, risk, editable) {
     put("<div class='stamp'>") esc(take(c))
     put("</div>")
 }
-fn relations(c, name) {
-    n = num(c)
-    section(name,n)
+fn relations(c, name, key) {
+    total = num(c) offset = num(c) n = num(c)
+    section(name,total)
+    pager(key, total, offset, n)
     if n == 0 { put("<p class='muted'>No links</p>") }
     for i in 0 .. n {
         id = take(c) title = take(c) state = num(c) caption = take(c) v = num(c) risk = num(c)
@@ -237,8 +253,9 @@ fn relations(c, name) {
     }
 }
 fn history(c, editable) {
-    n = num(c)
-    section("Revisions",n)
+    total = num(c) offset = num(c) n = num(c)
+    section("Revisions",total)
+    pager("history", total, offset, n)
     for i in 0 .. n {
         v = num(c) current = num(c) desc = take(c) stamp = take(c)
         put("<button class='revision' data-v='", decimal(v), "'><strong>v", decimal(v), "</strong><span>")

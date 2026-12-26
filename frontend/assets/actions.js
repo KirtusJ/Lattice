@@ -16,6 +16,7 @@ export class Actions{
     this.app=app
     Object.assign(this,helpers)
     this.box=this.$('modal')
+    this.box.addEventListener('cancel',()=>{this.seq++})
     this.box.addEventListener('click',e=>{
       const b=e.target.closest('[data-do]')
       if(!b)return
@@ -57,8 +58,9 @@ export class Actions{
   }
   async record(k=this.app.key,v=this.app.version){
     const panel=this.app.panelSeq,seq=this.seq
-    const r=await this.app.query('show',{id:k,...(v?{version:v}:{})})
+    const r=await this.app.api({action:'editor',id:k,version:v})
     if(this.seq!==seq||this.app.panelSeq!==panel)throw new Error('The selection changed. Open the record again.')
+    if(r._generation!==this.app.data.generation)throw new Error('Workspace updated. Refresh before editing.')
     return r
   }
   async run(name){
@@ -86,7 +88,7 @@ export class Actions{
       body:'',rules:{use:t?[t.use]:[],avoid:t?[t.avoid]:[]},links:[]}
     const old=r&&r.version!==a.byID.get(r.id).version
     const changes=initial.links.filter(e=>a.byID.get(e.to).version!==e.version&&!a.byID.get(e.to).unsettled)
-    const text=(label,name,value,n=3)=>`<label>${label}<textarea name="${name}" rows="${n}" class="code" spellcheck="false">${E(pretty(value))}</textarea></label>`
+    const text=(label,name,value,n=3)=>`<label>${label}<textarea name="${name}" rows="${n}" class="code" spellcheck="false">${E(initial._text?.[name]??pretty(value))}</textarea></label>`
     this.modal(!r?'New record':old?`Fork from v${r.version}`:'Revise record',
       `<label>Title<input autofocus required name="title" value="${E(initial.title)}" maxlength="160" placeholder="What are you working on?"></label>
       ${r?'':`<label>Record ID<input name="id" placeholder="Generated from title" value="${E(initial.id)}"></label>`}
@@ -107,7 +109,7 @@ export class Actions{
         const op={op:r?'revise':'create',id,kind:data.kind.trim(),title:data.title.trim(),author:data.author.trim(),role:data.role,body:data.body,
           rules:data.kind.trim()==='Protocol'?{use:lines(data.use),avoid:lines(data.avoid)}:{use:[],avoid:[]}}
         const jsonFields={}
-        for(const k of ['facts','components','payload'])if(!r||data[k]!==pretty(r[k]))jsonFields[k]=data[k]
+        for(const k of ['facts','components','payload'])if(!r||data[k]!==r._text[k])jsonFields[k]=data[k]
         if(r&&data.body===r.body.replace(/\r\n?/g,'\n'))delete op.body
         if(r&&op.kind===r.kind&&['use','avoid'].every(k=>data[k]===r.rules[k].join('\n').replace(/\r\n?/g,'\n')))delete op.rules
         if(r){
@@ -199,21 +201,24 @@ export class Actions{
       'Select version',()=>a.edit([{op:'select',id:a.key,version:a.version}],expected,a.key))
   }
   async packet(){
-    const a=this.app
+    const a=this.app,seq=this.seq
     const raw=await a.raw({action:'query',request:{query:'packet',id:a.key,...(a.version?{version:a.version}:{}),...(a.lock?{lock:a.lock}:{}),budget:64*1024*1024}})
     const p=JSON.parse(raw)
-    download(raw,a.key+'-v'+p.output.version+'.packet.json')
-    this.close()
+    download(raw,p.output.id+'-v'+p.output.version+'.packet.json')
+    if(seq===this.seq)this.close()
     this.notify(`Exported one output and ${p.inputs.length} exact inputs.`)
   }
   async result(title,promise){
+    const seq=this.seq
     const data=await promise
+    if(seq!==this.seq)return
     this.modal(title,`<pre>${this.esc(pretty(data))}</pre>`+this.button('copy','Copy JSON','copy'),null,null,
       {copy:async()=>{await navigator.clipboard.writeText(pretty(data));this.close();this.notify('Copied JSON.')}})
   }
   async explain(){
-    const a=this.app
+    const a=this.app,seq=this.seq,panel=a.panelSeq
     const g=await a.query('graph',{id:a.key})
+    if(seq!==this.seq||panel!==a.panelSeq)return
     const first=g.nodes.filter(n=>n.risk===1&&n.dependencies>0).sort((a,b)=>a.dependencies-b.dependencies)[0]
     if(first)await this.showPath(a.key,first.id,false)
   }
@@ -223,7 +228,9 @@ export class Actions{
       <label class="check"><input type="checkbox" name="reverse">Follow impact instead of dependencies</label>`,'Find shortest path',d=>this.showPath(a.key,d.target,!!d.reverse))
   }
   async showPath(id,target,reverse){
+    const seq=this.seq
     const x=await this.app.query('why',{id,target,reverse})
+    if(seq!==this.seq)return
     this.modal(reverse?'Impact path':'Dependency path',x.found?x.path.map((k,i)=>this.opt('open',this.app.byID.get(k).title,
       x.relations[i]?.map(e=>e.source+' '+e.type+' '+e.to+' v'+e.version).join(' · ')||'Destination','circle-dot',i)).join(''):'<p>No directed path in this view.</p>',
       null,null,{open:b=>this.app.select(x.path[Number(b.dataset.index)])})
@@ -322,8 +329,9 @@ export class Actions{
       }})
   }
   async workspace(){
-    const a=this.app,E=this.esc
+    const a=this.app,E=this.esc,seq=this.seq
     const items=await a.api({action:'spaces'})
+    if(this.seq!==seq)return
     const current=items.find(s=>s.key===a.space)
     const dest=key=>{location.href='/?space='+encodeURIComponent(key)}
     this.modal('Workspace data',`<p>${E(current?.path||'Local data')} · ${a.data.records} records · ${a.data.revisions} revisions</p>

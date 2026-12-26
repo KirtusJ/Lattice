@@ -73,21 +73,32 @@ def short(v, limit=500):
     return text if len(text) <= limit else text[:limit] + "…"
 
 
-def panel(view, graph, key, version=None, tab=0):
+def panel(view, graph, key, version=None, tab=0, pages=None):
     require(type(tab) is int and tab in range(3), "Unknown inspector tab")
+    pages = {} if pages is None else pages
+    require(type(pages) is dict and pages.keys() <= {"history", "facts", "inputs", "uses", "rules"},
+            "Unknown inspector section")
+
+    def window(name, rows):
+        offset = min(number(pages.get(name, 0), "page", 0) * 25, max(0, (len(rows) - 1) // 25 * 25))
+        section = rows[offset:offset+25]
+        parts.extend((len(rows), offset, len(section)))
+        return section
     r = view.get(key, version)
     v = r["version"]
     node = graph["nodes"][view.pos[key]]
     current = v == view.heads[key]
     editable = 0 if view.lock is not None else (1 if current else 2)
-    warnings = [e for e in r["links"] if e["to"] in view.unsettled or view.heads.get(e["to"]) != e["version"]]
+    def stale(e):
+        return e["to"] in view.unsettled or view.heads.get(e["to"]) != e["version"]
+
+    warnings = [e for e in r["links"] if stale(e)]
     risk = node["risk"] if current else int(bool(warnings))
     parts = ["panel", r["title"], r["kind"], ROLES.index(r["role"]), v, risk,
              int(key not in view.unsettled), editable, tab]
     if tab == 1:
         history = versions(view, key)
-        parts.append(len(history))
-        for row in reversed(history):
+        for row in window("history", history[::-1]):
             prev = "from v" + str(row["parent"]) if row["parent"] else "Original"
             parts.extend([row["version"], int(row["selected"]), f"{row['role']} · {prev}",
                           f"{row['created'][:10]} · {row['author']}"])
@@ -107,17 +118,14 @@ def panel(view, graph, key, version=None, tab=0):
                 text += f" And {len(warnings)-1} more."
             parts.append(text)
         facts = list(r["facts"].items())
-        parts.append(len(facts))
-        for k, x in facts:
+        for k, x in window("facts", facts):
             parts.extend([short(k, 120), short(x, 300)])
-        parts.append(len(r["links"]))
-        for e in r["links"]:
+        for e in window("inputs", r["links"]):
             target = view.index[e["to"], e["version"]]
             parts.extend([e["to"], target["title"], ROLES.index(target["role"]), e["type"],
-                          e["version"], int(e in warnings)])
+                          e["version"], int(stale(e))])
         back = [e for e in view.links if e["to"] == key and e["version"] == v]
-        parts.append(len(back))
-        for e in back:
+        for e in window("uses", back):
             src = view.get(e["source"])
             parts.extend([src["id"], src["title"], ROLES.index(src["role"]),
                           e["type"], src["version"], int(e["drift"] or e["noCanon"])])
@@ -126,8 +134,7 @@ def panel(view, graph, key, version=None, tab=0):
             for kind in ("use", "avoid"):
                 title = item["title"] + " · v" + str(item["version"]) + " · " + kind.title()
                 rules.extend((title, short(t, 800)) for t in item["rules"][kind])
-        parts.append(len(rules))
-        for item in rules:
+        for item in window("rules", rules):
             parts.extend(item)
         parts.append(f"{r['author']} · {r['created'][:10]} · {key}")
     return render(*parts)
