@@ -141,7 +141,7 @@ class RevisionEditor(browser.Browser):
         self.start_with(dict(op="create", id="a", title="Draft"))
         self.act("edit")
         self.field("body").fill("Still mine")
-        self.click("#modal summary")
+        self.click('#modal summary:text-is("Facts, components and payload")')
         self.field("payload").fill("[")
         self.submit(error=True)
         expect(self.field("body")).to_be_editable()

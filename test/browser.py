@@ -213,7 +213,7 @@ class Browser(unittest.TestCase):
         body = "Use Dune at 103 cm. Keep the macro lens."
         facts, payload = {"Station": "Dune", "Lens": "Macro"}, {"camera": "dune", "heightCm": 103}
         self.field("body").fill(body)
-        self.click("#modal summary")
+        self.click('#modal summary:text-is("Facts, components and payload")')
         self.field("facts").fill(json.dumps(facts))
         self.field("payload").fill(json.dumps(payload))
         self.submit()
@@ -539,7 +539,7 @@ class Browser(unittest.TestCase):
         self.start()
         before = self.raw("export")
         self.act("edit")
-        self.click("#modal summary")
+        self.click('#modal summary:text-is("Facts, components and payload")')
         for k, bad in (("payload", "1e400"), ("payload", "1e-400"), ("payload", "9007199254740992"),
                        ("facts", '{"a":0,"a":2}'), ("components", '[{"a":1,"a":2}]')):
             self.field(k).fill(bad)
@@ -905,7 +905,7 @@ class Browser(unittest.TestCase):
         self.click('[data-node="meter"] .core')
         self.panel("Thermometer", 1)
         self.act("edit")
-        self.click("#modal summary")
+        self.click('#modal summary:text-is("Facts, components and payload")')
         field = self.field("payload")
         field.fill(field.input_value().replace('"t": 2', '"t": 3'))
         self.submit()

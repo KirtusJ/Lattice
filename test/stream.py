@@ -58,6 +58,32 @@ class Stream(browser.Browser):
         expect(self.find("#reelBody")).to_have_attribute("aria-busy","false")
         expect(self.find("#frameText [data-open]")).to_be_visible()
 
+    @unittest.skipIf(CONTROL, "requires time instrumentation")
+    def test_layout_backpressure(self):
+        span=dict(type='lattice/time/v1',start=0,end=1)
+        self.begin([dict(op='create',id=f'r{i:02}',title=f'Marker {i:02}',components=[span]) for i in range(60)])
+        state=self.p.evaluate("""async()=>{
+          const old=window.fetch
+          let count=0,active=0,max=0,release
+          const paused=new Promise(resolve=>release=resolve)
+          window.fetch=async(url,options)=>{
+            if(JSON.parse(options.body).action!=='volume')return old(url,options)
+            count++;active++;max=Math.max(max,active)
+            await paused
+            try{return await old(url,options)}
+            finally{active--}
+          }
+          const calls=[]
+          for(let i=40;i<60;i++)calls.push(streamRoom.select('r'+i))
+          const held=count
+          release()
+          await Promise.all(calls)
+          return [held,max,count,streamRoom.key,streamRoom.app.mesh.points.has('r59')]
+        }""")
+        self.assertEqual(state,[2,2,3,'r59',True])
+        expect(self.find('#frameDetail h2')).to_have_text('Marker 59')
+        self.assertEqual(self.before,self.raw("export"))
+
     def seek(self, ticks):
         # Measure a continuous sweep without Playwright sleeps between stops.
         return self.p.evaluate("""async ticks => {
@@ -392,9 +418,26 @@ class Stream(browser.Browser):
         replacement=self.db.with_name("replacement"+self.db.suffix)
         self.cli("import","-",data=json.dumps(doc).encode(),db=replacement)
         os.replace(replacement,self.db)
+        self.p.evaluate("""()=>{
+            streamRoom.app.settings.refresh=false
+            const before=window.fetch
+            window.fetch=async(url,opts)=>{
+                const p=JSON.parse(opts.body)
+                const r=await before(url,opts)
+                if(p.action==='state'&&p.lock===null)
+                    await new Promise(resolve=>window.confirmLive=resolve)
+                return r
+            }
+        }""")
         self.click("#leaveTime")
+        self.p.wait_for_function("()=>!!window.confirmLive")
+        self.assertEqual(self.p.evaluate("streamRoom.app.lock"),"Prior")
+        expect(self.find('header [data-a="create"]')).to_be_disabled()
+        expect(self.find('[data-a="dismissRestore"]')).to_have_count(0)
+        self.p.evaluate("confirmLive()")
         expect(self.find("#name")).to_have_text("Replacement")
         self.panel("Current",2)
+        expect(self.find('header [data-a="create"]')).to_be_enabled()
         expect(self.find('[data-a="live"]')).to_have_count(0)
         expect(self.find("#toast")).to_contain_text("Workspace changed")
         notice=self.find('[data-a="dismissRestore"]')

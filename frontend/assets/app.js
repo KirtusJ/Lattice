@@ -69,12 +69,20 @@ class Lattice {
     if(!r.ok)throw Object.assign(new Error([data.message,data.field].filter(Boolean).join(' · ')),{status:r.status,code:data.code,field:data.field})
     return data
   }
+  envelope(p){
+    // Bind reads from an existing view, including copy and download. State
+    // and generation probes intentionally discover replacements. Each write
+    // instead carries the snapshot at which its draft was opened.
+    const bound=['query','comparison','rows','command','export'].includes(p.action)
+    const snapshot=bound?this.data?.snapshot:undefined
+    return JSON.stringify({lock:this.lock,space:this.space,snapshot,...p})
+  }
   async raw(p){
-    const r=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json','X-Lattice':session},body:JSON.stringify({lock:this.lock,space:this.space,...p})})
+    const r=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json','X-Lattice':session},body:this.envelope(p)})
     if(!r.ok)throw new Error((await r.json()).message)
     return r.text()
   }
-  api(p,signal){return this.post('/api',JSON.stringify({lock:this.lock,space:this.space,...p}),false,signal)}
+  api(p,signal){return this.post('/api',this.envelope(p),false,signal)}
   query(query,params={}){
     return this.api({action:'query',expected:this.data?.generation,request:{query,...(this.lock&&!['diff','summary'].includes(query)?{lock:this.lock}:{}),...params}})
   }

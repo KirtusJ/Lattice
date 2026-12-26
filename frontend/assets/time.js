@@ -64,7 +64,7 @@ function expandWorld(d,live,identity,tick){
   return {...live,mode:'tick',tick,nodes,edges,omitted}
 }
 // Two independent reads may be in flight. One waiting consumer can replace
-// an older one, even for the same key. Closing a room aborts both lanes.
+// an older one, even for the same key. Each queue is independent. Closing a room cancels all three.
 class LatestReads{
   constructor(signal){
     this.signal=signal
@@ -115,6 +115,7 @@ class FrameStream{
     this.details=new Map()
     this.slices=new LatestReads(this.scope.signal)
     this.bodies=new LatestReads(this.scope.signal)
+    this.layouts=new LatestReads(this.scope.signal)
     this.units=this.packedBytes=0
   }
   close(){
@@ -123,11 +124,13 @@ class FrameStream{
     this.scope.abort()
     this.slices.supersede()
     this.bodies.supersede()
+    this.layouts.supersede()
     this.live=null
     this.frames.clear()
     this.details.clear()
     this.slices.pending.clear()
     this.bodies.pending.clear()
+    this.layouts.pending.clear()
     this.units=this.packedBytes=0
   }
   request(data){
@@ -581,8 +584,9 @@ export class TimeRoom{
       const ids=[...scope]
       // Dense live meshes keep their center springs as an orientation aid.
       const dense=this.live.edges.filter(e=>scope.has(e.to)&&scope.has(e.source)).length>2000
-      const xyz=ids.length?await this.stream.request({action:'volume',
-        ids,hub:dense?ids[0]:null,trail:false}):[]
+      const stream=this.stream,hub=dense?ids[0]:null
+      const xyz=ids.length?await stream.layouts.request(JSON.stringify([hub,ids]),
+        ()=>ticket===this.ticket,()=>stream.request({action:'volume',ids,hub,trail:false})):[]
       if(ticket!==this.ticket)return
       this.ids=ids
       this.positions=new Map(ids.map((id,i)=>[id,xyz[i]]))
