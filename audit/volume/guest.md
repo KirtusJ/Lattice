@@ -15,3 +15,10 @@ For the larger generator a separate fresh participant supplied the table of 24 p
 
 * Model request SHA-256 a1c81ab70df89dc62ecff3231238e62396121085c1e2619016c9da6aabcb8211
 * Streamed reply SHA-256 544a720738199bc9d96fa880429d110224058f0be7e8bcc65086ee9b90fba82c
+
+## Third construction · first encounter
+
+For a future observer, the same workflow delivered [six prompts and a header](../../taylor/first-look.csv). The guest review counted seven lines and 706 bytes. A fresh delegated participant supplied the reply through the relay and I approved the inert table. This is a worksheet for future use. No responses from people have been collected.
+
+* Model request SHA-256 87d64830f0e3173d8c869f704d3d5d18b5c6cdf0c5742164bb238affada1f0a0
+* Streamed reply SHA-256 d4f685299157768bd7f9b83e598e78ed020d9e8bdfbf5ca87275e37cf8fe879e
