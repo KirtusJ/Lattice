@@ -2,7 +2,7 @@
 
 **The build supports a local, single-user research workflow on Linux x86-64.** Follow a changed observation to its users, inspect the cited versions, make an explicit decision and hand off the evidence. The graph cannot decide whether the reasoning remains correct. Use the inspector to confirm a dense route.
 
-[Run Lattice](../README.md) · [G1 commission](commission.md) · [G2–G3 case and challenges](plan.md) · [G4 examination](examination.md) · [Candidate evidence](rc3/README.md)
+[G6 release decision](release.md) · [Run Lattice](../README.md) · [G1 commission](commission.md) · [G2–G3 case and challenges](plan.md) · [G4 examination](examination.md) · [Candidate evidence](rc3/README.md)
 
 ## G5 · judgments at the source lock
 
