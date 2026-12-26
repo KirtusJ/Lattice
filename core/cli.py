@@ -213,8 +213,13 @@ def main():
             while True:
                 try:
                     print("lattice › ", file=sys.stderr, end="", flush=True)
-                    line = sys.stdin.readline().strip()
-                    if line in ("quit", "exit", ""):
+                    raw = sys.stdin.readline()
+                    if not raw:
+                        return 0
+                    line = raw.strip()
+                    if not line:
+                        continue
+                    if line in ("quit", "exit"):
                         return 0
                     print(json.dumps(query(store.read(), read_command(line)), ensure_ascii=False, indent=2))
                 except Fault as exc:

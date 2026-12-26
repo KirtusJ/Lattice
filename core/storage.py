@@ -1,9 +1,11 @@
 """Local adapters. No client-supplied path or SQL crosses the server boundary."""
 from contextlib import closing, contextmanager
+import errno
 import fcntl
 import os
 from pathlib import Path
 import sqlite3
+import stat
 import tempfile
 
 from .document import MAX_BYTES, Fault, digest, encoded, loads, require, validate
@@ -20,6 +22,25 @@ def _fsync_dir(path):
 
 def _new_file(path):
     return tempfile.NamedTemporaryFile(mode="wb", dir=path.parent, prefix=".lattice-", delete=False)
+
+
+@contextmanager
+def _document_lock(path):
+    # Lock the stable companion, since each publication replaces the document.
+    # Refuse a symlink during open, without a check-then-open race.
+    lock = path.with_name(path.name + ".lock")
+    try:
+        fd = os.open(lock, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW | os.O_NONBLOCK, 0o600)
+    except OSError as exc:
+        if exc.errno == errno.ELOOP:
+            raise Fault("Open a workspace lock without a symlink", field="path") from None
+        raise
+    try:
+        require(stat.S_ISREG(os.fstat(fd).st_mode), "Expected a regular workspace lock", "path")
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        yield
+    finally:
+        os.close(fd)
 
 
 def publish(path, data):
@@ -136,11 +157,18 @@ class Store:
         with self._sql(False) as db:
             return self._load(db)
 
+    def sqlite_snapshot(self, previous):
+        """Read a cache key and, on change, its document in one SQL snapshot."""
+        self._guard()
+        with self._sql(False) as db:
+            key = db.execute("SELECT generation, sha256 FROM workspace WHERE singleton=1").fetchone()
+            require(key is not None, "Missing workspace row", code="damaged")
+            return key, None if key == previous else self._load(db)
+
     def commit(self, changes, expected):
         self._guard()
         if self.document:
-            with self.path.with_name(self.path.name + ".lock").open("a+b") as lock:
-                fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
+            with _document_lock(self.path):
                 after, receipt = apply(self.read(), changes, expected)
                 with _new_file(self.path) as f:
                     tmp = Path(f.name)

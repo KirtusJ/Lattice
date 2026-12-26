@@ -267,12 +267,20 @@ export class TimeRoom{
     find.hidden=!many
     const needle=many?find.value.trim().toLowerCase():''
     const add=n=>frag.append(new Option(n.title+' · v'+n.version+' / '+n.id,n.id))
-    if(many)add(this.nodes.get(this.key))
     let matches=0
     for(const n of this.nodes.values()){
-      if(many&&n.id===this.key)continue
       if(needle&&!n.title.toLowerCase().includes(needle)&&!n.id.toLowerCase().includes(needle))continue
       if(matches++<300)add(n)
+    }
+    // Keep the matching order stable under arrow-key selection. The current
+    // record may still sit outside a narrowed or truncated list.
+    if(many&&![...frag.children].some(o=>o.value===this.key)){
+      const current=this.nodes.get(this.key)
+      frag.prepend(new Option('Current · '+current.title+' / '+current.id,current.id))
+    }
+    if(!matches&&many){
+      const none=new Option('No matches','');none.disabled=true;frag.append(none)
+      frag.firstChild.textContent='No matches · '+this.key
     }
     if(matches>300){
       const more=new Option('First 300 · refine search','');more.disabled=true;frag.append(more)

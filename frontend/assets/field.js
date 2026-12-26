@@ -108,7 +108,7 @@ export class Field {
       const role=p.node.role==='Active'?0:p.node.role==='Seed'?1:2
       const band=clamp(Math.floor(2+p.d*1.8),0,3)
       groups[role*4+band].push(p)
-      if(candidates.length<2000||related.has(p))candidates.push(p)
+      if(candidates.length<2000||related.has(p)||p===selected)candidates.push(p)
     }
     ctx.save()
     const draw=(e,arrows)=>{

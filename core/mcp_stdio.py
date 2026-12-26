@@ -1,13 +1,14 @@
 """Lattice MCP over local stdio. One fixed workspace, read-only unless enabled."""
 import sqlite3
 import sys
-import json
 from pathlib import Path
 from .document import MAX_BYTES, MAX_RECORDS, VERSION, Fault, encoded, fields, json_value, loads, require
-from .query import READS, query, overview
+from .query import READS, query
 from .temporal import TICK_MAX
 
 PROTOCOL = "2025-11-25"
+MAX_READ_BYTES = 2 * 1024 * 1024  # UTF-8 payload before JSON-RPC framing
+ARRAY_RESULTS = {"versions", "trace", "guidance", "impact", "dependencies", "diff"}
 CAPS = {"tools": {"listChanged": False}, "resources": {"subscribe": False, "listChanged": False}}
 RESOURCES = [{"uri": "lattice://workspace/" + k, "name": "Lattice " + k, "mimeType": "application/json"}
              for k in ("summary", "diagnostics")]
@@ -44,7 +45,11 @@ def tools(writable):
             schema = loads(SCHEMAS["lattice://schemas/v1/changes"].read_bytes())
         if key == "slice":
             schema["maxProperties"] = 1
+        output = {"type": "object", "required": ["generation", "value"], "additionalProperties": False,
+                  "properties": {"generation": {"type": "integer", "minimum": 0},
+                                 "value": {"type": "array" if key in ARRAY_RESULTS else "object"}}}
         result.append({"name": "lattice_" + key, "description": description, "inputSchema": schema,
+                       "outputSchema": output,
                        "annotations": {"readOnlyHint": key != "apply", "destructiveHint": key == "apply",
                                        "idempotentHint": key != "apply", "openWorldHint": False}})
     return result
@@ -88,6 +93,9 @@ class Server:
             return error(ident, -32602, str(exc))
         except (OSError, sqlite3.Error, RuntimeError):
             return error(ident, -32603, "Workspace unavailable. Check the database and native build.")
+        except Exception:
+            # Report unexpected handler failures while the validated ID is still available.
+            return error(ident, -32603, "Request failed")
 
     def call(self, method, p):
         if method == "ping":
@@ -116,8 +124,11 @@ class Server:
             if uri in SCHEMAS:
                 return {"contents": [{"uri": uri, "mimeType": "application/schema+json",
                                       "text": SCHEMAS[uri].read_text(encoding="utf8")}]}
-            data = query(self.store.read(), {"query": uri.split("/")[-1]})
-            return {"contents": [{"uri": uri, "mimeType": "application/json", "text": encoded(data).decode()}]}
+            key = uri.split("/")[-1]
+            text = encoded(query(self.store.read(), {"query": key}))
+            if len(text) > MAX_READ_BYTES:
+                raise RPCError(-32010, f"Resource exceeds 2 MiB. Run lattice {key} in the CLI for the full result.")
+            return {"contents": [{"uri": uri, "mimeType": "application/json", "text": text.decode()}]}
         if method == "tools/call":
             name, args = p.get("name"), p.get("arguments", {})
             # The depth budget starts at the same argument object as CLI apply.
@@ -136,7 +147,7 @@ class Server:
                     result = {"generation": doc["generation"], "value": value}
                 text = encoded(result)
                 if key != "apply":
-                    require(len(text) <= 2 * 1024 * 1024, "Result exceeds 2 MiB. Narrow the query or export via CLI.",
+                    require(len(text) <= MAX_READ_BYTES, "Result exceeds 2 MiB. Narrow the query or export via CLI.",
                             code="too_large")
                 return {"content": [{"type": "text", "text": text.decode()}],
                         "structuredContent": result, "isError": False}

@@ -74,6 +74,32 @@ class Volume(browser.Browser):
         self.assertEqual(self.raw('packet','vote'),packet)
         self.assertEqual(self.raw('impact','jars'),graph)
 
+    def test_compare_reference_and_axis_reset(self):
+        self.example()
+        saved=self.raw('export')
+        self.click('#exploreTime')
+        self.rendered()
+        self.click('#rememberFrame')
+        self.seek(4)
+        expect(self.find('#deltaTitle')).to_have_text('+8 entered · −4 left · 0 changed')
+        self.click('#deltaTitle')
+        expect(self.find('#deltaBody')).to_contain_text('Visible pins +14 / −6')
+        self.click('#deltaBody [data-record=dives]')
+        expect(self.find('#reelList')).to_have_value('dives')
+        self.assertEqual(self.find('#deltaBody button:disabled').count(),4)
+        self.click('#fullField')
+        self.rendered()
+        expect(self.find('#deltaBody')).to_contain_text('From World tick 1')
+        self.click('[data-axis=step]')
+        self.rendered()
+        expect(self.find('#deltaNotes')).to_be_hidden()
+        self.click('#rememberFrame')
+        self.click('#earlier')
+        self.rendered()
+        expect(self.find('#deltaTitle')).to_have_text('+0 entered · −0 left · 1 changed')
+        self.click('#leaveTime')
+        self.assertEqual(saved,self.raw('export'))
+
     def test_world_span_precision(self):
         self.cli('init')
         items=[{'kind':'proof','p':[-0.0,1.0,9007199254740991,1e-112]}]

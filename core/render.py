@@ -15,8 +15,11 @@ BUILD = ROOT / "build"
 
 
 def native(program, data):
-    p = subprocess.run([BUILD / "humboldt", "run", BUILD / (program + ".hb"), "-"],
-                       input=data, capture_output=True, timeout=8, cwd=ROOT)
+    try:
+        p = subprocess.run([BUILD / "humboldt", "run", BUILD / (program + ".hb"), "-"],
+                           input=data, capture_output=True, timeout=8, cwd=ROOT)
+    except subprocess.TimeoutExpired as exc:
+        raise RuntimeError("Humboldt timed out") from exc
     if p.returncode:
         raise RuntimeError("Humboldt stopped: " + p.stderr.decode("utf-8", "replace")[:180])
     return p.stdout

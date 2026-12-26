@@ -15,6 +15,8 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(ROOT / "test"), str(ROOT)]
 import browser
 from test_volume import project
+from test_field import scene
+from core.field import field
 
 
 class Transitions(browser.Browser):
@@ -225,6 +227,38 @@ class Transitions(browser.Browser):
         self.click("[data-filter=Active]")
         expect(self.find("#fieldReadout")).to_contain_text("75 / 75 points")
         self.panel("Channel 059", 1)
+
+    def test_selected_caption_beyond_candidate_limit(self):
+        # Isolates have no highlighted neighbors to put them in the label queue.
+        keys = [f"r{i:04d}" for i in range(2201)]
+        self.cli("init")
+        for gen, at in enumerate(range(0, len(keys), 1000)):
+            changes = [dict(op="create", id=k, title=f"Study {k}") for k in keys[at:at+1000]]
+            self.cli("apply", "-", data=json.dumps(dict(expected=gen, changes=changes)).encode())
+        xyz = dict(zip(keys, field(scene(keys, [])), strict=True))
+        self.launch()
+        if self.find("#fullField").get_attribute("aria-pressed") != "true":
+            self.click("#fullField")
+        expect(self.find("#fieldReadout")).to_contain_text("2201 / 2201 points")
+        pixels = {}
+        for key in ("r0000", "r1999", "r2000", "r2200"):
+            x, y = self.projected(xyz[key])
+            self.p.mouse.move(x, y)
+            expect(self.find("#hint")).to_contain_text("Study " + key)
+            self.p.mouse.click(x, y)
+            self.panel("Study " + key, 1)
+            # At 1x DPR the 10x10 center lies inside the filled marker.
+            # A 60x12 patch below the ring fits inside the caption backdrop.
+            # Read only alpha, without modifying any canvas or app methods.
+            center, caption = self.find("#spaceDust").evaluate("""(el,xy)=>{
+                const [x,y]=xy,b=el.getBoundingClientRect(),ctx=el.getContext('2d')
+                const count=(dx,dy,w,h)=>ctx.getImageData(x-b.x+dx,y-b.y+dy,w,h)
+                  .data.filter((a,i)=>i%4===3&&a===255).length
+                return [count(-5,-5,10,10),count(-30,18,60,12)]
+            }""", [x, y])
+            self.assertEqual(center, 100)
+            pixels[key] = caption
+        self.assertTrue(all(n > 600 for n in pixels.values()), pixels)
 
     def test_mobile_full_and_filtered_taps(self):
         xyz = self.tree(mobile=True)

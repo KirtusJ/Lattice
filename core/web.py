@@ -48,17 +48,27 @@ class Workspace:
     def __init__(self, store):
         self.store = store
         self.stamp = None
+        self.sql_key = None
         self.doc = None
         self.views = {}
         self.mutex = threading.RLock()
 
     def current(self):
         stamp = fingerprint(self.store.path)
-        if self.stamp != stamp:
-            # Keep the first stamp, so a concurrent change forces a reread.
-            self.doc = self.store.read()
-            self.views.clear()
-            self.stamp = stamp
+        if self.store.document:
+            if self.stamp == stamp:
+                return self.doc
+            doc = self.store.read()
+        else:
+            # WAL commits and same-tick writes can leave the main file stamp
+            # unchanged. File replacement still forces a full validation.
+            previous = self.sql_key if self.stamp == stamp else None
+            self.sql_key, doc = self.store.sqlite_snapshot(previous)
+            if doc is None:
+                return self.doc
+        self.doc = doc
+        self.views.clear()
+        self.stamp = stamp
         return self.doc
 
     def view(self, lock):
@@ -193,8 +203,8 @@ class Library:
     def list(self):
         keys = ["main"]
         if self.folder.exists():
-            keys += sorted(p.stem for p in self.folder.iterdir() if ID.fullmatch(p.stem)
-                           and p.suffix in (".sqlite", ".json") and not p.is_symlink())
+            keys += sorted({p.stem for p in self.folder.iterdir() if ID.fullmatch(p.stem)
+                            and p.suffix in (".sqlite", ".json") and not p.is_symlink() and p.is_file()})
         items = []
         for key in keys:
             try:
@@ -229,12 +239,36 @@ class Library:
 class Local(ThreadingHTTPServer):
     daemon_threads = True
     def __init__(self, store, port):
+        self.workers = threading.BoundedSemaphore(12)
+        self.readers = threading.BoundedSemaphore(2)
         self.library = Library(store)
         self.token = secrets.token_urlsafe(32)
         shell = render("shell").replace("</body>", native("time", b"").decode() + "</body>")
         self.page = shell.replace("<head>", '<head><meta name="lattice-session" content="' + self.token + '">').encode()
         super().__init__(("127.0.0.1", port), Handler)
         self.host = f"127.0.0.1:{self.server_port}"
+
+    def process_request(self, request, client_address):
+        # Bound threads before creation. Leave the accept loop free to stop.
+        if not self.workers.acquire(timeout=.10):
+            try:
+                request.sendall(b"HTTP/1.0 503 Service Unavailable\r\nConnection: close\r\n"
+                                b"Content-Type: application/json\r\nContent-Length: 2\r\n\r\n{}")
+            except OSError:
+                pass
+            self.shutdown_request(request)
+            return
+        try:
+            super().process_request(request, client_address)
+        except BaseException:
+            self.workers.release()
+            raise
+
+    def process_request_thread(self, request, client_address):
+        try:
+            super().process_request_thread(request, client_address)
+        finally:
+            self.workers.release()
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -264,7 +298,7 @@ class Handler(BaseHTTPRequestHandler):
             pass
 
     def do_GET(self):
-        if self.headers.get("Host") != self.server.host:
+        if self.headers.get_all("Host") != [self.server.host]:
             return self.reply(b"{}", status=403)
         path = urlsplit(self.path).path
         if path == "/":
@@ -275,21 +309,32 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         s = self.server
-        if (self.headers.get("Host") != s.host or self.headers.get("Origin") != "http://" + s.host
-            or self.headers.get("X-Lattice") != s.token or self.headers.get_content_type() != "application/json"
+        token = self.headers.get("X-Lattice", "")
+        if (self.headers.get_all("Host") != [s.host] or self.headers.get_all("Origin") != ["http://" + s.host]
+            or len(self.headers.get_all("X-Lattice", [])) != 1 or not token.isascii()
+            or not secrets.compare_digest(token, s.token) or len(self.headers.get_all("Content-Type", [])) != 1
+            or self.headers.get_content_type() != "application/json"
             or self.path not in ("/api", "/import/sqlite", "/import/document", "/report", "/check-packet")):
             return self.reply(b'{"message":"Session expired. Reload this tab."}', status=403)
         try:
-            raw = self.headers.get("Content-Length", "")
+            lengths = self.headers.get_all("Content-Length", [])
+            require(len(lengths) == 1 and "Transfer-Encoding" not in self.headers, "Invalid request framing")
+            raw = lengths[0]
             from .handoff import check_packet, MAX_PACKET
             limit = MAX_PACKET if self.path in ("/report", "/check-packet") else MAX_BYTES
-            require(raw.isdecimal() and len(raw) <= 9 and int(raw) <= limit, "Invalid or oversized body")
+            require(raw.isascii() and raw.isdigit() and len(raw) <= 9 and int(raw) <= limit, "Invalid or oversized body")
+            if self.path in ("/report", "/check-packet"):
+                if not s.readers.acquire(blocking=False):
+                    return self.reply(b'{"message":"Two packet requests are in progress. Try again."}', status=503)
+                try:
+                    body = loads(self.rfile.read(int(raw)), limit)
+                    if self.path == "/report":
+                        from .report import report
+                        return self.reply(report(body), "application/octet-stream")
+                    return self.reply(encoded(check_packet(body)))
+                finally:
+                    s.readers.release()
             body = loads(self.rfile.read(int(raw)), limit)
-            if self.path == "/report":
-                from .report import report
-                return self.reply(report(body), "application/octet-stream")
-            if self.path == "/check-packet":
-                return self.reply(encoded(check_packet(body)))
             if self.path.startswith("/import/"):
                 data = s.library.create(validate(body), self.path.rsplit("/", 1)[-1])
             else:
