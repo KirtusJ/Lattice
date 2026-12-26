@@ -1,0 +1,4 @@
+export valid exit 0 published True traceback False
+export non-UTF8 exit 1 published True traceback True
+report valid exit 0 published True traceback False
+report non-UTF8 exit 1 published True traceback True

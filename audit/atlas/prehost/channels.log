@@ -1,0 +1,2 @@
+sqlite canonical export, failed batch atomicity, packet parity, read-only refusal, writable retry, stale packet refusal, verify OK
+json canonical export, failed batch atomicity, packet parity, read-only refusal, writable retry, stale packet refusal, verify OK

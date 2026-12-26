@@ -1,0 +1,11 @@
+Playwright 1.62.0 Firefox 153.0
+.
+----------------------------------------------------------------------
+Ran 1 test in 4.425s
+
+OK
+start {"focus": "graph", "hint": "Can we compare visits? \u00b7 Catalyst \u00b7 v1 \u00b7 Indirect", "hot": "", "pixelDigest": "1b3e87446b641ae1285f44482c37156eed8419711081d1dd519bbb2ab28ba758"}
+arrow 0 {"focus": "graph", "hint": "Can we compare visits? \u00b7 Catalyst \u00b7 v1 \u00b7 Indirect", "hot": "Unnamed section", "pixelDigest": "1b3e87446b641ae1285f44482c37156eed8419711081d1dd519bbb2ab28ba758"}
+arrow 1 {"focus": "graph", "hint": "Can we compare visits? \u00b7 Catalyst \u00b7 v1 \u00b7 Indirect", "hot": "Desert sky", "pixelDigest": "1b3e87446b641ae1285f44482c37156eed8419711081d1dd519bbb2ab28ba758"}
+arrow 2 {"focus": "graph", "hint": "Can we compare visits? \u00b7 Catalyst \u00b7 v1 \u00b7 Indirect", "hot": "Pacific coast", "pixelDigest": "1b3e87446b641ae1285f44482c37156eed8419711081d1dd519bbb2ab28ba758"}
+entered Pacific coast

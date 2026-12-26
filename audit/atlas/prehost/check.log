@@ -1,0 +1,8 @@
+json explicit snapshot control refused
+json canonical CLI export intact
+json link refused False generation 2 links ['west', 'extra'] verified True
+json unlink refused False generation 2 links [] verified True
+sqlite explicit snapshot control refused
+sqlite canonical CLI export intact
+sqlite link refused False generation 2 links ['west', 'extra'] verified True
+sqlite unlink refused False generation 2 links [] verified True

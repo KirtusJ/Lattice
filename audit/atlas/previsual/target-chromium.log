@@ -1,0 +1,11 @@
+Playwright 1.62.0 Chromium 158.0.8127.0
+.
+----------------------------------------------------------------------
+Ran 1 test in 2.158s
+
+OK
+start {"focus": "graph", "hint": "Can we compare visits? \u00b7 Catalyst \u00b7 v1 \u00b7 Indirect", "hot": "", "pixelDigest": "57d4d14283da601625fdedaa3961d0d21db31fcf001f1c782d02b76b44f2837e"}
+arrow 0 {"focus": "graph", "hint": "Can we compare visits? \u00b7 Catalyst \u00b7 v1 \u00b7 Indirect", "hot": "Unnamed section", "pixelDigest": "57d4d14283da601625fdedaa3961d0d21db31fcf001f1c782d02b76b44f2837e"}
+arrow 1 {"focus": "graph", "hint": "Can we compare visits? \u00b7 Catalyst \u00b7 v1 \u00b7 Indirect", "hot": "Desert sky", "pixelDigest": "57d4d14283da601625fdedaa3961d0d21db31fcf001f1c782d02b76b44f2837e"}
+arrow 2 {"focus": "graph", "hint": "Can we compare visits? \u00b7 Catalyst \u00b7 v1 \u00b7 Indirect", "hot": "Pacific coast", "pixelDigest": "57d4d14283da601625fdedaa3961d0d21db31fcf001f1c782d02b76b44f2837e"}
+entered Pacific coast

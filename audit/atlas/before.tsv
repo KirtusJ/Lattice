@@ -1,0 +1,65 @@
+baseline	native	2026-12-26T23:39:08Z	make test	0	44
+baseline	sdk	2026-12-26T23:39:52Z	make sdk	0	3
+baseline	schemas	2026-12-26T23:39:55Z	python3 -B schemas/check.py	0	4
+baseline	geometry	2026-12-26T23:39:59Z	make check-layout	0	5
+baseline	proofs	2026-12-26T23:40:04Z	make proofs	0	54
+baseline	canary	2026-12-26T23:40:58Z	make -C backend reproduce	0	3
+baseline	heavy	2026-12-26T23:41:01Z	make -C backend stress	0	12
+baseline	routes	2026-12-26T23:41:13Z	python3 -B test/regions_routes.py	0	8
+baseline	sections	2026-12-26T23:41:21Z	python3 -B test/regions_stress.py	0	41
+baseline	host	2026-12-26T23:42:02Z	python3 -B audit/regions/operator/replay.py	0	11
+baseline	names	2026-12-26T23:42:13Z	python3 -B audit/regions/operator/names.py	0	1
+baseline	detail	2026-12-26T23:42:14Z	node audit/adaptive/detail.mjs	0	2
+baseline	fresh_control	2026-12-26T23:42:16Z	node audit/adaptive/fresh_control.mjs	0	5
+baseline	field-control	2026-12-26T23:42:21Z	node audit/adaptive/field-control.mjs	0	0
+baseline	check_orbit_fresh	2026-12-26T23:42:21Z	node audit/adaptive/check_orbit_fresh.mjs	0	1
+baseline	paint	2026-12-26T23:42:22Z	node audit/regions/field-paint.mjs	0	0
+baseline	camera	2026-12-26T23:42:22Z	node audit/volume/camera.mjs	0	0
+baseline	lifetime	2026-12-26T23:42:22Z	python3 -B test/region_lifetime.py 4	0	24
+baseline	critic	2026-12-26T23:42:46Z	python3 -B audit/regions/reader/walk.py -v	0	27
+baseline	criticReader	2026-12-26T23:43:13Z	python3 -B audit/regions/reader/reader.py -v	0	5
+baseline	criticField	2026-12-26T23:43:18Z	python3 -B audit/regions/reader/field.py -v	0	2
+chrome	icon_lifetime	2026-12-26T23:39:14Z	python3 -B test/icon_lifetime.py -v	0	4
+chrome	region_bridge	2026-12-26T23:39:18Z	python3 -B test/region_bridge.py -v	0	3
+chrome	field_disclosure	2026-12-26T23:39:21Z	python3 -B test/field_disclosure.py -v	0	10
+chrome	regions_browser	2026-12-26T23:39:31Z	python3 -B test/regions_browser.py -v	0	38
+chrome	restored_browser	2026-12-26T23:40:09Z	python3 -B test/restored_browser.py -v	0	12
+chrome	read_snapshot	2026-12-26T23:40:21Z	python3 -B test/read_snapshot.py -v	0	3
+chrome	screen	2026-12-26T23:40:24Z	python3 -B test/screen.py -v	0	4
+chrome	time_judgments_browser	2026-12-26T23:40:28Z	python3 -B test/time_judgments_browser.py -v	0	3
+chrome	adaptive_browser	2026-12-26T23:40:31Z	python3 -B test/adaptive_browser.py -v	0	29
+chrome	flat_labels	2026-12-26T23:41:00Z	python3 -B test/flat_labels.py -v	0	11
+chrome	stream	2026-12-26T23:41:11Z	python3 -B test/stream.py -v	0	69
+chrome	browser	2026-12-26T23:42:20Z	python3 -B test/browser.py -v	0	76
+chrome	volume_time	2026-12-26T23:43:36Z	python3 -B test/volume_time.py -v	0	29
+chrome	volume_picking	2026-12-26T23:44:05Z	python3 -B test/volume_picking.py -v	0	7
+chrome	revision_editor	2026-12-26T23:44:12Z	python3 -B test/revision_editor.py -v	0	15
+chrome	revision_integrity_browser	2026-12-26T23:44:27Z	python3 -B test/revision_integrity_browser.py -v	0	3
+chrome	sampling	2026-12-26T23:44:30Z	python3 -B audit/volume/field-review/sampling.py -v	0	5
+chrome	transitions	2026-12-26T23:44:35Z	python3 -B audit/volume/field-review/transitions.py -v	0	17
+chrome	time_controls	2026-12-26T23:44:52Z	python3 -B audit/volume/field-review/time_controls.py -v	0	13
+chrome	theme	2026-12-26T23:45:05Z	python3 -B audit/adaptive/theme.py -v	0	16
+chrome	coincident	2026-12-26T23:45:21Z	python3 -B test/coincident.py -v	0	7
+chrome	tour	2026-12-26T23:45:28Z	python3 -B demo/check.py docs/example/Lattice-Tour.html	0	15
+fox	icon_lifetime	2026-12-26T23:39:14Z	python3 -B test/icon_lifetime.py -v	0	7
+fox	region_bridge	2026-12-26T23:39:21Z	python3 -B test/region_bridge.py -v	0	8
+fox	field_disclosure	2026-12-26T23:39:29Z	python3 -B test/field_disclosure.py -v	0	14
+fox	regions_browser	2026-12-26T23:39:43Z	python3 -B test/regions_browser.py -v	0	53
+fox	restored_browser	2026-12-26T23:40:36Z	python3 -B test/restored_browser.py -v	0	17
+fox	read_snapshot	2026-12-26T23:40:53Z	python3 -B test/read_snapshot.py -v	0	7
+fox	screen	2026-12-26T23:41:00Z	python3 -B test/screen.py -v	0	8
+fox	time_judgments_browser	2026-12-26T23:41:08Z	python3 -B test/time_judgments_browser.py -v	0	5
+fox	adaptive_browser	2026-12-26T23:41:13Z	python3 -B test/adaptive_browser.py -v	0	42
+fox	flat_labels	2026-12-26T23:41:55Z	python3 -B test/flat_labels.py -v	0	16
+fox	stream	2026-12-26T23:42:11Z	python3 -B test/stream.py -v	0	79
+fox	browser	2026-12-26T23:43:30Z	python3 -B test/browser.py -v	0	104
+fox	volume_time	2026-12-26T23:45:14Z	python3 -B test/volume_time.py -v	0	37
+fox	volume_picking	2026-12-26T23:45:51Z	python3 -B test/volume_picking.py -v	0	10
+fox	revision_editor	2026-12-26T23:46:01Z	python3 -B test/revision_editor.py -v	0	20
+fox	revision_integrity_browser	2026-12-26T23:46:21Z	python3 -B test/revision_integrity_browser.py -v	0	5
+fox	sampling	2026-12-26T23:46:26Z	python3 -B audit/volume/field-review/sampling.py -v	0	7
+fox	transitions	2026-12-26T23:46:33Z	python3 -B audit/volume/field-review/transitions.py -v	0	25
+fox	time_controls	2026-12-26T23:46:58Z	python3 -B audit/volume/field-review/time_controls.py -v	0	20
+fox	theme	2026-12-26T23:47:18Z	python3 -B audit/adaptive/theme.py -v	0	20
+fox	coincident	2026-12-26T23:47:38Z	python3 -B test/coincident.py -v	0	9
+fox	tour	2026-12-26T23:47:47Z	python3 -B demo/check.py docs/example/Lattice-Tour.html	0	16
