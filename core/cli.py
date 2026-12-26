@@ -1,0 +1,209 @@
+"""Terminal interface, embedded read-only command line, and host entry point."""
+from __future__ import annotations
+import argparse
+import copy
+import json
+import os
+from pathlib import Path
+import shlex
+import sqlite3
+import sys
+from .document import MAX_BYTES, VERSION, Fault, blank, encoded, fields, loads, require, validate
+from .workspace import View
+from .storage import Store, publish
+from .query import READS, query
+
+
+def default_path():
+    root = os.getenv("XDG_DATA_HOME") or Path.home() / ".local/share"
+    return os.environ.get("LATTICE_DB") or str(Path(root) / "lattice" / "workspace.sqlite")
+
+
+class Parser(argparse.ArgumentParser):
+    def error(self, message):
+        raise Fault(message, "usage")
+
+
+def reads(parent, help_enabled=True):
+    for name, (mandatory, extra, desc) in READS.items():
+        p = parent.add_parser(name, help=desc, description=desc, add_help=help_enabled, allow_abbrev=False)
+        for k in mandatory.split():
+            p.add_argument(k)
+        for k in extra.split():
+            if k == "reverse":
+                p.add_argument("--reverse", action="store_true", default=argparse.SUPPRESS)
+            else:
+                p.add_argument("--" + k, type=int if k in ("version", "offset", "budget", "limit") else str,
+                               default=argparse.SUPPRESS)
+
+
+def read_command(text):
+    """No shell, file access, write operations or environment expansion."""
+    require(type(text) is str and 1 <= len(text) <= 2048, "Type a read command")
+    try:
+        args = shlex.split(text)
+    except ValueError as exc:
+        raise Fault(str(exc), "usage") from None
+    require(args and args[0] in READS, "Read commands: " + ", ".join(READS), code="usage")
+    p = Parser(prog="lattice", add_help=False, allow_abbrev=False)
+    reads(p.add_subparsers(dest="query", required=True), False)
+    return vars(p.parse_args(args))
+
+
+def parser():
+    p = Parser(prog="lattice", description="Local dependency mesh · " + VERSION, allow_abbrev=False)
+    p.add_argument("--db", default=default_path(), help="SQLite path, or a .json document. Defaults to LATTICE_DB or XDG data.")
+    p.add_argument("--pretty", action="store_true", help="Indent JSON output")
+    p.add_argument("--version", action="version", version=VERSION)
+    sub = p.add_subparsers(dest="command", required=True, metavar="command")
+    reads(sub)
+    init = sub.add_parser("init", help="Create a new workspace. Existing files are protected.")
+    init.add_argument("name", nargs="?", default="Untitled")
+    init.add_argument("--sample", choices=["glass-bay", "tide"])
+    for name, desc in [("import", "Import a full workspace into a fresh database"),
+                       ("validate", "Check an exchange file without installing it"),
+                       ("apply", "Commit an atomic JSON change set with expected and changes")]:
+        cmd = sub.add_parser(name, help=desc)
+        cmd.add_argument("file", help="Path or - for standard input")
+    ex = sub.add_parser("export", help="Emit canonical JSON or create a new file")
+    ex.add_argument("file", nargs="?", default="-")
+    sub.add_parser("verify", help="Check the open workspace and SQL projections")
+    sub.add_parser("shell", help="Open an interactive read-only Lattice prompt")
+    for name, desc in [("create","Create a record"),("revise","Append a revision, optionally from a prior version"),
+                       ("link","Pin a dependency"),("unlink","Remove a link in a new revision"),
+                       ("repair","Update citations without rewriting content"),("reconcile","Roll an explicit group forward together"),
+                       ("select","Choose a head version"),("canon","Choose or withdraw canon"),
+                       ("lock","Save a named set of heads"),("rename","Change the workspace name")]:
+        cmd = sub.add_parser(name, help=desc, description=desc)
+        cmd.add_argument("--expected", type=int, help="Require this generation. Default is the generation read on command entry.")
+        if name in ("lock","rename"):
+            cmd.add_argument("name")
+        elif name == "reconcile":
+            cmd.add_argument("ids", nargs="+")
+        else:
+            cmd.add_argument("id")
+        if name in ("create","revise"):
+            cmd.add_argument("title" if name == "create" else "--title")
+            for k in ("kind","role","author","body"):
+                cmd.add_argument("--" + k)
+            cmd.add_argument("--data", help="JSON object of record fields, or @FILE")
+            if name == "revise":
+                cmd.add_argument("--base", type=int)
+        if name in ("link","unlink"):
+            cmd.add_argument("target")
+            cmd.add_argument("--type", default="depends")
+            if name == "link":
+                cmd.add_argument("--version", type=int)
+                cmd.add_argument("--propagate", action="store_true")
+        if name == "canon":
+            cmd.add_argument("choice", choices=["yes","no"])
+        if name == "select":
+            cmd.add_argument("version", type=int)
+        if name == "repair":
+            cmd.add_argument("targets", nargs="*")
+    mcp = sub.add_parser("mcp", help="Run the local MCP stdio server")
+    mcp.add_argument("--allow-write", action="store_true", help="Enable the generation-checked apply tool")
+    web = sub.add_parser("serve", help="Start the loopback web interface for this database")
+    web.add_argument("--port", type=int, default=7331)
+    web.add_argument("--open", action="store_true", help="Launch the system browser")
+    return p
+
+
+def from_file(name):
+    if name == "-":
+        return loads(sys.stdin.buffer.read(MAX_BYTES + 1))
+    with open(name, "rb") as f:
+        return loads(f.read(MAX_BYTES + 1))
+
+
+def execute(store, cmd, a):
+    if cmd in ("init", "import", "validate"):
+        if cmd == "init":
+            from .sample import example
+            d = example(a["sample"] == "tide") if a["sample"] else blank(a["name"])
+        else:
+            d = validate(from_file(a["file"]))
+        if cmd == "validate":
+            return {"ok": True, **query(d, {"query": "summary"})}
+        store.init(d)
+        return store.verify()
+    if cmd == "verify":
+        return store.verify()
+    if cmd == "apply":
+        data = from_file(a["file"])
+        fields(data, "expected changes")
+        return store.commit(data["changes"], data["expected"])
+    doc = store.read()
+    if cmd == "export":
+        if a["file"] == "-":
+            return doc
+        publish(a["file"], encoded(doc))
+        return {"path": a["file"], "generation": doc["generation"]}
+    if cmd in READS:
+        return query(doc, dict(query=cmd, **a))
+    expected = a.pop("expected")
+    a = {k: v for k, v in a.items() if v is not None}
+    if cmd == "canon":
+        a["chosen"] = a.pop("choice") == "yes"
+    if cmd == "repair" and not a["targets"]:
+        del a["targets"]
+    if "data" in a:
+        raw = a.pop("data")
+        data = from_file(raw[1:]) if raw.startswith("@") else loads(raw)
+        require(type(data) is dict and not ({"id", "op", "base"} & set(data)), "Expected editable fields")
+        require(not set(data) & set(a), "Field supplied twice")
+        a.update(data)
+    if cmd in ("link", "unlink"):
+        links = View(doc).get(a["id"])["links"]
+        edge = {"to": a["target"], "type": a["type"]}
+        if cmd == "link":
+            edge["propagate"] = a["propagate"]
+            if "version" in a:
+                edge["version"] = a["version"]
+            updated = links + [edge]
+        else:
+            updated = [e for e in links if e["to"] != edge["to"] or e["type"] != edge["type"]]
+            require(len(updated) < len(links), "Link not found", code="missing")
+        cmd, a = "revise", {"id": a["id"], "links": updated}
+    return store.commit([dict(op=cmd, **a)], doc["generation"] if expected is None else expected)
+
+
+def main():
+    try:
+        opts = vars(parser().parse_args())
+        store = Store(opts.pop("db"))
+        pretty = opts.pop("pretty")
+        cmd = opts.pop("command")
+        if cmd == "mcp":
+            from .mcp_stdio import serve
+            serve(store, opts["allow_write"])
+            return 0
+        if cmd == "serve":
+            from .web import serve
+            serve(store, opts["port"], opts["open"])
+            return 0
+        if cmd == "shell":
+            print("Read-only · " + "  ".join(READS), file=sys.stderr)
+            while True:
+                try:
+                    print("lattice › ", file=sys.stderr, end="", flush=True)
+                    line = sys.stdin.readline().strip()
+                    if line in ("quit", "exit", ""):
+                        return 0
+                    print(json.dumps(query(store.read(), read_command(line)), ensure_ascii=False, indent=2))
+                except Fault as exc:
+                    print(str(exc), file=sys.stderr)
+        result = execute(store, cmd, opts)
+        if pretty:
+            print(json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True))
+        else:
+            sys.stdout.buffer.write(encoded(result) + b"\n")
+        return 0
+    except Fault as exc:
+        print(json.dumps(exc.detail()), file=sys.stderr)
+        return 3 if exc.code == "conflict" else 2
+    except (OSError, sqlite3.Error, RuntimeError) as exc:
+        print(json.dumps({"code": "io", "message": str(exc) + ". Reopen and verify before retrying any write."}), file=sys.stderr)
+        return 1
+    except KeyboardInterrupt:
+        return 130

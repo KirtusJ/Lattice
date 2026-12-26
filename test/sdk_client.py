@@ -1,0 +1,55 @@
+"""Optional interoperability test. Run with the official Python MCP SDK installed."""
+import asyncio
+import json
+from importlib.metadata import version
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import subprocess
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
+
+BIN = str(Path(__file__).resolve().parents[1] / "lattice")
+
+
+async def check(db, write):
+    args = ["--db", db, "mcp"] + (["--allow-write"] if write else [])
+    params = StdioServerParameters(command=BIN, args=args)
+    async with stdio_client(params) as (r, w), ClientSession(r, w) as s:
+        hello = await s.initialize()
+        await s.send_ping()
+        tools = {t.name for t in (await s.list_tools()).tools}
+        assert ("lattice_apply" in tools) == write
+        items = await s.list_resources()
+        assert len(items.resources) == 2
+        for resource in items.resources:
+            result = await s.read_resource(resource.uri)
+            assert json.loads(result.contents[0].text)
+        result = await s.call_tool("lattice_packet", {"id": "pack"})
+        packet = result.structuredContent["value"]
+        assert not result.isError and packet["output"]["id"] == "pack"
+        assert len(packet["inputs"]) == 5 and packet["warnings"][0]["id"] == "gauge"
+        assert json.loads(result.content[0].text) == result.structuredContent
+        for bad in [{"id": "pack", "budget": 64}, {"id": "gone"}]:
+            assert (await s.call_tool("lattice_packet", bad)).isError
+        if write:
+            b = {"expected": 1, "changes": [{"op": "repair", "id": "camera"}]}
+            response = await s.call_tool("lattice_apply", b)
+            assert not response.isError and response.structuredContent["generation"] == 2
+            assert (await s.call_tool("lattice_apply", b)).isError
+        print(hello.protocolVersion, len(tools), "tools. Write enabled", write)
+
+
+async def main():
+    print("MCP Python SDK", version("mcp"))
+    with TemporaryDirectory() as t:
+        for suffix in ("json", "sqlite"):
+            db = t + "/tide." + suffix
+            subprocess.run([BIN, "--db", db, "init", "--sample", "tide"], check=True, stdout=subprocess.DEVNULL)
+            await check(db, False)
+            await check(db, True)
+            shown = subprocess.check_output([BIN, "--db", db, "show", "camera"])
+            assert json.loads(shown)["version"] == 2
+
+
+if __name__ == "__main__":
+    asyncio.run(main())

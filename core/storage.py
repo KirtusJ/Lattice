@@ -167,7 +167,7 @@ class Store:
         else:
             with self._sql(False) as db:
                 doc = self._load(db)
-                require(db.execute("PRAGMA quick_check").fetchall() == [("ok",)] and
+                require(db.execute("PRAGMA integrity_check").fetchall() == [("ok",)] and
                         not db.execute("PRAGMA foreign_key_check").fetchall(),
                         "SQL checks failed", code="damaged")
                 with closing(sqlite3.connect(":memory:")) as ref:
