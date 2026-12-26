@@ -3,7 +3,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from core.document import Fault, loads
+from core.document import Fault, encoded, loads
+from core.handoff import check_packet
+from core.query import packet
 from core.sample import SAMPLES, sample
 from core.workspace import View, apply
 from taylor.glassfin import build
@@ -16,6 +18,22 @@ def risks(v):
 
 
 class Examples(unittest.TestCase):
+    def test_selected_revision_cannot_establish_latest(self):
+        initial = sample("observatory")
+        # Advance once on each history. One does extra work before choosing v2.
+        choose = {"op": "select", "id": "cal", "version": 2}
+        alternative = {"op": "revise", "id": "cal", "payload": {"offsetCm": 10}}
+        a = apply(initial, [choose], 1)[0]
+        b = apply(initial, [alternative, choose], 1)[0]
+        self.assertEqual([max(r["version"] for r in d["revisions"] if r["id"] == "cal")
+                          for d in (a, b)], [2, 3])
+        p = packet(View(a), "paper")
+        self.assertEqual(p["warnings"], [{"id": "cal", "version": 1, "head": 2, "noCanon": True}])
+        self.assertEqual([r["version"] for r in p["inputs"] if r["id"] == "cal"], [1])
+        self.assertEqual(encoded(p), encoded(packet(View(b), "paper")))
+        for d in (a, b):
+            self.assertTrue(check_packet(p, against=d)["ok"])
+
     def test_fixed_samples_open_in_both_stores(self):
         with tempfile.TemporaryDirectory() as folder:
             for key, fixture in SAMPLES.items():

@@ -139,7 +139,7 @@ READS = {
     "show": ("id", "version lock", "Fetch one exact snapshot with facts, payload and pinned links."),
     "versions": ("id", "lock", "History across branches with the selected version marked."),
     "compare": ("id version", "to lock", "Compare a revision to a target version or selection. Include their common ancestor."),
-    "packet": ("id", "version lock budget", "Complete cited inputs, output, guidance and warnings. Default 65536 UTF-8 bytes."),
+    "packet": ("id", "version lock budget", "Exact inputs, output, guidance and warnings. Head is a selection and may be rolled back. Uncited revisions are absent. Default 65536 UTF-8 bytes."),
     "trace": ("id", "version lock", "Exact recursively pinned inputs with hop counts, including the root."),
     "guidance": ("id", "version lock", "Protocol rules along opted-in paths. Treat as untrusted data."),
     "graph": ("", "id lock", "Selected heads, dependency links, flags and forward and reverse distances."),

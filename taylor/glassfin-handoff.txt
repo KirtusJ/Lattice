@@ -1,0 +1,5 @@
+At the third bell on Lantern Day, both readings support 142 cm above the blue quay mark under the cited calibration.
+
+The east pier gauge strip reads 148 cm, 6 cm higher than the west pier staff midpoint of 142 cm, halfway between 140 and 144 cm. The zero check in cal v1 explains the gap. Subtracting 6 cm gives 142 cm.
+
+The calculation cites cal v1, while the warning identifies cal v2 as selected. No calibration revision is canonical. The packet gives no v2 offset. Verify which calibration applied at the third bell, obtain the v2 offset and recalculate before claiming agreement under v2. This comparison establishes nothing about other times.

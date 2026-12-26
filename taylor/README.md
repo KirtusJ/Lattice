@@ -53,3 +53,17 @@ Taylor's fourth brief produced a [nine-line, 1,068-byte table](glassfin.csv). A 
 | 07 | 3b610e011fbeb9c782240f18abce6e8a72d14cbb95a2bb59fb18970860a87355 | 95cac3cad5369e3222715ec5dcbcb484e47eb929d6f7384c291e24d31cd85d4d |
 
 Run `python3 taylor/glassfin.py --check` to compare the table and exercise against the committed fixture. See [workflow and responsibilities](workflow.md) for the guest, relay and reviewer boundaries.
+
+## A packet returns to Tailorbird
+
+The director sent the result of `./lattice --db samples/observatory.json packet paper` to the guest shared folder as glassfin.txt. The MCP write returned 3,658 bytes. A read returned the same bytes including the CLI newline (file SHA-256 56ec5b43ac08ab4ad849a4caf35827c58733fadc7074ebbc143558eb3e494f8c). The director supplied that readback alongside the guest's note request to the host model participant. The guest model request contained the wish and earlier task descriptions, not the file contents. The fresh reviewer received the same readback and the definitions of head and noCanon. These were different information conditions and a shared model environment.
+
+Taylor's first proposed handoff correctly calculated the result and called cal v2 the “latest revision.” The second reader marked this SERIOUS. Taylor requested a revision. The corrected [112-word note](glassfin-handoff.txt) distinguishes the selected v2 from the cited v1 and says that the packet does not supply the alternative offset. The director checked the revision and approved the five-line, 650-byte note in the disposable guest. No additional critic turn followed the rewrite.
+
+[The counterexample](../test/test_examples.py) starts from the observatory and constructs two different workspaces at generation two. One selects cal v2. The other creates v3 and rolls back to v2 within the same batch. Their entire paper packets are byte-identical. Even an exact comparison against either source passes. This is the expected boundary of a citation closure. It cannot establish the highest stored revision. The browser, schema, MCP tool description and offline reader now make that limit explicit. The v1 exchange format stays compatible.
+
+| Turn | Request SHA-256 | Response SHA-256 |
+| --- | --- | --- |
+| 08 | f767a1308399cd0989b656ca9e4efbfde9d6ba8829202792ef56271ada362e6a | b82709e09234b6b95db9198462ea8a35605de203385e70b198cebffb46acf276 |
+| 09 | e48835ecfeefabc4f2100b2f224783dc29ed49eaccf2e389dcffb583896d7d4a | 665f87456a1d9c2ab6fd904093a2297c19443364d259e67084e027f63c85c861 |
+| 10 | 48a8700b3bb4e03d35abbf4da44348f6fdc1768f5db8266ce0e82f9caa961a04 | 876fa41c82a19ecf2fcbf0eefe0e50fd228349a58e989508e09c37e204c5f79b |

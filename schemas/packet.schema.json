@@ -42,7 +42,7 @@
       "properties": {
         "id": {"$ref": "#/$defs/slug"},
         "version": {"$ref": "#/$defs/version"},
-        "head": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/version"}]},
+        "head": {"description": "Version selected in the source view. Newer revisions can exist. This version is included only if cited or the output.", "anyOf": [{"type": "null"}, {"$ref": "#/$defs/version"}]},
         "noCanon": {"type": "boolean"}
       },
       "if": {"properties": {"head": {"type": "null"}}},

@@ -58,7 +58,8 @@ fn brief(c) {
     measure("Protocols", protocols)
     measure("Warnings", warnings)
     put("</div><p class='note'>Selections and warnings refer to the source at export. ",
-        "Each link opens the exact revision cited. Review imported material before using it.</p>")
+        "A selection can be a rollback. Each link opens the exact revision cited. ",
+        "Review imported material before using it.</p>")
     if warnings {
         put("<aside><strong class='alert'>Needs review</strong><ul>")
         for i in 0 .. warnings {

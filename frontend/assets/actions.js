@@ -253,7 +253,7 @@ export class Actions{
       ${p.inputs.length>80?'<p>First 80 shown. The JSON includes every cited revision.</p>':''}
       <div class="section">Packet checksum · ${c.bytes.toLocaleString()} bytes</div>
       <pre class="receipt">${c.sha256}</pre>
-      <p>Internal checks passed. To compare with the source generation, run <code>check-packet FILE --against</code> in the Lattice CLI.</p>
+      <p>Internal checks passed. A selection can be a rollback. Uncited versions stay outside this packet. Compare the source generation with <code>check-packet FILE --against</code>.</p>
       <div class="horizontal">${this.button('receipt','Copy receipt','copy')}
         ${!input?this.button('save','JSON','download'):''}
         ${printable?this.button('html','HTML reader','layers'):''}</div>
