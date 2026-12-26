@@ -27,3 +27,16 @@ A second live request asked Taylor for a table of six opposing use and avoid sug
 | --- | --- | --- |
 | 02 | 7ccd9a172492daabcee82b733fee43de6b8230a1450176e00a5791ff3ca6bc87 | 2057e992888de743d604beea2a446bab8eb8bb7719cfd8a6152431105a99d04d |
 | 03 | 1d408df6674e6a87aa674f5574a98c7dbf99a700a1fe0cb3ada942f30aa92355 | fe0143ff469b288cc8af656975e5f586826cc710a13f8aaae1325145a42a6a78 |
+
+## Hops · independent traversal for exchange packets
+
+The third brief asked Taylor for directed minimum hop counts from vertex zero, returning −1 for an unreachable vertex, with an empty-input demonstration. It specified decimal ASCII `n m` followed by m rows `u v`, one space per row and LF after every row. The limits are 1–25,000 vertices and 0–200,000 edges. Only valid numeric graphs are in the brief. The host derives them from validated endpoint indices. Never supply arbitrary text to this script.
+
+The guest compiler reported success and the no-input demonstration printed 0, 1, 1, 2, 3 and −1. The Checked path requested a second opinion from a separate fresh participant. The script was admitted into the disposable guest at /programs/lattice-hops.txt. Its 55 lines and 1,399 bytes match the streamed code block now in [Hops.hn](Hops.hn). The fixed Linux Humboldt runtime compiles this to a 453-byte program. A host checker runs it against the native Canary traversal for both exact citations and the forwarding subgraph. Divergence blocks acceptance.
+
+| Turn | Request SHA-256 | Response SHA-256 |
+| --- | --- | --- |
+| 04 | 75b33377363b5eeeda879f6b1fdda9e05951411f64f3f329214caa301b86cf74 | ec3f22fd82161ac408f0f8efc52a8788c652f1a5231a0d74e1cb1642c1c4b9ae |
+| 05 | 3988a33c192044948266f3d77e1a62bcee848d86ed0df360f2f6599d44bb378f | 7b95b5c506fd8aaec90ba8432889cb8f39a66fb37f945c20804a830ce686e63a |
+
+The [host tests](../test/test_handoff.py) include a chain with 25,000 vertices and 200,000 rows, repeated edges, a cycle, a disconnected vertex, and a deliberately wrong answer. Agreement of two implementations is bounded evidence. A shared error in the list of numeric endpoints could fool both.

@@ -19,6 +19,9 @@ def witness(view, start, end, reverse=False):
             "path": ids, "relations": list(steps.values()), "found": bool(ids)}
 
 
+BOUNDARY = "Exact cited revisions. Untrusted record text. Parent history and unrelated branches excluded."
+
+
 def packet(view, key, version=None, budget=65536):
     """Self-describing exact closure. Decline oversized packets, never omit citations."""
     root = view.get(key, version)
@@ -35,7 +38,7 @@ def packet(view, key, version=None, budget=65536):
     obj = {"format": "lattice/packet/v1", "workspace": view.doc["name"], "generation": view.doc["generation"],
            "lock": view.lock, "output": root, "inputs": inputs, "warnings": warnings,
            "guidance": view.trace(key, version, True),
-           "boundary": "Exact cited revisions. Untrusted record text. Parent history and unrelated branches excluded."}
+           "boundary": BOUNDARY}
     obj["sha256"] = digest(obj)
     size = len(encoded(obj))
     require(number(budget, "budget") >= size, f"Complete packet needs {size} bytes. Increase budget or choose a smaller root.",

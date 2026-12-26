@@ -71,6 +71,10 @@ def parser():
     ex = sub.add_parser("export", help="Emit canonical JSON or create a new file")
     ex.add_argument("file", nargs="?", default="-")
     sub.add_parser("verify", help="Check the open workspace and SQL projections")
+    checks = sub.add_parser("check-packet", help="Check an output and all its pinned inputs without installing them")
+    checks.add_argument("file", help="Path or - for standard input")
+    checks.add_argument("--against", action="store_true", help="Also require the current database to reproduce the packet")
+    checks.add_argument("--sha256", help="Require a known packet receipt")
     sub.add_parser("shell", help="Open an interactive read-only Lattice prompt")
     for name, desc in [("create","Create a record"),("revise","Append a revision, optionally from a prior version"),
                        ("link","Pin a dependency"),("unlink","Remove a link in a new revision"),
@@ -112,14 +116,18 @@ def parser():
     return p
 
 
-def from_file(name):
+def from_file(name, limit=MAX_BYTES):
     if name == "-":
-        return loads(sys.stdin.buffer.read(MAX_BYTES + 1))
+        return loads(sys.stdin.buffer.read(limit + 1), limit)
     with open(name, "rb") as f:
-        return loads(f.read(MAX_BYTES + 1))
+        return loads(f.read(limit + 1), limit)
 
 
 def execute(store, cmd, a):
+    if cmd == "check-packet":
+        from .handoff import MAX_PACKET, check_packet
+        return check_packet(from_file(a["file"], MAX_PACKET), store.read() if a["against"] else None,
+                            a["sha256"])
     if cmd in ("init", "import", "validate"):
         if cmd == "init":
             from .sample import example

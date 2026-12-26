@@ -41,7 +41,7 @@ def now():
 def _pairs(pairs):
     out = {}
     for key, value in pairs:
-        require(key not in out, "Duplicate JSON key", key[:80])
+        require(key not in out, "Duplicate JSON key", key[:80].encode("utf-8", "replace").decode())
         out[key] = value
     return out
 
@@ -76,12 +76,13 @@ def json_value(value: Any, depth=0):
         raise Fault("Value is not JSON")
 
 
-def loads(data):
-    require(isinstance(data, (str, bytes)) and len(data) <= MAX_BYTES, "Input exceeds 16 MiB")
+def loads(data, limit=MAX_BYTES):
+    size_error = f"Input exceeds {limit // 1048576} MiB"
+    require(isinstance(data, (str, bytes)) and len(data) <= limit, size_error)
     try:
         if isinstance(data, bytes):
             data = data.decode("utf-8")
-        require(len(data.encode("utf-8")) <= MAX_BYTES, "Input exceeds 16 MiB")
+        require(len(data.encode("utf-8")) <= limit, size_error)
         x = json.loads(data, object_pairs_hook=_pairs, parse_float=_float)
         json_value(x)
         return x
@@ -141,6 +142,42 @@ def blank(name):
 MUTABLE = "title kind role body author facts components payload links rules"
 
 
+def check_snapshot(r, p, targets):
+    fields(r, "id version parent created " + MUTABLE, p[:-1])
+    key = slug(r["id"], p + "id")
+    ver = number(r["version"], p + "version")
+    par = r["parent"]
+    require((ver == 1 and par is None) or (type(par) is int and 0 < par < ver),
+            "Invalid parent version", p + "parent")
+    for k in ("title", "kind", "author"):
+        label(r[k], p + k)
+    stamp(r["created"], p + "created")
+    require(r["role"] in ROLES, "Unknown role", p + "role")
+    require(type(r["body"]) is str, "Expected text", p + "body")
+    require(type(r["facts"]) is dict, "Expected a fact map", p + "facts")
+    require(type(r["components"]) is list and all(type(c) is dict for c in r["components"]),
+            "Expected an array of component objects", p + "components")
+    rules = r["rules"]
+    fields(rules, "use avoid", p + "rules")
+    for k in rules:
+        require(type(rules[k]) is list and all(type(s) is str and s.strip() for s in rules[k]),
+                "Expected nonempty guidance strings", p + "rules/" + k)
+        require(not rules[k] or r["kind"] == "Protocol", "Only Protocol records supply guidance", p + "rules/" + k)
+    require(type(r["links"]) is list, "Expected a list of links", p + "links")
+    seen = set()
+    for j, link in enumerate(r["links"]):
+        q = p + f"links/{j}"
+        fields(link, "to version type propagate", q)
+        dest = slug(link["to"], q + "/to")
+        v = number(link["version"], q + "/version")
+        rel = label(link["type"], q + "/type")
+        require(type(link["propagate"]) is bool, "Expected true or false", q + "/propagate")
+        require((dest, rel) not in seen, "Duplicate relation to target", q)
+        seen.add((dest, rel))
+        targets.append((dest, v, q))
+    return key, ver
+
+
 def validate(doc):
     """Reject the whole import on any error, including invisible historical pins."""
     json_value(doc)
@@ -154,43 +191,12 @@ def validate(doc):
     by_key = {}
     for i, r in enumerate(revs):
         p = f"/revisions/{i}/"
-        fields(r, "id version parent created " + MUTABLE, p[:-1])
-        key = slug(r["id"], p + "id")
-        ver = number(r["version"], p + "version")
+        key, ver = check_snapshot(r, p, targets)
         require(ver == latest.get(key, 0) + 1, "Non-consecutive version", p + "version")
         latest[key] = ver
         by_key[key, ver] = r
-        par = r["parent"]
-        require((ver == 1 and par is None) or (type(par) is int and 0 < par < ver),
-                "Invalid parent version", p + "parent")
-        for k in ("title", "kind", "author"):
-            label(r[k], p + k)
-        stamp(r["created"], p + "created")
-        require(r["role"] in ROLES, "Unknown role", p + "role")
-        require(type(r["body"]) is str, "Expected text", p + "body")
-        require(type(r["facts"]) is dict, "Expected a fact map", p + "facts")
-        require(type(r["components"]) is list and all(type(c) is dict for c in r["components"]),
-                "Expected an array of component objects", p + "components")
-        rules = r["rules"]
-        fields(rules, "use avoid", p + "rules")
-        for k in rules:
-            require(type(rules[k]) is list and all(type(s) is str and s.strip() for s in rules[k]),
-                    "Expected nonempty guidance strings", p + "rules/" + k)
-            require(not rules[k] or r["kind"] == "Protocol", "Only Protocol records supply guidance", p + "rules/" + k)
-        require(type(r["links"]) is list, "Expected a list of links", p + "links")
         count += len(r["links"])
         require(count <= MAX_LINKS, "Maximum 200,000 links", p + "links")
-        seen = set()
-        for j, link in enumerate(r["links"]):
-            q = p + f"links/{j}"
-            fields(link, "to version type propagate", q)
-            dest = slug(link["to"], q + "/to")
-            v = number(link["version"], q + "/version")
-            rel = label(link["type"], q + "/type")
-            require(type(link["propagate"]) is bool, "Expected true or false", q + "/propagate")
-            require((dest, rel) not in seen, "Duplicate relation to target", q)
-            seen.add((dest, rel))
-            targets.append((dest, v, q))
     for key, v, path in targets:
         require(v <= latest.get(key, 0), "Missing pinned snapshot", path)
     require(type(doc["locks"]) is list and len(doc["locks"]) <= 1000, "Expected ≤1,000 locks", "locks")

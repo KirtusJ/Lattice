@@ -4,7 +4,7 @@ H = build/humboldt
 all: native ui
 native:
 	$(MAKE) -C backend
-ui: $(H) build/layout.hb build/view.hb
+ui: $(H) build/layout.hb build/view.hb build/depth.hb
 $(H): runtime/humboldt-linux-x86_64.gz
 	@mkdir -p build
 	@gzip -dc $< > $@.new
@@ -13,6 +13,8 @@ $(H): runtime/humboldt-linux-x86_64.gz
 build/layout.hb: frontend/layout/layout.txt $(H)
 	$(H) make $< --output $@
 build/view.hb: frontend/view.txt $(H)
+	$(H) make $< --output $@
+build/depth.hb: taylor/Hops.hn $(H)
 	$(H) make $< --output $@
 run: all
 	./lattice serve --open
@@ -30,4 +32,4 @@ proofs: native
 clean:
 	$(MAKE) -C backend clean
 	$(MAKE) -C proofs clean
-	rm -f build/humboldt build/humboldt.new build/layout.hb build/view.hb
+	rm -f build/humboldt build/humboldt.new build/layout.hb build/view.hb build/depth.hb
