@@ -729,6 +729,18 @@ class Browser(unittest.TestCase):
         self.assertEqual(self.p.url, url)
         expect(self.field("title")).to_have_value("Unsaved observation")
 
+    def test_refresh_preserves_cited_revision(self):
+        self.start()
+        self.click('.rel[data-id="gauge"]')
+        self.panel("Tide gauge", 1)
+        self.cli("create", "misc", "Unrelated note")
+        expect(self.find("#local")).to_contain_text("g2", timeout=9000)
+        self.panel("Tide gauge", 1)
+        self.act("more")
+        payload = json.loads(self.download('[data-do=packet]'))
+        self.assertEqual(payload["output"]["version"], 1)
+        self.assertEqual(payload["output"]["payload"]["cm"], 82)
+
     def test_live_path_is_not_a_citation_chain(self):
         self.cli("init", "--sample", "tide")
         self.cli("revise", "rule", "--data", '{"title":"New rule"}')
