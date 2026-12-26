@@ -123,12 +123,12 @@ make test
 make check-layout
 ```
 
-Start with [the six challenges](audit/plan.md), [how they were examined](audit/examination.md) and [RC3 qualification](audit/rc3/README.md). The examination found [a search and message-depth discrepancy](audit/acceptance/README.md) after RC1 passed, then [a misleading handoff label](audit/acceptance/rc2.md) after RC2 passed. Both corrections have failing and passing records in Git.
+Start with [the review findings](audit/README.md), [how the six challenges were examined](audit/examination.md) and [RC3 qualification](audit/rc3/README.md). The examination found [a search and message-depth discrepancy](audit/acceptance/README.md) after RC1 passed, then [a misleading handoff label](audit/acceptance/rc2.md) after RC2 passed. Both corrections have failing and passing records in Git.
 
 | Inspect | Evidence |
 | --- | --- |
 | Readability and control | [Browser failures](audit/browser/README.md) · [Firefox](audit/compatibility/README.md) · [Caption contacts](audit/contacts/README.md) · [Keyboard access to the map](audit/map/README.md) |
-| Data and recovery | [Storage](audit/storage/README.md) · [History predictions](audit/histories/README.md) · [Cited and live readers](audit/readers/results.md) |
+| Data and recovery | [Storage](audit/storage/README.md) · [826 histories](audit/histories/regression.md) · [Endurance](audit/endurance/README.md) · [Cited and live readers](audit/readers/results.md) |
 | Integration and proofs | [Ports](audit/ports/README.md) · [Packet corrections](audit/packet-construction.md) · [Formal checks](proofs/README.md) · [Taylor’s role](taylor/workflow.md) |
 
 The [commission](audit/commission.md) sets out the original scope. ACR was created by Kirtus Justus.
