@@ -19,7 +19,7 @@ from .query import overview, query
 from .workspace import View
 from .storage import Store
 from .render import ROOT, render, render_rows, panel, layout
-from .sample import example
+from .sample import example, sample
 from .cli import read_command
 
 ASSETS = ROOT / "frontend" / "assets"
@@ -186,7 +186,7 @@ class Library:
         if op == "spaces":
             return self.list()
         if op == "new":
-            doc = example() if p.get("sample") else blank(p.get("name"))
+            doc = sample(p["sample"]) if "sample" in p else blank(p.get("name"))
             return self.create(doc, p.get("driver"))
         return self.get(p.get("space", "main")).handle(p)
 

@@ -7,10 +7,11 @@ This review extends [C3 and C5](../../../audit/plan.md). The scoped result suppo
 Use the optional environment from the [companion guide](../README.md). Run from the repository root. The live check requires a local `mongod` executable and temporary disk space. It ignores database configuration, opens a throwaway server on IPv4 loopback with synthetic data, kills its own child after acknowledged inserts, restarts it on the same temporary files, verifies readback and shuts it down. No existing server or database is used. Run on a trusted development machine.
 
 ```sh
-sha256sum --check adapters/mongo/evidence/SHA256SUMS
 python3 -m adapters.mongo.checks
 python3 -m adapters.mongo.live --mongod "$(command -v mongod)"
 ```
+
+Run `sha256sum --check adapters/mongo/evidence/SHA256SUMS` in a clean checkout of the [original experiment](https://github.com/KirtusJ/Lattice/tree/f5013d35e7ae712111b34de09f92b8b4fbc2346b). Later changes to shared Lattice files will differ from these historical hashes.
 
 [Offline run](offline.txt) · [Live run](live.json) · [Tested source hashes](SHA256SUMS)
 

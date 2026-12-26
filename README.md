@@ -28,7 +28,9 @@ The first launch creates **Glass Bay**, a fictional coastal survey. Choose **Wor
 3. **Return to Camera → Review pins → Revise with inputs.** At 103 cm the Photo rule calls for Dune. Update the conclusion, station and payload as well as the pin. Changing citations alone preserves the old reasoning. Shot list and Crew note now need their own review.
 4. **Open Baselines → First survey.** Compare with live, follow the original pins, or return to live to fork an earlier revision. Each baseline holds the selected versions and canon choices. The archive still contains newer revisions. Choose **Compare revisions** on the Versions tab to see exactly which fields changed across a fork.
 
-For another investigation, open the [Lattice browser review](samples/review/README.md). Its graph uses real test outcomes. A correction clears the warnings on an obsolete decision. The earlier failure list survives until a reviewer changes the decision itself.
+**Workspace data → Examples** opens a separate copy in either store. Try [Glassfin Observatory](taylor/README.md#glassfin-observatory--one-disputed-input) and follow The third bell back to two measurements. Which finding depends on the disputed zero check? Compare with the Third bell baseline. In a terminal use `./lattice --db bell.json init --sample observatory`, then `./lattice --db bell.json trace paper`.
+
+The [browser review](samples/review/README.md) example uses real test outcomes. A correction clears the warnings on an obsolete decision. The earlier failure list survives until a reviewer changes the decision itself.
 
 ![Light theme showing the two-hop impact of the corrected tide gauge.](docs/screens/impact.webp)
 
@@ -102,7 +104,7 @@ Start with `lattice_summary`, then `lattice_search`, `lattice_why` and `lattice_
 | [Humboldt](frontend/view.txt) | Browser shell, rows, inspector, [mesh positions](frontend/layout/README.md) and [packet traversal](taylor/Hops.hn). The runtime uses Emperor internally. |
 | [Host](core/) | Python handles document transactions, storage, validation, adapters, CLI, local HTTP and stdio. [JavaScript and CSS](frontend/assets/) handle browser events, editing, SVG paths, motion, camera controls and appearance. |
 | [Splendida and Lean](proofs/README.md) | Check finite invariants, concrete observations and stated mathematical models. Each proof has explicit hypotheses. |
-| [Taylor](taylor/README.md) | Guest trial, Glass Bay acceptance case, protocol templates and an independent traversal program, coordinated inside Tailorbird on a disposable VM. |
+| [Taylor](taylor/README.md) | Guest trial, Glass Bay acceptance case, protocol templates, a traversal program and the Glassfin table, coordinated inside Tailorbird on a disposable VM. |
 
 ## Review evidence
 

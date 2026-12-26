@@ -1,0 +1,9 @@
+id,title,kind,role,body,inputs
+obs,Glassfin Observatory,plan,Seed,At the third bell on Lantern Day compare two readings of the water height above the blue quay mark.,
+gauge,East pier gauge,record,Active,The gauge printed 148 cm at the third bell. Keep the original strip.,obs
+cal,Zero check,calibration,Active,The gauge read 6 cm with its probe at the blue mark. Subtract 6 cm from the strip reading.,gauge
+level,Corrected gauge height,evidence,Active,The corrected water height is 142 cm above the blue mark. The raw strip still reads 148 cm.,cal
+staff,West pier staff,record,Active,The watchkeeper photographed a staff numbered in centimetres from the blue mark at the third bell.,obs
+frame,Waterline in the frame,observation,Active,The waterline crosses the staff halfway between the 140 and 144 cm ticks.,staff
+sight,Staff height,evidence,Active,The midpoint puts the water at 142 cm above the blue mark.,frame
+paper,The third bell,paper,Catalyst,The two readings agree at 142 cm after the gauge correction. This comparison covers only the third bell.,level sight

@@ -1,6 +1,18 @@
 """Fictional Glass Bay data. Taylor Tide supplies the six-record acceptance case."""
-from .document import blank
+from pathlib import Path
+from .document import blank, loads, require, validate
 from .workspace import apply
+
+
+SAMPLES = {"glass-bay":"glass-bay.json", "tide":"tide.json",
+           "review":"review/browser.json", "observatory":"observatory.json"}
+
+
+def sample(name):
+    require(type(name) is str and name in SAMPLES, "Unknown example", "sample")
+    if name in ("glass-bay", "tide"):
+        return example(name == "tide")
+    return validate(loads((Path(__file__).resolve().parents[1]/"samples"/SAMPLES[name]).read_bytes()))
 
 
 def example(small=False):

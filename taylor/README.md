@@ -40,3 +40,16 @@ The guest compiler reported success and the no-input demonstration printed 0, 1,
 | 05 | 3988a33c192044948266f3d77e1a62bcee848d86ed0df360f2f6599d44bb378f | 7b95b5c506fd8aaec90ba8432889cb8f39a66fb37f945c20804a830ce686e63a |
 
 The [host tests](../test/test_handoff.py) include a chain with 25,000 vertices and 200,000 rows, repeated edges, a cycle, a disconnected vertex, and a deliberately wrong answer. Agreement of two implementations is bounded evidence. A shared error in the list of numeric endpoints could fool both.
+
+## Glassfin Observatory · one disputed input
+
+Taylor's fourth brief produced a [nine-line, 1,068-byte table](glassfin.csv). A separate reviewer traced `paper → level → cal → gauge → obs` and `paper → sight → frame → staff → obs` and returned FINE. The guest Checkweighman presented that same size and the director accepted the table onto the disposable machine. Both calculations give 142 cm. The two paths share their endpoints and the same reference mark. Their separation on the mesh does not establish statistical independence.
+
+[The host conversion](glassfin.py) preserves the eight original records and links. It adds structured values, illustrative UTC dates, a Third bell baseline and a deliberately disputed **8 cm** alternative to Taylor's original **6 cm** correction. No canon is chosen for the zero check. The [test](../test/test_examples.py) expects direct exposure on `level`, indirect exposure on `paper` and no change to the staff branch. It checks both ways of resolving the dispute. An updated pin can still accompany the old calculation.
+
+| Turn | Request SHA-256 | Response SHA-256 |
+| --- | --- | --- |
+| 06 | ff584c18356e998406396b04d5941362ec317dd884f95e4b255d56f7e6d7bc5d | e1b5bf458a79681b9fdaef7842d9f965c5f48601b65c3690387c7f9c3118fcbc |
+| 07 | 3b610e011fbeb9c782240f18abce6e8a72d14cbb95a2bb59fb18970860a87355 | 95cac3cad5369e3222715ec5dcbcb484e47eb929d6f7384c291e24d31cd85d4d |
+
+Run `python3 taylor/glassfin.py --check` to compare the table and exercise against the committed fixture. See [workflow and responsibilities](workflow.md) for the guest, relay and reviewer boundaries.

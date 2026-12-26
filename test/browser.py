@@ -305,6 +305,27 @@ class Browser(unittest.TestCase):
         expect(self.find("header [data-a=create]")).to_be_enabled()
         self.assertEqual(self.raw("export"), before)
 
+    def test_open_example_without_replacing_active(self):
+        self.start()
+        original = self.raw("export")
+        for sample, driver, suffix, name, selected, count in (
+                ("observatory", "document", ".json", "Glassfin Observatory", "paper", 8),
+                ("review", "sqlite", ".sqlite", "Browser review", "action", 6)):
+            self.click("header [data-a=workspace]")
+            self.menu("samples")
+            self.field("sample").select_option(sample)
+            self.field("driver").select_option(driver)
+            with self.p.expect_navigation():
+                self.click("#modal .primary")
+            self.ready()
+            expect(self.find("#name")).to_have_text(name)
+            expect(self.find(".vertex")).to_have_count(count)
+            key = parse_qs(urlsplit(self.p.url).query)["space"][0]
+            path = self.folder / (self.db.name + ".workspaces") / (key + suffix)
+            current = self.cli("show", selected, db=path)
+            expect(self.find("#panel")).to_contain_text(current["title"])
+            self.assertEqual(self.raw("export"), original)
+
     def test_exchange_both_drivers(self):
         self.start()
         self.cli("revise", "gauge", "--data", '{"payload":{"n":1.0,"units":"µm"}}')

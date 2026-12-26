@@ -82,10 +82,13 @@ class Lattice {
     if(seq!==this.counter)return
     this.data=d
     this.byID=new Map(d.nodes.map(n=>[n.id,n]))
-    this.key=[prefer,this.key,'camera',d.nodes[0]?.id].find(k=>this.byID.has(k))||null
+    const suggested=d.name==='Glass Bay'?['camera','gauge','pack']:
+      d.name==='Glassfin Observatory'?['paper','cal','sight']:
+      d.name==='Browser review'?['action','run','c3']:[]
+    this.key=[prefer,this.key,suggested[0],d.nodes[0]?.id].find(k=>this.byID.has(k))||null
     this.version=null
     this.tab=0
-    this.pins=read('pins.'+this.space,d.name==='Glass Bay'?['camera','gauge','pack']:[])
+    this.pins=read('pins.'+this.space,suggested)
     document.title=d.name+' · Lattice'
     $('name').textContent=d.name
     $('local').innerHTML=`${d.driver==='sqlite'?'SQLite':'Document'} · Local<span class="mono">g${d.generation}</span>`

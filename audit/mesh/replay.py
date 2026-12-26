@@ -45,7 +45,10 @@ def server(doc):
             yield url, proc.pid
         finally:
             proc.terminate()
-            proc.wait(timeout=10)
+            try:
+                proc.wait(timeout=10)
+            finally:
+                proc.stdout.close()
 
 
 def elapsed(start):
