@@ -1,0 +1,5 @@
+# B4 first browser findings
+
+Two separate examiners found the same stale-version display. A body-only edit of an isolated record could leave the previous SVG tooltip and accessible name visible, and actions taken from a historical inspector used the live version. They also found an unchecked update after switching from the pin review to the revision editor, a lost initial newline in a text area, an ID collision with a template, and browser JSON parsing that flattened duplicate fields and converted out-of-range numbers. These were release blockers.
+
+In B4.1 the mesh identity includes node metadata. Historical actions bind to the inspected snapshot. The canon action stays on live selections. The revision editor carries chosen pins, leaves untouched structured fields alone and passes edited JSON text to the host validator. The template editor starts with a free prefixed ID. The light role palette darkened after two small-text measurements fell below 4.5:1. Small-screen labels and density remain under review. Retest in a fresh server, since the CLI launcher binds Python modules at startup.

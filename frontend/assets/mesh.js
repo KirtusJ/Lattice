@@ -266,7 +266,7 @@ export class Mesh {
       const k=edge.source+' '+edge.to
       if(!pairs.has(k)||edge.drift||edge.noCanon)pairs.set(k,edge)
     }
-    const identity=JSON.stringify([ids,Array.from(pairs),nodes.map(n=>[n.title,n.role,n.risk,n.unsettled])])
+    const identity=JSON.stringify([nodes,Array.from(pairs)])
     if(this.identity===identity&&!reset){this.selected();return}
     const xy=ids.length?await this.app.api({action:'layout',ids,
         width:clamp(el.clientWidth,400,3200),height:clamp(el.clientHeight-62,400,3200)}):[]

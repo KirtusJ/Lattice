@@ -96,9 +96,9 @@ class Lattice {
     await Promise.all([this.draw(reset),this.inspect()])
     $('boot').hidden=true
   }
-  async edit(changes,expected,prefer,toast){
+  async edit(changes,expected,prefer,toast,jsonFields){
     if(this.lock)throw new Error('Exit the baseline to edit the working mesh.')
-    const result=await this.api({action:'apply',changes,expected})
+    const result=await this.api({action:'apply',changes,expected,jsonFields})
     this.actions.close()
     this.inspector=true
     await this.load(prefer)
@@ -226,7 +226,7 @@ class Lattice {
     $('counts').textContent=locks?`${d.locks.length} saved · ${d.revisions} revisions`:
       `${nodes.length} record${nodes.length===1?'':'s'}  ·  ${links.length} link${links.length===1?'':'s'}`
     $('context').innerHTML=(this.lock?`<button data-a="live">${icon('lock')}${esc(this.lock)} · Return to live ${icon('x')}</button>`:'')+
-      (this.lens||this.kind||this.filter||this.roles.size!==3?`<button data-a="clear">${esc([this.kind,this.filter,this.lens&&this.lens+' · '+this.settings.depth+' hops',this.roles.size!==3&&'Role filter'].filter(Boolean).join(' · '))} ${icon('x')}</button>`:'')
+      (this.lens||this.kind||this.filter||this.roles.size!==3?`<button data-a="clear">${esc([this.kind,this.filter,this.lens&&this.lens+' · '+this.node?.title+' · '+this.settings.depth+' hops',this.roles.size!==3&&'Role filter'].filter(Boolean).join(' · '))} ${icon('x')}</button>`:'')
     const noData=!nodes.length&&!locks&&this.page!=='protocols'
     $('map').hidden=!map||noData
     $('table').hidden=map||noData
@@ -323,7 +323,9 @@ class Lattice {
       case 'focus':case 'impact':return this.changeLens(name)
       case 'inspect':case 'close':
         this.inspector=name==='inspect'&&!this.inspector
-        this.navigation();return this.inspect()
+        this.navigation()
+        if(!this.inspector&&mobile()&&this.page==='mesh')this.mesh.points.get(this.key)?.el.focus()
+        return this.inspect()
       case 'clear':this.reset();return this.draw(true)
       case 'live':this.lock=null;this.reset();return this.load(null,true)
       case 'pin':

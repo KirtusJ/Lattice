@@ -72,7 +72,19 @@ class Workspace:
             op = p.get("action")
             if op == "apply":
                 require(p.get("lock") is None, "A baseline is read-only")
-                result = self.store.commit(p.get("changes"), p.get("expected"))
+                changes = p.get("changes")
+                if "jsonFields" in p:
+                    raw = p["jsonFields"]
+                    require(type(raw) is dict and set(raw) <= {"payload", "components", "facts"}
+                            and type(changes) is list and len(changes) == 1 and type(changes[0]) is dict
+                            and changes[0].get("op") in ("create", "revise"), "Invalid editor fields")
+                    for field, text in raw.items():
+                        require(type(text) is str and field not in changes[0], "Duplicate editor field", field)
+                        try:
+                            changes[0][field] = loads(text)
+                        except Fault as exc:
+                            raise Fault(f"{field.title()} · {exc}", field=exc.field) from None
+                result = self.store.commit(changes, p.get("expected"))
                 self.stamp = None
                 return result
             if op == "verify":

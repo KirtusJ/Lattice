@@ -14,7 +14,7 @@
  --ink:#182638;--muted:#516277;--quiet:#59697d;--line:#dbe3ec;--line2:#bfcdda;--hair:#e5ebf2;
  --mint:#006b5f;--mintbg:#d9f3ee;--mintink:#fff;--warn:#93490c;--warnbg:#fff5e8;--warnline:#ffdbb3;
  --bad:#af3224;--shadow:0 16px 70px #26436725;--sky:#175fb7;--lilac:#6542ae;
- --seed:#8150c4;--active:#2476c7;--catalyst:#008579;--rgb:55,101,130}
+ --seed:#7243b6;--active:#1866ae;--catalyst:#006e64;--rgb:55,101,130}
 *{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
 [hidden]{display:none!important}
 body,h1,h2,h3,p{margin:0}
@@ -259,3 +259,21 @@ body.compact .rel{min-height:40px}
 }
 @media(max-width:355px){#lens button{font-size:0;padding:0 8px;gap:0}.brand img{display:none}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.flow{display:none}}
+@media(max-height:805px){
+ nav{padding-top:17px}
+ nav button{height:34px}
+ #roles button,#pinned button{height:30px}
+ .rule{margin:12px 10px 14px}
+ .overline{margin-bottom:7px}
+ .bottom{padding-top:15px}
+ #local{margin-top:7px;padding:12px 4px}
+ .bottom button{height:30px}
+ .caption{height:44px}
+ .phead{padding:15px 20px 12px}
+ .phead h2{margin-top:8px}
+ .details{padding-top:13px}
+ .section{margin:15px 0 6px}
+ .rel{min-height:43px}
+ .panelbar{padding:11px 18px}
+}
+@media(max-width:600px){.controls button.thin{font-size:0;gap:0}}

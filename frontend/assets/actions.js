@@ -70,10 +70,15 @@ export class Actions{
       reconcile:()=>this.reconcile()})[name]
     if(fn)return this.safely(fn)
   }
-  editor(r=null,template=null){
+  editor(r=null,template=null,repins=new Set()){
     const {app:a,esc:E}=this
     const expected=a.data.generation
-    const t=template
+    const t=template?{...template,id:'protocol-'+template.id}:null
+    if(t){
+      const stem=t.id
+      let i=2
+      while(a.byID.has(t.id))t.id=stem+'-'+i++
+    }
     const initial=r||{id:t?.id||'',title:t?.title||'',kind:t?'Protocol':'Note',role:'Seed',facts:{},components:[],payload:null,
       body:'',rules:{use:t?[t.use]:[],avoid:t?[t.avoid]:[]},links:[]}
     const old=r&&r.version!==a.byID.get(r.id).version
@@ -88,7 +93,7 @@ export class Actions{
       <label>Details<textarea rows="4" name="body" placeholder="What should a reader know?">${E(initial.body)}</textarea></label>
       <div id="guidanceFields"><label>Use · one rule per line<textarea name="use" rows="2">${E(initial.rules.use.join('\n'))}</textarea></label>
       <label>Avoid · one rule per line<textarea name="avoid" rows="2">${E(initial.rules.avoid.join('\n'))}</textarea></label></div>
-      ${changes.length?`<h3>Changed inputs</h3>${changes.map((e,i)=>`<label class="check"><input type="checkbox" name="update${i}">Update ${E(e.to)} from v${e.version} to v${a.byID.get(e.to).version}</label>`).join('')}`:''}
+      ${changes.length?`<h3>Changed inputs</h3>${changes.map((e,i)=>`<label class="check"><input type="checkbox" name="update${i}" ${repins.has(e.to)?'checked':''}>Update ${E(e.to)} from v${e.version} to v${a.byID.get(e.to).version}</label>`).join('')}`:''}
       <details><summary>Facts, components and payload</summary>${text('Facts · JSON object','facts',initial.facts)}
       ${text('Components · array of objects','components',initial.components)}
       ${text('Payload · JSON value','payload',initial.payload,5)}</details>
@@ -98,15 +103,20 @@ export class Actions{
         const lines=s=>s.split('\n').map(x=>x.trim()).filter(Boolean)
         const op={op:r?'revise':'create',id,kind:data.kind.trim(),title:data.title.trim(),author:data.author.trim(),role:data.role,body:data.body,
           rules:data.kind.trim()==='Protocol'?{use:lines(data.use),avoid:lines(data.avoid)}:{use:[],avoid:[]}}
-        for(const k of ['facts','components','payload'])if(!r||data[k]!==pretty(r[k]))op[k]=json(data[k],k)
+        const jsonFields={}
+        for(const k of ['facts','components','payload'])if(!r||data[k]!==pretty(r[k]))jsonFields[k]=data[k]
+        if(r&&data.body===r.body.replace(/\r\n?/g,'\n'))delete op.body
+        if(r&&op.kind===r.kind&&['use','avoid'].every(k=>data[k]===r.rules[k].join('\n').replace(/\r\n?/g,'\n')))delete op.rules
         if(r){
           op.base=r.version
           op.links=r.links.map(e=>data['update'+changes.indexOf(e)]?{...e,version:a.byID.get(e.to).version}:e)
         }
         a.reset()
         if(!r)a.page='mesh'
-        await a.edit([op],expected,id)
+        await a.edit([op],expected,id,null,jsonFields)
       })
+    this.box.querySelector('[name=body]').value=initial.body
+    for(const name of ['use','avoid'])this.box.querySelector('[name='+name+']').value=initial.rules[name].join('\n')
     const kind=this.box.querySelector('[name=kind]')
     const reveal=()=>this.$('guidanceFields').hidden=kind.value.trim()!=='Protocol'
     kind.addEventListener('input',reveal);reveal()
@@ -152,7 +162,7 @@ export class Actions{
         const targets=Array.from(links.keys()).filter(k=>Object.hasOwn(d,k))
         if(!targets.length)throw new Error('Select a changed input with a chosen canon.')
         await a.edit([{op:'repair',id:r.id,targets,author:a.settings.author}],expected,r.id)
-      },{revise:()=>this.editor(r)})
+      },{revise:()=>this.editor(r,null,new Set(new FormData(this.box.querySelector('form')).keys()))})
   }
   reconcile(){
     const {app:a,esc:E}=this
@@ -164,16 +174,17 @@ export class Actions{
   }
   more(){
     const a=this.app,n=a.node,expected=a.data.generation
-    this.modal('Record actions',this.opt('canon',n.unsettled?'Choose this head as canon':'Withdraw canon','Keep the record and all its pins.','bookmark')+
+    const version=a.version||n.version
+    this.modal('Record actions',(a.version?'':this.opt('canon',n.unsettled?'Choose this head as canon':'Withdraw canon','Keep the record and all its pins.','bookmark'))+
       this.opt('packet','Export packet','Exact inputs, output, warnings and guidance.','package')+
       this.opt('trace','Trace citations','See every pinned input.','git-branch')+
       this.opt('guide','View guidance','Follow opted-in paths.','shield-check')+
-      this.opt('path','Find a path','Explain a dependency or impact.','route')+
+      this.opt('path','Find a live path','Explain a dependency or impact.','route')+
       this.opt('command','Copy CLI command','Inspect this exact snapshot from a terminal.','terminal'),null,null,{
       canon:()=>a.edit([{op:'canon',id:n.id,chosen:n.unsettled}],expected,n.id),
-      packet:()=>this.packet(),trace:()=>this.result('Exact inputs',a.query('trace',{id:n.id})),
-      guide:()=>this.result('Guidance',a.query('guidance',{id:n.id})),path:()=>this.path(),
-      command:async()=>{await navigator.clipboard.writeText(`./lattice show ${n.id} --version ${n.version}`);this.close();this.notify('Command copied for the active CLI database.')},
+      packet:()=>this.packet(),trace:()=>this.result('Exact inputs',a.query('trace',{id:n.id,version})),
+      guide:()=>this.result('Guidance',a.query('guidance',{id:n.id,version})),path:()=>this.path(),
+      command:async()=>{await navigator.clipboard.writeText(`./lattice show ${n.id} --version ${version}`);this.close();this.notify('Command copied for the active CLI database.')},
     })
   }
   choose(){
