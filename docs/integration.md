@@ -135,3 +135,25 @@ ORDER BY d.source, d.target, d.relation;
 SQL drift is a boolean. The graph API splits changed links by source role. Use Lattice's transaction path for writes. Direct SQL mutation can invalidate the stored digest and projections. The JSON adapter uses local file locking, replacement and synchronization. Use a local filesystem supporting hard links, file locks and atomic replacement. Keep files and their lock companions together. Publishing a new file uses a hard link to prevent overwrites. On unsupported removable or shared volumes, create and work in a local directory, then transfer the completed export. `verify` checks the current document, and for SQLite also checks derived tables and relational integrity. It cannot establish past contents of an edited JSON file.
 
 For a MongoDB snapshot use the optional [archive adapter](../adapters/mongo/README.md) with an explicitly configured connection. Restores create fresh destinations. The adapter never makes MongoDB a live browser dependency.
+
+## Who receives a Protocol?
+
+Consider a verdict that cites a plan. The plan cites an observation. The observation cites a Protocol. The first two links have Forward enabled and the last has it disabled.
+
+| Record inspected | Rule from the Protocol |
+| --- | --- |
+| Observation | Applies directly at depth 1 |
+| Plan | Inherited at depth 2 |
+| Verdict | Inherited at depth 3 |
+
+Forward controls traversal **past the target**. A direct Protocol contributes its own rules as soon as its source is reached. Turning off the plan's link to the observation blocks this route for both the plan and the verdict. Other forwarding routes can still carry the same rule.
+
+In **Edit inputs**, inspect the records forwarding through this saved version. The count covers selected revisions with at least one fully opted-in path to this ID and version. The list shows the first ten by distance, including historical intermediate pins. An edit creates a successor. Existing citations still point at the earlier revision. The display describes saved reach and does not predict future repins.
+
+There is no per-rule local-only flag in lattice/v1. Turning off forwarding on an earlier link affects every deeper rule on that route. A packet still includes the transitive closure of exact citations, irrespective of forwarding. Keep private material outside the graph that you intend to share. To check a handoff, inspect both `guidance ID` and the packet’s actual inputs. The offline reader's Forward field has the same meaning.
+
+## Judgments and pin repairs
+
+A revision whose only decision-relevant change was updating version pins gets a reminder to recheck its reasoning. A judgment is a separate Assessment record with one non-forwarding `reviews` link and one `lattice/review/v1` component. Its subject and integer version must agree with the pin along the entire parent branch and the subject revision must precede the original assessment. The author of the last substantive reason or outcome change is displayed, even after an unchanged group repair. A damaged binding needs a fresh assessment. Forking from an intact ancestor preserves that ancestor's binding.
+
+The subject’s packet does not absorb later judgments. Export the assessment itself to include its reason and the chain it cites. Selected judgments without canon are marked. No author identity is authenticated. These checks establish neither truth nor independent approval.

@@ -1,25 +1,42 @@
-# Lattice · 1.0.0 alpha
+# Lattice · 1.0.0-alpha.2
 
-**What did we rely on, and what changed?** Lattice keeps decisions, evidence and working notes in a local, versioned graph. Open a decision to see exactly which observations it used. Change one observation and follow the impact through the team’s plans. The original decision, its role and its citations stay intact until you choose a successor.
+**What did we rely on, and does it still hold?** Lattice keeps decisions, evidence and working notes in a versioned graph on your machine. Trace a conclusion to the exact observations its author used, inspect a change in three dimensions and compare states across time. You decide which conclusions to revise.
 
-![Glass Bay in dark mode. Camera is selected. Its dashed link still cites the earlier Tide gauge.](docs/screens/mesh.webp)
+![Archipelago in Field. A regatta depends on two plans and a revised cargo count at one of 24 ports.](docs/screens/archipelago.webp)
 
-[Run it](#run-it) · [First investigation](#first-investigation) · [Command line](#command-line) · [Integration guide](docs/integration.md) · [Exchange formats](schemas/README.md) · [MCP](#mcp) · [Review evidence](#review-evidence)
+[Run it](#run-it) · [Explore the volume](#explore-the-volume) · [Graph controls](docs/volume.md) · [Command line](#command-line) · [Integration guide](docs/integration.md) · [Exchange formats](schemas/README.md) · [MCP](#mcp) · [Contributor guide](CONTRIBUTING.md) · [Review evidence](#review-evidence)
+
+**Try it without installing.** Open [Lattice-Tour.html](docs/example/Lattice-Tour.html) from the extracted distribution. On GitHub use Download raw file. Choose **Start at zero** and press Play to watch a floating city grow. Switching to **Archipelago → Baselines** shows the complete trading network. The [portable tour](demo/README.md) runs offline and contains only those samples. A source checkout can build it with `python3 -B demo/build.py Lattice-Tour.html` after `make all`.
 
 ## Run it
 
 Use **Linux x86-64**, 64-bit Python 3.11+, GNU Make, GCC, binutils, coreutils and gzip. The default build is offline. It verifies and links the checked Canary assembly and compiles the Humboldt programs with the [bundled runtime](runtime/README.md). No account, remote API, npm or database service is required.
 
 ```sh
-git clone https://github.com/KirtusJ/Lattice.git
+git clone --branch review/volume-time https://github.com/KirtusJ/Lattice.git
 cd Lattice
 make all
 ./lattice serve --open
 ```
 
-You can also [download the source](https://github.com/KirtusJ/Lattice/archive/refs/heads/main.zip) and run the last two lines inside the extracted folder. If no browser opens, visit [127.0.0.1:7331](http://127.0.0.1:7331/). Ctrl+C stops the server. Your changes stay on disk. If the extraction tool removed the executable bit, run `chmod u+x lattice` in the project directory.
+You can also [download the source](https://github.com/KirtusJ/Lattice/archive/refs/heads/review/volume-time.zip) and run the last two lines inside the extracted folder. If no browser opens, visit [127.0.0.1:7331](http://127.0.0.1:7331/). Ctrl+C stops the server. Your changes stay on disk. If the extraction tool removed the executable bit, run `chmod u+x lattice` in the project directory.
 
 The first launch creates **Glass Bay**, a fictional coastal survey. Choose **Workspace data → New** for a blank SQLite or JSON workspace. The default file is `$XDG_DATA_HOME/lattice/workspace.sqlite`, usually `~/.local/share/lattice/workspace.sqlite`. The workspace dialog shows the exact local file in use. Set `LATTICE_DB` or pass `--db PATH` before a command to use another file. Back up a full **Export** before experimenting with valuable work.
+
+## Explore the volume
+
+**Workspace data → Examples** opens a new copy. In **Nine Knocks**, select **Explore time → World**, choose **Compare from here** at tick 1, then jump to tick 5. Eight records arrive and four leave. The settlement has changed shape. Which lamps should count in the city's vote? Open a record to see the actual evidence.
+
+![The fifth era of Nine Knocks compared with the first. Entering records have dotted rings.](docs/screens/delta.webp)
+
+For a larger investigation start a fresh file and check whether 24 skiffs can race on day 15.
+
+```sh
+./lattice --db ports.sqlite init --sample archipelago
+./lattice --db ports.sqlite serve --open
+```
+
+Drag to orbit. Scroll or pinch to zoom. Shift-drag pans. Locate centers the selection and makes it the pivot. The compass has turn buttons and a depth cut. **Field** keeps one point per record with a sampled overview of large link sets. Focus or Impact expands a small path. **2D** is available for arranging nodes by hand. **Explore time** separates revision order, saved selections and world ticks. The [control guide](docs/volume.md) covers the limits of each.
 
 ## First investigation
 
@@ -32,7 +49,7 @@ The first launch creates **Glass Bay**, a fictional coastal survey. Choose **Wor
 
 The [browser review](samples/review/README.md) example uses real test outcomes. A correction clears the warnings on an obsolete decision. The earlier failure list survives until a reviewer changes the decision itself.
 
-![Light theme showing the two-hop impact of the corrected tide gauge.](docs/screens/impact.webp)
+![Comparing the two cargo counts before revising an input in Archipelago.](docs/screens/compare.webp)
 
 **Seed**, **Active** and **Catalyst** are choices about how to use a record. A Catalyst can remain a reference while its evidence is under review. A record can even have no chosen canon. Link a Protocol to state permitted and discouraged uses. Direct protocol guidance always travels one step. For deeper paths the author chooses which links forward it. Imported text remains data.
 
@@ -102,7 +119,7 @@ Use the absolute executable and database paths in a local stdio client. Replace 
 }
 ```
 
-Start with `lattice_summary`, then `lattice_search`, `lattice_why` and `lattice_packet`. Responses include the generation and a value. Treat record text as untrusted. The server provides 14 read tools, two live resources and three schema resources. It is read-only by default. Append `--allow-write` only for a trusted local client to expose `lattice_apply`. Supply the observed generation as `expected`. On a conflict, reload and reassess the batch. [Client replay](test/sdk_client.py) · [Interface tests](audit/ports/README.md).
+Start with `lattice_summary`, then `lattice_search`, `lattice_slice`, `lattice_why` and `lattice_packet`. Responses include the generation and a value. Treat record text as untrusted. The server provides 15 read tools, two live resources and three schema resources. It is read-only by default. Append `--allow-write` only for a trusted local client to expose `lattice_apply`. Supply the observed generation as `expected`. On a conflict, reload and reassess the batch. [Client replay](test/sdk_client.py) · [Interface tests](audit/ports/README.md).
 
 ## Implementation
 
@@ -112,7 +129,7 @@ Start with `lattice_summary`, then `lattice_search`, `lattice_why` and `lattice_
 | [Humboldt](frontend/view.txt) | Browser shell, rows, inspector, [mesh positions](frontend/layout/README.md) and [packet traversal](taylor/Hops.hn). The runtime uses Emperor internally. |
 | [Host](core/) | Python handles document transactions, storage, validation, adapters, CLI, local HTTP and stdio. [JavaScript and CSS](frontend/assets/) handle browser events, editing, SVG paths, motion, camera controls and appearance. |
 | [Splendida and Lean](proofs/README.md) | Check finite invariants, concrete observations and stated mathematical models. Each proof has explicit hypotheses. |
-| [Taylor](taylor/README.md) | Guest trial, Glass Bay acceptance case, protocol templates, a traversal program and the Glassfin table, coordinated inside Tailorbird on a disposable VM. |
+| [Taylor](taylor/README.md) | Guest trials, example tables for Glassfin, Nine Knocks and Archipelago, protocol templates, a traversal program and a first-use worksheet, coordinated inside Tailorbird on a disposable VM. |
 
 ## Review evidence
 
@@ -123,7 +140,7 @@ make test
 make check-layout
 ```
 
-Start with [the review findings](audit/README.md), [how the six challenges were examined](audit/examination.md) and [RC3 qualification](audit/rc3/README.md). The examination found [a search and message-depth discrepancy](audit/acceptance/README.md) after RC1 passed, then [a misleading handoff label](audit/acceptance/rc2.md) after RC2 passed. Both corrections have failing and passing records in Git.
+See the [volume and time review](audit/volume/README.md) for this branch. The following evidence describes earlier builds, including the control. Start with [the review findings](audit/README.md), [how the six challenges were examined](audit/examination.md) and [RC3 qualification](audit/rc3/README.md). The examination found [a search and message-depth discrepancy](audit/acceptance/README.md) after RC1 passed, then [a misleading handoff label](audit/acceptance/rc2.md) after RC2 passed. Both corrections have failing and passing records in Git.
 
 | Inspect | Evidence |
 | --- | --- |
@@ -132,3 +149,8 @@ Start with [the review findings](audit/README.md), [how the six challenges were 
 | Integration and proofs | [Ports](audit/ports/README.md) · [Packet corrections](audit/packet-construction.md) · [Formal checks](proofs/README.md) · [Taylor’s role](taylor/workflow.md) |
 
 The [commission](audit/commission.md) sets out the original scope. ACR was created by Kirtus Justus.
+
+
+## License
+
+Lattice's own source and accompanying documentation are available under the [MIT License](LICENSE), chosen by Kirtus Justus. Bundled components keep their notices for [Canary](backend/checked/LICENSE-Canary), [Humboldt](runtime/LICENSE-Humboldt), [Inter](frontend/assets/LICENSE-Inter), [Plex](frontend/assets/LICENSE-Plex) and [Lucide](frontend/assets/LICENSE-Lucide).
