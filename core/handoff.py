@@ -71,6 +71,12 @@ def check_warnings(obj, pairs, pos, edges):
 
 
 def check_packet(obj, against=None, expected=None):
+    receipt, _, _ = inspect_packet(obj, against, expected)
+    return receipt
+
+
+def inspect_packet(obj, against=None, expected=None):
+    """Return the checked receipt, distances and indexed links to the reader."""
     json_value(obj)
     fields(obj, "format workspace generation lock output inputs warnings guidance boundary sha256")
     require(obj["format"] == "lattice/packet/v1" and obj["boundary"] == BOUNDARY, "Unsupported packet")
@@ -131,4 +137,4 @@ def check_packet(obj, against=None, expected=None):
             "id": k, "version": v, "inputs": len(records)-1, "maxDepth": max(hops), "links": len(edges),
             "warnings": len(obj["warnings"]), "protocols": len(reach), "bytes": size, "sha256": receipt,
             "checked": "source projection + internal consistency" if against is not None else "internal consistency",
-            "receiptMatched": expected is not None}
+            "receiptMatched": expected is not None}, hops, edges

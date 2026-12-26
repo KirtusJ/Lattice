@@ -1,7 +1,7 @@
 """Turn one checked packet into a portable, read-only document."""
 import json
 from .document import encoded, require
-from .handoff import check_packet
+from .handoff import inspect_packet
 from .render import ROOT, render
 
 
@@ -16,8 +16,24 @@ def describe(warning):
     return f"Selected v{head}"
 
 
+def map_fields(entries, hops, edges, notices):
+    # One root, at most five more layers with five vertices each.
+    # Never remove a backward or lateral edge to make a picture fit.
+    pairs = sorted(set(edges))
+    if (not pairs or len(entries) > 26 or max(hops) > 5 or len(pairs) > 60
+            or max(hops.count(h) for h in range(6)) > 5
+            or any(hops[j] != hops[i] + 1 for i, j in pairs)):
+        return [0]
+    parts = [len(entries), len(pairs), *hops]
+    for i, j in pairs:
+        parts.extend([i, j])
+    for r in entries:
+        parts.extend([r["id"], r["version"], r["title"], int((r["id"], r["version"]) in notices)])
+    return parts
+
+
 def report(obj):
-    check = check_packet(obj)
+    check, hops, edges = inspect_packet(obj)
     entries = [obj["output"], *obj["inputs"]]
     require(len(entries) <= 500 and check["links"] <= 5000 and check["bytes"] <= 2*1024*1024,
             "Reader limit is 500 revisions, 5,000 links and 2 MiB. Use the intact JSON packet.",
@@ -30,6 +46,7 @@ def report(obj):
     for w in obj["warnings"]:
         i = pos[w["id"], w["version"]]
         parts.extend([i, entries[i]["title"], w["version"], describe(w)])
+    parts.extend(map_fields(entries, hops, edges, notices))
     policies = []
     for g in obj["guidance"]:
         policies.extend((pos[g["id"], g["version"]], g["depth"], g["title"], g["version"]))

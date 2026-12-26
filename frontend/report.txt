@@ -69,6 +69,7 @@ fn brief(c) {
         }
         put("</ul></aside>")
     }
+    exactMap(c)
     evidence(c, 0)
     if protocols {
         put("<h2 id='policy'>Applicable guidance</h2>")
@@ -138,4 +139,135 @@ fn briefLinks(c) {
         }
         put("</tbody></table>")
     }
+}
+
+# Ranks are the minimum distances checked by Canary and Taylor's Hops.
+# Try only swaps within a rank. One crossing outweighs all vertical travel.
+fn inversions(i, ranks, src, dst) {
+    rank = ranks[0] y = ranks[1]
+    a = src[i] b = dst[i]
+    cost = 0
+    for j in 0 .. i {
+        u = src[j] v = dst[j]
+        if rank[a] != rank[u] { continue }
+        turn = y[a] - y[u]
+        if turn * (y[b] - y[v]) < 0 { cost += 100000 }
+    }
+    return cost
+}
+fn mapCost(rank, y, src, dst) {
+    ranks = list(2) ranks[0] = rank ranks[1] = y
+    penalty = 0
+    for i in 0 .. len(src) {
+        a = src[i] b = dst[i]
+        delta = y[a] - y[b]
+        if delta > 0 { penalty += delta } else { penalty -= delta }
+        penalty += inversions(i, ranks, src, dst)
+    }
+    return penalty
+}
+fn arrange(rank, y, src, dst) {
+    best = mapCost(rank, y, src, dst)
+    for pass in 0 .. 4 {
+        old = best
+        for i in 0 .. len(y) {
+            for j in 0 .. i {
+                if rank[i] != rank[j] { continue }
+                temp = y[i] y[i] = y[j] y[j] = temp
+                trial = mapCost(rank, y, src, dst)
+                if trial < best { best = trial }
+                else { y[j] = y[i] y[i] = temp }
+            }
+        }
+        if old == best { return 0 }
+    }
+    return 0
+}
+fn mapWire(a, b, x, y) {
+    ax = x[a] ay = y[a] bx = x[b] by = y[b]
+    bend = (bx - ax) / 2
+    put("<path data-from='", decimal(a), "' data-to='", decimal(b),
+        "' d='M", decimal(ax+9), " ", decimal(ay),
+        " C", decimal(ax+bend), " ", decimal(ay),
+        " ", decimal(bx-bend), " ", decimal(by),
+        " ", decimal(bx-13), " ", decimal(by), "'/>")
+}
+fn mapLink(c, i, p, width) {
+    x = p[0][i] y = p[1][i]
+    key = take(c)
+    v = decimal(num(c))
+    label = take(c)
+    warn = num(c)
+    put("<a class='point")
+    if i == 0 { put(" root") }
+    if warn { put(" flagged") }
+    put("' href='#r", decimal(i), "' style='left:", decimal(x), "px;top:", decimal(y),
+        "px;width:", decimal(width), "px' aria-label='")
+    esc(label) put(" · ") esc(key) put(" v", v)
+    if warn { put(" · Review selection") }
+    put("' title='") esc(label) put(" · ") esc(key)
+    put(" v", v, "'><i aria-hidden='true'></i><b>") esc(label)
+    put("</b><span><em>") esc(key)
+    put("</em> v", v, "</span></a>")
+}
+fn exactMap(c) {
+    n = num(c)
+    if n == 0 {
+        put("<p class='note'>Map omitted. This reader draws small, forward-only layers. ",
+            "Use the record links below for the complete evidence.</p>")
+        return 0
+    }
+    m = num(c)
+    point = columns(c, n)
+    src = list(m) dst = list(m)
+    for i in 0 .. m { src[i] = num(c) dst[i] = num(c) }
+    arrange(point[2], point[1], src, dst)
+    drawMap(c, point, src, dst)
+    return 0
+}
+fn columns(c, n) {
+    rank = list(n)
+    counts = bytes(6)
+    rows = 1
+    for i in 0 .. n {
+        d = num(c) rank[i] = d
+        counts[d] = counts[d] + 1
+        if counts[d] > rows { rows = counts[d] }
+    }
+    cols = rank[n-1] + 1
+    dx = 744 / cols
+    if dx > 234 { dx = 234 }
+    p = list(6)
+    p[0] = list(n) p[1] = list(n) p[2] = rank
+    p[3] = dx p[4] = dx * cols p[5] = 120 * rows
+    place(p, counts, rows)
+    return p
+}
+fn place(p, counts, rows) {
+    used = bytes(6)
+    dx = p[3]
+    for i in 0 .. len(p[2]) {
+        d = p[2][i]
+        slot = rows - counts[d] + 2 * used[d]
+        p[0][i] = dx / 2 + dx * d
+        p[1][i] = 36 + slot * 60
+        used[d] = used[d] + 1
+    }
+}
+fn drawMap(c, point, src, dst) {
+    width = point[4] height = point[5]
+    put("<figure class='exact-map'><figcaption><strong>Exact citations</strong>",
+        "<span>Output to inputs →</span></figcaption>",
+        "<div class='map-scroll' role='region' aria-label='Exact citations from left to right' tabindex='0'>",
+        "<div class='drawing' style='width:", decimal(width), "px;height:", decimal(height), "px'>",
+        "<svg aria-hidden='true' width='", decimal(width), "' height='", decimal(height), "'>")
+    for i in 0 .. len(src) {
+        mapWire(src[i], dst[i], point[0], point[1])
+    }
+    put("</svg>")
+    for i in 0 .. len(point[0]) { mapLink(c, i, point, point[3] - 12) }
+    put("</div></div><p class='note'>Select a label to inspect that revision. ",
+        "Amber rings mark warnings. One curve joins each cited pair. ",
+        "See the tables for individual relationships.</p></figure>")
+    return 0
 }
