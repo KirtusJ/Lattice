@@ -459,6 +459,22 @@ export class Mesh {
     const w={a,b,strokes,arrow,grad,twin,el:group}
     this.wires.push(w)
   }
+  detach(){
+    // Invalidate pending layout responses before clearing either render path.
+    this.seq++
+    this.identity=null
+    this.hide()
+    this.app.field.clear()
+    this.drag=null
+    this.pointers.clear()
+    this.el.classList.remove('grabbing')
+    this.points.clear()
+    this.allPoints=[];this.wires=[]
+    $('threads').replaceChildren();$('vertices').replaceChildren()
+    $('axisLegend').textContent=''
+    $('locate').disabled=true
+    this.orbit.erase()
+  }
   async show(nodes,edges,reset=false,hub=null,positions=null){
     if(this.app.field.active){
       reset=true

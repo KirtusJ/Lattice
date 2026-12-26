@@ -1,5 +1,13 @@
 # Lattice releases
 
+## 1.0.0-alpha.3 · adaptive review · 26 December 2026
+
+* Explore a larger fitted cube. Set label priority, zoom into nested Field groups, inspect their membership and return to the flat plane. [Controls and data format](docs/placement.md).
+* Save coordinates and featured status per revision. The [Strata survey](audit/adaptive/strata.md) includes 2,318 records and two incompatible claims about one arch. [Offline tour](docs/example/Lattice-Tour.html).
+* Reuse confirmed time intervals and bounded recent results. Old results remain explicitly identified while loading. [Timing evidence](audit/adaptive/stream.md).
+* Refuse stale editor, packet, export and time reads or writes across workspace replacement. Preserve the draft on conflict. [Host checks](audit/adaptive/host.md).
+* Restore invalid review warnings to temporal detail, reduce label collisions in both projections and update light and dark controls. [Review decision](audit/adaptive/README.md).
+
 ## 1.0.0-alpha.2 · 26 December 2026
 
 Local Linux x86-64 application. The [offline tour](docs/example/Lattice-Tour.html) is a read-only demonstration. [Installation](README.md#run-it) · [Main release review](audit/promotion/README.md) · [Evidence and construction history](evidence/README.md)

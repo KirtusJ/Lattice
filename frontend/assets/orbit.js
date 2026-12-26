@@ -142,6 +142,15 @@ export class Orbit{
       return {x:k*u,y:k*(a*y-b*v),d,k}
     }
   }
+  erase(){
+    // Paint leaves the origin at the camera pivot in device-scaled units.
+    // Clear the entire backing store even when it was panned off screen.
+    const {ctx,canvas}=this
+    ctx.save()
+    ctx.resetTransform()
+    ctx.clearRect(0,0,canvas.width,canvas.height)
+    ctx.restore()
+  }
   backdrop(project,r){
     const m=this.mesh,w=m.el.clientWidth,h=m.el.clientHeight
     const dpi=Math.min(2,window.devicePixelRatio||1)

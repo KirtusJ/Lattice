@@ -126,6 +126,11 @@ class Lattice {
     // A same-generation replacement also invalidates a passive historical
     // selection. An ordinary append can still preserve a cited revision.
     if(this.data?.generation===d.generation&&this.data.snapshot!==d.snapshot)passive=false
+    // State and inspector can arrive before the replacement layout. Never
+    // let a new revision capture, pick or annotate a previous source's point.
+    if(this.data&&(this.data.snapshot!==d.snapshot||this.renderLock!==this.lock))
+      this.mesh.detach()
+    this.renderLock=this.lock
     this.data=d
     this.byID=new Map(d.nodes.map(n=>[n.id,n]))
     if(!this.field.initialized&&!this.lock){

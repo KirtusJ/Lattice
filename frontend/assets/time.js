@@ -715,7 +715,7 @@ export class TimeRoom{
     $('threads').replaceChildren();$('vertices').replaceChildren()
     a.field.clear()
     m.points.clear();m.wires=[];m.allPoints=[]
-    m.orbit.ctx.clearRect(-10000,-10000,20000,20000)
+    m.orbit.erase()
     this.placeholder.replaceWith($('map'))
     // Closing the modal exposes the live inspector immediately. Do not let
     // the previous revision's buttons act while this return is unresolved.

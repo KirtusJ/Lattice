@@ -1634,6 +1634,15 @@ class Orbit{
       return {x:k*u,y:k*(a*y-b*v),d,k}
     }
   }
+  erase(){
+    // Paint leaves the origin at the camera pivot in device-scaled units.
+    // Clear the entire backing store even when it was panned off screen.
+    const {ctx,canvas}=this
+    ctx.save()
+    ctx.resetTransform()
+    ctx.clearRect(0,0,canvas.width,canvas.height)
+    ctx.restore()
+  }
   backdrop(project,r){
     const m=this.mesh,w=m.el.clientWidth,h=m.el.clientHeight
     const dpi=Math.min(2,window.devicePixelRatio||1)
@@ -2286,6 +2295,22 @@ class Mesh {
     const arrow=sv('path',{'class':'arrow',d:'M-4 -3 0 0 -4 3',stroke:target},group)
     const w={a,b,strokes,arrow,grad,twin,el:group}
     this.wires.push(w)
+  }
+  detach(){
+    // Invalidate pending layout responses before clearing either render path.
+    this.seq++
+    this.identity=null
+    this.hide()
+    this.app.field.clear()
+    this.drag=null
+    this.pointers.clear()
+    this.el.classList.remove('grabbing')
+    this.points.clear()
+    this.allPoints=[];this.wires=[]
+    $('threads').replaceChildren();$('vertices').replaceChildren()
+    $('axisLegend').textContent=''
+    $('locate').disabled=true
+    this.orbit.erase()
   }
   async show(nodes,edges,reset=false,hub=null,positions=null){
     if(this.app.field.active){
@@ -3804,7 +3829,7 @@ class TimeRoom{
     $('threads').replaceChildren();$('vertices').replaceChildren()
     a.field.clear()
     m.points.clear();m.wires=[];m.allPoints=[]
-    m.orbit.ctx.clearRect(-10000,-10000,20000,20000)
+    m.orbit.erase()
     this.placeholder.replaceWith($('map'))
     // Closing the modal exposes the live inspector immediately. Do not let
     // the previous revision's buttons act while this return is unresolved.
