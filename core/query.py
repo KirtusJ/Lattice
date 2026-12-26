@@ -79,6 +79,17 @@ def overview(doc):
                       for x in doc["locks"]]}
 
 
+def literal_match(value, needle):
+    """Search original strings and keys where JSON escaping changes the text."""
+    if isinstance(value, str):
+        return needle in value.casefold()
+    if isinstance(value, list):
+        return any(literal_match(v, needle) for v in value)
+    if isinstance(value, dict):
+        return any(needle in k.casefold() or literal_match(v, needle) for k, v in value.items())
+    return False
+
+
 def query(doc, req):
     require(type(req) is dict, "Expected a query")
     name = req.get("query")
@@ -121,11 +132,14 @@ def query(doc, req):
         q = req["text"]
         require(type(q) is str and len(q) <= 512, "Expected at most 512 characters", "text")
         q = q.casefold()
+        escaped = any(ch in '"\\' or ord(ch) < 32 for ch in q)
         matches = []
         for n in nodes:
             r = view.get(n["id"])
             text = " ".join(str(r[k]) for k in ("id", "title", "body", "kind", "role", "author"))
-            if q in text.casefold() or q in encoded([r["facts"], r["components"], r["payload"], r["rules"]]).decode().casefold():
+            details = [r["facts"], r["components"], r["payload"], r["rules"]]
+            if (q in text.casefold() or q in encoded(details).decode().casefold()
+                    or (escaped and literal_match(details, q))):
                 matches.append(n)
         offset = number(req.get("offset", 0), "offset", 0)
         limit = number(req.get("limit", 50), "limit")

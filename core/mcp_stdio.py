@@ -3,7 +3,7 @@ import sqlite3
 import sys
 import json
 from pathlib import Path
-from .document import MAX_BYTES, VERSION, Fault, encoded, fields, loads, require
+from .document import MAX_BYTES, VERSION, Fault, encoded, fields, json_value, loads, require
 from .query import READS, query, overview
 
 PROTOCOL = "2025-11-25"
@@ -114,6 +114,8 @@ class Server:
             return {"contents": [{"uri": uri, "mimeType": "application/json", "text": encoded(data).decode()}]}
         if method == "tools/call":
             name, args = p.get("name"), p.get("arguments", {})
+            # The depth budget starts at the same argument object as CLI apply.
+            json_value(args)
             require(type(name) is str and name in self.names, "Unknown or disabled tool")
             require(type(args) is dict and "query" not in args, "Expected a tool argument object")
             key = name[8:]
@@ -137,6 +139,14 @@ class Server:
         raise RPCError(-32601, "Method not found")
 
 
+def validate_frame(msg):
+    """Check transport fields here and validate arguments at the call boundary."""
+    if type(msg) is dict and msg.get("method") == "tools/call" and type(msg.get("params")) is dict:
+        json_value({**msg, "params": {**msg["params"], "arguments": None}})
+    else:
+        json_value(msg)
+
+
 def serve(store, writable=False):
     srv = Server(store, writable)
     stream = sys.stdin.buffer
@@ -146,7 +156,7 @@ def serve(store, writable=False):
                 while line and not line.endswith(b"\n"):
                     line = stream.readline(MAX_BYTES)
                 raise Fault("Message too large")
-            reply = srv.handle(loads(line.rstrip(b"\n")))
+            reply = srv.handle(loads(line.rstrip(b"\n"), validate_value=validate_frame))
         except Fault:
             reply = error(None, -32700, "Invalid UTF-8 JSON message")
         except Exception:

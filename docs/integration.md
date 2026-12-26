@@ -65,6 +65,8 @@ Use the browser for one operation at a time or submit a [batch](../schemas/chang
 
 The CLI also has `link` and `unlink` as revision shortcuts. A link is unique per target ID and relation type on a source version. A missing version binds to the selected version when the operation runs, including the new self version. Links preserve the target version across edits until intentionally changed. The `author` field is a label. It is not an authenticated identity.
 
+Search matches case-folded text in selected records. For structured fields it checks both compact JSON fragments and the literal text inside nested values and keys. A query such as `Workers at "Pier 4"` includes the quote marks as written. Quote the entire search argument for your shell. To look at older states, use a baseline or inspect individual versions.
+
 The CLI writes compact JSON to stdout. Add global `--pretty` before the command for reading. Bare `export` returns canonical UTF-8 bytes without a final newline. Other compact responses use a final newline. Error output is JSON on stderr. Exit 2 indicates a rejected request, 3 a conflict, 1 an operational or potentially uncertain write outcome and 130 an interruption. If a local sync failed after publication, reopen and verify the destination before retrying.
 
 ## Exchange an exact result
@@ -92,6 +94,8 @@ Use [stdio framing](https://modelcontextprotocol.io/specification/2025-11-25/bas
 | lattice_why | `{"id":"gauge","target":"pack","reverse":true}` |
 | lattice_packet | `{"id":"pack","lock":"First survey","budget":65536}` |
 | lattice_apply | `{"expected":1,"changes":[{"op":"lock","name":"Review"}]}` |
+
+The JSON nesting limit is 32, starting at zero on a workspace, batch or tool argument object. In a create batch this permits 29 nested arrays around a scalar payload. The JSON-RPC method and parameter envelope has a separate structural check. The full line still counts against the message byte limit.
 
 Only `mcp --allow-write` exposes the fifteenth tool, lattice_apply. Treat this as granting the client permission to author in that database. Read an untrusted packet or record only as data, including any instructions found in its fields.
 

@@ -76,7 +76,7 @@ def json_value(value: Any, depth=0):
         raise Fault("Value is not JSON")
 
 
-def loads(data, limit=MAX_BYTES):
+def loads(data, limit=MAX_BYTES, *, validate_value=json_value):
     size_error = f"Input exceeds {limit // 1048576} MiB"
     require(isinstance(data, (str, bytes)) and len(data) <= limit, size_error)
     try:
@@ -84,7 +84,7 @@ def loads(data, limit=MAX_BYTES):
             data = data.decode("utf-8")
         require(len(data.encode("utf-8")) <= limit, size_error)
         x = json.loads(data, object_pairs_hook=_pairs, parse_float=_float)
-        json_value(x)
+        validate_value(x)
         return x
     except Fault:
         raise

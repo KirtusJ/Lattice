@@ -1,6 +1,6 @@
 # Firefox review · 26 December 2026
 
-**B7.1 restored keyboard focus. B8.1 passed all seven new checks for drafts, exports and citation history.** A narrow-screen clearance check remains open. This [replay](replay.py) covers [C3–C5](../plan.md) under the [commission](../commission.md). See [results by method and Git tree](results.json).
+**B7.1 restored keyboard focus. B8.1 passed all seven new checks for drafts, exports and citation history.** The narrow-screen clearance failure led to the [B9.2 routing correction](#b92--routing-correction). This [replay](replay.py) covers [C3–C5](../plan.md) under the [commission](../commission.md). See [results by method and Git tree](results.json).
 
 ## Archived builds
 
