@@ -334,7 +334,10 @@ class Lattice {
     $('empty').hidden=!noData
     $('empty').classList.toggle('inCube',map&&this.mesh.spatial)
     all('[data-a="filters"]').forEach(b=>b.hidden=locks)
-    const field=this.field.toggle(map&&this.mesh.spatial&&!this.trail&&!noData)
+    // A short path can collapse to one pixel in a large field.
+    // Give small Focus / Impact sets their own volume, then restore Field.
+    const localLens=this.lens&&nodes.length<=this.settings.max
+    const field=this.field.toggle(map&&this.mesh.spatial&&!this.trail&&!localLens&&!noData)
     if(noData){
       const blank=!d.nodes.length,review=this.page==='review'&&this.counts.review===0
       $('empty').innerHTML=`<h2>${review?'No open checks':blank?'Start a mesh':'No matching records'}</h2><p>${review?'No direct drift, unchosen canon, cycles or orphans in this selection.':blank?'Create a record, then pin it as an input to another record.':'Change the filters to expand this view.'}</p>`+

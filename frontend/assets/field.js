@@ -185,7 +185,7 @@ export class Field {
     ctx.lineWidth=4;ctx.lineJoin='round';ctx.strokeStyle=bg
     const priority=p=>Number(p===selected)*1e7+Number(related.has(p))*1e6+p.deg*5+p.d
     candidates.sort((a,b)=>priority(b)-priority(a))
-    const cap=this.app.settings.labels==='none'?1:Math.min(75,Math.max(8,w*h/24000)*Math.sqrt(m.scale))
+    const cap=this.app.settings.labels==='none'?1:Math.min(75,Math.max(4,w*h/31000)*Math.sqrt(m.scale))
     for(const p of candidates){
       if(occupied.length>=cap)break
       if(this.app.settings.labels==='none'&&p!==selected)continue
@@ -194,7 +194,8 @@ export class Field {
       const width=ctx.measureText(title).width/2+4
       const x=p.x,y=p.y+p.radiusOnScreen+(p===selected?25:16)
       if(x+m.x<width||x+m.x>w-width||y+m.y<15||y+m.y>h-36)continue
-      if(occupied.some(([a,b,v])=>Math.abs(a-x)<width+v&&Math.abs(b-y)<17))continue
+      if(occupied.some(([a,b,v])=>Math.abs(a-x)<width+v+6&&Math.abs(b-y)<21))continue
+      if(selected&&p!==selected&&!selected.off&&Math.abs(x-selected.x)<width+18&&Math.abs(y-selected.y)<24)continue
       if(p!==selected&&m.scale<1.8&&!related.has(p)&&occupied.length>=(large?6:12))continue
       occupied.push([x,y,width])
       if(p===selected){

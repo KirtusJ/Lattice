@@ -25,7 +25,7 @@ def repinned(view, record):
                for k in ("body", "title", "kind", "role", "facts", "rules", "payload", "components"))
 
 
-def assessment(record):
+def _binding(record):
     if record["kind"] != "Assessment" or not record["body"].strip():
         return None
     items = [o for o in record["components"] if o.get("type") == TAG]
@@ -39,6 +39,36 @@ def assessment(record):
     return item
 
 
+def assessment(view, record):
+    """A repair cannot confer a judgment or revive one after a detached edit.
+
+    Walk only this fork's parents. Every ancestor must already have the same
+    valid subject binding and the subject must predate the first assessment.
+    """
+    item = _binding(record)
+    if item is None or record["id"] == item["subject"]:
+        return None
+    subject = item["subject"], item["version"]
+    # Attribute the latest change to the decision or reason. A mechanical
+    # group update may create a successor authored by another operator.
+    author = record["author"]
+    same_reason = True
+    while record["parent"] is not None:
+        child = record
+        record = view.index[record["id"], record["parent"]]
+        prior = _binding(record)
+        if prior is None or (prior["subject"], prior["version"]) != subject:
+            return None
+        same_reason = same_reason and record["body"] == child["body"] and prior["outcome"] == item["outcome"]
+        if same_reason:
+            author = record["author"]
+    if not hasattr(view, "_review_order"):
+        view._review_order = {key:i for i, key in enumerate(view.index)}
+    if view._review_order[subject] >= view._review_order[record["id"], record["version"]]:
+        return None
+    return {**item, "author": author}
+
+
 def notes(view, r):
     """Find selected assessments at the displayed revision, including dissent."""
     matching = []
@@ -46,7 +76,7 @@ def notes(view, r):
         if e["to"] != r["id"] or e["version"] != r["version"] or e["type"] != "reviews":
             continue
         source = view.get(e["source"])
-        item = assessment(source)
+        item = assessment(view, source)
         if item:
-            matching.append((source, item["outcome"]))
+            matching.append((source, item["outcome"], item["author"]))
     return matching

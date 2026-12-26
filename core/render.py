@@ -152,10 +152,10 @@ def panel(view, graph, key, version=None, tab=0, pages=None):
         elif upstream:
             parts.extend(upstream)
         decisions = notes(view, r)
-        detached = any(o.get("type") == TAG for o in r["components"]) and not assessment(r)
+        detached = any(o.get("type") == TAG for o in r["components"]) and not assessment(view, r)
         parts.extend((int(repinned(view, r)), int(detached), len(decisions), min(5, len(decisions))))
-        for source, outcome in decisions[:5]:
-            parts.extend((source["id"], source["version"], source["author"], outcome,
+        for source, outcome, author in decisions[:5]:
+            parts.extend((source["id"], source["version"], author, outcome,
                           int(source["id"] in view.unsettled)))
         facts = list(r["facts"].items())
         for k, x in window("facts", facts):

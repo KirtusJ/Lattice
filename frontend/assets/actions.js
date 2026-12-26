@@ -279,18 +279,25 @@ export class Actions{
   async repair(){
     const {app:a,esc:E}=this
     const expected=a.data.generation,r=await this.record()
-    const links=new Map()
+    const links=new Map(),versions=new Map()
     r.links.forEach((e,i)=>{
       const dest=a.byID.get(e.to)
       if(e.version===dest.version&&!dest.unsettled)return
       if(!links.has(e.to))links.set(e.to,[])
+      if(e.version!==dest.version){
+        if(!versions.has(e.to))versions.set(e.to,new Set())
+        versions.get(e.to).add(e.version)
+      }
       links.get(e.to).push(`${E(r._linkTitles[i])} · v${e.version} (${E(e.type)})`)
     })
     this.modal('Review pinned inputs',`<p>Choose which records to cite at their selected versions. All link types to each checked record will update.</p>
+      ${r.components.some(c=>c.type==='lattice/review/v1')?`<p class="pinNotice">Updating the subject pin detaches this judgment on this branch. Open the new subject revision and record a fresh judgment to assess it.</p>`:''}
       ${Array.from(links,([key,from])=>{
         const dest=a.byID.get(key)
         return `<label class="check"><input type="checkbox" name="${E(key)}" ${dest.unsettled?'disabled':'checked'}>
-          <span>${from.join('<br>')}<br>→ ${dest.unsettled?'No canon':key===r.id?'new revision':E(dest.title)+' · v'+dest.version}</span></label>`
+          <span>${from.join('<br>')}<br>→ ${dest.unsettled?'No canon':key===r.id?'new revision':E(dest.title)+' · v'+dest.version}</span></label>
+          ${Array.from(versions.get(key)||[],v=>`<details class="pinDiff" data-input="${E(key)}" data-before="${v}" data-after="${dest.version}">
+          <summary>Compare pinned v${v} with ${dest.unsettled?'unchosen head':'selected'} v${dest.version}</summary><div></div></details>`).join('')}`
       }).join('')}
       <div class="alert"><div><strong>Check the decision too</strong><p>Updating citations preserves the body, facts and payload. Revise them together if the conclusion has changed.</p>
       ${this.button('revise','Revise with inputs','pencil')}</div></div>`,'Update citations',async d=>{
@@ -298,6 +305,24 @@ export class Actions{
         if(!targets.length)throw new Error('Select a changed input with a chosen canon.')
         await a.edit([{op:'repair',id:r.id,targets,author:a.settings.author}],expected,r.id)
       },{revise:()=>this.editor(r,null,new Set(new FormData(this.box.querySelector('form')).keys()))})
+    const panels=this.box.querySelectorAll('.pinDiff')
+    const seq=this.seq
+    for(const details of panels)details.ontoggle=async()=>{
+      if(!details.open||details.dataset.loaded)return
+      const {input,before,after}=details.dataset
+      const box=details.querySelector('div')
+      box.textContent='Loading changes…'
+      details.dataset.loaded='true'
+      try{
+        const d=await a.api({action:'comparison',expected,id:input,version:+before,to:+after})
+        if(seq===this.seq)box.innerHTML=this.delta(d,before,after)
+      }catch(e){
+        delete details.dataset.loaded
+        box.textContent=e.message
+      }
+    }
+    if(panels.length)this.box.classList.add('wide')
+    if(panels.length===1)panels[0].open=true
   }
   reconcile(){
     const {app:a,esc:E}=this
@@ -368,8 +393,9 @@ export class Actions{
       `<p>${E(c.workspace)} · g${c.generation}${c.lock?' · '+E(c.lock):''}</p>
       <div class="handoff-metrics">${[[c.inputs,'Inputs'],[c.maxDepth,'Depth'],[c.protocols,'Protocols'],[c.warnings,'Warnings']].map(([n,label])=>`<div><strong>${n}</strong><small>${label}</small></div>`).join('')}</div>
       <div class="section">Output</div>${row(p.output)}
-      ${p.inputs.length?`<div class="section">Exact citations</div><div class="citations">${p.inputs.slice(0,80).map(row).join('')}</div>`:''}
-      ${p.inputs.length>80?'<p>First 80 shown. The JSON includes every cited revision.</p>':''}
+      ${p.inputs.length?`<div class="section">Exact citations</div>
+        <label class="findCitation">Search the packet<input id="findCitation" type="search" placeholder="Title, ID or version" autocomplete="off"></label>
+        <p id="citeCount" role="status"></p><div class="citations"></div>`:''}
       <div class="section">Packet checksum · ${c.bytes.toLocaleString()} bytes</div>
       <pre class="receipt">${c.sha256}</pre>
       <p>Internal checks passed. A selection can be a rollback. Uncited versions stay outside this packet. Compare the source generation with <code>check-packet FILE --against</code>.</p>
@@ -381,6 +407,20 @@ export class Actions{
         html:async()=>download(await a.post('/report',raw,true),base+'.html','text/html;charset=utf-8'),
         receipt:async()=>{await navigator.clipboard.writeText(c.sha256);this.notify('Receipt copied.')}
       })
+    const filter=this.$('findCitation')
+    if(filter){
+      const records=p.inputs.map(r=>[r,(r.title+' '+r.id+' v'+r.version).toLowerCase()])
+      const container=this.box.querySelector('.citations')
+      filter.oninput=()=>{
+        const needle=filter.value.trim().toLowerCase()
+        const matches=records.filter(([,label])=>label.includes(needle))
+        this.$('citeCount').textContent=matches.length+' of '+records.length+' citations'+
+          (matches.length>80?' · First 80 shown. Narrow your search.':matches.length?'':' · No match in this packet.')
+        container.innerHTML=matches.slice(0,80).map(([r])=>row(r)).join('')
+        container.scrollTop=0
+      }
+      filter.oninput()
+    }
   }
   async packet(){
     const a=this.app,seq=this.seq
@@ -433,9 +473,11 @@ export class Actions{
         exact:()=>this.result('Exact inputs',a.query('trace',{id:start,version}))})
   }
   report(){return this.result('Review report',this.app.query('diagnostics'))}
-  async diff(before){
+  async diff(before,after=null){
     const a=this.app,seq=this.seq,E=this.esc
-    const rows=await a.query('diff',{before})
+    const ticket=this.diffSeq=(this.diffSeq||0)+1
+    const rows=await a.query('diff',after===null?{before}:{before,after})
+    if(ticket!==this.diffSeq)return
     if(seq!==this.seq)return
     const label=(v,u)=>v==null?'Absent':'v'+v+(u?' · no canon':'')
     const render=(r,i)=>{
@@ -446,13 +488,47 @@ export class Actions{
       if(r.before&&r.after&&r.before!==r.after)return this.opt('pair',title,line,'git-branch',i)
       return `<div class="citation"><span>${E(title)}<small>${E(line)}</small></span></div>`
     }
-    this.modal('Changes since '+before,`<p>Baseline → live · ${rows.length} changed selections</p>
+    const locks=a.data.locks
+    const added=rows.filter(r=>r.before==null).length
+    const removed=rows.filter(r=>r.after==null).length
+    const changed=rows.filter(r=>r.before&&r.after&&r.before!==r.after).length
+    const canon=rows.length-added-removed-changed
+    this.modal('Changes since '+before,`<label>Compare with
+      <select id="compareWith"><option value="">Live selection</option>
+      ${locks.map((b,i)=>`<option value="${i}" ${after===b.name?'selected':''}>Baseline · ${E(b.name)}</option>`).join('')}</select></label>
+      <p id="comparisonCounts">${rows.length} changed selections · ${added} new · ${removed} removed · ${changed} version changes · ${canon} canon only</p>
       <div class="diff-list">${rows.slice(0,100).map(render).join('')}</div>
       ${rows.length>100?'<p>Showing the first 100. The complete list is below.</p>':''}
       <pre>${E(pretty(rows))}</pre>`+this.button('copy','Copy JSON','copy'),null,null,{
         copy:()=>this.copyAndClose(pretty(rows)),
         pair:b=>{const r=rows[Number(b.dataset.index)];return this.compare(r.id,r.before,r.after,true)}
       })
+    const selector=this.$('compareWith')
+    selector.onchange=()=>{
+      const next=selector.value===''?null:locks[Number(selector.value)].name
+      this.safely(async()=>{
+        selector.disabled=true
+        const form=selector.closest('form')
+        form.classList.add('readingDiff')
+        try{
+          await this.diff(before,next)
+          if(!selector.isConnected)this.$('compareWith')?.focus({preventScroll:true})
+        }finally{
+          form.classList.remove('readingDiff')
+          selector.disabled=false
+          selector.value=after===null?'':String(locks.findIndex(b=>b.name===after))
+        }
+      })
+    }
+  }
+  delta(d,left,right){
+    const E=this.esc
+    // Display body paragraphs as written. Preserve the JSON representation
+    // for other fields, including numeric spelling and structured payloads.
+    const value=(name,raw)=>E(name==='body'?JSON.parse(raw):raw)
+    return Object.entries(d.changes).map(([k,fields])=>`<section><h3>${E(k)}</h3><div class="delta">
+      <div><small>v${left}</small><pre>${value(k,fields.before)}</pre></div>
+      <div><small>v${right}</small><pre>${value(k,fields.after)}</pre></div></div></section>`).join('')||'<p>All editable fields match.</p>'
   }
   async compare(id=this.app.key,left=this.app.version,right=null,live=false){
     const a=this.app,E=this.esc,seq=this.seq,panel=a.panelSeq
@@ -465,12 +541,9 @@ export class Actions{
     if(seq!==this.seq||panel!==a.panelSeq)return
     const select=(name,label,v)=>`<label>${label}<select name="${name}">${vs.map(t=>
       `<option value="${t.version}" ${v===t.version?'selected':''}>v${t.version} · ${E(t.title)}${t.selected?' · selected':''}</option>`).join('')}</select></label>`
-    const diff=Object.entries(d.changes).map(([k,fields])=>`<section><h3>${E(k)}</h3><div class="delta">
-      <div><small>v${left}</small><pre>${E(fields.before)}</pre></div>
-      <div><small>v${right}</small><pre>${E(fields.after)}</pre></div></div></section>`).join('')
     this.modal('Compare revisions',`<p>${E(id)} · Common ancestor v${d.commonAncestor} · ${Object.keys(d.changes).length} changed fields</p>
       <div class="horizontal">${select('from','From',left)}${select('to','To',right)}${this.button('update','Compare')}</div>
-      <div id="delta">${diff||'<p>All editable fields match.</p>'}</div>`,null,null,{
+      <div id="delta">${this.delta(d,left,right)}</div>`,null,null,{
         update:()=>{const f=new FormData(this.box.querySelector('form'));return this.compare(id,Number(f.get('from')),Number(f.get('to')),live)}
       })
     this.box.classList.add('wide')
@@ -631,6 +704,6 @@ export class Actions{
       <h3>Keep a version</h3><p>Seed is an idea. Active is work in progress. A Catalyst is a chosen reference. Every revision keeps its own pins. A warning leaves that decision in your hands.</p>
       <p>Use Baselines to save the current selections. A baseline opens read-only. Find an older snapshot on Versions and fork it if needed.</p>
       <h3>Keyboard</h3><p><kbd>Ctrl K</kbd> Search &nbsp; <kbd>N</kbd> Create &nbsp; <kbd>I</kbd> Inspector &nbsp; <kbd>F</kbd> Fit<br><kbd>&#96;</kbd> Command line &nbsp; <kbd>?</kbd> Guide &nbsp; <kbd>Esc</kbd> Dismiss</p>
-      <p>Tab to any vertex. Use Enter to inspect, arrow keys to pan, Shift + arrows to orbit, + or − to zoom and 0 to fit.</p>`,null,null)
+      <p>Tab to individual records in the local mesh. For large scenes, use Records, search or the time picker to select a point. Use Enter to inspect, arrow keys to pan, Shift + arrows to orbit, + or − to zoom and 0 to fit.</p>`,null,null)
   }
 }

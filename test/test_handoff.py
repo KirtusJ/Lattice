@@ -33,8 +33,9 @@ class Packet(unittest.TestCase):
             check_packet(p)
         refresh(p)
         self.assertTrue(check_packet(p)["ok"])  # Shape cannot establish who wrote it.
-        with self.assertRaises(Fault):
+        with self.assertRaises(Fault) as mismatch:
             check_packet(p, d)
+        self.assertEqual((mismatch.exception.code, mismatch.exception.field), ("conflict", "output"))
 
     def test_consistency_even_with_a_new_digest(self):
         d = example()

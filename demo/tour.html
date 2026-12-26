@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:; base-uri 'none'; form-action 'none'">
+<title>{{TITLE}} · Interactive tour</title>
+<style>
+{{STYLE}}
+#launch{margin:auto;padding:2rem;font-size:16px}
+#frameText [data-open]{display:none}
+#timeRoom.large #fullField,#timeRoom.large [data-axis=step]{display:none}
+#timeRoom.large #fieldReadout{top:18px}
+.timeHead{gap:12px}
+#demoChooser{display:flex;align-items:center;gap:12px;margin-right:auto}
+#demoChooser select{width:168px;font-weight:540}
+#demoChooser b{letter-spacing:-.04em;font-size:18px;display:flex;gap:8px;align-items:center}
+#demoChooser b svg{color:var(--mint);width:23px;height:23px}
+#demoChooser span{color:var(--muted);font-size:12px}
+#timeRoom .timeBrand{display:none}
+#demoHelp{max-width:min(520px,94vw);max-height:90dvh;padding:26px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:16px;overflow:auto}
+#demoHelp p{color:var(--muted);line-height:1.6;margin:13px 0}
+#demoHelp h2{margin:0 0 9px}
+#demoHelp b{color:var(--ink)}
+#demoHelp .primary{margin-top:15px}
+#demoHelp pre{max-height:160px;white-space:pre-wrap;overflow:auto;font-size:11px}
+#demoHelp summary{cursor:pointer}
+#demoHelp::backdrop{background:rgba(8,13,23,.6)}
+#demoHint{font-size:12px;position:absolute;bottom:22px;right:128px;color:var(--muted);pointer-events:none}
+@media(max-width:1100px){#demoChooser span,#demoHint{display:none}}
+@media(max-width:810px){
+  .timeHead{display:flex;flex-wrap:wrap;gap:6px;padding:8px}
+  #demoChooser{gap:6px}
+  #origin{display:none}
+  #demoChooser select{width:136px;height:31px;font-size:12px;padding:0 6px}
+  #demoChooser b{font-size:16px}
+  #timeModes{width:100%;justify-content:stretch;order:3}
+  #timeModes button{flex:1;height:27px}
+  .timeHead .thin{height:31px;padding:4px 8px}
+}
+@media(max-width:490px){#demoChooser b{font-size:0;gap:0}}
+@media(max-height:530px){#timePanel{display:block;max-height:none}#reelBody{flex-direction:row}#timePanel{width:31%}}
+</style>
+</head>
+<body>
+<p id="launch">Opening Lattice… Use a current browser with JavaScript enabled.</p>
+{{ICONS}}
+<div hidden>{{MESH}}</div>
+{{TIME}}
+<dialog id="demoHelp" aria-labelledby="helpTitle">
+<h2 id="helpTitle" tabindex="-1" autofocus>Explore a changing mesh</h2>
+<p>Drag to orbit. Scroll or pinch to zoom. Shift-drag to pan. Select a point to inspect it. The compass has rotation buttons and a depth control. Use the circle in the lower left to locate your selection.</p>
+<p><b>Nine Knocks</b> follows a floating city. Choose <b>Compare from here</b> and move between eras. Which lamps are counted at the vote? To build from an empty cube, choose Revisions and move the slider to zero. Try <b>Baselines</b> to see what was disputed. <b>Revisions</b> shows file order. It cannot reconstruct earlier canon decisions.</p>
+<p><b>Archipelago</b> follows 24 ports. On day 15, can all the skiffs race? Inspect the lamp plan. Compare against the saved baseline for the entire ledger. The field samples links at high density. Distances are layout choices.</p>
+<p>This read-only tour stores precomputed frames from two fictional examples. All controls work locally. Use the Linux app for editing, arbitrary ticks, large revision histories, exact packets and personal workspaces.</p>
+<details><summary>{{TITLE}} · Credits and licenses</summary><pre id="creditText"></pre></details>
+<button id="continue" class="primary">Return to the mesh</button>
+</dialog>
+<script type="text/plain" id="licenses">{{CREDITS}}</script>
+<script type="application/octet-stream" id="fixture">{{DATA}}</script>
+<script>
+'use strict'
+{{SCRIPTS}}
+{{DRIVER}}
+</script></body></html>

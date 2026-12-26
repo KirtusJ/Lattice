@@ -11,7 +11,10 @@ fn main(p) {
     put("Time <span id='timeTitle' class='truncate'></span></div>",
         "<div id='timeModes' role='group' aria-label='Time axis'>",
         "<button data-axis='step'>Revisions</button><button data-axis='lock'>Baselines</button><button data-axis='tick'>World</button></div></div>",
-        "<div id='reelBody'><div id='projector'><div id='reelStatus' hidden role='status'></div></div>",
+        "<div id='reelBody'><div id='projector'><div id='reelStatus' hidden role='status'></div>",
+        "<button class='thin' id='toggleDetails' aria-expanded='true' aria-controls='timePanel'>")
+    ico("panel-right")
+    put("<span>Details</span></button></div>",
         "<section id='timePanel' aria-label='Frame inspector'>",
         "<div class='overline'>In this frame</div><input id='reelFind' type='search' aria-label='Narrow frame picker' placeholder='Find by title or ID' hidden><select id='reelList' aria-label='Choose record in frame'></select>",
         "<details id='deltaNotes' hidden><summary id='deltaTitle'></summary><div id='deltaBody'></div></details><div id='frameDetail'></div></section></div>",

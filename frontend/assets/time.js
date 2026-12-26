@@ -31,7 +31,15 @@ export class TimeRoom{
       }
     }
     for(const b of this.room.querySelectorAll('[data-axis]'))b.onclick=()=>this.axis(b.dataset.axis)
-    $('frame').oninput=e=>this.seek(Number(e.target.value))
+    $('frame').oninput=e=>this.seek(Number(e.target.value),false,false,true)
+    $('toggleDetails').onclick=()=>{
+      const m=this.app.mesh,panel=$('timePanel')
+      panel.hidden=!panel.hidden
+      $('toggleDetails').setAttribute('aria-expanded',!panel.hidden)
+      if(!panel.hidden)this.pause()
+      // A fitted overview should use the space we just made available.
+      if(m.scale===1)m.orbit.fit(false)
+    }
     $('earlier').onclick=()=>this.advance(-1)
     $('later').onclick=()=>this.advance(1)
     $('worldTick').onchange=e=>{
@@ -108,6 +116,8 @@ export class TimeRoom{
     $('reelList').replaceChildren()
     $('frameName').textContent='Opening time…'
     for(const id of ['frameInfo','frameCount','counter'])$(id).textContent=''
+    $('timePanel').hidden=false
+    $('toggleDetails').setAttribute('aria-expanded','true')
     this.room.showModal()
     this.busy('Opening the mesh…',true)
     try{
@@ -159,7 +169,7 @@ export class TimeRoom{
       mode==='tick'&&this.app.data.name==='Archipelago'&&tick!==undefined?this.ticks.indexOf(tick):0)
   }
   advance(delta){this.seek(clamp(this.index+delta,0,this.max))}
-  async seek(index,auto=false,retain=false){
+  async seek(index,auto=false,retain=false,scrub=false){
     if(!auto)this.pause()
     const ticket=++this.ticket,mode=this.mode
     this.inspection++
@@ -180,6 +190,12 @@ export class TimeRoom{
     $('playTime').disabled=input.disabled=!this.max
     $('counter').textContent=step?index+' / '+this.max:(index+1)+' / '+(this.max+1)
     try{
+      // A fast drag can cross thousands of revisions. Invalidate the
+      // previous result immediately, but read only after input settles.
+      if(scrub){
+        await new Promise(resolve=>setTimeout(resolve,70))
+        if(ticket!==this.ticket)return
+      }
       const d=await this.query(params)
       if(ticket!==this.ticket)return
       this.result=d
@@ -261,6 +277,7 @@ export class TimeRoom{
   list(){
     const select=$('reelList')
     select.disabled=!this.key
+    select.hidden=!this.key
     select.replaceChildren()
     const frag=document.createDocumentFragment()
     const find=$('reelFind'),many=this.nodes.size>300
@@ -308,7 +325,12 @@ export class TimeRoom{
     const token=++this.inspection,el=$('frameDetail')
     const n=this.nodes.get(this.key),E=this.esc
     el.replaceChildren()
-    if(!n)return
+    if(!n){
+      const hint=this.mode==='step'&&this.max?'Press Play or step forward to see the first revision.':
+        this.mode==='tick'?'Move through world time to find an active record.':'Choose another frame or return to the workspace.'
+      el.innerHTML='<h2>Empty mesh</h2><p class="emptyFrame">'+hint+(this.app.settings.dust?' The grain inside the cube is a depth guide.':'')+'</p>'
+      return
+    }
     el.innerHTML=`<h2>${E(n.title)}</h2><div class="frameMeta"><b class="dot ${n.role}"></b>${n.role} · v${n.version} · ${E(n.kind)}</div>
       <div class="frameFacts">${n.span?'World '+n.span.join(' – '):n.spanError?'Invalid range':'Untimed'}${n.unsettled?' · No canon':''}</div>
       ${n.risk?'<p class="frameWarn">'+(n.risk===1?'Check inputs':'Upstream change')+'</p>':''}

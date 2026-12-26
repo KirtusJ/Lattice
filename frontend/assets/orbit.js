@@ -7,8 +7,8 @@ const origin=[0,0,0]
 function grain(){
   let state=328731
   const unit=()=>((state=Math.imul(state,1664525)+1013904223>>>0)/4294967296)*2-1
-  return Array.from({length:1630},(_,i)=>Array.from({length:3},
-    ()=>i<1040?unit():(unit()+unit()+unit())*.32))
+  return Array.from({length:5400},(_,i)=>Array.from({length:3},
+    ()=>i<1900?unit():(unit()+unit()+unit())*(i<2800?.32:.17)))
 }
 const dust=grain()
 const cube=Array.from({length:8},(_,i)=>axes.map((_,d)=>(i>>d)&1?1:-1))
@@ -147,13 +147,16 @@ export class Orbit{
         }
       }
     }
-    if(m.app.settings.dust&&!m.app.field.active){
+    if(m.app.settings.dust&&(!m.app.field.active||!m.points.size)){
       ctx.fillStyle='rgb('+tint+')'
-      for(let i=0;i<dust.length;i++){
+      const empty=m.points.size===0
+      const total=empty?dust.length:2300
+      for(let i=0;i<total;i++){
         const p=project(dust[i])
         if(p.d>this.cut)continue
         const size=p.k*(i%9===0?1.9:1.05)
-        ctx.globalAlpha=(i<1040?.31:.21)*p.k
+        if(empty&&i===2800)ctx.fillStyle=light?'#00775f':'#78f2d5'
+        ctx.globalAlpha=(empty?.48:i<1900?.34:.18)*p.k
         ctx.fillRect(p.x*r,p.y*r,size,size)
       }
       ctx.globalAlpha=1

@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from backend import mesh
-from .document import (MAX_BYTES, MAX_LINKS, MAX_RECORDS, blank, check_snapshot, digest, encoded, fields,
+from .document import (MAX_BYTES, MAX_LINKS, MAX_RECORDS, Fault, blank, check_snapshot, digest, encoded, fields,
                        json_value, label, number, require, slug)
 from .query import BOUNDARY, packet
 from .workspace import View
@@ -131,8 +131,11 @@ def inspect_packet(obj, against=None, expected=None):
     k, v = pairs[0]
     if against is not None:
         same = packet(View(against, obj["lock"]), k, v, MAX_PACKET)
-        require(encoded(same) == encoded(obj), "Packet differs from current workspace projection",
-                "generation", "conflict")
+        if encoded(same) != encoded(obj):
+            mismatch = next(field for field in ("generation", "workspace", "lock", "output", "inputs",
+                             "guidance", "warnings", "boundary", "format", "sha256")
+                            if encoded(same[field]) != encoded(obj[field]))
+            raise Fault("Packet differs from current workspace projection", "conflict", mismatch)
     return {"ok": True, "workspace": obj["workspace"], "generation": obj["generation"], "lock": obj["lock"],
             "id": k, "version": v, "inputs": len(records)-1, "maxDepth": max(hops), "links": len(edges),
             "warnings": len(obj["warnings"]), "protocols": len(reach), "bytes": size, "sha256": receipt,
