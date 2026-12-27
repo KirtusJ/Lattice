@@ -175,3 +175,10 @@ input[type=search],select{padding:10px 12px;width:100%;margin:10px 0}
  #views{top:2px}
  #scale{padding:1px 4px}
 }
+#flatPanel{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6px 16px;
+ margin:0 0 14px;padding:0 0 14px;border-bottom:1px solid var(--line)}
+#flatPanel label{color:var(--blue);font-weight:600;font-size:14px;margin:0}
+#plane{margin:0;padding:7px 9px}
+#flatNote{grid-column:1/-1;color:var(--muted);margin:0;font-size:12px}
+#projected{margin:-6px 0 9px;font-size:11px}
+.flat canvas{cursor:move}

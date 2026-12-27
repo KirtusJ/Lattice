@@ -46,6 +46,11 @@ function activate(data){
   // frame preserves neighbouring centres near a large catalogue offset.
   const base=records[0].xyz
   for(const p of records)p.local=sub(p.xyz,base)
+  const planes=AtlasPlane.maps(records), chart=()=>planes.charts[$('plane').selectedIndex]
+  for(const spec of planes.charts){
+    const label=spec.exact?'True plane':'Projection'
+    $('plane').append(new Option(spec.name+' · '+label,spec.key))
+  }
   const lower=[Infinity,Infinity,Infinity],upper=lower.map(v=>-v)
   for(const p of records){
     p.local.forEach((x,i)=>{
@@ -62,7 +67,7 @@ function activate(data){
   const maxScale=()=>Math.min(Math.min(W,H)/minimum,baseScale()*1e7)
   const zoomRange=s=>clamp(s,Math.min(initial*.28,baseScale()*.06),maxScale())
   function basis(){
-    if(flat)return identity
+    if(flat)return chart().axes
     const c=Math.cos(yaw),s=Math.sin(yaw),h=Math.sin(pitch),v=Math.cos(pitch)
     return [[c,s,0],[-s*h,c*h,v],[s*v,-c*v,h]]
   }
@@ -158,10 +163,20 @@ function activate(data){
   function plane(next){
     arrive()
     flat=next;axes=basis()
+    $('flatPanel').hidden=!flat
+    root.classList.toggle('flat',flat)
+    const full=planes.charts.find(c=>c.exact)
+    text('flatNote',chart().exact?'All centre distances fit this plane.':
+      full?'Depth is omitted. Select '+full.name+' to preserve all centre distances.':
+      'These centres span three dimensions. No flat map preserves all distances.')
+    canvas.setAttribute('aria-label',flat?chart().name+' map. Drag to pan. Press slash to find a record.':
+      'Metric atlas. Drag to orbit, shift-drag to pan. Press slash to find a record.')
+    clearHover();labels.clear()
+    document.querySelector('aside').scrollTop=0
     initial=framing(records)[1]
     press('two',flat);press('three',!flat)
     press('pan',pan||flat);$('pan').disabled=flat
-    text('hint',flat?'X–Y projection · Drag to pan · Scroll to zoom':'Drag to orbit · Shift + drag to pan · Scroll to zoom')
+    text('hint',flat?chart().name+' map · Drag to pan · Scroll to zoom':'Drag to orbit · Shift + drag to pan · Scroll to zoom')
     if(stop==='overview')overview(false)
     else if(stop==='pair'&&second)pair(false)
     else request()
@@ -207,7 +222,24 @@ function activate(data){
     const base=Math.pow(10,Math.floor(Math.log10(goal)))
     return [1,2,5,10].map(a=>a*base).filter(x=>x<=goal).pop()||base
   }
+  function flatGround(){
+    // Draw a full screen Cartesian plot, with origin and pitch independent
+    // of the bounding box. U and V use the first record as the origin.
+    ctx.fillStyle=palette.sky;ctx.fillRect(0,0,W,H)
+    if(!$('grid').checked)return
+    const [x,y]=camera(chart().key==='uv'?center:add(center,base))
+    const pitch=roundStep(150/scale),span=pitch*scale
+    const left=cx-(x%pitch)*scale,top=cy+(y%pitch)*scale
+    for(let i=left-Math.ceil(left/span)*span;i<W;i+=span)
+      path([[i,0],[i,H]],palette.grid,.8,.3)
+    for(let j=top-Math.ceil(top/span)*span;j<H;j+=span)
+      path([[0,j],[W,j]],palette.grid,.8,.3)
+    const zeroX=cx-x*scale,zeroY=cy+y*scale
+    if(zeroX>=0&&zeroX<=W)path([[zeroX,0],[zeroX,H]],palette.ring,1,.52)
+    if(zeroY>=0&&zeroY<=H)path([[0,zeroY],[W,zeroY]],palette.ring,1,.52)
+  }
   function ground(){
+    if(flat)return flatGround()
     const bg=ctx.createRadialGradient(cx,cy,0,cx,cy,Math.max(W,H)*.68)
     bg.addColorStop(0,palette.sky2);bg.addColorStop(.94,palette.sky)
     ctx.fillStyle=bg;ctx.fillRect(0,0,W,H)
@@ -238,10 +270,11 @@ function activate(data){
     if(H<425||W<400)return
     const x=W-70,y=116
     ctx.font='11px Plex, monospace';ctx.textAlign='center';ctx.textBaseline='middle'
-    identity.slice(0,flat?2:3).forEach((a,i)=>{
+    const basis=flat?axes.slice(0,2):identity
+    basis.forEach((a,i)=>{
       const [u,v]=camera(a),color=[palette.blue,palette.violet,palette.sun][i]
       path([[x,y],[x+u*25,y-v*25]],color,1.5)
-      ctx.fillStyle=color;ctx.fillText(frameNames[i].toUpperCase(),x+u*36,y-v*36)
+      ctx.fillStyle=color;ctx.fillText((flat?chart().key[i]:frameNames[i]).toUpperCase(),x+u*36,y-v*36)
     })
   }
   function sphere(item){
@@ -410,6 +443,12 @@ function activate(data){
     text('scaleText',fmt(length)+' '+unit)
     text('zoom',Number((scale/initial).toPrecision(3)).toLocaleString('en-US',{maximumSignificantDigits:3})+'×')
     ground();marks();triad();captions(dt)
+    if(second){
+      const [x,y,z]=camera(sub(second.xyz,active.xyz))
+      const value=(flat?chart().name:'On screen')+'  '+fmt(Math.hypot(x,y))+' '+unit+
+        '  ·  Depth '+fmt(Math.abs(z))+' '+unit
+      if($('projected').textContent!==value)text('projected',value)
+    }
     for(const id of ['overview','near','closeup'])press(id,id===stop)
     const visible=items.filter(a=>a.x>=0&&a.y>=0&&a.x<=W&&a.y<=H).length
     text('status',visible+' / '+records.length+' centres in view · '+($('markers').checked?'Locator minimum on':'True scale'))
@@ -565,6 +604,7 @@ function activate(data){
   }
   $('theme').onclick=()=>theme(dark)
   $('pan').onclick=()=>{pan=!pan;press('pan',pan)}
+  $('plane').onchange=()=>plane(true)
   $('two').onclick=()=>plane(true)
   $('three').onclick=()=>plane(false)
   $('plus').onclick=()=>zoomAt(1.4)

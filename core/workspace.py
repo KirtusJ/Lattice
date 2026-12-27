@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from copy import deepcopy
+from . import document
 from .document import (Fault, MUTABLE, ROLES, fields, require, label, slug, now,
                        number, validate, digest)
 from backend import mesh
@@ -44,6 +45,20 @@ def fix_links(links, heads):
     return result
 
 
+def _entry_bytes(entry):
+    try:
+        return len(document.encoded(entry))
+    except (TypeError, ValueError, RecursionError):
+        # A direct Python caller can supply non-JSON data. Leave its diagnosis
+        # to validate() in the usual order, without leaking encoder exceptions.
+        return 0
+
+
+def _array_bytes(rows):
+    # Two brackets and one comma between adjacent entries.
+    return 2 + max(0, len(rows) - 1) + sum(_entry_bytes(row) for row in rows)
+
+
 def apply(doc, changes, expected, clock=now):
     """Apply operations privately. The caller must hold its store's write lock."""
     require(number(expected, "expected", 0) == doc["generation"],
@@ -51,6 +66,18 @@ def apply(doc, changes, expected, clock=now):
     require(type(changes) is list and 1 <= len(changes) <= 1000,
             "Expected 1–1,000 changes", "changes")
     draft = deepcopy(doc)
+    remaining = None
+
+    def append_history(rows, entry):
+        # Only these two arrays cannot shrink. Count the existing entries once,
+        # on first append, and leave the complete document check to validate().
+        nonlocal remaining
+        if remaining is None:
+            remaining = document.MAX_BYTES - _array_bytes(draft["revisions"]) - _array_bytes(draft["locks"])
+        remaining -= _entry_bytes(entry) + (1 if rows else 0)
+        require(remaining >= 0, "Document exceeds 16 MiB")
+        rows.append(entry)
+
     heads = draft["heads"]
     index = snapshots(draft)
     counters = {}
@@ -67,8 +94,8 @@ def apply(doc, changes, expected, clock=now):
             fields(op, "op name")
             tag = label(op["name"], "name")
             require(not any(x["name"] == tag for x in draft["locks"]), "Lock already exists", "name", "conflict")
-            draft["locks"].append({"name": tag, "created": clock(), "heads": heads.copy(),
-                                   "unsettled": draft["unsettled"].copy()})
+            append_history(draft["locks"], {"name": tag, "created": clock(), "heads": heads.copy(),
+                                            "unsettled": draft["unsettled"].copy()})
             receipts.append({"op": name, "name": tag, "records": len(heads)})
             continue
         if name == "rename":
@@ -98,7 +125,7 @@ def apply(doc, changes, expected, clock=now):
                                created=clock(), author=op.get("author", "Local"))
                 counters[key] = heads[key] = future[key]
                 index[key, future[key]] = current
-                draft["revisions"].append(current)
+                append_history(draft["revisions"], current)
             receipts.append({"op": name, "versions": future})
             continue
         key = slug(op.get("id"))
@@ -169,7 +196,7 @@ def apply(doc, changes, expected, clock=now):
             require(target == (key, v) or target in index,
                     "Pin refers to a snapshot that does not yet exist", "links/version", "missing")
         index[key, v] = current
-        draft["revisions"].append(current)
+        append_history(draft["revisions"], current)
         receipts.append({"op": name, "id": key, "version": v, "parent": parent})
     draft["generation"] += 1
     validate(draft)
