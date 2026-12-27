@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 from tempfile import TemporaryDirectory
 from threading import Thread
 import unittest
@@ -54,7 +55,7 @@ class Delivery(unittest.TestCase):
         self.store.init(self.doc)
 
     def cli(self, *args, status=0):
-        p = subprocess.run([ROOT / "lattice", "--db", self.store.path, "atlas", *args],
+        p = subprocess.run([sys.executable, ROOT / "lattice", "--db", self.store.path, "atlas", *args],
                            capture_output=True, timeout=15, env=dict(os.environ, PYTHONUTF8="1"))
         self.assertEqual(p.returncode, status, p.stderr)
         self.assertFalse(p.stdout if status else p.stderr)

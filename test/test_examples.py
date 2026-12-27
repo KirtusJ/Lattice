@@ -1,6 +1,7 @@
 import subprocess
 import tempfile
 import unittest
+import sys
 from pathlib import Path
 
 from core.document import Fault, encoded, loads
@@ -40,7 +41,7 @@ class Examples(unittest.TestCase):
                 original = loads((ROOT / "samples" / fixture).read_bytes())
                 self.assertEqual(sample(key), original)
                 for ext in ("json", "sqlite"):
-                    args = [ROOT / "lattice", "--db", Path(folder) / f"{key}.{ext}"]
+                    args = [sys.executable, ROOT / "lattice", "--db", Path(folder) / f"{key}.{ext}"]
                     subprocess.check_output(args + ["init", "--sample", key])
                     self.assertEqual(loads(subprocess.check_output(args + ["export"])), original)
         for value in (True, 1, None, {}, "missing"):

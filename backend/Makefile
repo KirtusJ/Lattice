@@ -13,7 +13,7 @@ EXPORTS := checked/graph.s checked/lattice.s checked/route.s
 .PHONY: all integrity verify reproduce test stress clean
 all: integrity $(LIB)
 integrity:
-	@test "$$(uname -sm)" = "Linux x86_64" || (echo 'Lattice needs Linux x86-64.' >&2; exit 1)
+	@test "$$(uname -sm)" = "Linux x86_64" || (echo 'This Makefile targets Linux x86-64. On Windows use python ports/windows.py.' >&2; exit 1)
 	@sha256sum --check --strict --quiet checked/SHA256SUMS
 $(LIB): $(EXPORTS) Makefile checked/SHA256SUMS | integrity
 	@mkdir -p build

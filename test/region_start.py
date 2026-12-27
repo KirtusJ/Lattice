@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 from statistics import median
 import subprocess
+import sys
 import tempfile
 from time import perf_counter
 from types import SimpleNamespace
@@ -20,7 +21,7 @@ from core.storage import Store
 
 def measure(root, db):
     start = perf_counter()
-    with subprocess.Popen([root / "lattice", "--db", db, "serve", "--port", "0", "--announce",
+    with subprocess.Popen([sys.executable, root / "lattice", "--db", db, "serve", "--port", "0", "--announce",
                            "--regions-only"], stdout=subprocess.PIPE) as proc:
         try:
             host = json.loads(proc.stdout.readline())["url"].split("/")[2]

@@ -1,5 +1,4 @@
 """The companion lock is a regular local file that survives JSON publication."""
-import fcntl
 import os
 from pathlib import Path
 import stat
@@ -11,6 +10,11 @@ from core.document import Fault, blank
 from core.storage import Store
 
 
+if os.name == "posix":
+    import fcntl
+
+
+@unittest.skipUnless(os.name == "posix", "POSIX flock and FIFO semantics")
 class DocumentLock(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
@@ -67,3 +71,40 @@ class DocumentLock(unittest.TestCase):
         self.store.commit(self.change, 1)
         self.assertEqual(self.lock.stat().st_ino, info.st_ino)
         self.assertEqual(self.store.read()["generation"], 2)
+
+
+@unittest.skipUnless(os.name == "nt", "Win32 handles and byte-range locks")
+class WindowsDocumentLock(unittest.TestCase):
+    def test_open_reader_sees_its_own_revision(self):
+        from core.winfiles import open_regular
+        with tempfile.TemporaryDirectory() as tmp:
+            store = Store(Path(tmp) / "sample.json")
+            store.init(blank("Original"))
+            before = store.path.read_bytes()
+            with os.fdopen(open_regular(store.path), "rb") as reader:
+                store.commit([dict(op="rename", name="Updated")], 0)
+                self.assertEqual(reader.read(), before)
+            self.assertEqual(store.read()["name"], "Updated")
+
+    def test_companion_is_stable_and_released_on_failure(self):
+        import msvcrt
+        from core.storage import _document_lock
+        with tempfile.TemporaryDirectory() as tmp:
+            store = Store(Path(tmp) / "sample.json")
+            store.init(blank("Original"))
+            lock = store.path.with_name("sample.json.lock")
+            lock.write_bytes(b"unchanged")
+            ino = lock.stat().st_ino
+            with _document_lock(store.path):
+                with self.assertRaises(OSError):
+                    lock.unlink()
+                with lock.open("r+b") as other, self.assertRaises(OSError):
+                    msvcrt.locking(other.fileno(), msvcrt.LK_NBLCK, 1)
+            with self.assertRaises(Fault):
+                store.commit([dict(op="rename", name="Stale")], 1)
+            with lock.open("r+b") as other:
+                msvcrt.locking(other.fileno(), msvcrt.LK_NBLCK, 1)
+                msvcrt.locking(other.fileno(), msvcrt.LK_UNLCK, 1)
+            store.commit([dict(op="rename", name="New")], 0)
+            self.assertEqual(lock.stat().st_ino, ino)
+            self.assertEqual(lock.read_bytes(), b"unchanged")

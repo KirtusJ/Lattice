@@ -47,7 +47,7 @@ def launch(stack, directory, ext):
         require(db.execute("pragma journal_mode=wal").fetchone()[0] == "wal", "no WAL")
         stack.callback(db.close)
     proc = stack.enter_context(subprocess.Popen(
-        [ROOT / "lattice", "--db", store.path, "serve", "--announce", "--port", "0", "--workers", "8"],
+        [sys.executable, ROOT / "lattice", "--db", store.path, "serve", "--announce", "--port", "0", "--workers", "8"],
         stdout=subprocess.PIPE))
     stack.callback(proc.terminate)
     info = json.loads(proc.stdout.readline())

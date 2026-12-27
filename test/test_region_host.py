@@ -6,6 +6,7 @@ import socket
 import tempfile
 import threading
 import unittest
+import sys
 
 from core.document import blank, encoded
 from core.storage import Store
@@ -73,6 +74,7 @@ class Publication(unittest.TestCase):
             self.assertEqual(target.read_bytes(), b"kept")
             self.assertFalse(Path(f.name).exists())
 
+    @unittest.skipIf(sys.platform == "win32", "POSIX directory sync")
     def test_unsupported_directory_sync(self):
         from unittest.mock import patch
         from core import storage
@@ -225,7 +227,7 @@ class Operator(unittest.TestCase):
         executable = str(Path(__file__).resolve().parents[1] / "lattice")
         with tempfile.TemporaryDirectory() as root:
             db = Path(root) / "operator.sqlite"
-            cmd = [executable, "--db", str(db)]
+            cmd = [sys.executable, executable, "--db", str(db)]
             serve = [*cmd, "serve", "--announce", "--port", "0", "--workers", "2"]
             for extra in (["--regions-only"], ["--workers", "13"], ["--workers", "0"]):
                 proc = subprocess.run(serve+extra, capture_output=True, timeout=5)
@@ -250,36 +252,42 @@ class Operator(unittest.TestCase):
             store.commit([{"op": "rename", "name": "Replaced"}], 1)
             self.assertEqual(subprocess.run(walk, capture_output=True, timeout=5).returncode, 3)
             self.assertEqual(subprocess.run(locate, capture_output=True, timeout=5).returncode, 3)
-            for sig in (signal.SIGTERM, signal.SIGINT):
-                with subprocess.Popen(serve+["--regions-only"], stdout=subprocess.PIPE,
-                                      stderr=subprocess.PIPE) as proc:
-                    try:
-                        import select
-                        self.assertTrue(select.select([proc.stdout], [], [], 5)[0])
-                        ready = json.loads(proc.stdout.readline())
-                        self.assertEqual(set(ready), {"mode", "url", "version", "workers"})
-                        self.assertEqual((ready["workers"], ready["mode"]), (2, "regions-only"))
-                        self.assertRegex(ready["url"], r"^http://127\.0\.0\.1:[0-9]+/regions$")
-                        host = ready["url"].split("/")[2]
-                        # Keep an accepted request mid-header. Stop intake,
-                        # then finish that request and require the full shell.
-                        with socket.create_connection(("127.0.0.1", int(host.split(":")[1])), 4) as client:
-                            client.sendall(f"GET /regions HTTP/1.0\r\nHost: {host}\r\n".encode())
-                            # A response on a second connection witnesses the accept loop advancing.
-                            barrier = http.client.HTTPConnection(host, timeout=4)
-                            barrier.request("GET", "/mark.svg")
-                            self.assertEqual(barrier.getresponse().status, 200)
-                            barrier.close()
-                            proc.send_signal(sig)
-                            time.sleep(.35)
-                            self.assertIsNone(proc.poll())
-                            client.sendall(b"\r\n")
-                            with http.client.HTTPResponse(client) as response:
-                                response.begin()
-                                self.assertEqual(response.status, 200)
-                                self.assertIn(b"</html>", response.read())
-                        self.assertEqual(proc.wait(timeout=4), 0)
-                        self.assertEqual(proc.stderr.read(), b"")
-                    finally:
-                        if proc.poll() is None:
-                            proc.kill()
+            if sys.platform != "win32":
+                self.check_signals(serve, signal, time)
+
+    def check_signals(self, serve, signal, time):
+        import subprocess
+        import json
+        for sig in (signal.SIGTERM, signal.SIGINT):
+            with subprocess.Popen(serve+["--regions-only"], stdout=subprocess.PIPE,
+                                  stderr=subprocess.PIPE) as proc:
+                try:
+                    import select
+                    self.assertTrue(select.select([proc.stdout], [], [], 5)[0])
+                    ready = json.loads(proc.stdout.readline())
+                    self.assertEqual(set(ready), {"mode", "url", "version", "workers"})
+                    self.assertEqual((ready["workers"], ready["mode"]), (2, "regions-only"))
+                    self.assertRegex(ready["url"], r"^http://127\.0\.0\.1:[0-9]+/regions$")
+                    host = ready["url"].split("/")[2]
+                    # Keep an accepted request mid-header. Stop intake,
+                    # then finish that request and require the full shell.
+                    with socket.create_connection(("127.0.0.1", int(host.split(":")[1])), 4) as client:
+                        client.sendall(f"GET /regions HTTP/1.0\r\nHost: {host}\r\n".encode())
+                        # A response on a second connection witnesses the accept loop advancing.
+                        barrier = http.client.HTTPConnection(host, timeout=4)
+                        barrier.request("GET", "/mark.svg")
+                        self.assertEqual(barrier.getresponse().status, 200)
+                        barrier.close()
+                        proc.send_signal(sig)
+                        time.sleep(.35)
+                        self.assertIsNone(proc.poll())
+                        client.sendall(b"\r\n")
+                        with http.client.HTTPResponse(client) as response:
+                            response.begin()
+                            self.assertEqual(response.status, 200)
+                            self.assertIn(b"</html>", response.read())
+                    self.assertEqual(proc.wait(timeout=4), 0)
+                    self.assertEqual(proc.stderr.read(), b"")
+                finally:
+                    if proc.poll() is None:
+                        proc.kill()

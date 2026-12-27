@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 import unittest
 from urllib.parse import parse_qs, urlsplit
 
@@ -69,7 +70,7 @@ class Levels(browser.Browser):
             self.cli("apply", "-", data=json.dumps(dict(expected=0, changes=changes)).encode())
 
     def begin(self, restricted=True, width=1440, height=900):
-        command = [browser.BIN, "--db", self.db, "serve", "--port", "0"]
+        command = [sys.executable, browser.BIN, "--db", self.db, "serve", "--port", "0"]
         if restricted:
             command.append("--regions-only")
         srv = subprocess.Popen(command, stdout=subprocess.PIPE, text=True, cwd=browser.ROOT)

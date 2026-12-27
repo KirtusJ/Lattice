@@ -1,0 +1,140 @@
+# Lattice review reader. No file, network or clock privileges.
+# run Lattice.txt review.txt =trace =paper@1
+fn line(s) {
+    b = s[0]
+    i = s[1]
+    if i >= len(b) { s[2] = 1 return "" }
+    end = find(b, '\n', i)
+    if end == len(b) { s[2] = 1 return "" }
+    s[1] = end + 1
+    return b[i : end]
+}
+
+fn index_of(s) {
+    t = line(s)
+    if len(t) < 1 or len(t) > 6 { s[2] = 1 return 0 }
+    v = number(t)
+    if decimal(v) != t or v < 0 { s[2] = 1 return 0 }
+    return v
+}
+
+fn bad() { put("Invalid or incomplete Lattice sheet.\n") return 1 }
+
+fn main(b, cmd, key, note) {
+    if kind(b) != 2 {
+        put("LATTICE   run Lattice.txt review.txt =list\n")
+        put("  =issues    =show =ID@V    =trace =ID@V    =impact =ID@V\n")
+        put("  =note =ID@V =TEXT --output note.txt\n")
+        return 0
+    }
+    if len(b) > 2097152 { return bad() }
+    s = list(3)
+    s[0] = b
+    s[1] = 0
+    s[2] = 0
+    if line(s) != "LATTICE/1" { return bad() }
+    hash = line(s)
+    if len(hash) != 64 { return bad() }
+    n = index_of(s)
+    if n < 1 or n > 25000 { return bad() }
+    g = list(5)
+    g[0] = hash
+    if parse(s, n, g, cmd == "impact") or s[1] != len(b) { return bad() }
+    return display(g, cmd, key, note)
+}
+
+fn parse(s, n, g, reverse) {
+    g[1] = list(n)
+    g[2] = list(n)
+    for i in 0 .. n { g[2][i] = 0 }
+    g[3] = list(200001)
+    g[4] = list(200001)
+    edge = 0
+    for i in 0 .. n {
+        r = list(5)
+        for j in 0 .. 5 { r[j] = line(s) }
+        g[1][i] = r
+        m = index_of(s)
+        if s[2] or m + edge > 200000 { return 1 }
+        for j in 0 .. m {
+            a = i
+            v = index_of(s)
+            if s[2] or v >= n { return 1 }
+            if reverse { a = v v = i }
+            edge += 1
+            g[3][edge] = v
+            g[4][edge] = g[2][a]
+            g[2][a] = edge
+        }
+    }
+    return 0
+}
+
+fn display(g, cmd, key, note) {
+    rows = g[1]
+    n = len(rows)
+    if kind(key) != 2 { key = "" }
+    start = -1
+    for i in 0 .. n { if rows[i][0] == key { start = i } }
+    if kind(cmd) == 0 { cmd = "list" }
+    if cmd == "list" or cmd == "issues" {
+        put("LATTICE   ", rows[0][0], "   ", decimal(n), " revisions\n")
+        hits = 0
+        for i in 0 .. n {
+            r = rows[i]
+            if cmd == "issues" and r[1] == "aligned" { continue }
+            brief(r)
+            hits += 1
+        }
+        if hits == 0 { put("No pin warnings in this sheet.\n") }
+        return 0
+    }
+    if start < 0 { put("Choose an ID@version from list.\n") return 1 }
+    if cmd == "note" {
+        if kind(note) != 2 or len(note) == 0 or len(note) > 1024 { return 1 }
+        for i in 0 .. len(note) { if note[i] < 32 or note[i] == 127 { return 1 } }
+        put("LATTICE-NOTE/1\n", g[0], "\n", key, "\n", note, "\n")
+        return 0
+    }
+    if cmd == "show" {
+        brief(rows[start])
+        put(rows[start][4], "\n")
+        e = g[2][start]
+        while e != 0 { put("  cites ", rows[g[3][e]][0], "\n") e = g[4][e] }
+        return 0
+    }
+    if cmd != "trace" and cmd != "impact" { put("Use list, issues, show, trace, impact or note.\n") return 1 }
+    return walk(g, start)
+}
+
+fn walk(g, start) {
+    rows = g[1]
+    n = len(rows)
+    # Traverse exact revision pins. For impact the adjacency lists were reversed.
+    q = list(n)
+    depth = list(n)
+    for i in 0 .. n { depth[i] = -1 }
+    q[0] = start
+    depth[start] = 0
+    at = 0
+    end = 1
+    while at < end {
+        u = q[at]
+        put(decimal(depth[u]), "  ")
+        brief(rows[u])
+        at += 1
+        e = g[2][u]
+        while e != 0 {
+            v = g[3][e]
+            if depth[v] < 0 {
+                depth[v] = depth[u] + 1
+                q[end] = v
+                end += 1
+            }
+            e = g[4][e]
+        }
+    }
+    return 0
+}
+
+fn brief(r) { put(r[0], "  ", r[1], "  ", r[2], "  ", r[3], "\n") }

@@ -1,0 +1,59 @@
+LATTICE/1
+75c58c90fabaca300599c0dfbe203f2042d18c2d141a88d11603036473e116ec
+8
+paper@1
+aligned
+Catalyst
+"The third bell"
+"The two readings agree at 142 cm after the gauge correction. This comparison covers only the third bell."
+2
+1
+2
+level@1
+aligned
+Active
+"Corrected gauge height"
+"The corrected water height is 142 cm above the blue mark. The raw strip still reads 148 cm."
+1
+3
+sight@1
+aligned
+Active
+"Staff height"
+"The midpoint puts the water at 142 cm above the blue mark."
+1
+4
+cal@1
+unsettled
+Active
+"Zero check"
+"The gauge read 6 cm with its probe at the blue mark. Subtract 6 cm from the strip reading."
+1
+5
+frame@1
+aligned
+Active
+"Waterline in the frame"
+"The waterline crosses the staff halfway between the 140 and 144 cm ticks."
+1
+6
+gauge@1
+aligned
+Active
+"East pier gauge"
+"The gauge printed 148 cm at the third bell. Keep the original strip."
+1
+7
+staff@1
+aligned
+Active
+"West pier staff"
+"The watchkeeper photographed a staff numbered in centimetres from the blue mark at the third bell."
+1
+7
+obs@1
+aligned
+Seed
+"Glassfin Observatory"
+"At the third bell on Lantern Day compare two readings of the water height above the blue quay mark."
+0

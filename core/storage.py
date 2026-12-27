@@ -12,12 +12,23 @@ from .document import MAX_BYTES, Fault, digest, encoded, fields, loads, number, 
 from .workspace import apply
 
 
+if os.name == "nt":
+    from .winfiles import replace as _replace
+else:
+    _replace = os.replace
+
+
 def _require_sync():
+    if os.name == "nt":
+        return
     require(getattr(os, "O_DIRECTORY", None) is not None,
             "Publication needs POSIX directory sync support", "path")
 
 
 def _fsync_dir(path):
+    if os.name == "nt":
+        # File data is flushed in _staged. No POSIX directory durability claim.
+        return
     fd = os.open(path, os.O_DIRECTORY | os.O_RDONLY)
     try:
         os.fsync(fd)
@@ -31,6 +42,15 @@ def _new_file(path):
 
 @contextmanager
 def _document_lock(path):
+    if os.name == "nt":
+        from .winfiles import open_regular, msvcrt
+        fd = open_regular(path.with_name(path.name + ".lock"), lock=True)
+        try:
+            msvcrt.locking(fd, msvcrt.LK_LOCK, 1)
+            yield
+        finally:
+            os.close(fd)  # Closing releases the byte-range lock, including on crash.
+        return
     try:
         import fcntl
     except ImportError:
@@ -227,7 +247,11 @@ class Store:
         self._guard()
         if self.document:
             try:
-                fd = os.open(self.path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+                if os.name == "nt":
+                    from .winfiles import open_regular
+                    fd = open_regular(self.path)
+                else:
+                    fd = os.open(self.path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
             except OSError as exc:
                 if exc.errno == errno.ELOOP:
                     raise Fault("Open a workspace without a symlink", field="path") from None
@@ -256,7 +280,7 @@ class Store:
                     _check_snapshot(snapshot, digest(before), before["generation"], expected)
                 after, receipt = apply(before, changes, expected)
                 with _staged(self.path, encoded(after)) as tmp:
-                    os.replace(tmp, self.path)
+                    _replace(tmp, self.path)
                     _fsync_dir(self.path.parent)
             return receipt
         with self._sql(True) as db:

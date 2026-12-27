@@ -1,0 +1,58 @@
+# Test-only entry point for the serial console image.
+use os, files, words, make
+
+fn await_child(pid) {
+    if pid < 0 { log("SPAWN FAILED\n") return nil }
+    loop {
+        msg = wait(EVER)
+        if kind(msg) != 2 { continue }
+        if what(msg) == -2 and ended_in(msg, pid) { return result_of(pid) }
+        if what(msg) >= 0 { reply(msg, nil) }
+    }
+}
+
+fn trial(image, data, action, key) {
+    inputs = two(data, action)
+    if key != "" {
+        inputs = list(3 + (action == "note"))
+        inputs[0] = data
+        inputs[1] = action
+        inputs[2] = key
+        if action == "note" { inputs[3] = "Recheck the zero mark" }
+    }
+    o = options("Lattice", LOGS, 1 << 27, inputs)
+    set4(o, 28, 3)
+    set4(o, 24, 3)
+    set8(o, 16, 1000000000)
+    r = await_child(begin(image, o))
+    if kind(r) != 2 { return 0 }
+    log(join3("BEGIN ", action, "\n"))
+    log(r[32 : len(r)])
+    log(join4("END ", decimal(get8(r, 0)), " ", join(decimal(get8(r, 8)), "\n")))
+}
+
+fn main() {
+    log("LATTICE TEST START\n")
+    t = read("/programs/Lattice.txt")
+    d = read("/notes/review.txt")
+    if kind(t) != 2 or kind(d) != 2 { log("MISSING INPUT\n") return 1 }
+    r = await_child(start_compiler(t, ""))
+    if kind(r) != 2 { return 1 }
+    n = get8(r, 8)
+    if get8(r, 0) != 0 or n < 1 { log(r[32 : len(r)]) return 1 }
+    p = r[32 : 32 + n]
+    y = await_child(start_translator(p))
+    if kind(y) != 2 or get8(y, 0) != 0 or get8(y, 16) == 1 { log("TRANSLATOR FAILED\n") return 1 }
+    code = y[32 : len(y)]
+    trial(two(p, code), d, "list", "")
+    trial(two(p, code), d, "issues", "")
+    trial(two(p, code), d, "show", "cal@1")
+    trial(two(p, code), d, "trace", "paper@1")
+    trial(two(p, code), d, "impact", "cal@1")
+    trial(two(p, code), d, "note", "cal@1")
+    trial(two(p, code), d[0 : len(d) - 1], "list", "")
+    trial(two(p, code), d, "show", "unknown@1")
+    log("LATTICE TEST END\n")
+    sleep(SECOND / 4)
+    host(5, 22, 2)
+}

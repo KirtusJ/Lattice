@@ -3,6 +3,7 @@ from collections import Counter
 import csv
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -33,7 +34,7 @@ class Archipelago(unittest.TestCase):
         expected = encoded(self.doc)
         with tempfile.TemporaryDirectory() as folder:
             for ext in ("sqlite", "json"):
-                args = [ROOT / "lattice", "--db", f"islands.{ext}"]
+                args = [sys.executable, ROOT / "lattice", "--db", f"islands.{ext}"]
                 subprocess.check_output([*args, "init", "--sample", "archipelago"], cwd=folder)
                 self.assertEqual(subprocess.check_output([*args, "export"], cwd=folder), expected)
 

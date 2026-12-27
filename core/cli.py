@@ -15,7 +15,8 @@ from .sample import sample, SAMPLE_NAMES
 
 
 def default_path():
-    root = os.getenv("XDG_DATA_HOME") or Path.home() / ".local/share"
+    root = os.getenv("XDG_DATA_HOME") or (os.getenv("LOCALAPPDATA") if os.name == "nt" else None)
+    root = root or Path.home() / ".local/share"
     return os.environ.get("LATTICE_DB") or str(Path(root) / "lattice" / "workspace.sqlite")
 
 
@@ -70,6 +71,15 @@ def parser():
                        ("apply", "Commit an atomic JSON change set with expected, changes and optional snapshot")]:
         cmd = sub.add_parser(name, help=desc)
         cmd.add_argument("file", help="Path or - for standard input")
+    bird = sub.add_parser("bird-pack", help="Send an output and its exact inputs to Tailorbird OS")
+    bird.add_argument("id")
+    bird.add_argument("output")
+    bird.add_argument("--lock")
+    note = sub.add_parser("bird-note", help="Validate a returned note and draft a batch without applying it")
+    note.add_argument("file")
+    note.add_argument("id", help="New host record ID")
+    note.add_argument("title")
+    note.add_argument("output")
     ex = sub.add_parser("export", help="Emit canonical JSON or create a new file")
     ex.add_argument("file", nargs="?", default="-")
     sub.add_parser("verify", help="Check the open workspace and SQL projections")
@@ -194,6 +204,17 @@ def execute(store, cmd, a):
         from .storage import commit_batch
         return commit_batch(store, from_file(a["file"]))
     doc = store.read()
+    if cmd in ("bird-pack", "bird-note"):
+        from .bird import draft, sheet
+        if cmd == "bird-pack":
+            data = sheet(doc, a["id"], a["lock"])
+        else:
+            with open(a["file"], "rb") as f:
+                raw = f.read(2049)
+            require(len(raw) <= 2048, "Review note exceeds 2048 bytes")
+            data = encoded(draft(doc, raw, a["id"], a["title"]))
+        publish(a["output"], data)
+        return {"path": a["output"], "bytes": len(data), "snapshot": digest(doc)}
     if cmd == "export":
         if a["file"] == "-":
             return doc

@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -48,15 +49,16 @@ class PortTests(unittest.TestCase):
         directory = tempfile.TemporaryDirectory(prefix="lattice-ports-")
         self.addCleanup(directory.cleanup)
         self.root = Path(directory.name)
-        self.db = self.root / "航路 #?% 02" / "plan.json"
-        self.sql = self.root / "航路 #?% 02" / "plan.sqlite"
+        folder = "航路 #% 02" if os.name == "nt" else "航路 #?% 02"
+        self.db = self.root / folder / "plan.json"
+        self.sql = self.root / folder / "plan.sqlite"
 
     def launch(self, *args, data=b"", db=None, status=0):
         env = dict(os.environ, HOME=str(self.root), XDG_DATA_HOME=str(self.root / "data"),
                    LATTICE_DB=str(self.db))
         if db is not None:
             args = ("--db", db, *args)
-        result = subprocess.run([EXE, *args], cwd=self.root, input=data, env=env,
+        result = subprocess.run([sys.executable, EXE, *args], cwd=self.root, input=data, env=env,
                                 capture_output=True, timeout=40)
         self.assertEqual(result.returncode, status, result.stderr[:400])
         if status:

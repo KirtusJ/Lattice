@@ -147,7 +147,12 @@ class HostReliability(TestCase):
         def replace():
             guard()
             store.path.unlink()
-            store.path.symlink_to(other.path)
+            try:
+                store.path.symlink_to(other.path)
+            except OSError as exc:
+                if getattr(exc, "winerror", None) == 1314:
+                    self.skipTest("Creating symlinks requires Windows developer mode or privilege")
+                raise
 
         with patch.object(store, "_guard", side_effect=replace), self.assertRaises(Fault):
             store.read()
@@ -157,7 +162,12 @@ class HostReliability(TestCase):
         for suffix in ("-wal", "-shm", "-journal"):
             with self.subTest(suffix=suffix):
                 path = Path(str(store.path) + suffix)
-                path.symlink_to(self.root / "absent")
+                try:
+                    path.symlink_to(self.root / "absent")
+                except OSError as exc:
+                    if getattr(exc, "winerror", None) == 1314:
+                        self.skipTest("Creating symlinks requires Windows developer mode or privilege")
+                    raise
                 with patch("core.storage.sqlite3.connect", side_effect=AssertionError("opened SQL")):
                     for action in (store.read, store.verify, lambda: store.sqlite_snapshot(None),
                                    lambda: store.commit([create("note")], 0)):

@@ -3,6 +3,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -54,7 +55,7 @@ class Receipts(unittest.TestCase):
         db = ROOT / "examples/Coast.json"
 
         def invoke(*args):
-            return subprocess.run([ROOT / "lattice", "--db", db, *args], timeout=15,
+            return subprocess.run([sys.executable, ROOT / "lattice", "--db", db, *args], timeout=15,
                                   env=dict(os.environ, PYTHONUTF8="1"), capture_output=True)
 
         with tempfile.TemporaryDirectory() as folder:

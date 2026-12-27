@@ -44,7 +44,7 @@ class Browser(unittest.TestCase):
         self.db = self.folder / "glass.sqlite"
 
     def raw(self, *args, db=None, data=None):
-        return subprocess.check_output([BIN, "--db", db or self.db, *args], input=data,
+        return subprocess.check_output([sys.executable, BIN, "--db", db or self.db, *args], input=data,
                                        cwd=ROOT, timeout=20)
 
     def cli(self, *args, **kwargs):
@@ -54,7 +54,7 @@ class Browser(unittest.TestCase):
         # These scenarios target Glass Bay independent of the welcome project.
         if not welcome and not self.db.exists():
             self.cli("init", "--sample", "glass-bay")
-        srv = subprocess.Popen([BIN, "--db", self.db, "serve", "--port", "0"],
+        srv = subprocess.Popen([sys.executable, BIN, "--db", self.db, "serve", "--port", "0"],
                                cwd=ROOT, stdout=subprocess.PIPE, text=True)
 
         def stop():

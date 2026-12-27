@@ -19,9 +19,12 @@ _P = c.POINTER(_U)
 
 @cache
 def _library():
-    if platform.system() != "Linux" or platform.machine() != "x86_64" or c.sizeof(_S) != 8:
-        raise RuntimeError("This Lattice alpha needs a 64-bit Linux x86-64 Python runtime")
-    path = Path(__file__).resolve().parent / "build" / "liblattice.so"
+    system = platform.system()
+    if (system not in ("Windows", "Linux") or platform.machine().lower() not in ("amd64", "x86_64")
+            or c.sizeof(_S) != 8):
+        raise RuntimeError("Use 64-bit x86 Python on Windows or Linux")
+    windows = system == "Windows"
+    path = Path(__file__).resolve().parent / "build" / ("lattice.dll" if windows else "liblattice.so")
     try:
         lib = c.CDLL(str(path))
         for name, result, args in (
@@ -33,12 +36,14 @@ def _library():
             ("lattice_pins", _I, [_P, _S, _P]),
             ("lattice_path", _S, [_P, _S, _P, _S, _P, _P]),
         ):
-            fn = getattr(lib, name)
+            fn = getattr(lib, "win_" + name if windows else name)
+            if windows:
+                setattr(lib, name, fn)
             fn.argtypes = args
             fn.restype = result
         return lib
     except (OSError, AttributeError) as exc:
-        raise RuntimeError("Canary graph engine unavailable. Run make -C backend") from exc
+        raise RuntimeError("Canary graph engine unavailable. Run make -C backend on Linux or python ports/windows.py on Windows") from exc
 
 
 def _rows(rows):

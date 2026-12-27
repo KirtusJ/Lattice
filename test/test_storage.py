@@ -119,7 +119,7 @@ def _crash(path, window):
     store = Store(path)
     if store.document:
         if window == "before":
-            storage.os.replace = lambda *args: os._exit(EXIT_AT_WINDOW)
+            storage._replace = lambda *args: os._exit(EXIT_AT_WINDOW)
         else:
             storage._fsync_dir = lambda *args: os._exit(EXIT_AT_WINDOW)
     elif window == "before":
@@ -168,6 +168,8 @@ class StorageTests(unittest.TestCase):
         self.root = Path(work.name)
 
     def empty(self, ext, stem="field ?#% 海"):
+        if os.name == "nt":
+            stem = stem.replace("?", "")
         store = Store(self.root / (stem + ext))
         store.init(blank("Alpha"))
         return store
@@ -279,7 +281,12 @@ class StorageTests(unittest.TestCase):
             with self.assertRaises(Fault):
                 publish(store.path, b"new")
             alias = self.root / ("alias" + ext)
-            alias.symlink_to(store.path)
+            try:
+                alias.symlink_to(store.path)
+            except OSError as exc:
+                if getattr(exc, "winerror", None) == 1314:
+                    self.skipTest("Creating symlinks requires Windows developer mode or privilege")
+                raise
             with self.assertRaises(Fault):
                 Store(alias).commit([add("other")], 0)
             self.assertEqual(checksum_bytes(store.path), before)

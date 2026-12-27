@@ -25,6 +25,7 @@ with TemporaryDirectory() as folder:
 
 
 class OptionalLock(unittest.TestCase):
+    @unittest.skipIf(sys.platform == "win32", "Windows has its own document lock")
     def test_web_import_without_fcntl(self):
         trial = subprocess.run([sys.executable, "-B", "-c", PROBE],
                                cwd=Path(__file__).resolve().parents[1],

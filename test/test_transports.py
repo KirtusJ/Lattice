@@ -158,7 +158,7 @@ class TransportTests(unittest.TestCase):
     def test_shell_skips_blank_lines_until_exit_or_eof(self):
         for end in (b"", b"  quit  \nsummary\n", b"exit\nsummary\n"):
             with self.subTest(end=end):
-                result = subprocess.run([EXE, "--db", self.store.path, "shell"], capture_output=True,
+                result = subprocess.run([sys.executable, EXE, "--db", self.store.path, "shell"], capture_output=True,
                                         input=b"\n \t\r\nsummary\n\n" + end, timeout=5, check=True)
                 self.assertTrue(result.stdout, "The shell exited before reading summary")
                 self.assertEqual(json.loads(result.stdout), query(self.store.read(), dict(query="summary")))

@@ -4,6 +4,7 @@ import csv
 import math
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -37,7 +38,7 @@ class Strata(unittest.TestCase):
         expected = encoded(self.doc)
         with tempfile.TemporaryDirectory() as d:
             for ext in ("sqlite", "json"):
-                base = [ROOT / "lattice", "--db", f"cave.{ext}"]
+                base = [sys.executable, ROOT / "lattice", "--db", f"cave.{ext}"]
                 subprocess.check_output([*base, "init", "--sample", "strata"], cwd=d)
                 self.assertEqual(subprocess.check_output([*base, "export"], cwd=d), expected)
 

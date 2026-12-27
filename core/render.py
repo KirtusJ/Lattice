@@ -1,5 +1,6 @@
 """Bind the document model to the native Humboldt renderer and geometry solver."""
 import json
+import os
 from pathlib import Path
 import struct
 import subprocess
@@ -11,11 +12,12 @@ from .review import notes, repinned, assessment, TAG
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build"
+HUMBOLDT = BUILD / ("humboldt.exe" if os.name == "nt" else "humboldt")
 
 
 def native(program, data):
     try:
-        p = subprocess.run([BUILD / "humboldt", "run", BUILD / (program + ".hb"), "-"],
+        p = subprocess.run([HUMBOLDT, "run", BUILD / (program + ".hb"), "-"],
                            input=data, capture_output=True, timeout=8, cwd=ROOT)
     except subprocess.TimeoutExpired as exc:
         raise RuntimeError("Humboldt timed out") from exc
