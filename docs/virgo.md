@@ -49,10 +49,26 @@ changes, and the full separation stays fixed. This is the most compressed
 pair in Y–Z among the 1,062,153 pairs we checked. The selection is deliberate.
 It illustrates information loss, not the typical size of that loss.
 
+## When the measurements disagree with the sky
+
+Try **Find** `pgc_37967` (NGC 4038) and **Measure** to `pgc_37969` (NGC 4039).
+[NASA's Hubble observations](https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-caldwell-catalog/caldwell-60-61/)
+show the Antennae galaxies interacting. Why does the ruler put them
+**1,470 kpc apart**?
+
+Their directions are only 67 arcseconds apart. The catalogue's individual
+distances are 22.08 and 20.61 Mpc, with fractional errors of 9% and 6%.
+That difference along the line of sight dominates the result. Give them
+the same catalogue group distance of 21.60 Mpc in a
+[separate calculation](../audit/virgo/science/antennae.py) and the
+separation shrinks to about 7 kpc. That second value illustrates
+sensitivity to an assumption. Neither calculation establishes their
+true separation. The map keeps both original measurements.
+
 ## What the outlines mean
 
-* **Groups** lists the exact nonempty text supplied in each record's
-  `facts.list`. The first landmark is the highest priority member, with ID
+* **Groups** uses the exact nonblank text in `facts.list`, up to 160
+  characters. The first landmark is the highest priority member, with ID
   breaking ties. A count refers to the whole list, including members
   outside the viewport. Some lists have only one representative here.
   460 galaxies in the regional selection have no group assigned.

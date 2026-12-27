@@ -1,0 +1,81 @@
+suite	case	startUTC	command	status	wallSeconds	logSHA256
+native	native	2026-12-27T01:45:26Z	make test	0	55.81	779d57a0e5550a449f25f20b74ca6748424b51f4808cb518f376ebdb1d12c5c2
+native	sdk	2026-12-27T01:46:22Z	make sdk	0	3.43	b94230554f2b63f3be717dd558697d65b621c29c97a80894260888cf3af2aa56
+native	schemas	2026-12-27T01:46:25Z	python3 -B schemas/check.py	0	4.4	fd2b53a7a2619cf2ca0bf2c2f6c15258e49409bbc023e53a5ba6546ee1597ab2
+native	geometry	2026-12-27T01:46:29Z	make check-layout	0	6.43	8752a273a4a1ff12a345ee1ce12bdce96cbf2bd79b4ebee8d9d14f30418e4ef4
+native	proofs	2026-12-27T01:46:36Z	make proofs	0	69.49	91cca32385d1557e78950b48f1e7df487f1f7066d4ab88c8b6a1a82d18c32be7
+native	canary	2026-12-27T01:47:45Z	make -C backend reproduce	0	3.24	2d1855ec7590a768b4531211f01d8c1df2d566df0b0bf6e99cd75a67b5ed2ccb
+native	heavy	2026-12-27T01:47:49Z	make -C backend stress	0	12.02	9ceb658acf3d32ab7a0e993a2147bc44c2d8d276550af720a72068026b56d2d2
+native	routes	2026-12-27T01:48:01Z	python3 -B test/regions_routes.py	0	8.81	86204fddecb7561c9f0a3eeed3bd742fb8c503724eca0b189ea2de0b865a50a1
+native	sections	2026-12-27T01:48:09Z	python3 -B test/regions_stress.py	0	46.45	f25cdc3551e523793d78b02f9b16edd1194d3dfa1acff5b2efc90c9632bfa102
+native	host	2026-12-27T01:48:56Z	python3 -B audit/regions/operator/replay.py	0	11.22	66a9a89dd7637c1b617fe33cbbfeda04d457acc9ba69c604ab4c73c109a58ef8
+native	names	2026-12-27T01:49:07Z	python3 -B audit/regions/operator/names.py	0	1.36	837721c26840fee4384e09ab7e29933f1f99913bd401631db1cfec4f0fbb1ae0
+native	detail	2026-12-27T01:49:08Z	node audit/adaptive/detail.mjs	0	2.72	18f0d558b597b362ea866f592a755f13d726a63042b55e74114f8e8b95423c39
+native	fresh_control	2026-12-27T01:49:11Z	node audit/adaptive/fresh_control.mjs	0	5.18	c2c4eb33d879fd22ed1bb1a2d7d6082c86b76a627cf989e7ac572567301c63c7
+native	field-control	2026-12-27T01:49:16Z	node audit/adaptive/field-control.mjs	0	0.11	edfc02bc8850459f7231c1fa7b4ccd8f7b5116bad58735418a7369e1af88199b
+native	check_orbit_fresh	2026-12-27T01:49:16Z	node audit/adaptive/check_orbit_fresh.mjs	0	0.39	4de845e0b11e94cd92caf4d0f71da6b0ce94343279f2cce4976bc27d118b671c
+native	paint	2026-12-27T01:49:17Z	node audit/regions/field-paint.mjs	0	0.31	7df7b650acff0adb5b74c0855bcf05cca0eda70050372a5c5a8c3310dfb514d3
+native	camera	2026-12-27T01:49:17Z	node audit/volume/camera.mjs	0	0.53	a42099852eb227c8f48d4de2d5372ae21e69f263ee0312df0284f8b0837883c9
+native	lifetime	2026-12-27T01:49:18Z	python3 -B test/region_lifetime.py 4	0	32.83	0246eb5267ad78b4aaf1fd6d14698a27b21516d0eea4d0a704d19cb93d08ed25
+native	critic	2026-12-27T01:49:51Z	python3 -B audit/regions/reader/walk.py -v	0	30.0	3f0353bbbb9a9f3c5864d754099167b726eb8913297c0d6a983da5ededb09ba9
+native	criticReader	2026-12-27T01:50:21Z	python3 -B audit/regions/reader/reader.py -v	0	6.74	7e962dd901469654f02e4857d3930a5e83f89f5a5e88e7ebbd58629babf08450
+native	criticField	2026-12-27T01:50:27Z	python3 -B audit/regions/reader/field.py -v	0	3.54	f406bd315b1f15960ec994ce663bf6471bbde9f7fa760946c866eec9bf9f0c66
+native	localGroup	2026-12-27T01:50:31Z	python3 -B audit/atlas/science/check.py	0	1.2	e4d8ce353d4b6e8482a4a055c69fb9133c9ac7eebea92cb2d92629089bc52b94
+native	scaleGrid	2026-12-27T01:50:32Z	python3 -B audit/atlas/science/grid.py	0	6.69	7f478dcc34fe8faeb5a3eedfa9e394c7afd5cc667835acc9d72715323f6884aa
+native	metricSchema	2026-12-27T01:50:39Z	python3 -B schemas/check_atlas.py	0	1.31	b8205f27b91c2866d73efd9f6ad71b7c00c4eee20a60fa995a40a00d7769abb5
+native	palette	2026-12-27T01:50:40Z	python3 -B brand/check.py	0	0.08	0072772b7a714cf890e12dcdae7af62bdcdc611a7e393084f38a83f8c53883ec
+native	refinement	2026-12-27T01:50:40Z	node audit/atlas/visual/refinement.mjs	0	10.26	f8f3f3852dc9107dffa7ee5869d2496bcdf7cdba68b9fbec998cdb33da25d098
+native	captionGrid	2026-12-27T01:50:50Z	node audit/atlas/visual/grid.mjs	0	0.61	37f8b35103016aeeb7642b9499fba4185020fe02a79867ac6f4ddd798c76a075
+native	handoff	2026-12-27T01:50:51Z	python3 -B audit/atlas/finalhost/boundaries.py	0	5.04	a752ec6d5c47704ff38e1f2e289d2d8b99b01a51f6af1859c9de5440dcd10eae
+native	largeAtlas	2026-12-27T01:50:56Z	python3 -B audit/atlas/finalhost/delivery.py	0	14.23	5e8638d2f7552a83083d5060b16df45b885c2af038f4b9852cc5152c62bfe9a8
+native	readerAtlas	2026-12-27T01:51:10Z	python3 -B audit/atlas/reader/replay.py docs/example/Local-Group.html	1	31.33	023933285a6de15929d55f7908d1e112bfe89992aa3d379091588d8139f931a8
+chromium	icon_lifetime	2026-12-27T01:45:26Z	python3 -B test/icon_lifetime.py -v	0	3.68	b031e95dec9379fea65971a60107f4ce3542bc4239ab149d30c9367e030175b2
+chromium	region_bridge	2026-12-27T01:45:29Z	python3 -B test/region_bridge.py -v	0	4.28	e18c3c911bb09e6be67f126da6d18aeeecbd4c16f8e62612c9564f94ea1414d8
+chromium	field_disclosure	2026-12-27T01:45:34Z	python3 -B test/field_disclosure.py -v	0	10.01	7efc123dcba571946a7a648fd69419021179e588ca0b4cf019cf721d17cbc3b7
+chromium	regions_browser	2026-12-27T01:45:44Z	python3 -B test/regions_browser.py -v	0	49.34	892af78c0b2dbf78cc495a522cfb25a254bfbbeff639181db44c7c9e253f15f0
+chromium	restored_browser	2026-12-27T01:46:33Z	python3 -B test/restored_browser.py -v	0	13.67	50d30750549094443606792625dbed91948574da1664cedce9361638a3acced7
+chromium	read_snapshot	2026-12-27T01:46:47Z	python3 -B test/read_snapshot.py -v	0	3.57	273144cadac7d85fc916b7337d73ddbcdbb9496a13c8fc68bdda6c34a6714c82
+chromium	screen	2026-12-27T01:46:50Z	python3 -B test/screen.py -v	0	5.78	a92c019207cfd6403ba1e0c214264a4e3384e2c3066e3b5683408b685078907a
+chromium	time_judgments_browser	2026-12-27T01:46:56Z	python3 -B test/time_judgments_browser.py -v	0	3.09	7439d7e7966ddfa3c237850f7494f718ba9e036d69343a914f3d72576eca4a7e
+chromium	adaptive_browser	2026-12-27T01:46:59Z	python3 -B test/adaptive_browser.py -v	0	31.27	81146d59d61819aaa4df27e1c5809900ddea72f858b31f7ced7e0f83332ba3da
+chromium	flat_labels	2026-12-27T01:47:30Z	python3 -B test/flat_labels.py -v	0	12.74	a684732afc752a3fa290f0432273356c3357abfb2c1bf2d9116593e66ebb3a25
+chromium	stream	2026-12-27T01:47:43Z	python3 -B test/stream.py -v	0	77.43	16a8b290864fb3b39e66e2bffb0aa2d8e03b46ac1456113978c6b4ca1bee1561
+chromium	browser	2026-12-27T01:49:01Z	python3 -B test/browser.py -v	0	86.89	4c917355b6d3d4f00c0a754d7215d8c5e63f35b21dea0373443ae7f7a681bb57
+chromium	volume_time	2026-12-27T01:50:28Z	python3 -B test/volume_time.py -v	0	35.18	5b7dc12f88c8b9dc54fe7e176284947e43bae794043ef3d326e461213d9aeb9f
+chromium	volume_picking	2026-12-27T01:51:03Z	python3 -B test/volume_picking.py -v	0	7.44	70166e7d2d1b52e59e14060a91f837a77228d3af8dbcc8cc23f7894cda17cd09
+chromium	revision_editor	2026-12-27T01:51:10Z	python3 -B test/revision_editor.py -v	0	15.58	4d65dbb0aa33aa49a961c638891bd6fd6ab755fec334f33978684fd8dd8c9f2c
+chromium	revision_integrity_browser	2026-12-27T01:51:26Z	python3 -B test/revision_integrity_browser.py -v	0	3.32	4f6f1166631fd44b7073a7c86e99eb53bae9b4beb196ab7410ea4846374f5e3c
+chromium	sampling	2026-12-27T01:51:29Z	python3 -B audit/volume/field-review/sampling.py -v	0	4.75	a86b85315c7a615ba026b7d9474112e46eaf21db35a70cdd0e665d900396b630
+chromium	transitions	2026-12-27T01:51:34Z	python3 -B audit/volume/field-review/transitions.py -v	0	18.43	4282b7e6c5c7ded73d27f705304a6a8f8feccd489a51788273aac2c4928b4d07
+chromium	time_controls	2026-12-27T01:51:52Z	python3 -B audit/volume/field-review/time_controls.py -v	0	14.85	3223e92a8e75347c44feea278122a5a4a2ab5b8c6018f6db12e48ed93fe52e5e
+chromium	theme	2026-12-27T01:52:07Z	python3 -B audit/adaptive/theme.py -v	0	21.8	cd6afdc07f927871b9307f826bfa067294c189abf59dbdff6814e12a80bec668
+chromium	coincident	2026-12-27T01:52:29Z	python3 -B test/coincident.py -v	0	8.79	13d0cf7d3f3696792281d817ffad4835c2f523c34cbf396c46f2762907938fdf
+chromium	tour	2026-12-27T01:52:38Z	python3 -B demo/check.py docs/example/Lattice-Tour.html	0	23.61	ce2355dc820bcc96d945609b1798f53235e1524497fab62df8ab4b5da70c9787
+chromium	atlas	2026-12-27T01:53:01Z	python3 -B test/atlas_browser.py -v	0	30.58	2d962e860e06c1b55fb4bd95e2cdbe0e5b8f9640e22d68e35ab385e7db344818
+chromium	challenge	2026-12-27T01:53:32Z	python3 -B audit/atlas/challenge.py chromium	0	20.83	a58ce7b6669ab399b01e565745b98407539fcf67356fa9031dfd50ea40df7ac8
+chromium	spatial	2026-12-27T01:53:53Z	python3 -B test/spatial.py -v	0	17.66	7f3eaa0e52ec1511083b7b3c8faf6d36faafb5c5eb5032b84e07c1a960eb63dc
+firefox	icon_lifetime	2026-12-27T01:45:26Z	python3 -B test/icon_lifetime.py -v	0	7.97	a200870875022ae3efc4a2153a017a6aeb58a3ac8f10040d08abce7c1ff93c70
+firefox	region_bridge	2026-12-27T01:45:34Z	python3 -B test/region_bridge.py -v	0	8.5	0694379aa15ef2072f5f5b9007062c73e6d948fa777a280354dcc901414c4e01
+firefox	field_disclosure	2026-12-27T01:45:42Z	python3 -B test/field_disclosure.py -v	0	15.91	632a9b24e12f256ede01e3b603dada570ca12166324b36fd2229258d17646979
+firefox	regions_browser	2026-12-27T01:45:58Z	python3 -B test/regions_browser.py -v	0	66.98	cf62a149c6d7f60ffc749e50a6210d302e66de1565db70b1caa707922a61c980
+firefox	restored_browser	2026-12-27T01:47:05Z	python3 -B test/restored_browser.py -v	0	18.28	88e3d6e03c5a1ea10b96c2b9582017199456654186ae1b2e3a3693f161ec489c
+firefox	read_snapshot	2026-12-27T01:47:23Z	python3 -B test/read_snapshot.py -v	0	6.67	6595ee052f60677f4557eda8b2a76ed0f081319a83fab9c4143a3b16e07694ef
+firefox	screen	2026-12-27T01:47:30Z	python3 -B test/screen.py -v	0	10.02	20a9b170695ce3fd04330b2fb8e4e0c9f05538c7d8db8f9486db58044b285be1
+firefox	time_judgments_browser	2026-12-27T01:47:40Z	python3 -B test/time_judgments_browser.py -v	0	6.69	4faed3322a8b30f4a864a80eae7752a6a334c6bd50294ff60864c2d256df810c
+firefox	adaptive_browser	2026-12-27T01:47:47Z	python3 -B test/adaptive_browser.py -v	0	44.46	83f52c09d643247b3f118c59c6c31102a60952d85d92bf4a5854c387f031d65c
+firefox	flat_labels	2026-12-27T01:48:31Z	python3 -B test/flat_labels.py -v	0	22.28	77d4f9ed9209ef63fe9a869c46b8992815a68de2deb568a12d2a6c506257fcde
+firefox	stream	2026-12-27T01:48:54Z	python3 -B test/stream.py -v	0	93.62	3acf2bab63265bcf7d987742a138758493cd62607bb7a2306ec786547f5a395d
+firefox	browser	2026-12-27T01:50:27Z	python3 -B test/browser.py -v	0	117.47	5eefaf831564dde7e5f366a76b71932c0960f3efcb300d3cdd28ec020dde0923
+firefox	volume_time	2026-12-27T01:52:25Z	python3 -B test/volume_time.py -v	0	51.54	6d738c7b1181a0fbbd789ea4a098e89fffcd07d676c9c4ae1699fa32a06c9754
+firefox	volume_picking	2026-12-27T01:53:16Z	python3 -B test/volume_picking.py -v	0	21.69	abcad81e22902fec5ac6e922aaf81ddab982bb24b917d33ccbcf34f3d5aaff63
+firefox	revision_editor	2026-12-27T01:53:38Z	python3 -B test/revision_editor.py -v	0	37.32	6cbaae1602aabd79bfc731317104747007c7a30ffb18c0774320110ce02a19bf
+firefox	revision_integrity_browser	2026-12-27T01:54:15Z	python3 -B test/revision_integrity_browser.py -v	0	8.66	c0936cccec651d1fc85354111b515c02eb5708126a2e0794c1542765dcf4f120
+firefox	sampling	2026-12-27T01:54:24Z	python3 -B audit/volume/field-review/sampling.py -v	0	12.69	d4ec2fcf58b1a79e4651a10469b07d897e723ba0002e39d15d722dcb87964cde
+firefox	transitions	2026-12-27T01:54:37Z	python3 -B audit/volume/field-review/transitions.py -v	0	35.37	45dfe2df7fb224fe63a5985eb34979c4e472c0d2e111dfdf2fe00f34d56e7ada
+firefox	time_controls	2026-12-27T01:55:12Z	python3 -B audit/volume/field-review/time_controls.py -v	0	35.8	b10c147c526c09c146c87953a578360888674392a17c1c65b7dbd68b3b0e2707
+firefox	theme	2026-12-27T01:55:48Z	python3 -B audit/adaptive/theme.py -v	0	55.36	db1fe8f5bf977eac3e244022c8253d85fb290767b56cab5be219f415c6cdf159
+firefox	coincident	2026-12-27T01:56:43Z	python3 -B test/coincident.py -v	0	16.71	b3eba953a60621435556ca6a444871fe9a1f49dc1a2a78e841a2ca5b240ba15f
+firefox	tour	2026-12-27T01:57:00Z	python3 -B demo/check.py docs/example/Lattice-Tour.html	0	32.26	b630afa447fdd8c30dd9cb346fd42cad0594fed095ed6696a149865585513da2
+firefox	atlas	2026-12-27T01:57:32Z	python3 -B test/atlas_browser.py -v	0	47.99	01b671ab8164f5b2957f4933cf793ce0ae975e52a0f546176b7a9648b2bf45a9
+firefox	challenge	2026-12-27T01:58:20Z	python3 -B audit/atlas/challenge.py firefox	0	39.91	7bc5725cd3472b1254df99229b626559369a1000455acc9abb731ca680b8dbc9
+firefox	spatial	2026-12-27T01:59:00Z	python3 -B test/spatial.py -v	0	24.72	f18cf011ad232abac932517fb01a7fcce54a3d36a39c472badd38ee2166564a8

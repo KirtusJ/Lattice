@@ -1,0 +1,397 @@
+### icon_lifetime
+Playwright 1.62.0 Firefox 153.0
+test_repeated_panels (__main__.Icons.test_repeated_panels) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 9.027s
+
+OK
+Icon responses after boot 0
+
+### region_bridge
+Playwright 1.62.0 Firefox 153.0
+test_handoff (__main__.Bridge.test_handoff) ... ok
+test_missing_record (__main__.Bridge.test_missing_record) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 9.309s
+
+OK
+
+### field_disclosure
+Playwright 1.62.0 Firefox 153.0
+test_disclosure (__main__.Disclosure.test_disclosure) ... ok
+test_shared_center (__main__.Disclosure.test_shared_center) ... ok
+test_caption_ink (__main__.Disclosure.test_caption_ink) ... ok
+test_visible_group_around_selection (__main__.Disclosure.test_visible_group_around_selection) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 24.495s
+
+OK
+
+### regions_browser
+Playwright 1.62.0 Firefox 153.0
+test_warning_scope (__main__.Levels.test_warning_scope) ... ok
+test_shared_icons (__main__.Levels.test_shared_icons) ... ok
+test_keyboard_survives_row_replacement (__main__.Levels.test_keyboard_survives_row_replacement) ... ok
+test_folded_and_literal_routes (__main__.Levels.test_folded_and_literal_routes) ... ok
+test_reader_leaves_a_focusable_row (__main__.Levels.test_reader_leaves_a_focusable_row) ... ok
+test_disclosure (__main__.Levels.test_disclosure) ... ok
+test_wheel_touch_keys (__main__.Levels.test_wheel_touch_keys) ... ok
+test_race (__main__.Levels.test_race) ... ok
+test_live_link (__main__.Levels.test_live_link) ... ok
+test_deep_path (__main__.Levels.test_deep_path) ... 256 transitions, ms to DOM update (median, p95, max) 22 47 157
+ok
+test_screen (__main__.Levels.test_screen) ... 168 painted text frames
+ok
+test_empty (__main__.Levels.test_empty) ... ok
+test_adversarial_ink (__main__.Levels.test_adversarial_ink) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 92.715s
+
+OK
+
+### restored_browser
+Playwright 1.62.0 Firefox 153.0
+test_handoff_field (__main__.Restored.test_handoff_field) ... ok
+test_handoff_volume (__main__.Restored.test_handoff_volume) ... ok
+test_handoff_flat (__main__.Restored.test_handoff_flat) ... ok
+test_same_id_json (__main__.Restored.test_same_id_json) ... ok
+test_same_id_sqlite (__main__.Restored.test_same_id_sqlite) ... ok
+test_different_id_json (__main__.Restored.test_different_id_json) ... ok
+test_different_id_sqlite (__main__.Restored.test_different_id_sqlite) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 21.267s
+
+OK
+
+### read_snapshot
+Playwright 1.62.0 Firefox 153.0
+test_json (__main__.Reads.test_json) ... ok
+test_sqlite (__main__.Reads.test_sqlite) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 7.628s
+
+OK
+
+### screen
+Playwright 1.62.0 Firefox 153.0
+test_tight_layout (__main__.Screen.test_tight_layout) ... SVG minimum labels, adjacent caption pairs, marker intersections [16, 0, 0]
+SVG fitted labels, adjacent caption pairs, marker intersections [202, 0, 0]
+Canvas minimum labels, adjacent caption pairs, marker intersections [16, 0, 0]
+Canvas fitted labels, adjacent caption pairs, marker intersections [202, 0, 0]
+ok
+
+----------------------------------------------------------------------
+Ran 1 test in 11.686s
+
+OK
+
+### time_judgments_browser
+Playwright 1.62.0 Firefox 153.0
+test_branch_warning_in_time (__main__.TimeJudgments.test_branch_warning_in_time) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 11.071s
+
+OK
+
+### adaptive_browser
+Playwright 1.62.0 Firefox 153.0
+test_saved_xyz (__main__.Adaptive.test_saved_xyz) ... ok
+test_group_quiet_and_reversible (__main__.Adaptive.test_group_quiet_and_reversible) ... ok
+test_coincident_groups (__main__.Adaptive.test_coincident_groups) ... ok
+test_excerpts_arrive_and_unload (__main__.Adaptive.test_excerpts_arrive_and_unload) ... ok
+test_stale_excerpts (__main__.Adaptive.test_stale_excerpts) ... ok
+test_editor_from_list_after_projection_change (__main__.Adaptive.test_editor_from_list_after_projection_change) ... ok
+test_axes_never_from_name (__main__.Adaptive.test_axes_never_from_name) ... ok
+test_keep_flat_drag (__main__.Adaptive.test_keep_flat_drag) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 65.976s
+
+OK
+
+### flat_labels
+Playwright 1.62.0 Firefox 153.0
+test_strata_at_multiple_scales (__main__.FlatLabels.test_strata_at_multiple_scales) ... ok
+test_stack_retains_focus_and_explicit_label_modes (__main__.FlatLabels.test_stack_retains_focus_and_explicit_label_modes) ... ok
+test_release_replans_labels_after_drag (__main__.FlatLabels.test_release_replans_labels_after_drag) ... ok
+test_sparse_view_retains_names (__main__.FlatLabels.test_sparse_view_retains_names) ... ok
+test_zoom_reveals_hidden_names_without_moving_nodes (__main__.FlatLabels.test_zoom_reveals_hidden_names_without_moving_nodes) ... ok
+test_flat_arrows_keep_their_extent_across_zoom (__main__.FlatLabels.test_flat_arrows_keep_their_extent_across_zoom) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 24.626s
+
+OK
+
+### stream
+Playwright 1.62.0 Firefox 153.0
+test_cold_field (__main__.Stream.test_cold_field) ... ok
+test_layout_backpressure (__main__.Stream.test_layout_backpressure) ... ok
+test_sweep (__main__.Stream.test_sweep) ... {"first": [{"tick": 1, "ms": 127, "label": "72 records \u00b7 72 links", "reads": 1}, {"tick": 2, "ms": 119, "label": "120 records \u00b7 192 links", "reads": 1}, {"tick": 3, "ms": 60, "label": "192 records \u00b7 360 links", "reads": 1}, {"tick": 4, "ms": 75, "label": "192 records \u00b7 360 links", "reads": 1}, {"tick": 5, "ms": 67, "label": "192 records \u00b7 360 links", "reads": 1}, {"tick": 6, "ms": 41, "label": "192 records \u00b7 360 links", "reads": 1}, {"tick": 7, "ms": 50, "label": "192 records \u00b7 360 links", "reads": 1}, {"tick": 8, "ms": 86, "label": "192 records \u00b7 360 links", "reads": 1}], "back": [{"tick": 7, "ms": 60, "label": "192 records \u00b7 360 links", "reads": 0}, {"tick": 6, "ms": 57, "label": "192 records \u00b7 360 links", "reads": 0}, {"tick": 5, "ms": 92, "label": "192 records \u00b7 360 links", "reads": 0}, {"tick": 4, "ms": 106, "label": "192 records \u00b7 360 links", "reads": 0}, {"tick": 3, "ms": 114, "label": "192 records \u00b7 360 links", "reads": 0}, {"tick": 2, "ms": 65, "label": "120 records \u00b7 192 links", "reads": 0}, {"tick": 1, "ms": 134, "label": "72 records \u00b7 72 links", "reads": 0}]}
+ok
+test_burst (__main__.Stream.test_burst) ... Burst of 100 [['query', {'query': 'slice', 'tick': 5}]]
+ok
+test_hold_out_of_order_and_cancel (__main__.Stream.test_hold_out_of_order_and_cancel) ... ok
+test_stalled_rapid_seek_waiters (__main__.Stream.test_stalled_rapid_seek_waiters) ... ok
+test_stalled_inspector (__main__.Stream.test_stalled_inspector) ... ok
+test_restore_fitted_camera (__main__.Stream.test_restore_fitted_camera) ... ok
+test_replaced_under_hot_selection (__main__.Stream.test_replaced_under_hot_selection) ... ok
+test_replaced_after_generation (__main__.Stream.test_replaced_after_generation) ... ok
+test_replaced_after_state (__main__.Stream.test_replaced_after_state) ... ok
+test_old_panel_inert_before_generation (__main__.Stream.test_old_panel_inert_before_generation) ... ok
+test_repeated_panel_conflict_is_bounded (__main__.Stream.test_repeated_panel_conflict_is_bounded) ... ok
+test_missing_baseline_after_restore (__main__.Stream.test_missing_baseline_after_restore) ... ok
+test_same_generation_open_guard (__main__.Stream.test_same_generation_open_guard) ... ok
+test_wheel (__main__.Stream.test_wheel) ... ok
+test_preload (__main__.Stream.test_preload) ... ok
+test_entry_limit (__main__.Stream.test_entry_limit) ... ok
+test_mismatched_projection_fails_closed (__main__.Stream.test_mismatched_projection_fails_closed) ... ok
+test_parallel_pin_delta (__main__.Stream.test_parallel_pin_delta) ... ok
+test_quiet_interval_has_no_busy_frame (__main__.Stream.test_quiet_interval_has_no_busy_frame) ... ok
+test_full_coverage_is_live_graph (__main__.Stream.test_full_coverage_is_live_graph) ... ok
+test_hidden_inspector (__main__.Stream.test_hidden_inspector) ... ok
+test_epoch_membership_and_compact_payload (__main__.Stream.test_epoch_membership_and_compact_payload) ... ok
+
+----------------------------------------------------------------------
+Ran 24 tests in 129.929s
+
+OK
+
+### browser
+Playwright 1.62.0 Firefox 153.0
+test_baseline_and_canon (__main__.Browser.test_baseline_and_canon) ... ok
+test_baseline_compare_and_fork (__main__.Browser.test_baseline_compare_and_fork) ... ok
+test_bounded_mesh_and_list (__main__.Browser.test_bounded_mesh_and_list) ... ok
+test_decision_and_successive_repairs (__main__.Browser.test_decision_and_successive_repairs) ... ok
+test_delayed_apply_preserves_editor (__main__.Browser.test_delayed_apply_preserves_editor) ... ok
+test_delayed_download (__main__.Browser.test_delayed_download) ... ok
+test_delayed_example_preserves_editor (__main__.Browser.test_delayed_example_preserves_editor) ... ok
+test_delayed_export_preserves_editor (__main__.Browser.test_delayed_export_preserves_editor) ... ok
+test_delayed_inspector (__main__.Browser.test_delayed_inspector) ... ok
+test_delayed_workspace_preserves_draft (__main__.Browser.test_delayed_workspace_preserves_draft) ... ok
+test_direct_rules_and_forwarded_prefix (__main__.Browser.test_direct_rules_and_forwarded_prefix) ... ok
+test_duplicate_preserves_filtered_view (__main__.Browser.test_duplicate_preserves_filtered_view) ... ok
+test_exchange_both_drivers (__main__.Browser.test_exchange_both_drivers) ... ok
+test_export_generation_after_external_rename (__main__.Browser.test_export_generation_after_external_rename) ... ok
+test_float_sibling (__main__.Browser.test_float_sibling) ... ok
+test_graph_navigation (__main__.Browser.test_graph_navigation) ... ok
+test_group_repair (__main__.Browser.test_group_repair) ... ok
+test_historical_shortcut (__main__.Browser.test_historical_shortcut) ... ok
+test_history_actions_fork_and_reversal (__main__.Browser.test_history_actions_fork_and_reversal) ... ok
+test_inspect_path (__main__.Browser.test_inspect_path) ... ok
+test_integrated_cli_and_concurrent_writer (__main__.Browser.test_integrated_cli_and_concurrent_writer) ... ok
+test_json_boundaries (__main__.Browser.test_json_boundaries) ... ok
+test_live_path_is_not_a_citation_chain (__main__.Browser.test_live_path_is_not_a_citation_chain) ... ok
+test_manual_refresh_keeps_snapshot_and_tab (__main__.Browser.test_manual_refresh_keeps_snapshot_and_tab) ... ok
+test_open_example_without_replacing_active (__main__.Browser.test_open_example_without_replacing_active) ... ok
+test_refresh_preserves_cited_revision (__main__.Browser.test_refresh_preserves_cited_revision) ... ok
+test_self_pin_successor (__main__.Browser.test_self_pin_successor) ... ok
+test_settings_and_pins (__main__.Browser.test_settings_and_pins) ... ok
+test_short_landscape (__main__.Browser.test_short_landscape) ... ok
+test_small_portrait (__main__.Browser.test_small_portrait) ... ok
+test_template_and_guidance (__main__.Browser.test_template_and_guidance) ... ok
+test_unchanged_content_and_svg_revision (__main__.Browser.test_unchanged_content_and_svg_revision) ... ok
+
+----------------------------------------------------------------------
+Ran 32 tests in 143.060s
+
+OK
+
+### volume_time
+Playwright 1.62.0 Firefox 153.0
+test_same_snapshot_through_views (__main__.Volume.test_same_snapshot_through_views) ... ok
+test_compare_reference_and_axis_reset (__main__.Volume.test_compare_reference_and_axis_reset) ... ok
+test_world_span_precision (__main__.Volume.test_world_span_precision) ... ok
+test_new_world_record (__main__.Volume.test_new_world_record) ... ok
+test_full_field_and_time (__main__.Volume.test_full_field_and_time) ... ok
+test_assessment_does_not_travel_with_repair (__main__.Volume.test_assessment_does_not_travel_with_repair) ... ok
+test_detached_judgment_does_not_return_after_rollback (__main__.Volume.test_detached_judgment_does_not_return_after_rollback) ... ok
+test_regatta_triage (__main__.Volume.test_regatta_triage) ... ok
+test_orbit_about_located_record_and_scrub (__main__.Volume.test_orbit_about_located_record_and_scrub) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 36.987s
+
+OK
+
+### volume_picking
+Playwright 1.62.0 Firefox 153.0
+test_overlap_mouse (__main__.Picking.test_overlap_mouse) ... ok
+test_overlap_touch (__main__.Picking.test_overlap_touch) ... ok
+test_peel_orbit_and_reset (__main__.Picking.test_peel_orbit_and_reset) ... ok
+test_pan_turn_and_flat_switch (__main__.Picking.test_pan_turn_and_flat_switch) ... ok
+test_time_and_workspace_use_distinct_selection (__main__.Picking.test_time_and_workspace_use_distinct_selection) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 11.193s
+
+OK
+
+### revision_editor
+Playwright 1.62.0 Firefox 153.0
+test_edited_sibling_preserves_rules (__main__.RevisionEditor.test_edited_sibling_preserves_rules) ... ok
+test_remove_renumbers_without_mutating_records (__main__.RevisionEditor.test_remove_renumbers_without_mutating_records) ... ok
+test_large_rule_array (__main__.RevisionEditor.test_large_rule_array) ... ok
+test_new_protocol_on_narrow_screen (__main__.RevisionEditor.test_new_protocol_on_narrow_screen) ... ok
+test_kind_conversion_requires_rule_discard (__main__.RevisionEditor.test_kind_conversion_requires_rule_discard) ... ok
+test_pending_save_freezes_whole_form (__main__.RevisionEditor.test_pending_save_freezes_whole_form) ... ok
+test_failed_apply_preserves_draft_for_retry (__main__.RevisionEditor.test_failed_apply_preserves_draft_for_retry) ... ok
+test_conflicting_save_restores_draft (__main__.RevisionEditor.test_conflicting_save_restores_draft) ... ok
+test_unrelated_view_cannot_label_a_diff (__main__.RevisionEditor.test_unrelated_view_cannot_label_a_diff) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 22.193s
+
+OK
+
+### revision_integrity_browser
+Playwright 1.62.0 Firefox 153.0
+test_alert_points_to_source (__main__.History.test_alert_points_to_source) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 5.894s
+
+OK
+
+### sampling
+Playwright 1.62.0 Firefox 153.0
+test_filtered_star (__main__.Sampling.test_filtered_star) ... ok
+test_exact_incident_limit_with_loop (__main__.Sampling.test_exact_incident_limit_with_loop) ... ok
+test_background_link_limit (__main__.Sampling.test_background_link_limit) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 7.071s
+
+OK
+
+### transitions
+Playwright 1.62.0 Firefox 153.0
+test_flat_projection_while_listed (__main__.Transitions.test_flat_projection_while_listed) ... ok
+test_revisions_keep_chosen_record (__main__.Transitions.test_revisions_keep_chosen_record) ... ok
+test_time_does_not_borrow_live_zoom (__main__.Transitions.test_time_does_not_borrow_live_zoom) ... ok
+test_time_renderer_switch (__main__.Transitions.test_time_renderer_switch) ... ok
+test_return_restores_field_and_zoom (__main__.Transitions.test_return_restores_field_and_zoom) ... ok
+test_resize_after_locate (__main__.Transitions.test_resize_after_locate) ... ok
+test_culled_field_point (__main__.Transitions.test_culled_field_point) ... ok
+test_full_filtered_depth_and_plane (__main__.Transitions.test_full_filtered_depth_and_plane) ... ok
+test_selected_caption_beyond_candidate_limit (__main__.Transitions.test_selected_caption_beyond_candidate_limit) ... ok
+test_mobile_full_and_filtered_taps (__main__.Transitions.test_mobile_full_and_filtered_taps) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 24.333s
+
+OK
+Selected captions {'r0000': {'center': 1, 'core': 7, 'area': 51, 'overlap': 0, 'caption': 720, 'ink': 966, 'restored': 0}, 'r1999': {'center': 1, 'core': 9, 'area': 53, 'overlap': 0, 'caption': 720, 'ink': 1001, 'restored': 0}, 'r2000': {'center': 1, 'core': 9, 'area': 52, 'overlap': 0, 'caption': 720, 'ink': 947, 'restored': 0}, 'r2200': {'center': 1, 'core': 9, 'area': 51, 'overlap': 0, 'caption': 720, 'ink': 960, 'restored': 0}}
+
+### time_controls
+Playwright 1.62.0 Firefox 153.0
+test_compare_during_axis_change (__main__.TimeControls.test_compare_during_axis_change) ... ok
+test_comparison_across_renderers (__main__.TimeControls.test_comparison_across_renderers) ... ok
+test_keyboard_at_cap (__main__.TimeControls.test_keyboard_at_cap) ... ok
+test_long_keyboard_and_filtered_keyboard (__main__.TimeControls.test_long_keyboard_and_filtered_keyboard) ... ok
+test_absent_match_preserves_frame (__main__.TimeControls.test_absent_match_preserves_frame) ... ok
+test_mobile_change_scope (__main__.TimeControls.test_mobile_change_scope) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 21.639s
+
+OK
+
+### theme
+Playwright 1.62.0 Firefox 153.0
+test_colors (__main__.Themes.test_colors) ... dark 52 palette pairs. Lowest contrast (6.292119337989696, 'quiet/hi2')
+dark field border 4.099455122237051
+light 52 palette pairs. Lowest contrast (5.50996201325869, 'quiet/hi2')
+light field border 3.4372628634445257
+ok
+test_forced_palette (__main__.Themes.test_forced_palette) ... ok
+test_coordinate_controls (__main__.Themes.test_coordinate_controls) ... ok
+test_dimensions (__main__.Themes.test_dimensions) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 23.178s
+
+OK
+
+### coincident
+Playwright 1.62.0 Firefox 153.0
+test_collocated (__main__.Perf.test_collocated) ... Synthetic positions 25000 bytes 7714001
+Ready 3.6701058450016717
+First readout 25000 / 25000 points in view · Grouped links hidden · 1 group · 1 single groups 1 resident 1
+n, median, max [('picks', 12, 0.0, 0), ('turns', 12, 3.5, 6), ('intervals', 12, 16.659999999999854, 17.440000000000055)]
+Last readout 25000 / 25000 points in view · Grouped links hidden · 1 group · 1 single
+ok
+
+----------------------------------------------------------------------
+Ran 1 test in 8.643s
+
+OK
+
+### tour
+nine-knocks 14 positions, 18 details checked
+archipelago 2068 positions, 2069 details checked
+strata 2318 positions, 2319 details checked
+firefox 153.0
+Verified 88 offline frames, four sizes, theme, comparison and inspector
+
+### atlas
+Playwright 1.62.0 Firefox 153.0
+test_open_sky_example (__main__.Reader.test_open_sky_example) ... ok
+test_from_server (__main__.Reader.test_from_server) ... ok
+test_printed_sky (__main__.Reader.test_printed_sky) ... ok
+test_dense_pair (__main__.Reader.test_dense_pair) ... ok
+test_search_and_depth (__main__.Reader.test_search_and_depth) ... ok
+test_scale_during_camera_changes (__main__.Reader.test_scale_during_camera_changes) ... ok
+test_near_pair_and_distant_outlier (__main__.Reader.test_near_pair_and_distant_outlier) ... ok
+test_identity_and_text (__main__.Reader.test_identity_and_text) ... ok
+test_micro_motion (__main__.Reader.test_micro_motion) ... Wheel reversals 50 initial titles 13 set differences 0
+ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 23.118s
+
+OK
+
+### challenge
+{"code": "invalid", "field": "A", "message": "Use a radius from 1e-12 to 1e12 or null", "test": "tiny"}
+{"code": "invalid", "field": "B", "message": "Mixed frames or units. Convert before combining.", "test": "mixed"}
+{"code": "invalid", "field": "Broken/frame", "message": "Missing field", "test": "missing"}
+{"accepted": 9, "protected": true, "test": "offline exports"}
+{"engine": "firefox", "test": "browser", "version": "153.0"}
+{"message": "Broken/frame \u00b7 Missing field", "test": "host rejected"}
+{"message": "Workspace changed. Refresh before reading this view.", "test": "host rejected"}
+{"status": "128 / 128 centres in view \u00b7 True scale", "target": "Same (testing \u00b7 v1) \u2194 Same (TESTING \u00b7 v1)", "test": "case-sensitive exact ID"}
+{"distance": "13 mm", "from_radius_px": 111.6, "ruler_px": 111.60000610351562, "test": "XY view of 3D pair"}
+{"radii_px": [215.3, 215.3, 215.3], "test": "translated frames"}
+{"resize_px": [0.051985, 0.051985], "test": "depth, zoom out and one-pixel resize", "zoom_out_px": [0.013532, 0.0096657]}
+{"fitted_separation_px": 679.8199999999999, "test": "million-unit outlier"}
+{"status": "1 / 2 centres in view \u00b7 Locator minimum on", "test": "resize during find"}
+{"status": "2 / 2 centres in view \u00b7 Locator minimum on", "test": "resize during compare"}
+{"identity": "B \u00b7 v1", "status": "1 / 2 centres in view \u00b7 Locator minimum on", "test": "switch to XY during find"}
+{"status": "2 / 3 centres in view \u00b7 Locator minimum on", "test": "pair after portrait resize"}
+{"engine": "firefox", "test": "passed"}
+
+### spatial
+Playwright 1.62.0 Firefox 153.0
+test_browser_modifiers (__main__.Spatial.test_browser_modifiers) ... ok
+test_count_grammar (__main__.Spatial.test_count_grammar) ... ok
+test_keyboard_target (__main__.Spatial.test_keyboard_target) ... ok
+test_limit_boundary (__main__.Spatial.test_limit_boundary) ... ok
+test_strip_overlap (__main__.Spatial.test_strip_overlap) ... ok
+test_visual_depth (__main__.Spatial.test_visual_depth) ... ok
+test_zoom_boundary (__main__.Spatial.test_zoom_boundary) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 18.479s
+
+OK
+Zoom limit singles [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 65, 209, 353, 561, 753, 897, 977, 1009, 1024, 1024, 1024, 1024, 1024]
+Peak shade delta 0
+thresholds [[14, 14, 0, 0, 0], [14, 14, 0, 0, 0], [24, 24, 0, 0, 0], [24, 24, 0, 0, 0]]

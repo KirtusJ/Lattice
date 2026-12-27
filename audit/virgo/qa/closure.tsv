@@ -1,0 +1,12 @@
+suite	case	startUTC	command	status	wallSeconds	logSHA256
+native	historyBudget	2026-12-27T02:04:37Z	python3 -B -m audit.virgo.host.measure	0	0.16	79ba8eb568d0f75b4d057de3bca41bcf4771d32cde913de53fb6e97e06ea195e
+native	galleryMutants	2026-12-27T02:04:37Z	python3 -B audit/virgo/guide/test_rendered.py	0	1.27	f200e9f1cb107545c8ddb724aaba23b0879edae20445d69d4fbc0a3355634570
+native	ledger	2026-12-27T02:04:38Z	python3 -B audit/virgo/ledger/catalogue.py	0	4.83	e3e34d073ea03fc1f2c3beed8682d3963f7f6ee7f22a47358482eb78fbd90732
+native	links	2026-12-27T02:04:43Z	python3 -B audit/atlas/catalogue/links.py	0	1.83	b31e7ce0e1fdad16e02f72185544e5211ee7ff9cd4bd09e7b98ca0c56974edd4
+native	guideBrowser	2026-12-27T02:04:45Z	python3 -B audit/virgo/guide/browser.py	0	13.71	19eb88bb0f1e99778a5a5ca3b436a9054d276329dc63f9fc588011f488aed3ca
+native	readerAtlas	2026-12-27T02:04:58Z	python3 -B audit/atlas/reader/replay.py docs/example/Local-Group.html	0	29.9	40c22229f7c4c9c5b9a432cf69e314f8da44cc0643f42313b02e97ecbb3b2547
+native	native	2026-12-27T02:05:28Z	make test	0	50.42	736140f66297ece2dd6fa849e9559d45df9235ce5db57546f70f97ae517f2ab2
+chromium	pairs	2026-12-27T02:05:53Z	python3 -B audit/virgo/reader/pairs.py chromium	0	35.39	deff4c729c3010e4ec8a9935bd15a7daed22603242b1babaadcb62b18125a701
+chromium	travel	2026-12-27T02:06:29Z	python3 -B audit/virgo/reader/travel.py chromium	0	9.48	59cc3fef4c123f783fa3d95c1f955fd61599f79dcc895ed8154dc4c43a04d1e4
+firefox	pairs	2026-12-27T02:06:38Z	python3 -B audit/virgo/reader/pairs.py firefox	0	33.36	43349765c7b65706b8cc93e372144835d030a517d3b1cea257446a5faf6980bf
+firefox	travel	2026-12-27T02:07:12Z	python3 -B audit/virgo/reader/travel.py firefox	0	8.92	6c1171adeb8e0b2ce33412570036b4c22ec242d3104b328cacbe18931c1e9bc3

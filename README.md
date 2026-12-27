@@ -16,7 +16,7 @@ Download [**Virgo.html**](docs/example/Virgo.html) with **Download raw file** an
 
 ![Milky Way selected in amber on the Virgo Supercluster regional map. The Virgo Cluster lies to the left of the Local Group in this view.](docs/screens/virgo.png)
 
-Can a flat map keep every distance? [Try two galaxies that almost line up](docs/virgo.md#a-deceptive-pair). The **2D** button opens a separate chart. The ruler reports the projected gap, omitted depth and full 3D separation. The sample covers part of the wider region and includes nearby systems for context. [Guide](docs/virgo.md) · [Catalogue and limits](examples/virgo/README.md) · [Check the geometry](audit/virgo/plane/README.md)
+Can a flat map keep every distance? [Try two galaxies that almost line up in Y–Z](docs/virgo.md#a-deceptive-pair). The **2D** button opens a separate chart. The ruler reports the projected gap, omitted depth and full 3D separation. The sample covers part of the wider region and includes nearby systems for context. [Guide](docs/virgo.md) · [Catalogue and limits](examples/virgo/README.md) · [Check the geometry](audit/virgo/plane/README.md)
 
 ## Start at the Milky Way
 

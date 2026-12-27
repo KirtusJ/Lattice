@@ -1,0 +1,6 @@
+anchors prior {'frames': 2880, 'absences': 0, 'maxSelected': 198.08, 'jumps': 201, 'paired': 36989, 'worst': 253.24, 'appear': 399, 'drop': 399}
+anchors v16 {'frames': 2880, 'absences': 0, 'maxSelected': 3.82, 'jumps': 69, 'paired': 37113, 'worst': 300.46, 'appear': 275, 'drop': 275}
+compare prior {'frames': 5760, 'absences': 0, 'maxSelected': 192.54, 'jumps': 1590, 'paired': 73505, 'worst': 394.13, 'appear': 1920, 'drop': 1920}
+compare v6 {'frames': 5760, 'absences': 0, 'maxSelected': 10.53, 'jumps': 1006, 'paired': 73844, 'worst': 362.09, 'appear': 1816, 'drop': 1816}
+compare v12 {'frames': 5760, 'absences': 0, 'maxSelected': 10.53, 'jumps': 527, 'paired': 74351, 'worst': 331.88, 'appear': 1616, 'drop': 1610}
+compare v16 {'frames': 5760, 'absences': 0, 'maxSelected': 10.53, 'jumps': 527, 'paired': 74351, 'worst': 331.88, 'appear': 1616, 'drop': 1610}

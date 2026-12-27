@@ -1,0 +1,76 @@
+### transfer
+init --sample virgo both stores match workspace and shipped HTML
+init --sample local-group both stores match workspace and shipped HTML
+JSON → SQLite → JSON 1562138 bytes, e1dcba0b9d49208f4295725bfd0fde6014dd24b46e59c932ef123cb7722bd7af overwrite rejected
+Atlas live 1458 points, source references, HTML and JSON agree
+Regions 459 frames, 1458 paths exactly once, live
+Atlas Virgo · regional sample 1458 points, source references, HTML and JSON agree
+Regions 459 frames, 1458 paths exactly once, Virgo · regional sample
+CLI and MCP .sqlite 2025-11-25 18 calls, 15 tools, text and structured content agree
+PASS Virgo 106 local, 161 cluster, 1458 untimed, packet across stores and search page boundary
+
+### largeAtlas
+106 input 383165 output 648653 CLI wall seconds 0.324
+4096 input 14805861 output 18820233 CLI wall seconds 1.61
+chromium 158.0.8127.0 106 wall seconds to first status 0.609 then find last 0.359 ID, title and body matched, no HTTP requests or page errors
+chromium 158.0.8127.0 4096 wall seconds to first status 2.913 then find last 0.381 ID, title and body matched, no HTTP requests or page errors
+chromium secondary workspace, exact URL selection, clipped body, explicit Live link returned to editable view, restored stale bookmark refused
+firefox 153.0 106 wall seconds to first status 0.627 then find last 1.11 ID, title and body matched, no HTTP requests or page errors
+firefox 153.0 4096 wall seconds to first status 1.922 then find last 0.456 ID, title and body matched, no HTTP requests or page errors
+firefox secondary workspace, exact URL selection, clipped body, explicit Live link returned to editable view, restored stale bookmark refused
+
+### readerAtlas
+Atlas HTML SHA256 79f4c8400144ecc1a23c76535722ff316293a54eccc63172faa0e77f11c787a5
+Chromium 158.0.8127.0
+01-overview | Milky Way | Enlarged · Projected radius 2.2911 px
+Query 'M32' ['Measure from Andromeda', 'M 32', '6.4842 kpc · m_032']
+02-query | Andromeda | Enlarged · Projected radius 2.1118 px
+Query 'M 32' ['Measure from Andromeda', 'M 32', '6.4842 kpc · m_032']
+03-pair | Andromeda | Projected radius 270.49 px
+03a-inspect | M 32 | Enlarged · Projected radius 5.369 px
+03b-return | Andromeda | Projected radius 270.49 px
+04-projection-dark | Andromeda | Projected radius 284.38 px
+05-reticle-click | M 32 | Projected radius 5.6446 px
+06-projection-light | M 32 | Projected radius 5.6446 px
+Query 'M31' ['Find a record', 'Browse matching groups →', 'Andromeda', 'm_031']
+Query 'M 31' ['Find a record', 'Andromeda', 'm_031']
+Query 'M32' ['Find a record', 'M 32', 'm_032']
+Query 'M 32' ['Find a record', 'M 32', 'm_032']
+07-m32 | M 32 | Projected radius 5.6446 px
+08-pair-light | M 32 | Enlarged · Projected radius 5.369 px
+Query 'Andromeda' ['Find a record', 'Andromeda', 'm_031', 'Andromeda XIX']
+Projected X–Y (kpc) 0.8734576384459353
+Nominal 3D (kpc) 6.484160282906311
+M31 high / M32 low (kpc) 46.6869081932037
+Query 'M 32' ['Find a record', 'M 32', 'm_032']
+09-small | M 32 | Projected radius 198.77 px
+Query 'Milky Way' ['Find a record', 'Milky Way', 'mw']
+10-switch | Milky Way | Projected radius 198.77 px
+11-focus | Milky Way | Projected radius 198.77 px
+12-refit | Milky Way | Projected radius 198.77 px
+390 header - banner:
+  - text: Lattice
+  - button "Find a record"
+  - button "Browse groups"
+  - button "Switch theme"
+  - button "Controls and conventions"
+390-overview | Milky Way | Enlarged · Projected radius 1.0746 px
+Query '32' ['Measure from Andromeda', 'M 32', '6.4842 kpc · m_032']
+390-chooser | Andromeda | Enlarged · Projected radius 0.99054 px
+390-pair | Andromeda | Projected radius 121.94 px
+390 result box {'x': 30, 'y': 693.515625, 'width': 330, 'height': 27} panel box {'x': 0, 'y': 525.15625, 'width': 390, 'height': 291.828125}
+390-scrolled | Andromeda | Projected radius 121.94 px
+390-inspect | M 32 | Enlarged · Projected radius 2.4204 px
+320 header - banner:
+  - text: Lattice
+  - button "Find a record"
+  - button "Browse groups"
+  - button "Switch theme"
+  - button "Controls and conventions"
+320-overview | Milky Way | Enlarged · Projected radius 0.44734 px
+Query '32' ['Measure from Andromeda', 'M 32', '6.4842 kpc · m_032']
+320-chooser | Andromeda | Enlarged · Projected radius 0.41233 px
+320-pair | Andromeda | Projected radius 52.813 px
+320 result box {'x': 30, 'y': 438.1875, 'width': 260, 'height': 27} panel box {'x': 0, 'y': 354.03125, 'width': 320, 'height': 186.953125}
+320-scrolled | Andromeda | Projected radius 52.813 px
+320-inspect | M 32 | Enlarged · Projected radius 1.0483 px

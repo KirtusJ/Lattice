@@ -1,0 +1,149 @@
+### readerAtlas6
+firefox 153.0
+touch Virgo Cluster -> M87 (NGC 4486)
+touch Local Group -> Milky Way
+X–Y 16,134 kpc, 3D 16,519 kpc
+X–Z 16,378 kpc, 3D 16,519 kpc
+Y–Z 4,152.7 kpc, 3D 16,519 kpc
+click (647, 626) -> Milky Way
+reversed endpoints, 3D 16,519 kpc
+
+### review
+firefox 153.0
+reader 1.0.0-alpha.6 · f103bfa931
+contrast dark [[18.304, 18.304], [18.304, 18.304], [18.304, 18.304], [18.304, 18.304], [18.304, 18.304], [18.304, 18.304], [18.304, 18.304], [18.304, 18.304], [18.304, 18.304], [18.304, 18.304]]
+contrast light [[15.98, 15.98], [15.98, 15.98], [15.98, 15.98], [15.98, 15.98], [15.98, 15.98], [15.98, 15.98], [15.98, 15.98], [15.98, 15.98], [15.98, 15.98], [15.98, 15.98]]
+viewport 844 240 []
+viewport 844 260 []
+viewport 844 390 []
+viewport 400 350 []
+viewport 390 844 []
+viewport 320 480 []
+viewport 520 320 []
+viewport 781 601 []
+viewport 820 600 []
+viewport 1024 640 []
+viewport 1280 720 []
+Andromeda requires choice
+Androm requires choice
+m_031 requires choice
+A1 requires choice
+outstanding []
+
+### visit
+firefox 153.0
+Groups via search and shortcuts, isolated and cross-list selection, units, YZ loss, return: ok
+
+### fit
+320 568 [320, 305, [[242, 207, 'map'], [62, 204, 'map']]]
+360 640 [360, 350, [[280, 230, 'map'], [64, 226, 'map']]]
+375 667 [375, 366, [[295, 238, 'map'], [64, 234, 'map']]]
+375 700 [375, 387, [[295, 248, 'map'], [64, 245, 'map']]]
+390 844 [390, 476, [[309, 293, 'map'], [65, 289, 'map']]]
+412 915 [412, 520, [[330, 315, 'map'], [66, 311, 'map']]]
+430 932 [430, 531, [[347, 321, 'map'], [67, 316, 'map']]]
+800 600 [525, 508, [[438, 321, 'map'], [71, 315, 'map']]]
+780 390 [505, 314, [[419, 213, 'map'], [70, 207, 'map']]]
+720 360 [445, 284, [[361, 197, 'map'], [68, 193, 'map']]]
+667 375 [392, 299, [[311, 205, 'map'], [65, 200, 'map']]]
+568 320 [568, 151, [[479, 132, 'map'], [73, 125, 'map']]]
+644 380 [369, 304, [[289, 207, 'map'], [64, 203, 'map']]]
+1024 600 [749, 508, [[652, 323, 'map'], [81, 313, 'map']]]
+1280 720 [964, 628, [[857, 384, 'map'], [91, 372, 'map']]]
+1024 768 [708, 676, [[613, 406, 'map'], [79, 398, 'map']]]
+768 1024 [768, 588, [[670, 352, 'map'], [82, 342, 'map']]]
+1280 1024 [964, 932, [[857, 536, 'map'], [91, 524, 'map']]]
+18 viewports, 0 affected, 0 covered centres, 0 pointer interceptions, 0 page errors
+
+### grouping
+Playwright 1.62.0 Firefox 153.0
+test_half_pixel (__main__.Folding.test_half_pixel) ... ok
+test_pan_and_reverse (__main__.Folding.test_pan_and_reverse) ... ok
+test_visit_survives_pan (__main__.Folding.test_visit_survives_pan) ... ok
+test_unlisted (__main__.Folding.test_unlisted) ... ok
+test_depth (__main__.Folding.test_depth) ... ok
+test_spatial_pair (__main__.Folding.test_spatial_pair) ... ok
+test_virgo (__main__.Folding.test_virgo) ... M66 centre matches [5, 5, 5, 5, 5, 2, 2, 2, 2, 2, 5, 5, 5, 5, 5]
+M66 clicked ['pgc_35043', 'pgc_34612', 'pgc_34697', 'pgc_34695', 'pgc_34257']
+ok
+test_folded_edge (__main__.Folding.test_folded_edge) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 26.204s
+
+OK
+
+### readout
+firefox 153.0
+All centre distances fit this plane. | 6.1644e+11 kpc | U–V 6.1644e+11 kpc · Depth 0 kpc
+The full sample spans three dimensions. No flat map preserves all its centre distances. | 1.4142e+11 kpc | X–Y 1.4142e+11 kpc · Depth 1.0000e-12 kpc
+Depth is omitted. Select X–Z to preserve all centre distances. | 3 kpc | X–Y 0 kpc · Depth 3 kpc
+ArrowRight marker 18.0 grid 18.0
+ArrowDown marker 18.0 grid 18.0
+
+### challenge
+{"code": "invalid", "field": "A", "message": "Use a radius from 1e-12 to 1e12 or null", "test": "tiny"}
+{"code": "invalid", "field": "B", "message": "Mixed frames or units. Convert before combining.", "test": "mixed"}
+{"code": "invalid", "field": "Broken/frame", "message": "Missing field", "test": "missing"}
+{"accepted": 9, "protected": true, "test": "offline exports"}
+{"engine": "firefox", "test": "browser", "version": "153.0"}
+{"message": "Broken/frame \u00b7 Missing field", "test": "host rejected"}
+{"message": "Workspace changed. Refresh before reading this view.", "test": "host rejected"}
+{"status": "128 / 128 centres in view \u00b7 True scale", "target": "Same (testing \u00b7 v1) \u2194 Same (TESTING \u00b7 v1)", "test": "case-sensitive exact ID"}
+{"distance": "13 mm", "from_radius_px": 111.6, "ruler_px": 111.60000610351562, "test": "XY view of 3D pair"}
+{"radii_px": [215.3, 215.3, 215.3], "test": "translated frames"}
+{"resize_px": [0.051985, 0.051985], "test": "depth, zoom out and one-pixel resize", "zoom_out_px": [0.013532, 0.0096657]}
+{"fitted_separation_px": 679.8199999999999, "test": "million-unit outlier"}
+{"status": "1 / 2 centres in view \u00b7 Locator minimum on", "test": "resize during find"}
+{"status": "2 / 2 centres in view \u00b7 Locator minimum on", "test": "resize during compare"}
+{"identity": "B \u00b7 v1", "status": "1 / 2 centres in view \u00b7 Locator minimum on", "test": "switch to XY during find"}
+{"status": "2 / 3 centres in view \u00b7 Locator minimum on", "test": "pair after portrait resize"}
+{"engine": "firefox", "test": "passed"}
+
+### atlas
+Playwright 1.62.0 Firefox 153.0
+test_open_sky_example (__main__.Reader.test_open_sky_example) ... ok
+test_from_server (__main__.Reader.test_from_server) ... ok
+test_printed_sky (__main__.Reader.test_printed_sky) ... ok
+test_dense_pair (__main__.Reader.test_dense_pair) ... ok
+test_search_and_depth (__main__.Reader.test_search_and_depth) ... ok
+test_scale_during_camera_changes (__main__.Reader.test_scale_during_camera_changes) ... ok
+test_near_pair_and_distant_outlier (__main__.Reader.test_near_pair_and_distant_outlier) ... ok
+test_identity_and_text (__main__.Reader.test_identity_and_text) ... ok
+test_micro_motion (__main__.Reader.test_micro_motion) ... Wheel reversals 50 initial titles 13 set differences 0
+ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 40.653s
+
+OK
+
+### workbench
+Playwright 1.62.0 Firefox 153.0
+test_blank_plane (__main__.Workbench.test_blank_plane) ... ok
+test_dense_to_local_and_empty (__main__.Workbench.test_dense_to_local_and_empty) ... ok
+test_pending_layout (__main__.Workbench.test_pending_layout) ... pending [flat, spatial, disks] entering 2D then 3D [[0, 0, 0], [0, 0, 0]]
+ok
+test_strata (__main__.Workbench.test_strata) ... Strata 22 unique centers, 14 under other targets, {} errors
+ok
+test_field_reload (__main__.Workbench.test_field_reload) ... Virgo, 1458 records, pending Field retained 0 flat marks
+ok
+test_time_return_with_late_resize (__main__.Workbench.test_time_return_with_late_resize) ... ok
+test_filter_and_late_reply (__main__.Workbench.test_filter_and_late_reply) ... ok
+test_regions (__main__.Workbench.test_regions) ... Regions 1440 900 12 XY centers, 22 grid lines, 0 diagonal
+Regions 390 640 12 XY centers, 22 grid lines, 0 diagonal
+ok
+test_stack (__main__.Workbench.test_stack) ... ok
+test_touch_and_keyboard (__main__.Workbench.test_touch_and_keyboard) ... ok
+test_drag_preserves_z (__main__.Workbench.test_drag_preserves_z) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 66.414s
+
+OK
+
+### travel
+firefox 153.0
+auto {"n": 96, "intervalMs": [22, 66, 72], "drawMs": [19, 52, 65], "present": 96}
+more {"n": 96, "intervalMs": [19, 34, 154], "drawMs": [16, 23, 151], "present": 96}
+none {"n": 96, "intervalMs": [18, 28, 34], "drawMs": [13, 21, 24], "present": 0}

@@ -1,0 +1,18 @@
+"""Follow-up on the published file. Run from Lattice/ next to anchor-trial.py.txt.
+Changes only the conditions of the test harness. Each trial starts with a
+fresh page. A 2D fit can differ from a 3D fit, so compare within a projection.
+The browser is driven through the actual settings controls.
+"""
+from pathlib import Path
+t=Path(__file__).with_name('anchor-trial.py.txt').read_text()
+t=t.replace('for delta,count in [(10,120),(2,600)]:','''for flat,mode,enlarged in [(f,m,e) for f in (False,True)
+                                     for m in ('auto','few','more') for e in (True,False)]:
+            delta,count=10,120''')
+t=t.replace('''p.locator('#focus').click()''','''if flat:p.locator('#two').click()
+            if not enlarged:p.locator('#markers').uncheck()
+            p.locator('#density').select_option(mode,force=True)
+            assert p.locator('#markers').is_checked()==enlarged
+            assert p.locator('#density').input_value()==mode
+            p.locator('#focus').click()''')
+t=t.replace('print(json.dumps(sample,','sample.update(flat=flat,density=mode,enlarged=enlarged)\n            print(json.dumps(sample,')
+exec(compile(t,'anchor-trial.py.txt','exec'))

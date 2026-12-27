@@ -1,0 +1,8 @@
+chromium 158.0.8127.0
+auto {"n": 96, "intervalMs": [25.1, 64, 128.7], "drawMs": [6.5, 12.4, 44.7], "present": 96}
+more {"n": 96, "intervalMs": [22.8, 39.8, 103.6], "drawMs": [6, 15, 67.1], "present": 96}
+none {"n": 96, "intervalMs": [20.8, 52.7, 173.1], "drawMs": [4.6, 8.2, 47.9], "present": 0}
+firefox 153.0
+auto {"n": 96, "intervalMs": [22, 43, 111], "drawMs": [19, 30, 75], "present": 96}
+more {"n": 96, "intervalMs": [22, 55, 164], "drawMs": [18, 45, 159], "present": 96}
+none {"n": 96, "intervalMs": [17, 34, 101], "drawMs": [13, 28, 65], "present": 0}

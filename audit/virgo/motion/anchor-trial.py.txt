@@ -1,0 +1,73 @@
+"""Second, independent reading of the large wheel trial. Run from Lattice/.
+Capture actual canvas title origins in CSS pixels on the published page.
+No modified HTML or script. Use normal and small wheel deltas over the same
+range, one round trip each, with a centre-adjacent stationary pointer.
+The observed offset is the difference between the new text origin and
+where it would be if it travelled with its documented zoom transform.
+Text itself stays at a fixed size. That can explain small residuals.
+Large jumps may include a change of anchor. No test of human perception.
+"""
+import os, json
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+with sync_playwright() as driver:
+    for name in ['chromium','firefox']:
+        launch=({'executable_path':os.environ.get('LATTICE_CHROMIUM'),
+                 'args':['--disable-gpu','--disable-dev-shm-usage','--no-sandbox']}
+                if name=='chromium' else {})
+        browser=getattr(driver,name).launch(**launch)
+        print(name,browser.version,flush=True)
+        errors=[]
+        for delta,count in [(10,120),(2,600)]:
+            p=browser.new_page(viewport={'width':1480,'height':950},reduced_motion='reduce')
+            p.on('pageerror',lambda e:errors.append(str(e)))
+            p.on('request',lambda r:errors.append(r.url) if r.url.startswith('http') else None)
+            p.add_init_script("""(()=>{
+              const ctx=CanvasRenderingContext2D.prototype,clear=ctx.fillRect,label=ctx.fillText
+              window.traces=[]
+              ctx.fillRect=function(...args){window.traces=[];return clear.apply(this,args)}
+              ctx.fillText=function(t,x,y,...rest){if(t.length>1)traces.push([t,x,y]);return label.call(this,t,x,y,...rest)}
+            })()""")
+            p.goto(Path("docs/example/Local-Group.html").resolve().as_uri())
+            p.evaluate('document.fonts.ready')
+            p.locator('#focus').click()
+            p.wait_for_timeout(250)
+            sample=p.evaluate("""async ([delta,n])=>{
+              let stats=new Map(),last=null,seenCount=0,appear=0,drop=0,peak=0
+              let maxError=0,maxPrimary=0,largest=null,missing=0,over=0
+              let dom=document.querySelector('#map'),b=dom.getBoundingClientRect(),u=b.width/2-8,v=b.height/2+4
+              const start=document.querySelector('#zoom').textContent
+              for(let i=0;i<2*n;i++){
+                let d=i<n?-delta:delta, ratio=Math.exp(-.0025*d)
+                dom.dispatchEvent(new WheelEvent('wheel',{cancelable:true,deltaY:d,
+                  clientX:b.left+u,clientY:b.top+v}))
+                await new Promise(requestAnimationFrame)
+                let row=new Map(traces.map(([s,x,y])=>[s,[x,y]]))
+                if(!row.has('Milky Way'))missing++
+                if(last){
+                  let churn=0
+                  for(let k of last.keys())if(!row.has(k)){drop++;churn++}
+                  for(let [k,[x,y]] of row){
+                    if(!last.has(k)){appear++;churn++;continue}
+                    seenCount++
+                    let [a,c]=last.get(k)
+                    let residual=Math.hypot(x-u-ratio*(a-u),y-v-ratio*(c-v))
+                    if(k==='Milky Way')maxPrimary=Math.max(residual,maxPrimary)
+                    if(residual>30){over++;stats.set(k,1+(stats.get(k)||0))}
+                    if(residual>maxError){
+                      maxError=residual;largest={name:k,step:i,from:[a,c],to:[x,y]}
+                    }
+                  }
+                  peak=Math.max(churn,peak)
+                }
+                last=row
+              }
+              return {delta,frames:2*n,missing,maxPrimary,seenCount,over,maxError,largest,
+                appear,drop,peak,byName:Object.fromEntries(stats),start,end:document.querySelector('#zoom').textContent}
+            }""",[delta,count])
+            print(json.dumps(sample,ensure_ascii=False),flush=True)
+            assert not errors,errors
+            assert sample['start']==sample['end']
+            p.close()
+        browser.close()

@@ -1,0 +1,33 @@
+suite	case	startUTC	command	status	wallSeconds	logSHA256
+native	plane	2026-12-27T01:56:25Z	node audit/virgo/plane/check.cjs	0	16.87	229e6fc4100a734d753227b1bab55f9b7d61c81366103cf412539b8b04bd6bc5
+native	membership	2026-12-27T01:56:42Z	node audit/virgo/folding/boundary.cjs	0	0.18	4518ddac25706c10a95ebf15bf4ced6caa0731c80cb5417df749b377e9403037
+native	witness	2026-12-27T01:56:42Z	python3 -B audit/virgo/plane/certificate.py --negative	0	33.68	99e4354ce31c4b899284cdb06dcad9490fb54228be02210dae3029fd2b6fb9f2
+native	transfer	2026-12-27T01:57:16Z	python3 -B -m audit.virgo.transfer.exchange	0	48.8	460958e22289d2020ef589cd53ec28a49c680b636c7153e784f3e6bd958bb3d9
+native	branches	2026-12-27T01:58:04Z	python3 -B -m audit.virgo.transfer.branches	0	17.46	e6b276dbe5d78035385b8f7a4bdf9179cba14948585ec9263a482bcb3b2feab1
+native	writers	2026-12-27T01:58:22Z	python3 -B -m audit.virgo.transfer.writers	0	15.99	4f72c59b0d744cf943c0a4036a4134731c720aff5a45c202e30b0c1b8425c06e
+native	historyBudget	2026-12-27T01:58:38Z	python3 -B audit/virgo/host/measure.py	1	0.35	0b92f72301e909c8e47b8a2de8df05ac8f3cb4beb62026a128eb49f00213e177
+native	galleryMutants	2026-12-27T01:58:38Z	python3 -B audit/virgo/guide/test_rendered.py	0	2.21	a60b1709664917def26f758e0399a4fb059d0ce7eac36d7c5f93fd8d9bb877f8
+native	native	2026-12-27T01:58:40Z	make test	0	81.17	6eff0188aa675b3c31f8b8368855b40a5da5ddd19a2629adcf735f07256d3408
+native	largeAtlas	2026-12-27T02:00:02Z	python3 -B audit/atlas/finalhost/delivery.py	0	25.63	e7e667aa7d43af22fd4383851089c56f24a50fc2b702d72b2bc53a8927cf554a
+native	readerAtlas	2026-12-27T02:00:27Z	python3 -B audit/atlas/reader/replay.py docs/example/Local-Group.html	0	33.48	3a66182a8352dfd7c8582428b1733276d1d8b4c4f6ea2ec9c4d2b023f1da101c
+native	palette	2026-12-27T02:01:01Z	python3 -B brand/check.py	0	0.11	0072772b7a714cf890e12dcdae7af62bdcdc611a7e393084f38a83f8c53883ec
+chromium	readerAtlas6	2026-12-27T01:56:25Z	python3 -B audit/virgo/reader/eyepiece.py chromium	0	8.98	717c54f618951a25efeb60b69548f47297c8c97844408658d42b0db74d9a682c
+chromium	review	2026-12-27T01:56:34Z	python3 -B audit/virgo/reader/review.py chromium --compare	0	27.05	1aa3dc1eb13717a447ec8e602f91c06f7a437b1b0ee7d4128c5671f5b860d8a9
+chromium	visit	2026-12-27T01:57:01Z	python3 -B audit/virgo/reader/reproduce.py chromium	0	4.79	f3d2eaad816379a1e184da7809c2c7a9e12dfdbb8cd4d47dce128e3cbd805ee5
+chromium	fit	2026-12-27T01:57:06Z	python3 -B audit/virgo/reader/fit.py chromium	0	6.26	36c53059803e18b0aa5668c3f979fa1d62bc1f82c8073a0ad27319970ed8b282
+chromium	grouping	2026-12-27T01:57:12Z	python3 -B audit/virgo/folding/check.py -v	0	15.32	c5a052cb5fcab6e54b0174e9d606455e2f6b0104489c0870708e6d8e20e7f511
+chromium	readout	2026-12-27T01:57:27Z	python3 -B audit/virgo/plane/readout.py chromium	0	3.81	6eae8a7201b91e62f102a3bd181f80610f42c47fe0cd1d095f0833fa68c90083
+chromium	challenge	2026-12-27T01:57:31Z	python3 -B audit/atlas/challenge.py chromium	0	21.18	a58ce7b6669ab399b01e565745b98407539fcf67356fa9031dfd50ea40df7ac8
+chromium	atlas	2026-12-27T01:57:52Z	python3 -B test/atlas_browser.py -v	0	35.73	338a13d77ecbe536a3c585a11a7f46e3e59f0aa997b4eadba92e39092257a351
+chromium	workbench	2026-12-27T01:58:28Z	python3 -B audit/virgo/workbench/check.py -v	0	44.97	c06e810c8b0cfb92b5e659660378e18366c824237d14e087f4059505637af529
+chromium	travel	2026-12-27T01:59:13Z	python3 -B audit/virgo/reader/travel.py chromium	0	14.73	d10681f705dd0892831413482058519384551dde98132304bd50382237d54a38
+firefox	readerAtlas6	2026-12-27T01:56:25Z	python3 -B audit/virgo/reader/eyepiece.py firefox	0	14.28	c96e06e59af3d1f02ba516c813f2d6131b307c386039fc7fbf323c5a9115bfee
+firefox	review	2026-12-27T01:56:39Z	python3 -B audit/virgo/reader/review.py firefox --compare	0	25.43	79bc8bfdf51001d66623d052aa6608a97ac93157c0fb0a12f303371d405f3fff
+firefox	visit	2026-12-27T01:57:05Z	python3 -B audit/virgo/reader/reproduce.py firefox	0	9.62	bed299c2a04ba5bf6cf1963d5c2626b18ab6aca2cac2368302f6555000bab5e8
+firefox	fit	2026-12-27T01:57:14Z	python3 -B audit/virgo/reader/fit.py firefox	0	8.51	36c53059803e18b0aa5668c3f979fa1d62bc1f82c8073a0ad27319970ed8b282
+firefox	grouping	2026-12-27T01:57:23Z	python3 -B audit/virgo/folding/check.py -v	0	26.52	7dcb832d1021a8a14dd2f1861ad3957f8a76c996514ab5b5d3eaf18069c79b26
+firefox	readout	2026-12-27T01:57:49Z	python3 -B audit/virgo/plane/readout.py firefox	0	10.4	576a2fb0d1cbe98ccb52590a4c978193d2ac9be3806095bae9eeb9f9b19ed2af
+firefox	challenge	2026-12-27T01:58:00Z	python3 -B audit/atlas/challenge.py firefox	0	45.8	7bc5725cd3472b1254df99229b626559369a1000455acc9abb731ca680b8dbc9
+firefox	atlas	2026-12-27T01:58:46Z	python3 -B test/atlas_browser.py -v	0	41.15	503ca3745955339d22149b47d531da13b8ad6db21c5eb473704733d494fa6ce1
+firefox	workbench	2026-12-27T01:59:27Z	python3 -B audit/virgo/workbench/check.py -v	0	67.06	570f41ad12f6267c6e7537a4fdd1527a314e9abb1025f12b8fbda70494ee2921
+firefox	travel	2026-12-27T02:00:34Z	python3 -B audit/virgo/reader/travel.py firefox	0	12.91	9743ebd8ec498113318f449b41018228c2ee50e76bd8e42e23e6deb18d2d3934

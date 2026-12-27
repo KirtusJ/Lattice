@@ -1,0 +1,14 @@
+### pairs
+firefox 153.0
+('pgc_41361', 'mw') 144 fresh ruler endpoints
+('mw', 'm_031') 144 fresh ruler endpoints
+('m_031', 'm_032') 144 fresh ruler endpoints
+('pgc_39718', 'pgc_41729') 144 fresh ruler endpoints
+('pgc_37967', 'pgc_37969') 144 fresh ruler endpoints
+0 page errors, 0 obstructed cases
+
+### travel
+firefox 153.0
+auto {"n": 96, "intervalMs": [16, 25, 41], "drawMs": [12, 20, 37], "present": 96}
+more {"n": 96, "intervalMs": [16, 26, 39], "drawMs": [13, 20, 34], "present": 96}
+none {"n": 96, "intervalMs": [17, 23, 35], "drawMs": [11, 18, 21], "present": 0}
