@@ -1,4 +1,4 @@
-"""Replay the OS engine against desktop data and validate both real guest saves."""
+"""Replay the OS engine against desktop data and validate real guest saves."""
 from pathlib import Path
 import os
 import shutil
@@ -13,7 +13,7 @@ from core.document import encoded, loads, validate
 from core.sample import sample
 from core.storage import Store
 
-OS_COMMIT = "b9ed2b3f59825374921af9395f61bd18b78f5027"
+OS_COMMIT = "a770c37a49beb858b5be1b15c80bba01b244e038"
 
 
 def check(source, tmp):
@@ -32,7 +32,8 @@ def check(source, tmp):
                                         "--steps", "50000000000"], input=raw, timeout=60)
 
     examples = sorted((ROOT / "examples").glob("*.json")) + sorted((ROOT / "samples").glob("*.json"))
-    for path in examples + [source / "assets/first-light.json", HERE / "guest.json", HERE / "blank-start.json"]:
+    for path in examples + [source / "assets/first-light.json", HERE / "guest.json", HERE / "blank-start.json",
+                            HERE / "persisted.json"]:
         raw = path.read_bytes().strip()
         before = validate(loads(raw))
         if trial(raw, "echo") != raw:
@@ -44,7 +45,7 @@ def check(source, tmp):
 
     if (source / "assets/first-light.json").read_bytes() != encoded(sample("first-light")):
         raise RuntimeError("First Light changed")
-    for name in ("guest", "blank-start"):
+    for name in ("guest", "persisted", "blank-start"):
         contents = validate(loads((HERE / (name + ".json")).read_bytes()))
         for ext in ("json", "sqlite"):
             store = Store(tmp / (name + "." + ext))
@@ -52,13 +53,16 @@ def check(source, tmp):
             if encoded(store.read()) != encoded(contents):
                 raise RuntimeError(store.path)
             print(name, ext, store.verify()["sha256"])
-    if (contents["heads"] != {"stage": 1} or contents["name"] != "field book"):
-        raise RuntimeError("Unexpected new project")
-    db = tmp / "guest.sqlite"
-    ctx = loads(subprocess.check_output([sys.executable, ROOT / "lattice", "--db", db, "review-context", "proof"]))
-    if not any(j["subjectVersion"] == 2 and j["outcome"] == "Revisit" for j in ctx["judgments"]):
-        raise RuntimeError("Missing review of proof@2")
-    print("Guest assessment returned intact")
+        if name == "blank-start":
+            if contents["heads"] != {"stage": 1} or contents["name"] != "field book":
+                raise RuntimeError("Unexpected new project")
+            continue
+        version = 1 if name == "persisted" else 2
+        db = tmp / (name + ".sqlite")
+        ctx = loads(subprocess.check_output([sys.executable, ROOT / "lattice", "--db", db, "review-context", "proof"]))
+        if not any(j["subjectVersion"] == version and j["outcome"] == "Revisit" for j in ctx["judgments"]):
+            raise RuntimeError(f"Missing review of proof@{version}")
+        print(f"Guest assessment of proof@{version} returned intact")
 
 
 if __name__ == "__main__":

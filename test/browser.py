@@ -1,6 +1,7 @@
 """Optional end-to-end suite. Build with make all, then run python3 test/browser.py -v.
 
 Use Playwright's Chromium or provide a trusted executable via LATTICE_CHROMIUM.
+Set LATTICE_MSI_ROOT to exercise an extracted Windows package with its private Python.
 Each test serves a private disposable workspace on a fresh loopback port.
 """
 from contextlib import contextmanager
@@ -19,6 +20,10 @@ from urllib.parse import parse_qs, urlsplit
 from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
+PYTHON = sys.executable
+if os.environ.get("LATTICE_MSI_ROOT"):
+    ROOT = Path(os.environ["LATTICE_MSI_ROOT"]).resolve()
+    PYTHON = ROOT / "python/python.exe"
 BIN = ROOT / "lattice"
 
 
@@ -44,7 +49,7 @@ class Browser(unittest.TestCase):
         self.db = self.folder / "glass.sqlite"
 
     def raw(self, *args, db=None, data=None):
-        return subprocess.check_output([sys.executable, BIN, "--db", db or self.db, *args], input=data,
+        return subprocess.check_output([PYTHON, BIN, "--db", db or self.db, *args], input=data,
                                        cwd=ROOT, timeout=20)
 
     def cli(self, *args, **kwargs):
@@ -54,7 +59,7 @@ class Browser(unittest.TestCase):
         # These scenarios target Glass Bay independent of the welcome project.
         if not welcome and not self.db.exists():
             self.cli("init", "--sample", "glass-bay")
-        srv = subprocess.Popen([sys.executable, BIN, "--db", self.db, "serve", "--port", "0"],
+        srv = subprocess.Popen([PYTHON, BIN, "--db", self.db, "serve", "--port", "0"],
                                cwd=ROOT, stdout=subprocess.PIPE, text=True)
 
         def stop():

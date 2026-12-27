@@ -20,6 +20,8 @@ python ports/msi/package.py --wix C:\scratch\wix --python C:\scratch\python-3.15
 
 ## Test the package
 
+Run `python audit/delivery/package_check.py` to check the published MSI in a temporary directory. The optional `--browser` flag runs the browser tests there as well. See the [test requirements](../../audit/delivery/README.md#replay). Check actual installation separately.
+
 Use a disposable account without an existing Lattice installation. Test an older package, then a newer version. Confirm Start opens the workbench. Try both a missing-file repair and a downgrade. Run the smoke test after upgrade and again after a fresh install. Confirm that uninstall removes the application and shortcut while retaining your exported data outside the program directory.
 
 ```powershell
