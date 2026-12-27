@@ -1,5 +1,12 @@
 # Lattice releases
 
+## 1.0.0-alpha.6 · Virgo · 26 December 2026
+
+* [Explore the Virgo region](docs/virgo.md) and the Local Group. Navigate authored lists in Atlas, isolate a selection, compare depth with projected length and inspect the source for each position. Both sky workspaces open as examples in the UI and CLI.
+* Keep Mesh and Atlas planes separate from the cube through delayed loads. Cycle coincident flat records, retain camera state through playback and verify when one plane can preserve all stored centre distances.
+* Keep the projection controls reachable on short screens, protect the scale rule over bright surfaces, refuse implicit measurement substitutions and check the images actually rendered in the guide.
+* Bound history growth during batch construction. Keep the existing v1 schema, storage formats and local Linux x86-64 scope. [Review and limitations](audit/virgo/README.md).
+
 ## 1.0.0-alpha.5 · Atlas · 26 December 2026
 
 * [Explore 106 galaxy centres](docs/example/Local-Group.html), compare a 3D separation with its 2D projection and inspect either source. Store a [physical or coordinate frame](docs/atlas.md) in ordinary v1 components. The CLI produces JSON or offline HTML. No workspace migration.

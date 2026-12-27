@@ -2,6 +2,7 @@
 
 Download each HTML file with **Download raw file** and open it locally.
 
+* [Virgo Supercluster region](Virgo.html) starts at the Milky Way with 1,458 centres. [Visit M87 and check the projection](../virgo.md).
 * [Local Group](Local-Group.html) shows the metric viewer. See [Atlas](../atlas.md) for units, uncertainty and how to reproduce the view.
 * [Lattice Tour](Lattice-Tour.html) demonstrates the graph and time controls with three sample workspaces. [Rebuild the tour](../../demo/README.md).
 * [Third Bell](third-bell.html) is the earlier exact-pin handoff below. Its historical data and HTML are unchanged and checked against the current reader generator.

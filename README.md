@@ -4,11 +4,19 @@
   <img width="100%" src="brand/day.png" alt="Lattice. Trace a decision through space and time. A warm reference connects three planes of changing evidence.">
 </picture>
 
-# Lattice · 1.0.0-alpha.5
+# Lattice · 1.0.0-alpha.6
 
-**What did we rely on, and does it still hold?** Lattice keeps decisions, evidence and working notes in a versioned graph on your machine. Follow an argument to the exact revisions its author saw. Save a baseline, inspect what changed and decide which conclusions to revise.
+**Trace a decision to the evidence its author saw.** In Glass Bay, a gauge read 82 cm. The crew chose the Reef camera. A correction to 103 cm crossed the 90 cm cutoff. Which shot lists now need review? Lattice keeps the old reading, the correction and the decision together. Updating a citation still leaves the camera choice to you.
 
-[Open the Local Group](docs/example/Local-Group.html) · [Try the workbench tour](docs/example/Lattice-Tour.html) · [Install](#run-it) · [Current review](audit/atlas/README.md) · [Model and color](brand/README.md)
+Lattice by Kirtus Justus is a local graph workbench for versioned evidence, decisions and working notes. [Try Glass Bay](#first-investigation) · [Install](#run-it) · [Offline workbench tour](docs/example/Lattice-Tour.html) · [Release review](audit/virgo/README.md) · [Model and colour](brand/README.md)
+
+## From the Virgo Supercluster to the Milky Way
+
+Download [**Virgo.html**](docs/example/Virgo.html) with **Download raw file** and open it locally. Explore 1,458 galaxy centres on one scale. Choose **Virgo Cluster** to visit M87, then **Local Group → Vicinity → Close up** to reach the Milky Way. On a phone, start with the stacked layers button.
+
+![Milky Way selected in amber on the Virgo Supercluster regional map. The Virgo Cluster lies to the left of the Local Group in this view.](docs/screens/virgo.png)
+
+Can a flat map keep every distance? [Try two galaxies that almost line up](docs/virgo.md#a-deceptive-pair). The **2D** button opens a separate chart. The ruler reports the projected gap, omitted depth and full 3D separation. The sample covers part of the wider region and includes nearby systems for context. [Guide](docs/virgo.md) · [Catalogue and limits](examples/virgo/README.md) · [Check the geometry](audit/virgo/plane/README.md)
 
 ## Start at the Milky Way
 
@@ -48,6 +56,7 @@ The first launch creates **Glass Bay**, a fictional coastal survey. Choose **Wor
 | Question | Start here |
 | --- | --- |
 | Where should I zoom next? | **Regions** shows section names, outlines and descendant counts. Open one to replace the current level. If no sections are assigned, automatic groups are labeled separately. |
+| Can I study links in two dimensions? | Choose **2D** in Mesh for the independent Humboldt layout. Shift-click to cycle overlapping centres. Atlas has its own flat charts for coordinate data. |
 | Which records depend on this input? | Use **Mesh → Impact**, the inspector or the CLI. A region shows only local connections. |
 | How far apart are these records? | **Atlas** uses one declared unit and frame. **Field** supports normalized placement. Regions draws local diagrams. |
 | Which conclusions changed? | **Explore time** compares revisions, saved selections or world intervals. |
@@ -182,7 +191,7 @@ make test
 make check-layout
 ```
 
-Start with the [Atlas review and limits](audit/atlas/README.md). The [current guide catalogue](audit/atlas/ledger/README.md) uses Lattice to check its own screenshot history. Earlier builds are documented in the [Regions review](audit/regions/README.md), [adaptive graph and time review](audit/adaptive/README.md), the [main release review](audit/promotion/README.md), [volume and time review](audit/volume/README.md) and [evidence index](evidence/README.md). The following evidence describes earlier builds, including the control. Start with [the review findings](audit/README.md), [how the six challenges were examined](audit/examination.md) and [RC3 qualification](audit/rc3/README.md). The examination found [a search and message-depth discrepancy](audit/acceptance/README.md) after RC1 passed, then [a misleading handoff label](audit/acceptance/rc2.md) after RC2 passed. Both corrections have failing and passing records in Git.
+Start with the [Virgo review and limits](audit/virgo/README.md). The [current guide catalogue](audit/virgo/ledger/README.md) uses Lattice to check its own screenshot history. Earlier builds are documented in the [Atlas review](audit/atlas/README.md), [Regions review](audit/regions/README.md), [adaptive graph and time review](audit/adaptive/README.md), the [main release review](audit/promotion/README.md), [volume and time review](audit/volume/README.md) and [evidence index](evidence/README.md). The following evidence describes earlier builds, including the control. Start with [the review findings](audit/README.md), [how the six challenges were examined](audit/examination.md) and [RC3 qualification](audit/rc3/README.md). The examination found [a search and message-depth discrepancy](audit/acceptance/README.md) after RC1 passed, then [a misleading handoff label](audit/acceptance/rc2.md) after RC2 passed. Both corrections have failing and passing records in Git.
 
 | Inspect | Evidence |
 | --- | --- |

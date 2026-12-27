@@ -73,6 +73,11 @@ class Guide(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "description"):
             self.check(f"![]({ATLAS})")
 
+    def test_media(self):
+        for suffix in ("pdf", "mp4", "mp3"):
+            with self.subTest(suffix=suffix), self.assertRaisesRegex(ValueError, "image"):
+                self.check(f"![Extra](https://example.org/view.{suffix})")
+
     def test_raw_html(self):
         for risk in (f'<img src="{ATLAS}" alt="{SKY}" hidden>',
                      f'<img src="{ATLAS}" alt="{SKY}" srcset="{COAST}">',

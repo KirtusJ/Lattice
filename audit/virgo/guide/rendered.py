@@ -73,6 +73,8 @@ class Page(HTMLParser):
             self.ids.add(values["id"])
         if tag == "a" and "href" in values:
             self.links.append(values["href"])
+        if tag in {"embed", "audio", "video", "object", "iframe", "source", "picture"}:
+            raise ValueError(f"{self.name}: unsupported image or media ({tag})")
         if tag == "img":
             alt = values.get("alt", "")
             if not alt.strip() or "\n" in alt:

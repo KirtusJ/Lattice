@@ -1,0 +1,92 @@
+[
+  {
+    "page": "README.md",
+    "path": "docs/screens/virgo.png",
+    "alt": "Milky Way selected in amber on the Virgo Supercluster regional map. The Virgo Cluster lies to the left of the Local Group in this view."
+  },
+  {
+    "page": "README.md",
+    "path": "docs/screens/atlas.png",
+    "alt": "The Milky Way and Andromeda in a three-dimensional selection from the Local Group."
+  },
+  {
+    "page": "README.md",
+    "path": "docs/screens/regions-coast.webp",
+    "alt": "Coast in Regions, with four visible records and four outlined destinations."
+  },
+  {
+    "page": "README.md",
+    "path": "docs/screens/regions-field.webp",
+    "alt": "Strata in Field with outlined groups and the quartz arch selected."
+  },
+  {
+    "page": "README.md",
+    "path": "docs/screens/delta.webp",
+    "alt": "The fifth era of Nine Knocks compared with the first. Entering records have dotted rings."
+  },
+  {
+    "page": "README.md",
+    "path": "docs/screens/compare.webp",
+    "alt": "Comparing the two cargo counts before revising an input in Archipelago."
+  },
+  {
+    "page": "README.md",
+    "path": "docs/screens/citations.png",
+    "alt": "The third bell splits into a corrected gauge and a staff reading. Both lead back to Glassfin Observatory v1."
+  },
+  {
+    "page": "docs/atlas.md",
+    "path": "docs/screens/vicinity.png",
+    "alt": "Milky Way, the Magellanic Clouds and other nearby galaxies at the Vicinity stop."
+  },
+  {
+    "page": "docs/atlas.md",
+    "path": "docs/screens/milky-way.png",
+    "alt": "The Milky Way half-light radius shown by the selected scale sphere."
+  },
+  {
+    "page": "docs/atlas.md",
+    "path": "docs/screens/ruler.png",
+    "alt": "A dashed ruler between the Milky Way and Andromeda in the light theme."
+  },
+  {
+    "page": "docs/atlas.md",
+    "path": "docs/screens/overlap.png",
+    "alt": "M 32 remains visible inside Andromeda’s translucent X–Y projection."
+  },
+  {
+    "page": "docs/operator.md",
+    "path": "docs/screens/regions-coast.webp",
+    "alt": "Coast with the summary selected in 3D"
+  },
+  {
+    "page": "docs/operator.md",
+    "path": "docs/screens/regions-bay.webp",
+    "alt": "Monterey Bay with four survey sections in the light 2D view"
+  },
+  {
+    "page": "docs/placement.md",
+    "path": "docs/screens/strata-zoom.webp",
+    "alt": "Looking into Crown Rim. Only a portion of the field is on screen."
+  },
+  {
+    "page": "docs/virgo.md",
+    "path": "docs/screens/m87.png",
+    "alt": "M87 highlighted in an isolated selection of 161 Virgo Cluster galaxies. The dotted outline follows the outermost projected centres."
+  },
+  {
+    "page": "docs/virgo.md",
+    "path": "docs/screens/projection.png",
+    "alt": "Flat light-theme Y–Z chart for NGC 4270 and NGC 4522. A 6.68 kpc projected gap hides almost 9,757 kpc of depth."
+  },
+  {
+    "page": "docs/volume.md",
+    "path": "docs/screens/empty-dark.webp",
+    "alt": "An empty workspace with a centered cloud inside a gridded cube."
+  },
+  {
+    "page": "docs/volume.md",
+    "path": "docs/screens/archipelago-time.webp",
+    "alt": "A one-day slice of the full trade graph. The event, supporting plans and one outside citation are inspectable."
+  }
+]

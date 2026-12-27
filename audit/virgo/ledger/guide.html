@@ -1,0 +1,449 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><meta http-equiv='Content-Security-Policy' content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>Do these illustrations describe this release? · Lattice handoff</title><style>:root{color-scheme:dark;--page:#0d131d;--panel:#131d2a;--ink:#f1f5fa;--sub:#acbcd0;--brand:#67dfc5;--line:#304358;--warn:#ffb670;--wash:#1c2a3b;--mono:ui-monospace,'Cascadia Code',monospace}
+@media(prefers-color-scheme:light),print{
+ :root{color-scheme:light;--page:#f6f8fc;--panel:white;--ink:#142739;--sub:#485d78;--brand:#00695e;--line:#cad7e3;--warn:#924000;--wash:#f1f6f9}
+}
+*{box-sizing:border-box;scroll-margin:18px}
+body{margin:0;color:var(--ink);background:var(--page);font:16px/1.6 system-ui,sans-serif;overflow-wrap:anywhere}
+main{max-width:880px;padding:36px clamp(14px,4vw,40px) 70px;margin:auto}
+header,.strip,nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{padding:0 0 19px;border-bottom:1px solid var(--line)}
+header b{font-size:22px;letter-spacing:-.05em;display:flex;gap:13px;align-items:center}
+header b:before{content:'';display:block;width:16px;height:16px;transform:rotate(45deg);border:2px solid var(--brand);outline-offset:3px;outline:1px solid var(--brand);margin:0 5px}
+h1,h2,h3,h4{line-height:1.2;letter-spacing:-.035em;margin:0}
+h1{font-size:clamp(34px,6vw,53px);font-weight:660;margin:6px 0 17px}
+h2{margin:44px 0 20px;font-size:26px}
+h3{margin:13px 0 8px;font-size:23px}h4{margin-top:20px;letter-spacing:0}
+a{color:var(--brand);text-underline-offset:4px;text-decoration-color:currentColor}
+nav{justify-content:flex-start;gap:5px 24px;font-size:14px}
+:focus-visible{outline:2px solid var(--brand);outline-offset:5px}
+.origin{margin:34px 0 6px;color:var(--sub)}
+span,.by,.note,footer,.origin{font-size:14px;color:var(--sub)}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;border-block:1px solid var(--line);padding:20px 0;margin-top:30px}
+.metrics strong{font:500 26px/1.3 var(--mono);display:block}
+article,section{padding:clamp(15px,3vw,32px);margin:20px 0;border-radius:16px;background:var(--panel);border:1px solid var(--line);break-inside:avoid}
+article:target,section:target{border-color:var(--brand);outline:1px solid var(--brand)}
+.strip b,header span,caption{font-size:12px;text-transform:uppercase;letter-spacing:.11em;color:var(--brand);font-weight:680}
+.strip span{font-weight:550;font-size:13px}.alert{color:var(--warn)}
+.text,li{white-space:pre-wrap}
+aside{padding:10px 17px;border-left:3px solid var(--warn);font-size:15px;background:var(--panel)}
+table{font-size:14px;width:100%;table-layout:fixed;border-collapse:collapse;margin:24px 0}
+caption{text-align:left;margin:0 0 10px;color:var(--sub)}
+td,th{text-align:left;border-bottom:1px solid var(--line);padding:10px 5px 10px 0;vertical-align:top}
+th:last-child{width:23%}
+details{margin:21px 0;font-size:14px}
+summary{cursor:pointer;font-weight:600}
+pre{padding:18px;background:var(--wash);border-radius:12px;font:13px/1.6 var(--mono);white-space:pre-wrap}
+ul{padding-left:22px;margin:8px 0}
+code{font:13px/1.65 var(--mono)}
+footer code{display:block;color:var(--ink);margin:5px 0}
+@media(max-width:545px){.metrics{grid-template-columns:1fr 1fr}table,code{font-size:12px}body{font-size:15px}}
+@media print{
+ body{font-size:10pt;background:white}
+ main{max-width:none;padding:0}
+ nav,.by a,footer a{display:none}
+ pre{font-size:9pt;padding:8px}
+ article,section{padding:12pt;margin:12pt 0;break-inside:auto}
+ h2,h3,h4,caption,summary{break-after:avoid}
+ tr{break-inside:avoid}
+}
+
+.exact-map{margin:28px 0 22px;padding:18px 0 2px;background:var(--panel);border:1px solid var(--line);border-radius:16px}
+.exact-map figcaption{display:flex;align-items:center;justify-content:space-between;gap:6px 14px;flex-wrap:wrap;margin:0 20px 15px}
+.exact-map .note{margin:13px 20px 16px;font-size:13px}
+.map-scroll{overflow:auto;scroll-padding-inline:49%;background-color:var(--page);background-image:radial-gradient(var(--line) .65px,transparent .9px);background-size:20px 20px;border-block:1px solid var(--line)}
+.drawing{position:relative;margin:auto}
+.drawing svg{position:absolute;inset:0;fill:none;stroke:var(--brand);stroke-width:1.8;opacity:.74}
+.drawing path{pointer-events:stroke;transition:stroke-width 150ms}
+.drawing path:hover{stroke-width:4}
+.point{scroll-margin-inline:0;position:absolute;transform:translate(-50%,-14px);display:flex;flex-direction:column;align-items:center;line-height:1.35;text-decoration:none;min-height:68px;border-radius:8px;text-align:center}
+.point i{width:18px;height:18px;background:var(--brand);border:4px solid var(--page);border-radius:50%;box-shadow:0 0 0 1px var(--brand);margin:5px auto 9px}
+.point.root i{width:24px;height:24px;margin:2px auto 6px;outline:1px solid var(--brand);outline-offset:4px}
+.point.flagged i{background:var(--warn);box-shadow:0 0 0 1px var(--warn);outline:2px dashed var(--warn);outline-offset:4px}
+.point b,.point span{max-width:100%;white-space:nowrap;background:var(--page);box-shadow:0 0 2px var(--page)}
+.point b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;max-height:2.7em;max-width:88%;text-wrap:balance;font-size:13px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;font-weight:640}
+.point span{display:flex;gap:5px;font:12px/1.6 var(--mono)}
+.point em{font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.point:is(:focus-visible,:hover) b{color:var(--brand);text-decoration:underline}
+.point:is(:focus-visible,:hover) i{outline:2px solid var(--ink);outline-offset:4px}
+@media print{.exact-map{display:none}}
+@media(prefers-reduced-motion:reduce){.drawing path{transition:none}}
+</style></head><body><main><header id='top'><b>Lattice</b><span>Evidence handoff</span></header><p class='origin'>Lattice · keeping the guide current · g14</p><h1>Do these illustrations describe this release?</h1><nav><a href='#r0'>Output</a><a href='#r1'>Cited inputs</a><a href='#receipt'>Receipt</a></nav><div class='metrics'><div><strong>35</strong><span>Exact inputs</span></div><div><strong>3</strong><span>Maximum depth</span></div><div><strong>0</strong><span>Protocols</span></div><div><strong>0</strong><span>Warnings</span></div></div><p class='note'>Selections and warnings refer to the source at export. A selection can be a rollback. Each link opens the exact revision cited. Review imported material before using it.</p><p class='note'>Map omitted. This reader draws small, forward-only layers. Use the record links below for the complete evidence.</p><article id='r0'><div class='strip'><b>Output</b><span>Matches selection</span></div><h3>Do these illustrations describe this release?</h3><div class='by'><code>guide · v4</code> · Note · Catalyst · from v3</div><p class='text'>Guide and captures checked against the Virgo application. See limits in the review.</p><table><caption>Pinned inputs</caption><thead><tr><th scope='col'>Relation</th><th scope='col'>Revision</th><th scope='col'>Forward</th></tr></thead><tbody><tr><td>depends</td><td><a href='#r1'>text-archipelago-time · v4</a></td><td>No</td></tr><tr><td>depends</td><td><a href='#r2'>text-atlas · v3</a></td><td>No</td></tr><tr><td>depends</td><td><a href='#r3'>text-citations · v4</a></td><td>No</td></tr><tr><td>depends</td><td><a href='#r4'>text-compare · v4</a></td><td>No</td></tr><tr><td>depends</td><td><a href='#r5'>text-delta · v4</a></td><td>No</td></tr><tr><td>depends</td><td><a href='#r6'>text-empty-dark · v4</a></td><td>No</td></tr><tr><td>depends</td><td><a href='#r7'>text-m87 · v1</a></td><td>No</td></tr><tr><td>depends</td><td><a href='#r8'>text-milky-way · v3</a></td><td>No</td></tr><tr><td>depends</td><td><a href='#r9'>text-overlap · v3</a></td><td>No</td></tr><tr><td>depends</td><td><a href='#r10'>text-projection · v1</a></td><td>No</td></tr><tr><td>depends</td><td><a href='#r11'>text-regions-bay · v4</a></td><td>No</td></tr><tr><td>depends</td><td><a href='#r12'>text-regions-coast · v4</a></td><td>No</td></tr><tr><td>depends</td><td><a href='#r13'>text-regions-field · v4</a></td><td>No</td></tr><tr><td>depends</td><td><a href='#r14'>text-ruler · v3</a></td><td>No</td></tr><tr><td>depends</td><td><a href='#r15'>text-strata-zoom · v4</a></td><td>No</td></tr><tr><td>depends</td><td><a href='#r16'>text-vicinity · v3</a></td><td>No</td></tr><tr><td>depends</td><td><a href='#r17'>text-virgo · v1</a></td><td>No</td></tr></tbody></table><details open><summary>Facts, components, payload and rules</summary><pre>{
+  &quot;components&quot;: [],
+  &quot;facts&quot;: {
+    &quot;occurrences&quot;: &quot;22d9fdfafa5a37ac4c78c4ec96eeb86fd896a33d1af347d3e9018a5c24360398&quot;
+  },
+  &quot;payload&quot;: null,
+  &quot;rules&quot;: {
+    &quot;avoid&quot;: [],
+    &quot;use&quot;: []
+  }
+}</pre></details><div class='by'>Lattice release desk · 2026-12-27T02:03:08.129Z · <a href='#top'>Top</a></div></article><h2>Cited inputs</h2><article id='r1'><div class='strip'><b>Input 1</b><span>Matches selection</span></div><h3>Caption · archipelago-time.webp</h3><div class='by'><code>text-archipelago-time · v4</code> · Caption · Active · from v3</div><p class='text'>docs/volume.md · A one-day slice of the full trade graph. The event, supporting plans and one outside citation are inspectable.</p><table><caption>Pinned inputs</caption><thead><tr><th scope='col'>Relation</th><th scope='col'>Revision</th><th scope='col'>Forward</th></tr></thead><tbody><tr><td>depends</td><td><a href='#r18'>shot-archipelago-time · v4</a></td><td>No</td></tr></tbody></table><details open><summary>Facts, components, payload and rules</summary><pre>{
+  &quot;components&quot;: [],
+  &quot;facts&quot;: {},
+  &quot;payload&quot;: null,
+  &quot;rules&quot;: {
+    &quot;avoid&quot;: [],
+    &quot;use&quot;: []
+  }
+}</pre></details><div class='by'>Lattice release desk · 2026-12-27T02:03:08.128Z · <a href='#top'>Top</a></div></article><article id='r2'><div class='strip'><b>Input 2</b><span>Matches selection</span></div><h3>Caption · atlas.png</h3><div class='by'><code>text-atlas · v3</code> · Caption · Active · from v2</div><p class='text'>README.md · The Milky Way and Andromeda in a three-dimensional selection from the Local Group.</p><table><caption>Pinned inputs</caption><thead><tr><th scope='col'>Relation</th><th scope='col'>Revision</th><th scope='col'>Forward</th></tr></thead><tbody><tr><td>depends</td><td><a href='#r19'>shot-atlas · v3</a></td><td>No</td></tr></tbody></table><details open><summary>Facts, components, payload and rules</summary><pre>{
+  &quot;components&quot;: [],
+  &quot;facts&quot;: {},
+  &quot;payload&quot;: null,
+  &quot;rules&quot;: {
+    &quot;avoid&quot;: [],
+    &quot;use&quot;: []
+  }
+}</pre></details><div class='by'>Lattice release desk · 2026-12-27T02:03:08.129Z · <a href='#top'>Top</a></div></article><article id='r3'><div class='strip'><b>Input 3</b><span>Matches selection</span></div><h3>Caption · citations.png</h3><div class='by'><code>text-citations · v4</code> · Caption · Active · from v3</div><p class='text'>README.md · The third bell splits into a corrected gauge and a staff reading. Both lead back to Glassfin Observatory v1.</p><table><caption>Pinned inputs</caption><thead><tr><th scope='col'>Relation</th><th scope='col'>Revision</th><th scope='col'>Forward</th></tr></thead><tbody><tr><td>depends</td><td><a href='#r20'>shot-citations · v4</a></td><td>No</td></tr></tbody></table><details open><summary>Facts, components, payload and rules</summary><pre>{
+  &quot;components&quot;: [],
+  &quot;facts&quot;: {},
+  &quot;payload&quot;: null,
+  &quot;rules&quot;: {
+    &quot;avoid&quot;: [],
+    &quot;use&quot;: []
+  }
+}</pre></details><div class='by'>Lattice release desk · 2026-12-27T02:03:08.129Z · <a href='#top'>Top</a></div></article><article id='r4'><div class='strip'><b>Input 4</b><span>Matches selection</span></div><h3>Caption · compare.webp</h3><div class='by'><code>text-compare · v4</code> · Caption · Active · from v3</div><p class='text'>README.md · Comparing the two cargo counts before revising an input in Archipelago.</p><table><caption>Pinned inputs</caption><thead><tr><th scope='col'>Relation</th><th scope='col'>Revision</th><th scope='col'>Forward</th></tr></thead><tbody><tr><td>depends</td><td><a href='#r21'>shot-compare · v4</a></td><td>No</td></tr></tbody></table><details open><summary>Facts, components, payload and rules</summary><pre>{
+  &quot;components&quot;: [],
+  &quot;facts&quot;: {},
+  &quot;payload&quot;: null,
+  &quot;rules&quot;: {
+    &quot;avoid&quot;: [],
+    &quot;use&quot;: []
+  }
+}</pre></details><div class='by'>Lattice release desk · 2026-12-27T02:03:08.129Z · <a href='#top'>Top</a></div></article><article id='r5'><div class='strip'><b>Input 5</b><span>Matches selection</span></div><h3>Caption · delta.webp</h3><div class='by'><code>text-delta · v4</code> · Caption · Active · from v3</div><p class='text'>README.md · The fifth era of Nine Knocks compared with the first. Entering records have dotted rings.</p><table><caption>Pinned inputs</caption><thead><tr><th scope='col'>Relation</th><th scope='col'>Revision</th><th scope='col'>Forward</th></tr></thead><tbody><tr><td>depends</td><td><a href='#r22'>shot-delta · v4</a></td><td>No</td></tr></tbody></table><details open><summary>Facts, components, payload and rules</summary><pre>{
+  &quot;components&quot;: [],
+  &quot;facts&quot;: {},
+  &quot;payload&quot;: null,
+  &quot;rules&quot;: {
+    &quot;avoid&quot;: [],
+    &quot;use&quot;: []
+  }
+}</pre></details><div class='by'>Lattice release desk · 2026-12-27T02:03:08.129Z · <a href='#top'>Top</a></div></article><article id='r6'><div class='strip'><b>Input 6</b><span>Matches selection</span></div><h3>Caption · empty-dark.webp</h3><div class='by'><code>text-empty-dark · v4</code> · Caption · Active · from v3</div><p class='text'>docs/volume.md · An empty workspace with a centered cloud inside a gridded cube.</p><table><caption>Pinned inputs</caption><thead><tr><th scope='col'>Relation</th><th scope='col'>Revision</th><th scope='col'>Forward</th></tr></thead><tbody><tr><td>depends</td><td><a href='#r23'>shot-empty-dark · v4</a></td><td>No</td></tr></tbody></table><details open><summary>Facts, components, payload and rules</summary><pre>{
+  &quot;components&quot;: [],
+  &quot;facts&quot;: {},
+  &quot;payload&quot;: null,
+  &quot;rules&quot;: {
+    &quot;avoid&quot;: [],
+    &quot;use&quot;: []
+  }
+}</pre></details><div class='by'>Lattice release desk · 2026-12-27T02:03:08.129Z · <a href='#top'>Top</a></div></article><article id='r7'><div class='strip'><b>Input 7</b><span>Matches selection</span></div><h3>Caption · m87.png</h3><div class='by'><code>text-m87 · v1</code> · Caption · Active</div><p class='text'>docs/virgo.md · M87 highlighted in an isolated selection of 161 Virgo Cluster galaxies. The dotted outline follows the outermost projected centres.</p><table><caption>Pinned inputs</caption><thead><tr><th scope='col'>Relation</th><th scope='col'>Revision</th><th scope='col'>Forward</th></tr></thead><tbody><tr><td>depends</td><td><a href='#r24'>shot-m87 · v1</a></td><td>No</td></tr></tbody></table><details open><summary>Facts, components, payload and rules</summary><pre>{
+  &quot;components&quot;: [],
+  &quot;facts&quot;: {},
+  &quot;payload&quot;: null,
+  &quot;rules&quot;: {
+    &quot;avoid&quot;: [],
+    &quot;use&quot;: []
+  }
+}</pre></details><div class='by'>Lattice release desk · 2026-12-27T02:03:08.129Z · <a href='#top'>Top</a></div></article><article id='r8'><div class='strip'><b>Input 8</b><span>Matches selection</span></div><h3>Caption · milky-way.png</h3><div class='by'><code>text-milky-way · v3</code> · Caption · Active · from v2</div><p class='text'>docs/atlas.md · The Milky Way half-light radius shown by the selected scale sphere.</p><table><caption>Pinned inputs</caption><thead><tr><th scope='col'>Relation</th><th scope='col'>Revision</th><th scope='col'>Forward</th></tr></thead><tbody><tr><td>depends</td><td><a href='#r25'>shot-milky-way · v3</a></td><td>No</td></tr></tbody></table><details open><summary>Facts, components, payload and rules</summary><pre>{
+  &quot;components&quot;: [],
+  &quot;facts&quot;: {},
+  &quot;payload&quot;: null,
+  &quot;rules&quot;: {
+    &quot;avoid&quot;: [],
+    &quot;use&quot;: []
+  }
+}</pre></details><div class='by'>Lattice release desk · 2026-12-27T02:03:08.129Z · <a href='#top'>Top</a></div></article><article id='r9'><div class='strip'><b>Input 9</b><span>Matches selection</span></div><h3>Caption · overlap.png</h3><div class='by'><code>text-overlap · v3</code> · Caption · Active · from v2</div><p class='text'>docs/atlas.md · M 32 remains visible inside Andromeda’s translucent X–Y projection.</p><table><caption>Pinned inputs</caption><thead><tr><th scope='col'>Relation</th><th scope='col'>Revision</th><th scope='col'>Forward</th></tr></thead><tbody><tr><td>depends</td><td><a href='#r26'>shot-overlap · v3</a></td><td>No</td></tr></tbody></table><details open><summary>Facts, components, payload and rules</summary><pre>{
+  &quot;components&quot;: [],
+  &quot;facts&quot;: {},
+  &quot;payload&quot;: null,
+  &quot;rules&quot;: {
+    &quot;avoid&quot;: [],
+    &quot;use&quot;: []
+  }
+}</pre></details><div class='by'>Lattice release desk · 2026-12-27T02:03:08.129Z · <a href='#top'>Top</a></div></article><article id='r10'><div class='strip'><b>Input 10</b><span>Matches selection</span></div><h3>Caption · projection.png</h3><div class='by'><code>text-projection · v1</code> · Caption · Active</div><p class='text'>docs/virgo.md · Flat light-theme Y–Z chart for NGC 4270 and NGC 4522. A 6.68 kpc projected gap hides almost 9,757 kpc of depth.</p><table><caption>Pinned inputs</caption><thead><tr><th scope='col'>Relation</th><th scope='col'>Revision</th><th scope='col'>Forward</th></tr></thead><tbody><tr><td>depends</td><td><a href='#r27'>shot-projection · v1</a></td><td>No</td></tr></tbody></table><details open><summary>Facts, components, payload and rules</summary><pre>{
+  &quot;components&quot;: [],
+  &quot;facts&quot;: {},
+  &quot;payload&quot;: null,
+  &quot;rules&quot;: {
+    &quot;avoid&quot;: [],
+    &quot;use&quot;: []
+  }
+}</pre></details><div class='by'>Lattice release desk · 2026-12-27T02:03:08.129Z · <a href='#top'>Top</a></div></article><article id='r11'><div class='strip'><b>Input 11</b><span>Matches selection</span></div><h3>Caption · regions-bay.webp</h3><div class='by'><code>text-regions-bay · v4</code> · Caption · Active · from v3</div><p class='text'>docs/operator.md · Monterey Bay with four survey sections in the light 2D view</p><table><caption>Pinned inputs</caption><thead><tr><th scope='col'>Relation</th><th scope='col'>Revision</th><th scope='col'>Forward</th></tr></thead><tbody><tr><td>depends</td><td><a href='#r28'>shot-regions-bay · v4</a></td><td>No</td></tr></tbody></table><details open><summary>Facts, components, payload and rules</summary><pre>{
+  &quot;components&quot;: [],
+  &quot;facts&quot;: {},
+  &quot;payload&quot;: null,
+  &quot;rules&quot;: {
+    &quot;avoid&quot;: [],
+    &quot;use&quot;: []
+  }
+}</pre></details><div class='by'>Lattice release desk · 2026-12-27T02:03:08.129Z · <a href='#top'>Top</a></div></article><article id='r12'><div class='strip'><b>Input 12</b><span>Matches selection</span></div><h3>Caption · regions-coast.webp</h3><div class='by'><code>text-regions-coast · v4</code> · Caption · Active · from v3</div><p class='text'>README.md · Coast in Regions, with four visible records and four outlined destinations.
+docs/operator.md · Coast with the summary selected in 3D</p><table><caption>Pinned inputs</caption><thead><tr><th scope='col'>Relation</th><th scope='col'>Revision</th><th scope='col'>Forward</th></tr></thead><tbody><tr><td>depends</td><td><a href='#r29'>shot-regions-coast · v4</a></td><td>No</td></tr></tbody></table><details open><summary>Facts, components, payload and rules</summary><pre>{
+  &quot;components&quot;: [],
+  &quot;facts&quot;: {},
+  &quot;payload&quot;: null,
+  &quot;rules&quot;: {
+    &quot;avoid&quot;: [],
+    &quot;use&quot;: []
+  }
+}</pre></details><div class='by'>Lattice release desk · 2026-12-27T02:03:08.129Z · <a href='#top'>Top</a></div></article><article id='r13'><div class='strip'><b>Input 13</b><span>Matches selection</span></div><h3>Caption · regions-field.webp</h3><div class='by'><code>text-regions-field · v4</code> · Caption · Active · from v3</div><p class='text'>README.md · Strata in Field with outlined groups and the quartz arch selected.</p><table><caption>Pinned inputs</caption><thead><tr><th scope='col'>Relation</th><th scope='col'>Revision</th><th scope='col'>Forward</th></tr></thead><tbody><tr><td>depends</td><td><a href='#r30'>shot-regions-field · v4</a></td><td>No</td></tr></tbody></table><details open><summary>Facts, components, payload and rules</summary><pre>{
+  &quot;components&quot;: [],
+  &quot;facts&quot;: {},
+  &quot;payload&quot;: null,
+  &quot;rules&quot;: {
+    &quot;avoid&quot;: [],
+    &quot;use&quot;: []
+  }
+}</pre></details><div class='by'>Lattice release desk · 2026-12-27T02:03:08.129Z · <a href='#top'>Top</a></div></article><article id='r14'><div class='strip'><b>Input 14</b><span>Matches selection</span></div><h3>Caption · ruler.png</h3><div class='by'><code>text-ruler · v3</code> · Caption · Active · from v2</div><p class='text'>docs/atlas.md · A dashed ruler between the Milky Way and Andromeda in the light theme.</p><table><caption>Pinned inputs</caption><thead><tr><th scope='col'>Relation</th><th scope='col'>Revision</th><th scope='col'>Forward</th></tr></thead><tbody><tr><td>depends</td><td><a href='#r31'>shot-ruler · v3</a></td><td>No</td></tr></tbody></table><details open><summary>Facts, components, payload and rules</summary><pre>{
+  &quot;components&quot;: [],
+  &quot;facts&quot;: {},
+  &quot;payload&quot;: null,
+  &quot;rules&quot;: {
+    &quot;avoid&quot;: [],
+    &quot;use&quot;: []
+  }
+}</pre></details><div class='by'>Lattice release desk · 2026-12-27T02:03:08.129Z · <a href='#top'>Top</a></div></article><article id='r15'><div class='strip'><b>Input 15</b><span>Matches selection</span></div><h3>Caption · strata-zoom.webp</h3><div class='by'><code>text-strata-zoom · v4</code> · Caption · Active · from v3</div><p class='text'>docs/placement.md · Looking into Crown Rim. Only a portion of the field is on screen.</p><table><caption>Pinned inputs</caption><thead><tr><th scope='col'>Relation</th><th scope='col'>Revision</th><th scope='col'>Forward</th></tr></thead><tbody><tr><td>depends</td><td><a href='#r32'>shot-strata-zoom · v4</a></td><td>No</td></tr></tbody></table><details open><summary>Facts, components, payload and rules</summary><pre>{
+  &quot;components&quot;: [],
+  &quot;facts&quot;: {},
+  &quot;payload&quot;: null,
+  &quot;rules&quot;: {
+    &quot;avoid&quot;: [],
+    &quot;use&quot;: []
+  }
+}</pre></details><div class='by'>Lattice release desk · 2026-12-27T02:03:08.129Z · <a href='#top'>Top</a></div></article><article id='r16'><div class='strip'><b>Input 16</b><span>Matches selection</span></div><h3>Caption · vicinity.png</h3><div class='by'><code>text-vicinity · v3</code> · Caption · Active · from v2</div><p class='text'>docs/atlas.md · Milky Way, the Magellanic Clouds and other nearby galaxies at the Vicinity stop.</p><table><caption>Pinned inputs</caption><thead><tr><th scope='col'>Relation</th><th scope='col'>Revision</th><th scope='col'>Forward</th></tr></thead><tbody><tr><td>depends</td><td><a href='#r33'>shot-vicinity · v3</a></td><td>No</td></tr></tbody></table><details open><summary>Facts, components, payload and rules</summary><pre>{
+  &quot;components&quot;: [],
+  &quot;facts&quot;: {},
+  &quot;payload&quot;: null,
+  &quot;rules&quot;: {
+    &quot;avoid&quot;: [],
+    &quot;use&quot;: []
+  }
+}</pre></details><div class='by'>Lattice release desk · 2026-12-27T02:03:08.129Z · <a href='#top'>Top</a></div></article><article id='r17'><div class='strip'><b>Input 17</b><span>Matches selection</span></div><h3>Caption · virgo.png</h3><div class='by'><code>text-virgo · v1</code> · Caption · Active</div><p class='text'>README.md · Milky Way selected in amber on the Virgo Supercluster regional map. The Virgo Cluster lies to the left of the Local Group in this view.</p><table><caption>Pinned inputs</caption><thead><tr><th scope='col'>Relation</th><th scope='col'>Revision</th><th scope='col'>Forward</th></tr></thead><tbody><tr><td>depends</td><td><a href='#r34'>shot-virgo · v1</a></td><td>No</td></tr></tbody></table><details open><summary>Facts, components, payload and rules</summary><pre>{
+  &quot;components&quot;: [],
+  &quot;facts&quot;: {},
+  &quot;payload&quot;: null,
+  &quot;rules&quot;: {
+    &quot;avoid&quot;: [],
+    &quot;use&quot;: []
+  }
+}</pre></details><div class='by'>Lattice release desk · 2026-12-27T02:03:08.129Z · <a href='#top'>Top</a></div></article><article id='r18'><div class='strip'><b>Input 18</b><span>Matches selection</span></div><h3>archipelago-time.webp</h3><div class='by'><code>shot-archipelago-time · v4</code> · Capture · Seed · from v3</div><p class='text'>Chromium capture from the checked application.</p><table><caption>Pinned inputs</caption><thead><tr><th scope='col'>Relation</th><th scope='col'>Revision</th><th scope='col'>Forward</th></tr></thead><tbody><tr><td>depends</td><td><a href='#r35'>release · v11</a></td><td>No</td></tr></tbody></table><details open><summary>Facts, components, payload and rules</summary><pre>{
+  &quot;components&quot;: [],
+  &quot;facts&quot;: {
+    &quot;path&quot;: &quot;docs/screens/archipelago-time.webp&quot;,
+    &quot;product&quot;: &quot;923d093e863c6c774f28a618e332ae42f4700a5076790f69b376031d0d05d632&quot;,
+    &quot;sha256&quot;: &quot;ca8738cf749b6fd492b41a8e2cccdcd2d05a119873c9a82b73217aa2c3c76b45&quot;,
+    &quot;version&quot;: &quot;1.0.0-alpha.6&quot;
+  },
+  &quot;payload&quot;: null,
+  &quot;rules&quot;: {
+    &quot;avoid&quot;: [],
+    &quot;use&quot;: []
+  }
+}</pre></details><div class='by'>Lattice release desk · 2026-12-27T02:03:07.878Z · <a href='#top'>Top</a></div></article><article id='r19'><div class='strip'><b>Input 19</b><span>Matches selection</span></div><h3>atlas.png</h3><div class='by'><code>shot-atlas · v3</code> · Capture · Seed · from v2</div><p class='text'>Chromium capture from the checked application.</p><table><caption>Pinned inputs</caption><thead><tr><th scope='col'>Relation</th><th scope='col'>Revision</th><th scope='col'>Forward</th></tr></thead><tbody><tr><td>depends</td><td><a href='#r35'>release · v11</a></td><td>No</td></tr></tbody></table><details open><summary>Facts, components, payload and rules</summary><pre>{
+  &quot;components&quot;: [],
+  &quot;facts&quot;: {
+    &quot;path&quot;: &quot;docs/screens/atlas.png&quot;,
+    &quot;product&quot;: &quot;923d093e863c6c774f28a618e332ae42f4700a5076790f69b376031d0d05d632&quot;,
+    &quot;sha256&quot;: &quot;6a4144fe371315e37973c924551236bcffc7f05a8b60cc9ef73b943412562123&quot;,
+    &quot;version&quot;: &quot;1.0.0-alpha.6&quot;
+  },
+  &quot;payload&quot;: null,
+  &quot;rules&quot;: {
+    &quot;avoid&quot;: [],
+    &quot;use&quot;: []
+  }
+}</pre></details><div class='by'>Lattice release desk · 2026-12-27T02:03:07.878Z · <a href='#top'>Top</a></div></article><article id='r20'><div class='strip'><b>Input 20</b><span>Matches selection</span></div><h3>citations.png</h3><div class='by'><code>shot-citations · v4</code> · Capture · Seed · from v3</div><p class='text'>Chromium capture from the checked application.</p><table><caption>Pinned inputs</caption><thead><tr><th scope='col'>Relation</th><th scope='col'>Revision</th><th scope='col'>Forward</th></tr></thead><tbody><tr><td>depends</td><td><a href='#r35'>release · v11</a></td><td>No</td></tr></tbody></table><details open><summary>Facts, components, payload and rules</summary><pre>{
+  &quot;components&quot;: [],
+  &quot;facts&quot;: {
+    &quot;path&quot;: &quot;docs/screens/citations.png&quot;,
+    &quot;product&quot;: &quot;923d093e863c6c774f28a618e332ae42f4700a5076790f69b376031d0d05d632&quot;,
+    &quot;sha256&quot;: &quot;c3d74b71ed4d37c81f856fd7984ec10572920cd2037f8cf0bed52223a67eaa42&quot;,
+    &quot;version&quot;: &quot;1.0.0-alpha.6&quot;
+  },
+  &quot;payload&quot;: null,
+  &quot;rules&quot;: {
+    &quot;avoid&quot;: [],
+    &quot;use&quot;: []
+  }
+}</pre></details><div class='by'>Lattice release desk · 2026-12-27T02:03:07.879Z · <a href='#top'>Top</a></div></article><article id='r21'><div class='strip'><b>Input 21</b><span>Matches selection</span></div><h3>compare.webp</h3><div class='by'><code>shot-compare · v4</code> · Capture · Seed · from v3</div><p class='text'>Chromium capture from the checked application.</p><table><caption>Pinned inputs</caption><thead><tr><th scope='col'>Relation</th><th scope='col'>Revision</th><th scope='col'>Forward</th></tr></thead><tbody><tr><td>depends</td><td><a href='#r35'>release · v11</a></td><td>No</td></tr></tbody></table><details open><summary>Facts, components, payload and rules</summary><pre>{
+  &quot;components&quot;: [],
+  &quot;facts&quot;: {
+    &quot;path&quot;: &quot;docs/screens/compare.webp&quot;,
+    &quot;product&quot;: &quot;923d093e863c6c774f28a618e332ae42f4700a5076790f69b376031d0d05d632&quot;,
+    &quot;sha256&quot;: &quot;6997c51d4b1c597945c115314b230d0fc24a7ac44704abb569a84c6f50fe3e05&quot;,
+    &quot;version&quot;: &quot;1.0.0-alpha.6&quot;
+  },
+  &quot;payload&quot;: null,
+  &quot;rules&quot;: {
+    &quot;avoid&quot;: [],
+    &quot;use&quot;: []
+  }
+}</pre></details><div class='by'>Lattice release desk · 2026-12-27T02:03:07.879Z · <a href='#top'>Top</a></div></article><article id='r22'><div class='strip'><b>Input 22</b><span>Matches selection</span></div><h3>delta.webp</h3><div class='by'><code>shot-delta · v4</code> · Capture · Seed · from v3</div><p class='text'>Chromium capture from the checked application.</p><table><caption>Pinned inputs</caption><thead><tr><th scope='col'>Relation</th><th scope='col'>Revision</th><th scope='col'>Forward</th></tr></thead><tbody><tr><td>depends</td><td><a href='#r35'>release · v11</a></td><td>No</td></tr></tbody></table><details open><summary>Facts, components, payload and rules</summary><pre>{
+  &quot;components&quot;: [],
+  &quot;facts&quot;: {
+    &quot;path&quot;: &quot;docs/screens/delta.webp&quot;,
+    &quot;product&quot;: &quot;923d093e863c6c774f28a618e332ae42f4700a5076790f69b376031d0d05d632&quot;,
+    &quot;sha256&quot;: &quot;42e912ad771983caf57e4ff7074645446f55ee1dd825b984c233e3961721fc8b&quot;,
+    &quot;version&quot;: &quot;1.0.0-alpha.6&quot;
+  },
+  &quot;payload&quot;: null,
+  &quot;rules&quot;: {
+    &quot;avoid&quot;: [],
+    &quot;use&quot;: []
+  }
+}</pre></details><div class='by'>Lattice release desk · 2026-12-27T02:03:07.879Z · <a href='#top'>Top</a></div></article><article id='r23'><div class='strip'><b>Input 23</b><span>Matches selection</span></div><h3>empty-dark.webp</h3><div class='by'><code>shot-empty-dark · v4</code> · Capture · Seed · from v3</div><p class='text'>Chromium capture from the checked application.</p><table><caption>Pinned inputs</caption><thead><tr><th scope='col'>Relation</th><th scope='col'>Revision</th><th scope='col'>Forward</th></tr></thead><tbody><tr><td>depends</td><td><a href='#r35'>release · v11</a></td><td>No</td></tr></tbody></table><details open><summary>Facts, components, payload and rules</summary><pre>{
+  &quot;components&quot;: [],
+  &quot;facts&quot;: {
+    &quot;path&quot;: &quot;docs/screens/empty-dark.webp&quot;,
+    &quot;product&quot;: &quot;923d093e863c6c774f28a618e332ae42f4700a5076790f69b376031d0d05d632&quot;,
+    &quot;sha256&quot;: &quot;43438c1a1450ff9bfe07f4a845ecb08761249e9a6ba79717dc68b7c17750be41&quot;,
+    &quot;version&quot;: &quot;1.0.0-alpha.6&quot;
+  },
+  &quot;payload&quot;: null,
+  &quot;rules&quot;: {
+    &quot;avoid&quot;: [],
+    &quot;use&quot;: []
+  }
+}</pre></details><div class='by'>Lattice release desk · 2026-12-27T02:03:07.879Z · <a href='#top'>Top</a></div></article><article id='r24'><div class='strip'><b>Input 24</b><span>Matches selection</span></div><h3>m87.png</h3><div class='by'><code>shot-m87 · v1</code> · Capture · Seed</div><p class='text'>Chromium capture from the checked application.</p><table><caption>Pinned inputs</caption><thead><tr><th scope='col'>Relation</th><th scope='col'>Revision</th><th scope='col'>Forward</th></tr></thead><tbody><tr><td>depends</td><td><a href='#r35'>release · v11</a></td><td>No</td></tr></tbody></table><details open><summary>Facts, components, payload and rules</summary><pre>{
+  &quot;components&quot;: [],
+  &quot;facts&quot;: {
+    &quot;path&quot;: &quot;docs/screens/m87.png&quot;,
+    &quot;product&quot;: &quot;923d093e863c6c774f28a618e332ae42f4700a5076790f69b376031d0d05d632&quot;,
+    &quot;sha256&quot;: &quot;4c4263e45d583026d21408f7e7b4177abea6654d83741f2b6b19a6b8fab7ec42&quot;,
+    &quot;version&quot;: &quot;1.0.0-alpha.6&quot;
+  },
+  &quot;payload&quot;: null,
+  &quot;rules&quot;: {
+    &quot;avoid&quot;: [],
+    &quot;use&quot;: []
+  }
+}</pre></details><div class='by'>Lattice release desk · 2026-12-27T02:03:07.879Z · <a href='#top'>Top</a></div></article><article id='r25'><div class='strip'><b>Input 25</b><span>Matches selection</span></div><h3>milky-way.png</h3><div class='by'><code>shot-milky-way · v3</code> · Capture · Seed · from v2</div><p class='text'>Chromium capture from the checked application.</p><table><caption>Pinned inputs</caption><thead><tr><th scope='col'>Relation</th><th scope='col'>Revision</th><th scope='col'>Forward</th></tr></thead><tbody><tr><td>depends</td><td><a href='#r35'>release · v11</a></td><td>No</td></tr></tbody></table><details open><summary>Facts, components, payload and rules</summary><pre>{
+  &quot;components&quot;: [],
+  &quot;facts&quot;: {
+    &quot;path&quot;: &quot;docs/screens/milky-way.png&quot;,
+    &quot;product&quot;: &quot;923d093e863c6c774f28a618e332ae42f4700a5076790f69b376031d0d05d632&quot;,
+    &quot;sha256&quot;: &quot;29c367d9029f7d418a90eca573f7633455e7765e755a9e2d141d5efad63690f5&quot;,
+    &quot;version&quot;: &quot;1.0.0-alpha.6&quot;
+  },
+  &quot;payload&quot;: null,
+  &quot;rules&quot;: {
+    &quot;avoid&quot;: [],
+    &quot;use&quot;: []
+  }
+}</pre></details><div class='by'>Lattice release desk · 2026-12-27T02:03:07.879Z · <a href='#top'>Top</a></div></article><article id='r26'><div class='strip'><b>Input 26</b><span>Matches selection</span></div><h3>overlap.png</h3><div class='by'><code>shot-overlap · v3</code> · Capture · Seed · from v2</div><p class='text'>Chromium capture from the checked application.</p><table><caption>Pinned inputs</caption><thead><tr><th scope='col'>Relation</th><th scope='col'>Revision</th><th scope='col'>Forward</th></tr></thead><tbody><tr><td>depends</td><td><a href='#r35'>release · v11</a></td><td>No</td></tr></tbody></table><details open><summary>Facts, components, payload and rules</summary><pre>{
+  &quot;components&quot;: [],
+  &quot;facts&quot;: {
+    &quot;path&quot;: &quot;docs/screens/overlap.png&quot;,
+    &quot;product&quot;: &quot;923d093e863c6c774f28a618e332ae42f4700a5076790f69b376031d0d05d632&quot;,
+    &quot;sha256&quot;: &quot;38a4a19c9c64c710348cca3b42c60099c64082f1a86714bb7e42048f881c4356&quot;,
+    &quot;version&quot;: &quot;1.0.0-alpha.6&quot;
+  },
+  &quot;payload&quot;: null,
+  &quot;rules&quot;: {
+    &quot;avoid&quot;: [],
+    &quot;use&quot;: []
+  }
+}</pre></details><div class='by'>Lattice release desk · 2026-12-27T02:03:07.879Z · <a href='#top'>Top</a></div></article><article id='r27'><div class='strip'><b>Input 27</b><span>Matches selection</span></div><h3>projection.png</h3><div class='by'><code>shot-projection · v1</code> · Capture · Seed</div><p class='text'>Chromium capture from the checked application.</p><table><caption>Pinned inputs</caption><thead><tr><th scope='col'>Relation</th><th scope='col'>Revision</th><th scope='col'>Forward</th></tr></thead><tbody><tr><td>depends</td><td><a href='#r35'>release · v11</a></td><td>No</td></tr></tbody></table><details open><summary>Facts, components, payload and rules</summary><pre>{
+  &quot;components&quot;: [],
+  &quot;facts&quot;: {
+    &quot;path&quot;: &quot;docs/screens/projection.png&quot;,
+    &quot;product&quot;: &quot;923d093e863c6c774f28a618e332ae42f4700a5076790f69b376031d0d05d632&quot;,
+    &quot;sha256&quot;: &quot;f38ff4e9920d6b4c4e0caf48303744bd721655ee2d0e622569f40e2e70d91949&quot;,
+    &quot;version&quot;: &quot;1.0.0-alpha.6&quot;
+  },
+  &quot;payload&quot;: null,
+  &quot;rules&quot;: {
+    &quot;avoid&quot;: [],
+    &quot;use&quot;: []
+  }
+}</pre></details><div class='by'>Lattice release desk · 2026-12-27T02:03:07.879Z · <a href='#top'>Top</a></div></article><article id='r28'><div class='strip'><b>Input 28</b><span>Matches selection</span></div><h3>regions-bay.webp</h3><div class='by'><code>shot-regions-bay · v4</code> · Capture · Seed · from v3</div><p class='text'>Chromium capture from the checked application.</p><table><caption>Pinned inputs</caption><thead><tr><th scope='col'>Relation</th><th scope='col'>Revision</th><th scope='col'>Forward</th></tr></thead><tbody><tr><td>depends</td><td><a href='#r35'>release · v11</a></td><td>No</td></tr></tbody></table><details open><summary>Facts, components, payload and rules</summary><pre>{
+  &quot;components&quot;: [],
+  &quot;facts&quot;: {
+    &quot;path&quot;: &quot;docs/screens/regions-bay.webp&quot;,
+    &quot;product&quot;: &quot;923d093e863c6c774f28a618e332ae42f4700a5076790f69b376031d0d05d632&quot;,
+    &quot;sha256&quot;: &quot;e192c2af653e57dcaff7ae7e02ec3826bf68cf0b4a1adc0b1f360de472240e39&quot;,
+    &quot;version&quot;: &quot;1.0.0-alpha.6&quot;
+  },
+  &quot;payload&quot;: null,
+  &quot;rules&quot;: {
+    &quot;avoid&quot;: [],
+    &quot;use&quot;: []
+  }
+}</pre></details><div class='by'>Lattice release desk · 2026-12-27T02:03:07.879Z · <a href='#top'>Top</a></div></article><article id='r29'><div class='strip'><b>Input 29</b><span>Matches selection</span></div><h3>regions-coast.webp</h3><div class='by'><code>shot-regions-coast · v4</code> · Capture · Seed · from v3</div><p class='text'>Chromium capture from the checked application.</p><table><caption>Pinned inputs</caption><thead><tr><th scope='col'>Relation</th><th scope='col'>Revision</th><th scope='col'>Forward</th></tr></thead><tbody><tr><td>depends</td><td><a href='#r35'>release · v11</a></td><td>No</td></tr></tbody></table><details open><summary>Facts, components, payload and rules</summary><pre>{
+  &quot;components&quot;: [],
+  &quot;facts&quot;: {
+    &quot;path&quot;: &quot;docs/screens/regions-coast.webp&quot;,
+    &quot;product&quot;: &quot;923d093e863c6c774f28a618e332ae42f4700a5076790f69b376031d0d05d632&quot;,
+    &quot;sha256&quot;: &quot;6634e911aa46e9c6a389e318c262f400786011257e402c227e6fde119e7cbf24&quot;,
+    &quot;version&quot;: &quot;1.0.0-alpha.6&quot;
+  },
+  &quot;payload&quot;: null,
+  &quot;rules&quot;: {
+    &quot;avoid&quot;: [],
+    &quot;use&quot;: []
+  }
+}</pre></details><div class='by'>Lattice release desk · 2026-12-27T02:03:07.879Z · <a href='#top'>Top</a></div></article><article id='r30'><div class='strip'><b>Input 30</b><span>Matches selection</span></div><h3>regions-field.webp</h3><div class='by'><code>shot-regions-field · v4</code> · Capture · Seed · from v3</div><p class='text'>Chromium capture from the checked application.</p><table><caption>Pinned inputs</caption><thead><tr><th scope='col'>Relation</th><th scope='col'>Revision</th><th scope='col'>Forward</th></tr></thead><tbody><tr><td>depends</td><td><a href='#r35'>release · v11</a></td><td>No</td></tr></tbody></table><details open><summary>Facts, components, payload and rules</summary><pre>{
+  &quot;components&quot;: [],
+  &quot;facts&quot;: {
+    &quot;path&quot;: &quot;docs/screens/regions-field.webp&quot;,
+    &quot;product&quot;: &quot;923d093e863c6c774f28a618e332ae42f4700a5076790f69b376031d0d05d632&quot;,
+    &quot;sha256&quot;: &quot;e5578d172391bc0f5dc123afb07b1d81f887bce57ec19235aa066551e9eba70c&quot;,
+    &quot;version&quot;: &quot;1.0.0-alpha.6&quot;
+  },
+  &quot;payload&quot;: null,
+  &quot;rules&quot;: {
+    &quot;avoid&quot;: [],
+    &quot;use&quot;: []
+  }
+}</pre></details><div class='by'>Lattice release desk · 2026-12-27T02:03:07.879Z · <a href='#top'>Top</a></div></article><article id='r31'><div class='strip'><b>Input 31</b><span>Matches selection</span></div><h3>ruler.png</h3><div class='by'><code>shot-ruler · v3</code> · Capture · Seed · from v2</div><p class='text'>Chromium capture from the checked application.</p><table><caption>Pinned inputs</caption><thead><tr><th scope='col'>Relation</th><th scope='col'>Revision</th><th scope='col'>Forward</th></tr></thead><tbody><tr><td>depends</td><td><a href='#r35'>release · v11</a></td><td>No</td></tr></tbody></table><details open><summary>Facts, components, payload and rules</summary><pre>{
+  &quot;components&quot;: [],
+  &quot;facts&quot;: {
+    &quot;path&quot;: &quot;docs/screens/ruler.png&quot;,
+    &quot;product&quot;: &quot;923d093e863c6c774f28a618e332ae42f4700a5076790f69b376031d0d05d632&quot;,
+    &quot;sha256&quot;: &quot;027ae9b120549eb7a96c232af96cfeb1b2bfcb999d153e7da7e854ef70f24134&quot;,
+    &quot;version&quot;: &quot;1.0.0-alpha.6&quot;
+  },
+  &quot;payload&quot;: null,
+  &quot;rules&quot;: {
+    &quot;avoid&quot;: [],
+    &quot;use&quot;: []
+  }
+}</pre></details><div class='by'>Lattice release desk · 2026-12-27T02:03:07.879Z · <a href='#top'>Top</a></div></article><article id='r32'><div class='strip'><b>Input 32</b><span>Matches selection</span></div><h3>strata-zoom.webp</h3><div class='by'><code>shot-strata-zoom · v4</code> · Capture · Seed · from v3</div><p class='text'>Chromium capture from the checked application.</p><table><caption>Pinned inputs</caption><thead><tr><th scope='col'>Relation</th><th scope='col'>Revision</th><th scope='col'>Forward</th></tr></thead><tbody><tr><td>depends</td><td><a href='#r35'>release · v11</a></td><td>No</td></tr></tbody></table><details open><summary>Facts, components, payload and rules</summary><pre>{
+  &quot;components&quot;: [],
+  &quot;facts&quot;: {
+    &quot;path&quot;: &quot;docs/screens/strata-zoom.webp&quot;,
+    &quot;product&quot;: &quot;923d093e863c6c774f28a618e332ae42f4700a5076790f69b376031d0d05d632&quot;,
+    &quot;sha256&quot;: &quot;64ace102b2d5cffdcabfb9cd04a35d541b22e1f5da10f69c712a703a76470402&quot;,
+    &quot;version&quot;: &quot;1.0.0-alpha.6&quot;
+  },
+  &quot;payload&quot;: null,
+  &quot;rules&quot;: {
+    &quot;avoid&quot;: [],
+    &quot;use&quot;: []
+  }
+}</pre></details><div class='by'>Lattice release desk · 2026-12-27T02:03:07.879Z · <a href='#top'>Top</a></div></article><article id='r33'><div class='strip'><b>Input 33</b><span>Matches selection</span></div><h3>vicinity.png</h3><div class='by'><code>shot-vicinity · v3</code> · Capture · Seed · from v2</div><p class='text'>Chromium capture from the checked application.</p><table><caption>Pinned inputs</caption><thead><tr><th scope='col'>Relation</th><th scope='col'>Revision</th><th scope='col'>Forward</th></tr></thead><tbody><tr><td>depends</td><td><a href='#r35'>release · v11</a></td><td>No</td></tr></tbody></table><details open><summary>Facts, components, payload and rules</summary><pre>{
+  &quot;components&quot;: [],
+  &quot;facts&quot;: {
+    &quot;path&quot;: &quot;docs/screens/vicinity.png&quot;,
+    &quot;product&quot;: &quot;923d093e863c6c774f28a618e332ae42f4700a5076790f69b376031d0d05d632&quot;,
+    &quot;sha256&quot;: &quot;9ee08a6934f2e1365e70b9472dfd976c8d7f23a41f4285a0d2d02190e5f64ef8&quot;,
+    &quot;version&quot;: &quot;1.0.0-alpha.6&quot;
+  },
+  &quot;payload&quot;: null,
+  &quot;rules&quot;: {
+    &quot;avoid&quot;: [],
+    &quot;use&quot;: []
+  }
+}</pre></details><div class='by'>Lattice release desk · 2026-12-27T02:03:07.879Z · <a href='#top'>Top</a></div></article><article id='r34'><div class='strip'><b>Input 34</b><span>Matches selection</span></div><h3>virgo.png</h3><div class='by'><code>shot-virgo · v1</code> · Capture · Seed</div><p class='text'>Chromium capture from the checked application.</p><table><caption>Pinned inputs</caption><thead><tr><th scope='col'>Relation</th><th scope='col'>Revision</th><th scope='col'>Forward</th></tr></thead><tbody><tr><td>depends</td><td><a href='#r35'>release · v11</a></td><td>No</td></tr></tbody></table><details open><summary>Facts, components, payload and rules</summary><pre>{
+  &quot;components&quot;: [],
+  &quot;facts&quot;: {
+    &quot;path&quot;: &quot;docs/screens/virgo.png&quot;,
+    &quot;product&quot;: &quot;923d093e863c6c774f28a618e332ae42f4700a5076790f69b376031d0d05d632&quot;,
+    &quot;sha256&quot;: &quot;40ea64b6c6867ceb7e4077769a60e0374fec45e2ac8c4f826336dc9d3e6f8e93&quot;,
+    &quot;version&quot;: &quot;1.0.0-alpha.6&quot;
+  },
+  &quot;payload&quot;: null,
+  &quot;rules&quot;: {
+    &quot;avoid&quot;: [],
+    &quot;use&quot;: []
+  }
+}</pre></details><div class='by'>Lattice release desk · 2026-12-27T02:03:07.879Z · <a href='#top'>Top</a></div></article><article id='r35'><div class='strip'><b>Input 35</b><span>Matches selection</span></div><h3>Guide target</h3><div class='by'><code>release · v11</code> · Release · Seed · from v10</div><p class='text'>1.0.0-alpha.6</p><details open><summary>Facts, components, payload and rules</summary><pre>{
+  &quot;components&quot;: [],
+  &quot;facts&quot;: {
+    &quot;product&quot;: &quot;923d093e863c6c774f28a618e332ae42f4700a5076790f69b376031d0d05d632&quot;,
+    &quot;reason&quot;: &quot;Check both endpoints against controls after projection.&quot;
+  },
+  &quot;payload&quot;: null,
+  &quot;rules&quot;: {
+    &quot;avoid&quot;: [],
+    &quot;use&quot;: []
+  }
+}</pre></details><div class='by'>Lattice release desk · 2026-12-27T01:58:48.362Z · <a href='#top'>Top</a></div></article><footer id='receipt'><h2>Packet receipt</h2><p>Compare this digest with the original JSON packet. The receipt covers packet content before the checksum field is added. The reader itself can be edited. No proof of origin is implied.</p><span>SHA-256</span><code>66d818211e4b9a5ab045e80d75a13c319e95f82b644437ac91b027d3f2280017</code><span>Complete packet · 20090 UTF-8 bytes</span><p>Only cited snapshots are included. Parent references can point outside the packet. Full history requires a workspace export.</p><a href='#top'>Back to top</a></footer></main></body></html>

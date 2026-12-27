@@ -7,13 +7,15 @@ with no common frame belongs in Mesh, Field or Regions.
 
 [Portable Local Group](example/Local-Group.html) · [Workspace](../examples/Local-Group.json) · [Data and selection](../examples/local_group/README.md) · [Checks](../audit/atlas/science/README.md)
 
+[Explore the Virgo Supercluster region](virgo.md) for a larger map, group navigation and a depth example.
+
 ## Start at home
 
 Download the HTML file and open it locally in a modern browser. The Milky
 Way is the origin. Use **Vicinity** to frame its neighbours, then **Close up**
 to fit its reported half-light radius. The graticule turns with the sphere.
 It is an orientation cue. There is no star map, simulated orbit or inferred
-mass boundary. In 3D, **Overview** restores the starting orientation. In 2D it refits the X–Y plane. The four
+mass boundary. In 3D, **Overview** restores the starting orientation. In 2D it refits the current plane. The four
 corners button fits the sample at the current angle.
 
 ![Milky Way, the Magellanic Clouds and other nearby galaxies at the Vicinity stop.](screens/vicinity.png)
@@ -61,13 +63,32 @@ compare their definitions before comparing their values.
   to turn nameplates, grid, motion or surface detail down. System reduced
   motion takes precedence.
 * The camera is orthographic. Its orientation changes the projection,
-  never the data. 2D looks down Z and paints the smaller extent last.
+  never the data. 2D opens on X–Y and paints the smaller extent last.
   In 3D the renderer sorts scale symbols by centre depth. Intersections
   of solid surfaces are approximate. Select an obscured record by ID.
   A dashed line is a ruler. It is independent of citations.
 * The scale bar gives a **projected** length. The separation readout always
   uses the Euclidean norm of the three original coordinate differences.
   Display precision is rounded. No model of measurement error is applied.
+
+## Which plane should I use?
+
+**2D** replaces the volume with a flat Cartesian chart. Pick **X–Y**,
+**X–Z** or **Y–Z** in the inspector. **Projection** means some
+centre distances may shrink. **True plane** means all the exported
+centres have constant depth in that chart. If a tilted plane or line
+can preserve every distance and none of the axis planes can, a **U–V**
+chart is offered. It uses the first exported centre as origin and the
+first distinct displacement for U. The orientation follows export order.
+
+Classification uses the complete export, including folded and isolated
+positions. The [test](../audit/virgo/plane/README.md) works on the stored
+numbers. Even tiny scatter can make a measured sample three-dimensional.
+A scene that looks flat at one scale can be much deeper at another.
+**Measure** keeps the spatial answer in every view. **Fit pair** changes
+the scale to suit the chosen chart. A foreground selection reticle keeps
+its centre clickable when another point projects onto the same pixel.
+Find a specific record by ID if centres coincide.
 
 ## Run it with your own data
 
