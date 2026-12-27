@@ -1,5 +1,4 @@
 """Exercise the ordinary Lattice CLI as a release editor. Use a temporary store."""
-from collections import defaultdict
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -10,6 +9,9 @@ from tempfile import TemporaryDirectory
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
+sys.path.insert(0, str(ROOT/"audit/virgo/guide"))
+import rendered
+
 OLD = "b723838530b13dcc3009938ba62390f7d98571bf"
 PAST = "Mixed gallery"
 CANDIDATE = "New application"
@@ -40,15 +42,11 @@ def content(path, historical=False):
 
 def inspect_pages(historical=False):
     """Require all public screenshot references to be declared, with captions."""
-    gallery = defaultdict(list)
-    paths = ["README.md", "docs/volume.md", "docs/operator.md", "docs/placement.md"]
-    if not historical:
-        paths.append("docs/atlas.md")
-    for name in paths:
-        text = content(name, historical).decode()
-        for alt, filename in re.findall(r"!\[([^\]]+)\]\((?:docs/)?screens/([a-z0-9.-]+)\)", text):
-            gallery[filename].append(name+" · "+alt)
-    return dict(sorted(gallery.items()))
+    if historical:
+        paths = ["README.md", "docs/volume.md", "docs/operator.md", "docs/placement.md"]
+        return rendered.captions(row for name in paths
+                                 for row in rendered.render(name, content(name, True)).images)
+    return rendered.captions(rendered.occurrences(ROOT))
 
 
 def sid(filename):
@@ -251,6 +249,7 @@ def replay():
 if __name__=="__main__":
     if not __debug__:
         raise SystemExit("Run without -O")
+    rendered.redirect(ROOT, replay=len(sys.argv)==1, ledger=True)
     if len(sys.argv)==1:
         replay()
     elif len(sys.argv)==3:

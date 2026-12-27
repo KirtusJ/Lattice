@@ -1,0 +1,60 @@
+{
+  "sha256": "e1dcba0b9d49208f4295725bfd0fde6014dd24b46e59c932ef123cb7722bd7af",
+  "local": 106,
+  "external": 1352,
+  "namedLists": 14,
+  "source": {
+    "maxGalacticDiscrepancyArcsec": 0.825653,
+    "maxModulusDiscrepancyMag": 0.0046013,
+    "maxFractionalErrorDiscrepancy": 0.004738,
+    "virgoDistancesMpc": [
+      10.81,
+      16.14,
+      25.0
+    ],
+    "distinctVirgoDistances": 82,
+    "conflictingNameKeys": [
+      44536
+    ]
+  },
+  "geometry": {
+    "pairs": 1062153,
+    "maxPairDiscrepancyKpc": 1.528e-08,
+    "maxInverseAngleDeg": 3.0215e-08,
+    "maxRadialDiscrepancyKpc": 6.996e-09,
+    "exampleKpc": {
+      "mw/pgc_41361": 16519.48552,
+      "mw/m_031": 780.22051,
+      "pgc_41361/pgc_41220": 1328.96034,
+      "pgc_41361/pgc_41327": 381.58128,
+      "pgc_28630/pgc_28655": 88.70406
+    }
+  },
+  "scenarios": {
+    "nearestToM87LowNominalHighKpc": [
+      [
+        "NGC4474",
+        523.388
+      ],
+      [
+        "NGC4478",
+        90.068
+      ],
+      [
+        "NGC4486A",
+        469.341
+      ]
+    ],
+    "changedByMean": 722,
+    "forcedMeanM87ToNGC4486BKpc": 33.49363,
+    "nearCrossings": 1,
+    "farCrossings": 212
+  },
+  "rejected": [
+    "reflection",
+    "missingOrigin",
+    "MpcAsKpc",
+    "groupMean",
+    "duplicate"
+  ]
+}

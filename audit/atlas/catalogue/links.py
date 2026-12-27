@@ -1,37 +1,21 @@
 """Run in the repository to compare guides, old graphics, pins and captions. No writes."""
 from pathlib import Path
-import collections, json, hashlib, re, subprocess, sys, urllib.parse
-root=Path.cwd()
+import collections, json, hashlib, re, subprocess, sys
+root=Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(root/"audit/virgo/guide"))
+import rendered
+
+rendered.redirect(root)
 D=root/"audit/atlas/ledger"
 G=json.loads((D/"gallery.json").read_bytes())
 ROWS={(r["id"],r["version"]):r for r in G["revisions"]}
 def lookup(heads,key):return ROWS[key,heads[key]]
 def sha(b):return hashlib.sha256(b).hexdigest()
 def git(*args):return subprocess.check_output(["git",*args])
-guides=[Path("README.md"),*sorted(Path("docs").glob("*.md")),Path("docs/example/README.md"),Path("audit/atlas/gallery/README.md"),Path("audit/atlas/ledger/README.md")]
-refs=collections.defaultdict(list)
-local,anchors,external=0,0,set()
-for guide in guides:
-    txt=guide.read_text()
-    urls=re.findall(r'\]\(([^)]+)\)',txt)+re.findall(r'\bsrc(?:set)?="([^"]+)"',txt)
-    for dest in urls:
-        if "://" in dest:
-            external.add(dest)
-            continue
-        path,_,anchor=dest.partition("#")
-        target=(guide.parent/urllib.parse.unquote(path) if path else guide).resolve()
-        assert target.is_relative_to(root) and target.exists(), (guide,dest)
-        local+=1
-        if anchor:
-            slugs={re.sub(r"[^\w\s-]","",s.lower()).replace(" ","-") for s in re.findall(r"^#+ (.*)$",target.read_text(),re.M)}
-            assert anchor in slugs,(guide,dest)
-            anchors+=1
-    for alt,url in re.findall(r'!\[(.*?)\]\(([^)]+)\)',txt):
-        image=(guide.parent/url).resolve()
-        assert image.parent==root/"docs/screens",url
-        refs[image.name].append(str(guide)+" · "+alt)
+guides=[*rendered.guides(root), "audit/atlas/gallery/README.md", "audit/atlas/ledger/README.md"]
+rendered.check_links(root, guides)
+refs=rendered.captions(row for name in guides for row in rendered.read(root, name).images)
 assert set(refs)==set(x.name for x in (root/"docs/screens").iterdir())
-print(len(guides),"guides,",local,"local targets including",anchors,"anchors,",len(external),"external URLs (excluded from automated checks)")
 print(sum(map(len,refs.values())),"captions for",len(refs),"files")
 def check_phase(gitref,lock):
     heads=next(x["heads"] for x in G["locks"] if x["name"]==lock)
