@@ -13,7 +13,7 @@ from core.document import encoded, loads, validate
 from core.sample import sample
 from core.storage import Store
 
-OS_COMMIT = "a770c37a49beb858b5be1b15c80bba01b244e038"
+OS_COMMIT = "cb269496096fc30b97993efab3ea14d5721df196"
 
 
 def check(source, tmp):
@@ -33,7 +33,7 @@ def check(source, tmp):
 
     examples = sorted((ROOT / "examples").glob("*.json")) + sorted((ROOT / "samples").glob("*.json"))
     for path in examples + [source / "assets/first-light.json", HERE / "guest.json", HERE / "blank-start.json",
-                            HERE / "persisted.json"]:
+                            HERE / "persisted.json", HERE / "combined.json"]:
         raw = path.read_bytes().strip()
         before = validate(loads(raw))
         if trial(raw, "echo") != raw:
@@ -45,7 +45,7 @@ def check(source, tmp):
 
     if (source / "assets/first-light.json").read_bytes() != encoded(sample("first-light")):
         raise RuntimeError("First Light changed")
-    for name in ("guest", "persisted", "blank-start"):
+    for name in ("guest", "persisted", "combined", "blank-start"):
         contents = validate(loads((HERE / (name + ".json")).read_bytes()))
         for ext in ("json", "sqlite"):
             store = Store(tmp / (name + "." + ext))
@@ -57,7 +57,7 @@ def check(source, tmp):
             if contents["heads"] != {"stage": 1} or contents["name"] != "field book":
                 raise RuntimeError("Unexpected new project")
             continue
-        version = 1 if name == "persisted" else 2
+        version = 2 if name == "guest" else 1
         db = tmp / (name + ".sqlite")
         ctx = loads(subprocess.check_output([sys.executable, ROOT / "lattice", "--db", db, "review-context", "proof"]))
         if not any(j["subjectVersion"] == version and j["outcome"] == "Revisit" for j in ctx["judgments"]):

@@ -2,7 +2,7 @@
 
 **Finding.** The Windows x64 installer passed installation, upgrade, repair, removal and application tests on Windows 11. The default Tailorbird OS image booted with an editable Lattice application. It retained a new assessment through a reboot and produced a workspace desktop Lattice could read. This establishes a native local workflow. Complete desktop parity remains open.
 
-[Windows download and digest](../../downloads/README.md) · [Native source and image](https://github.com/KirtusJ/Tailorbird-OS/tree/a770c37a49beb858b5be1b15c80bba01b244e038) · [Test output](results.txt) · [Checkout manifest](SHA256SUMS)
+[Windows download and digest](../../downloads/README.md) · [Native source and image](https://github.com/KirtusJ/Tailorbird-OS/tree/cb269496096fc30b97993efab3ea14d5721df196) · [Test output](results.txt) · [Checkout manifest](SHA256SUMS)
 
 ## G1 · What needed proving
 
@@ -28,7 +28,17 @@ This was a developer machine. A system-only PATH reduces accidental dependency o
 
 ## G5 · Native evidence
 
-The [desk application](https://github.com/KirtusJ/Tailorbird-OS/blob/a770c37a49beb858b5be1b15c80bba01b244e038/programs/lattice.txt) runs in Humboldt with the OS drawing, file and input services. Its [document engine](https://github.com/KirtusJ/Tailorbird-OS/blob/a770c37a49beb858b5be1b15c80bba01b244e038/lib/lattice.txt) uses complete workspace JSON. The launcher, First Light and the program are in the boot image.
+The [desk application](https://github.com/KirtusJ/Tailorbird-OS/blob/cb269496096fc30b97993efab3ea14d5721df196/programs/lattice.txt) runs in Humboldt with the OS drawing, file and input services. Its [document engine](https://github.com/KirtusJ/Tailorbird-OS/blob/cb269496096fc30b97993efab3ea14d5721df196/lib/lattice.txt) uses complete workspace JSON. The launcher, First Light and the program are in the boot image.
+
+### Current image
+
+Use [Tailorbird OS 1.1.0](https://github.com/KirtusJ/Tailorbird-OS/blob/cb269496096fc30b97993efab3ea14d5721df196/docs/integration.md). The previous preload used the 1.0.0 release tree and missed the new desktop in PR 13. The combined image retains the newer kernel, Surfbird, Mockingbird and the other desktop fixes alongside Lattice. Its SHA-256 is `5b178fb25a585c72bb4ea0cff87d6b9310c54e753808ee01e460a12beb569533`.
+
+The 1.1.0 QEMU session produced [this complete workspace](combined.json). Its Revisit assessment on `proof@1` survived reboot, and desktop JSON and SQLite returned the same digest. The [exchange replay](exchange.py) now checks 13 workspaces against the combined system, including both generations of guest fixtures.
+
+### Earlier tests on the 1.0.0 baseline
+
+These results describe [the previous preload](https://github.com/KirtusJ/Tailorbird-OS/tree/a770c37a49beb858b5be1b15c80bba01b244e038). The following digest identifies that historical build only.
 
 1. Reproduced the old default image on Windows before modifying the contents. Built the new image on Windows and rebuilt it from pinned compiler sources in Debian Linux 6.12.117, with Python 3.13.5 and GCC 14.2. Both builds and the downloaded default ISO matched at 93,343,744 bytes and SHA-256 `d01d3cb455790ede85b06957d592ac0a50ca4d553ebb3c1ff0fd245dd76269b9`.
 2. A [rebuild of the first publication](https://github.com/KirtusJ/Tailorbird-OS/actions/runs/52091673174) caught a real discrepancy. The image had been assembled before the last change to `NOTICES.md`, which is embedded on disk. A local rebuild produced the same different digest as GitHub. Rebuilt with the final notices and the complete MIT license, then checked the final image from a separate checkout. The [correction](https://github.com/KirtusJ/Tailorbird-OS/commit/a770c37a49beb858b5be1b15c80bba01b244e038) leaves the application code and example unchanged.
@@ -46,7 +56,7 @@ From a complete Lattice checkout with [desktop binaries built](../../docs/platfo
 ```sh
 python audit/delivery/verify.py
 git clone https://github.com/KirtusJ/Tailorbird-OS ../bird
-git -C ../bird checkout --detach a770c37a49beb858b5be1b15c80bba01b244e038
+git -C ../bird checkout --detach cb269496096fc30b97993efab3ea14d5721df196
 python audit/delivery/exchange.py ../bird
 ```
 
@@ -62,8 +72,8 @@ cmp made.iso tailorbird.iso
 python3 tests/lattice.py ../humboldt/humboldt
 ```
 
-For the guest exercise, follow the [native walkthrough](https://github.com/KirtusJ/Tailorbird-OS/blob/a770c37a49beb858b5be1b15c80bba01b244e038/docs/Lattice.md) on a disposable writable copy. On a Windows test machine, run `python audit/delivery/package_check.py` to exercise the packaged modules without registering the app. Add `--browser` in a host Python environment with Playwright and Chromium, or set `LATTICE_CHROMIUM` to an installed Chrome executable. The driver runs outside the package. The server and CLI both use its private interpreter. To check registration, upgrades and removal, use the [installer tests](../../ports/msi/README.md#test-the-package) and inspect [Windows Installer exit codes and logs](https://learn.microsoft.com/en-us/windows/win32/msi/command-line-options).
+For the guest exercise, follow the [native walkthrough](https://github.com/KirtusJ/Tailorbird-OS/blob/cb269496096fc30b97993efab3ea14d5721df196/docs/Lattice.md) on a disposable writable copy. On a Windows test machine, run `python audit/delivery/package_check.py` to exercise the packaged modules without registering the app. Add `--browser` in a host Python environment with Playwright and Chromium, or set `LATTICE_CHROMIUM` to an installed Chrome executable. The driver runs outside the package. The server and CLI both use its private interpreter. To check registration, upgrades and removal, use the [installer tests](../../ports/msi/README.md#test-the-package) and inspect [Windows Installer exit codes and logs](https://learn.microsoft.com/en-us/windows/win32/msi/command-line-options).
 
 ## G6 · Release boundary
 
-The delivery is a per-user offline MSI and a native editor in the default OS image. Existing tagged OS downloads and the separate review sheet retain their original scope. The desktop format is unchanged. Keep the Windows package version distinct from the CLI build label. The [manifest](SHA256SUMS) covers the Lattice checkout except itself. The OS commit and ISO digest above identify the other half of this delivery.
+The delivery is a per-user offline MSI and a native editor in the default OS image. Existing tagged OS downloads and the separate review sheet retain their original scope. The desktop format is unchanged. Keep the Windows package version distinct from the CLI build label. The [manifest](SHA256SUMS) covers the Lattice checkout except itself. The [current image](#current-image) identifies the OS commit and ISO digest for this delivery.

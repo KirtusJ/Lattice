@@ -46,7 +46,7 @@ JSON writers lock a byte in the stable companion file. NTFS replacement lets an 
 
 ## Tailorbird OS
 
-The [default image on main](https://github.com/KirtusJ/Tailorbird-OS/raw/main/tailorbird.iso) preloads the [native workbench](https://github.com/KirtusJ/Tailorbird-OS/blob/main/docs/Lattice.md). Press Super, type Lattice and press Enter. Use **New file** for a blank project. On first save the example goes to `/notes/Lattice.json`. **Save copy** writes and opens a new full copy. The app runs offline. SQLite, MCP, browser views, 3D rendering and desktop reporting stay on the desktop. Use one writer and a separate full backup.
+The [Tailorbird OS 1.1.0 default image on main](https://github.com/KirtusJ/Tailorbird-OS/raw/main/tailorbird.iso) preloads the [native workbench](https://github.com/KirtusJ/Tailorbird-OS/blob/main/docs/Lattice.md). Press Super, type Lattice and press Enter. Use **New file** for a blank project. On first save the example goes to `/notes/Lattice.json`. **Save copy** writes and opens a new full copy. The app runs offline. SQLite, MCP, browser views, 3D rendering and desktop reporting stay on the desktop. Use one writer and a separate full backup.
 
 ## Move a workspace
 

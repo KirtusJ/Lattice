@@ -127,3 +127,40 @@ test_unchanged_content_and_svg_revision (__main__.Browser.test_unchanged_content
 Ran 32 tests in 118.360s
 
 OK
+
+Tailorbird OS 1.1.0 | Linux rebuild and workspace exchange
+Python 3.13.5
+gcc (Debian 14.2.0-19) 14.2.0
+5b178fb25a585c72bb4ea0cff87d6b9310c54e753808ee01e460a12beb569533  made.iso
+cbe3317f1a165371f5e2e5a55aed8edb7abad4cf4de0f256d80690a2eaf6f2dd  kernel.canary
+BUILD=0
+PASS First Light, exact walks, assessment, append, rollback, fork, selection, baseline and 16 rejections
+5b178fb25a585c72bb4ea0cff87d6b9310c54e753808ee01e460a12beb569533  made.iso
+6c6be78921c3b24a5245afbc7968cc64eaafd1c6ca9ea24f7b1ac00c80da134e  hall.humboldt
+cbe3317f1a165371f5e2e5a55aed8edb7abad4cf4de0f256d80690a2eaf6f2dd  kernel.canary
+EXIT=0
+PASS First Light, exact walks, assessment, append, rollback, fork, selection, baseline and 16 rejections
+Coast.json 11499 bytes. Revisions 25 Echo + append OK
+Local-Group.json 136120 bytes. Revisions 106 Echo + append OK
+notebook.json 551052 bytes. Revisions 312 Echo + append OK
+Virgo.json 1562138 bytes. Revisions 1458 Echo + append OK
+glass-bay.json 8040 bytes. Revisions 18 Echo + append OK
+nine-knocks.json 11272 bytes. Revisions 18 Echo + append OK
+observatory.json 4098 bytes. Revisions 9 Echo + append OK
+tide.json 3337 bytes. Revisions 7 Echo + append OK
+first-light.json 4102 bytes. Revisions 10 Echo + append OK
+guest.json 5065 bytes. Revisions 12 Echo + append OK
+blank-start.json 407 bytes. Revisions 1 Echo + append OK
+persisted.json 4522 bytes. Revisions 11 Echo + append OK
+combined.json 4526 bytes. Revisions 11 Echo + append OK
+guest json aad813b832f61133a28c5fcad2fc1b60a2b083225f246f840511fa8f3e2fb515
+guest sqlite aad813b832f61133a28c5fcad2fc1b60a2b083225f246f840511fa8f3e2fb515
+Guest assessment of proof@2 returned intact
+persisted json 2796b0d36e82d9d260bb5fc0eabb7f04b3b6374463b089ac1841f274e3bf7ff2
+persisted sqlite 2796b0d36e82d9d260bb5fc0eabb7f04b3b6374463b089ac1841f274e3bf7ff2
+Guest assessment of proof@1 returned intact
+combined json 03fc92c13a355de508d9701a0ec3dbb8960737d6921a53062885b5a8e1570f7a
+combined sqlite 03fc92c13a355de508d9701a0ec3dbb8960737d6921a53062885b5a8e1570f7a
+Guest assessment of proof@1 returned intact
+blank-start json 97bd4144c5f46b429adcd1ef89e9ab4c6e0c589a9fd5143709b77f2c4bceaa0b
+blank-start sqlite 97bd4144c5f46b429adcd1ef89e9ab4c6e0c589a9fd5143709b77f2c4bceaa0b
