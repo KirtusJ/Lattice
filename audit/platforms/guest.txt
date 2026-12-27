@@ -1,0 +1,51 @@
+LATTICE TEST START
+BEGIN list
+LATTICE   paper@1   8 revisions
+paper@1  aligned  Catalyst  "The third bell"
+level@1  aligned  Active  "Corrected gauge height"
+sight@1  aligned  Active  "Staff height"
+cal@1  unsettled  Active  "Zero check"
+frame@1  aligned  Active  "Waterline in the frame"
+gauge@1  aligned  Active  "East pier gauge"
+staff@1  aligned  Active  "West pier staff"
+obs@1  aligned  Seed  "Glassfin Observatory"
+END 0 0
+BEGIN issues
+LATTICE   paper@1   8 revisions
+cal@1  unsettled  Active  "Zero check"
+END 0 0
+BEGIN show
+cal@1  unsettled  Active  "Zero check"
+"The gauge read 6 cm with its probe at the blue mark. Subtract 6 cm from the strip reading."
+  cites gauge@1
+END 0 0
+BEGIN trace
+0  paper@1  aligned  Catalyst  "The third bell"
+1  sight@1  aligned  Active  "Staff height"
+1  level@1  aligned  Active  "Corrected gauge height"
+2  frame@1  aligned  Active  "Waterline in the frame"
+2  cal@1  unsettled  Active  "Zero check"
+3  staff@1  aligned  Active  "West pier staff"
+3  gauge@1  aligned  Active  "East pier gauge"
+4  obs@1  aligned  Seed  "Glassfin Observatory"
+END 0 0
+BEGIN impact
+0  cal@1  unsettled  Active  "Zero check"
+1  level@1  aligned  Active  "Corrected gauge height"
+2  paper@1  aligned  Catalyst  "The third bell"
+END 0 0
+BEGIN note
+LATTICE-NOTE/1
+75c58c90fabaca300599c0dfbe203f2042d18c2d141a88d11603036473e116ec
+cal@1
+Recheck the zero mark
+END 0 0
+BEGIN list
+Invalid or incomplete Lattice sheet.
+END 0 1
+BEGIN show
+Choose an ID@version from list.
+END 0 1
+LATTICE TEST END
+
+PASS 8 guest cases and note return ecfcde575899e508e03b8be5f153dfd7cc45f5496a273782f4dae4aa70536539

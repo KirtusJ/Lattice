@@ -1,5 +1,7 @@
 # Taylor's first contribution · Glass Bay
 
+For the current offline review program, see [Lattice on Tailorbird OS](../ports/tailorbird/README.md). The following notes document earlier experiments.
+
 The director sent the wish in brief.txt to Taylor inside Tailorbird OS 1.1-draft3. The local home model endpoint paused the disposable QEMU guest while a fresh subagent wrote the requested app. After source inspection the relay streamed that response unchanged. Taylor compiled the 10,216-byte source into 8,735 bytes, ran it in a trial and requested an installation decision. A separate reviewer examined it. The director approved the installation only on the sandbox copy. The guest reported that Lattice Tide was in its programs. The original image was never used as a writable drive.
 
 The companion is a fixed six-record teaching example. Its arrows show impact flow, the reverse of dependency arrows in the host. It labels Camera's gauge input Catalyst. The host explicitly assigns the Catalyst role to Camera. The companion changes fictional camera selection automatically on repair. The host makes a new revision with updated citations and leaves the domain decision to its author.

@@ -58,7 +58,7 @@ def read_command(text):
 
 def parser():
     p = Parser(prog="lattice", description="Local dependency mesh · " + VERSION, allow_abbrev=False)
-    p.add_argument("--db", default=default_path(), help="SQLite path, or a .json document. Defaults to LATTICE_DB or XDG data.")
+    p.add_argument("--db", default=default_path(), help="SQLite or .json path. Defaults to LATTICE_DB, then XDG data or local app data.")
     p.add_argument("--pretty", action="store_true", help="Indent JSON output")
     p.add_argument("--version", action="version", version=VERSION)
     sub = p.add_subparsers(dest="command", required=True, metavar="command")

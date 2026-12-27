@@ -1,8 +1,12 @@
 # Run a local section reader
 
-**Scope.** One trusted operator on a Linux x86-64 machine. The command
+**Scope.** One trusted operator on Linux x86-64 or Windows x64 with local NTFS. The command
 line controls the server. There is no server administration GUI. Run from
 a built checkout. The browser is the graph client.
+
+Follow the [platform guide](platforms.md) first. On Windows, build with
+`python ports/windows.py` and use `python lattice` wherever a Linux example
+calls `./lattice`. Tailorbird OS runs the [offline review tool](../ports/tailorbird/README.md).
 
 ## First walk
 
@@ -106,7 +110,7 @@ input is outside the local diagram.
 * **503** means capacity can be occupied. Let current work finish. Retry
   an idempotent read. If a write response was lost, verify the generation
   and exact content before deciding whether another write is necessary.
-* **Stop** with Ctrl+C or SIGTERM. Accepted work can finish before process
+* **Stop** with Ctrl+C. Linux also accepts SIGTERM. Accepted work can finish before process
   exit. Wait for exit before replacing the source. A socket has a
   15-second inactivity timeout, not a total request deadline. External
   locks, slow clients and native operations can delay shutdown.

@@ -7,6 +7,11 @@ the Linux x86-64 executable. Its decompressed SHA-256 is
 The Makefile verifies that value when it extracts the runtime. No
 Emperor installation or remote compiler is required.
 
+The [Windows builder](../ports/windows.py) uses `humboldt.exe` from the same revision. It checks SHA-256
+`05aeed9d3b72d90c73aeddfd677cf3e65db0643dcdb33613cab6ffabb36ac270`
+on downloads, cached copies and offline inputs. No Windows executable is committed here.
+Tailorbird OS uses its own compiler and receiver for the [review program](../ports/tailorbird/README.md).
+
 ## Independent execution path
 
 Use a trusted clone and review the pinned upstream build scripts before

@@ -1,0 +1,305 @@
+Native
+test_bad_data_rejected_before_native (test_mesh.MeshTests.test_bad_data_rejected_before_native) ... ok
+test_concurrent_multigraphs (test_mesh.MeshTests.test_concurrent_multigraphs) ... ok
+test_exhaustive_through_three (test_mesh.MeshTests.test_exhaustive_through_three) ... ok
+test_failure_does_not_publish_partial_data (test_mesh.MeshTests.test_failure_does_not_publish_partial_data) ... ok
+test_hand_fixture_and_mutants (test_mesh.MeshTests.test_hand_fixture_and_mutants) ... ok
+test_missing_library_has_no_fallback (test_mesh.MeshTests.test_missing_library_has_no_fallback) ... ok
+test_pins (test_mesh.MeshTests.test_pins) ... ok
+test_propagation_through_selected_edges (test_mesh.MeshTests.test_propagation_through_selected_edges) ... ok
+test_exhaustive_witnesses_through_three (test_path.PathTests.test_exhaustive_witnesses_through_three) ... ok
+test_invalid_endpoints_before_native (test_path.PathTests.test_invalid_endpoints_before_native) ... ok
+test_reject_inconsistent_results (test_path.PathTests.test_reject_inconsistent_results) ... ok
+test_seeded_multigraphs (test_path.PathTests.test_seeded_multigraphs) ... ok
+test_tie_break_direction_and_filter (test_path.PathTests.test_tie_break_direction_and_filter) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.717s
+
+OK
+
+Workbench
+test_day_boundaries_and_the_one_pin_outside (test_archipelago.Archipelago.test_day_boundaries_and_the_one_pin_outside) ... ok
+test_new_sqlite_and_json_match_byte_for_byte (test_archipelago.Archipelago.test_new_sqlite_and_json_match_byte_for_byte) ... ok
+test_realignment_cannot_light_the_other_six_skiffs (test_archipelago.Archipelago.test_realignment_cannot_light_the_other_six_skiffs) ... ok
+test_recount_and_exact_handoffs (test_archipelago.Archipelago.test_recount_and_exact_handoffs) ... ok
+test_register_and_all_672_crossings (test_archipelago.Archipelago.test_register_and_all_672_crossings) ... ok
+test_available_tracks_selected_lock_and_store (test_atlas.Metric.test_available_tracks_selected_lock_and_store) ... ok
+test_bound_and_priority (test_atlas.Metric.test_bound_and_priority) ... ok
+test_common_frame_and_pins (test_atlas.Metric.test_common_frame_and_pins) ... ok
+test_document_text_is_data (test_atlas.Metric.test_document_text_is_data) ... ok
+test_units_are_labels_not_conversion_instructions (test_atlas.Metric.test_units_are_labels_not_conversion_instructions) ... ok
+test_loopback_matches_cli_and_rejects_old_opening (test_atlas_delivery.Delivery.test_loopback_matches_cli_and_rejects_old_opening) ... ok
+test_restricted_server_withholds_atlas (test_atlas_delivery.Delivery.test_restricted_server_withholds_atlas) ... ok
+test_saved_selection_and_published_receipt (test_atlas_delivery.Delivery.test_saved_selection_and_published_receipt) ... ok
+test_bundled_example (test_bird.Bird.test_bundled_example) ... ok
+test_cli_requires_explicit_apply_and_fresh_output (test_bird.Bird.test_cli_requires_explicit_apply_and_fresh_output) ... ok
+test_cycle_does_not_repeat (test_bird.Bird.test_cycle_does_not_repeat) ... ok
+test_drift_and_baseline (test_bird.Bird.test_drift_and_baseline) ... ok
+test_note (test_bird.Bird.test_note) ... ok
+test_stale_and_malformed (test_bird.Bird.test_stale_and_malformed) ... ok
+test_changed_pin_keeps_old_title_and_exact_version (test_board.WorkBoard.test_changed_pin_keeps_old_title_and_exact_version) ... ok
+test_citation_cue_survives_only_status_moves (test_board.WorkBoard.test_citation_cue_survives_only_status_moves) ... ok
+test_direction_reversal_and_withdrawal (test_board.WorkBoard.test_direction_reversal_and_withdrawal) ... ok
+test_status_is_explicit (test_board.WorkBoard.test_status_is_explicit) ... ok
+test_exact_excerpt (test_captions.Captions.test_exact_excerpt) ... ok
+test_non_file_streams (test_cli_encoding.TerminalEncoding.test_non_file_streams) ... ok
+test_pretty_and_help (test_cli_encoding.TerminalEncoding.test_pretty_and_help) ... ok
+test_shell_invalid_line_does_not_consume_next_command (test_cli_encoding.TerminalEncoding.test_shell_invalid_line_does_not_consume_next_command) ... ok
+test_live_and_baseline_render_inputs (test_compact.Compact.test_live_and_baseline_render_inputs) ... ok
+test_dangling_symlink_never_creates_target (test_document_lock.DocumentLock.test_dangling_symlink_never_creates_target) ... skipped 'POSIX flock and FIFO semantics'
+test_failed_write_releases_existing_lock (test_document_lock.DocumentLock.test_failed_write_releases_existing_lock) ... skipped 'POSIX flock and FIFO semantics'
+test_nonregular_lock_rejected (test_document_lock.DocumentLock.test_nonregular_lock_rejected) ... skipped 'POSIX flock and FIFO semantics'
+test_private_lock_is_reused_after_publication (test_document_lock.DocumentLock.test_private_lock_is_reused_after_publication) ... skipped 'POSIX flock and FIFO semantics'
+test_symlink_never_waits_for_unrelated_lock (test_document_lock.DocumentLock.test_symlink_never_waits_for_unrelated_lock) ... skipped 'POSIX flock and FIFO semantics'
+test_companion_is_stable_and_released_on_failure (test_document_lock.WindowsDocumentLock.test_companion_is_stable_and_released_on_failure) ... ok
+test_open_reader_sees_its_own_revision (test_document_lock.WindowsDocumentLock.test_open_reader_sees_its_own_revision) ... ok
+test_publication_preserves_exact_destination (test_document_lock.WindowsDocumentLock.test_publication_preserves_exact_destination) ... ok
+test_calibration_is_disputed (test_examples.Examples.test_calibration_is_disputed) ... ok
+test_fixed_samples_open_in_both_stores (test_examples.Examples.test_fixed_samples_open_in_both_stores) ... ok
+test_selected_revision_cannot_establish_latest (test_examples.Examples.test_selected_revision_cannot_establish_latest) ... ok
+test_empty_single_and_live (test_field.Field.test_empty_single_and_live) ... ok
+test_full_interface_budget (test_field.Field.test_full_interface_budget) ... ok
+test_native_contract (test_field.Field.test_native_contract) ... ok
+test_order_and_topology (test_field.Field.test_order_and_topology) ... ok
+test_reject_bad_response (test_field.Field.test_reject_bad_response) ... ok
+test_both_limits_and_lru (test_field_residency.FieldResidency.test_both_limits_and_lru) ... ok
+test_concurrent_reads_reuse_bytes_and_direct_results_are_isolated (test_field_residency.FieldResidency.test_concurrent_reads_reuse_bytes_and_direct_results_are_isolated) ... ok
+test_json_workspace_and_same_generation_restore (test_field_residency.FieldResidency.test_json_workspace_and_same_generation_restore) ... ok
+test_no_retention_of_errors_or_oversized_replies (test_field_residency.FieldResidency.test_no_retention_of_errors_or_oversized_replies) ... ok
+test_validation_and_distinct_locks (test_field_residency.FieldResidency.test_validation_and_distinct_locks) ... ok
+test_wal_commit_invalidates_live_and_lock (test_field_residency.FieldResidency.test_wal_commit_invalidates_live_and_lock) ... ok
+test_night (test_first_light.FirstLight.test_night) ... ok
+test_original (test_first_light.FirstLight.test_original) ... ok
+test_status_after_citation_change (test_first_light.FirstLight.test_status_after_citation_change) ... ok
+test_taylor (test_first_light.FirstLight.test_taylor) ... ok
+test_unchanged_save_and_combined_move (test_first_light.FirstLight.test_unchanged_save_and_combined_move) ... ok
+test_circular_and_unselected (test_handoff.Packet.test_circular_and_unselected) ... ok
+test_consistency_even_with_a_new_digest (test_handoff.Packet.test_consistency_even_with_a_new_digest) ... ok
+test_historical_pin_absent_from_lock (test_handoff.Packet.test_historical_pin_absent_from_lock) ... ok
+test_independent_reply_required (test_handoff.Packet.test_independent_reply_required) ... ok
+test_roundtrip_and_boundary (test_handoff.Packet.test_roundtrip_and_boundary) ... ok
+test_canonical_results_across_operation_prefixes (test_history_budget.HistoryBudget.test_canonical_results_across_operation_prefixes) ... ok
+test_locks_share_budget_with_revisions (test_history_budget.HistoryBudget.test_locks_share_budget_with_revisions) ... ok
+test_mutable_fields_may_shrink_before_final_validation (test_history_budget.HistoryBudget.test_mutable_fields_may_shrink_before_final_validation) ... ok
+test_non_json_values_keep_validation_faults (test_history_budget.HistoryBudget.test_non_json_values_keep_validation_faults) ... ok
+test_reconcile_checks_each_member (test_history_budget.HistoryBudget.test_reconcile_checks_each_member) ... ok
+test_revisions_inherit_body (test_history_budget.HistoryBudget.test_revisions_inherit_body) ... ok
+test_equivalent_geometry_reuses_one_field_packet (test_host_contracts.HostContracts.test_equivalent_geometry_reuses_one_field_packet) ... ok
+test_generation_is_a_json_integer (test_host_contracts.HostContracts.test_generation_is_a_json_integer) ... ok
+test_license_text_cannot_close_or_rewrite_template (test_host_contracts.HostContracts.test_license_text_cannot_close_or_rewrite_template) ... ok
+test_utf8_outside_locale (test_host_contracts.HostContracts.test_utf8_outside_locale) ... ok
+test_output_paths_checked_before_publication (test_host_receipts.Receipts.test_output_paths_checked_before_publication) ... skipped 'Unix byte paths only'
+test_same_generation_restoration (test_host_receipts.Receipts.test_same_generation_restoration) ... ok
+test_bad_editor_data_leaves_draft_reusable (test_host_reliability.HostReliability.test_bad_editor_data_leaves_draft_reusable) ... ok
+test_json_final_component_checked_at_open (test_host_reliability.HostReliability.test_json_final_component_checked_at_open) ... skipped 'Creating symlinks requires Windows developer mode or privilege'
+test_listing_observes_uncheckpointed_wal (test_host_reliability.HostReliability.test_listing_observes_uncheckpointed_wal) ... ok
+test_listing_preserves_residents_and_reuses_validated_metadata (test_host_reliability.HostReliability.test_listing_preserves_residents_and_reuses_validated_metadata) ... ok
+test_mcp_binds_observed_snapshot_before_commit (test_host_reliability.HostReliability.test_mcp_binds_observed_snapshot_before_commit) ... ok
+test_menu_and_open_agree_when_a_second_driver_appears (test_host_reliability.HostReliability.test_menu_and_open_agree_when_a_second_driver_appears) ... ok
+test_menu_rechecks_sql_key_even_if_stat_matches (test_host_reliability.HostReliability.test_menu_rechecks_sql_key_even_if_stat_matches) ... ok
+test_optional_editor_and_hidden_page_types (test_host_reliability.HostReliability.test_optional_editor_and_hidden_page_types) ... ok
+test_parser_enforces_no_abbreviation (test_host_reliability.HostReliability.test_parser_enforces_no_abbreviation) ... ok
+test_post_unexpected_error_and_recovery (test_host_reliability.HostReliability.test_post_unexpected_error_and_recovery) ... ok
+test_sql_companions_checked_before_connection (test_host_reliability.HostReliability.test_sql_companions_checked_before_connection) ...
+  test_sql_companions_checked_before_connection (test_host_reliability.HostReliability.test_sql_companions_checked_before_connection) (suffix='-wal') ... skipped 'Creating symlinks requires Windows developer mode or privilege'
+  test_sql_companions_checked_before_connection (test_host_reliability.HostReliability.test_sql_companions_checked_before_connection) (suffix='-shm') ... skipped 'Creating symlinks requires Windows developer mode or privilege'
+  test_sql_companions_checked_before_connection (test_host_reliability.HostReliability.test_sql_companions_checked_before_connection) (suffix='-journal') ... skipped 'Creating symlinks requires Windows developer mode or privilege'
+test_sql_publication_refuses_orphan_companions (test_host_reliability.HostReliability.test_sql_publication_refuses_orphan_companions) ... ok
+test_tour_script_policy (test_host_reliability.HostReliability.test_tour_script_policy) ... ok
+test_fork_from_valid_ancestor (test_judgments.Attribution.test_fork_from_valid_ancestor) ... ok
+test_forward_reference_in_import (test_judgments.Attribution.test_forward_reference_in_import) ... ok
+test_mechanical_successor_and_reason_edit (test_judgments.Attribution.test_mechanical_successor_and_reason_edit) ... ok
+test_no_preapproval (test_judgments.Attribution.test_no_preapproval) ... ok
+test_filenames_with_same_workspace_key (test_local.LocalTests.test_filenames_with_same_workspace_key) ... ok
+test_framing_checks_before_body_read (test_local.LocalTests.test_framing_checks_before_body_read) ... ok
+test_identity_bytes_need_symbol (test_local.LocalTests.test_identity_bytes_need_symbol) ... ok
+test_packet_capacity_bound_before_parsing (test_local.LocalTests.test_packet_capacity_bound_before_parsing) ... ok
+test_worker_capacity_returns_after_failures (test_local.LocalTests.test_worker_capacity_returns_after_failures) ... ok
+test_aligned_pins_can_still_count_the_wrong_lamps (test_nine_knocks.NineKnocks.test_aligned_pins_can_still_count_the_wrong_lamps) ... ok
+test_replay_and_live_fidelity (test_nine_knocks.NineKnocks.test_replay_and_live_fidelity) ... ok
+test_steps_cannot_reconstruct_the_rollback (test_nine_knocks.NineKnocks.test_steps_cannot_reconstruct_the_rollback) ... ok
+test_volume_of_each_city_scene (test_nine_knocks.NineKnocks.test_volume_of_each_city_scene) ... ok
+test_vote_packets_preserve_the_disputed_instruction (test_nine_knocks.NineKnocks.test_vote_packets_preserve_the_disputed_instruction) ... ok
+test_world_eras_include_endpoints_and_only_active_links (test_nine_knocks.NineKnocks.test_world_eras_include_endpoints_and_only_active_links) ... ok
+test_web_import_without_fcntl (test_optional_lock.OptionalLock.test_web_import_without_fcntl) ... skipped 'Windows has its own document lock'
+test_malformed (test_placement.Placement.test_malformed) ... ok
+test_revisions_and_locks (test_placement.Placement.test_revisions_and_locks) ... ok
+test_abbreviations_do_not_enable_writes (test_ports.PortTests.test_abbreviations_do_not_enable_writes) ... ok
+test_all_reads_cli_mcp_and_resources (test_ports.PortTests.test_all_reads_cli_mcp_and_resources) ... ok
+test_apply_with_opening_snapshot (test_ports.PortTests.test_apply_with_opening_snapshot) ... ok
+test_batch_depth_excludes_transport_fields (test_ports.PortTests.test_batch_depth_excludes_transport_fields) ... ok
+test_cli_payload_paths_and_exchange (test_ports.PortTests.test_cli_payload_paths_and_exchange) ... ok
+test_exact_packet_branches_and_bytes (test_ports.PortTests.test_exact_packet_branches_and_bytes) ... ok
+test_handshake_and_fault_recovery (test_ports.PortTests.test_handshake_and_fault_recovery) ... ok
+test_invalid_import_and_cli_shell (test_ports.PortTests.test_invalid_import_and_cli_shell) ... ok
+test_literal_and_encoded_search (test_ports.PortTests.test_literal_and_encoded_search) ... ok
+test_mcp_result_ceiling_and_frame_recovery (test_ports.PortTests.test_mcp_result_ceiling_and_frame_recovery) ... ok
+test_null_arguments_never_select_defaults (test_ports.PortTests.test_null_arguments_never_select_defaults) ... ok
+test_packet_cycle_and_parallel_pins (test_ports.PortTests.test_packet_cycle_and_parallel_pins) ... ok
+test_stdio_writes_atomic_and_visible_to_cli (test_ports.PortTests.test_stdio_writes_atomic_and_visible_to_cli) ... ok
+test_workspace_byte_limit_pipes (test_ports.PortTests.test_workspace_byte_limit_pipes) ... ok
+test_all_query_families (test_query_ownership.Ownership.test_all_query_families) ... ok
+test_guidance_and_compare_do_not_write_rules (test_query_ownership.Ownership.test_guidance_and_compare_do_not_write_rules) ... ok
+test_history_reads_skip_selected_edge_projection (test_query_ownership.Ownership.test_history_reads_skip_selected_edge_projection) ... ok
+test_locked_revision_unchanged_after_show (test_query_ownership.Ownership.test_locked_revision_unchanged_after_show) ... ok
+test_reused_layout_does_not_reuse_output (test_query_ownership.Ownership.test_reused_layout_does_not_reuse_output) ... ok
+test_show_behaves_like_decoding_json_even_for_repeated_containers (test_query_ownership.Ownership.test_show_behaves_like_decoding_json_even_for_repeated_containers) ... ok
+test_selection_and_replacement (test_region_host.FrameWire.test_selection_and_replacement) ... ok
+test_simultaneous_open (test_region_host.FrameWire.test_simultaneous_open) ... ok
+test_overload_recovers (test_region_host.Operator.test_overload_recovers) ... ok
+test_reader_scope (test_region_host.Operator.test_reader_scope) ... ok
+test_real_cli (test_region_host.Operator.test_real_cli) ... ok
+test_startup_reuses_validated_opening (test_region_host.Operator.test_startup_reuses_validated_opening) ... ok
+test_closed_before_cleanup (test_region_host.Publication.test_closed_before_cleanup) ... ok
+test_unsupported_directory_sync (test_region_host.Publication.test_unsupported_directory_sync) ... skipped 'POSIX directory sync'
+test_cancelled_upload (test_region_host.Requests.test_cancelled_upload) ... ok
+test_coincident_and_featured (test_regions.Index.test_coincident_and_featured) ... ok
+test_dense_ends (test_regions.Index.test_dense_ends) ... ok
+test_distinct_route_descriptions (test_regions.Index.test_distinct_route_descriptions) ... ok
+test_empty_and_bound (test_regions.Index.test_empty_and_bound) ... ok
+test_equal_coordinates_preserve_interleaved_pairs (test_regions.Index.test_equal_coordinates_preserve_interleaved_pairs) ... ok
+test_fault_controls (test_regions.Index.test_fault_controls) ... ok
+test_fold_empty_corridor (test_regions.Index.test_fold_empty_corridor) ... ok
+test_fresh_concurrent_reads (test_regions.Index.test_fresh_concurrent_reads) ... ok
+test_keep_authored_outlines_when_they_fit (test_regions.Index.test_keep_authored_outlines_when_they_fit) ... ok
+test_no_hidden_targets (test_regions.Index.test_no_hidden_targets) ... ok
+test_partition_version (test_regions.Index.test_partition_version) ... ok
+test_path_semantics (test_regions.Index.test_path_semantics) ... ok
+test_pins_and_locks (test_regions.Index.test_pins_and_locks) ... ok
+test_taylor (test_regions.Index.test_taylor) ... ok
+test_replacement_before_write_lock (test_restored.WriterSnapshot.test_replacement_before_write_lock) ... ok
+test_budget_is_complete_and_separate (test_review_context.ReviewContext.test_budget_is_complete_and_separate) ... ok
+test_cycle_parallel_and_two_versions (test_review_context.ReviewContext.test_cycle_parallel_and_two_versions) ... ok
+test_exact_join_and_locked_selection (test_review_context.ReviewContext.test_exact_join_and_locked_selection) ... ok
+test_no_transfer_no_revival_and_valid_fork (test_review_context.ReviewContext.test_no_transfer_no_revival_and_valid_fork) ... ok
+test_nonselected_and_unsettled_are_different (test_review_context.ReviewContext.test_nonselected_and_unsettled_are_different) ... ok
+test_changed_branch_only (test_revision_integrity.HistoricalWarnings.test_changed_branch_only) ... ok
+test_direct_absent_from_lock (test_revision_integrity.HistoricalWarnings.test_direct_absent_from_lock) ... ok
+test_lock_no_canon_and_nonforwarding_edges (test_revision_integrity.HistoricalWarnings.test_lock_no_canon_and_nonforwarding_edges) ... ok
+test_old_branch_only (test_revision_integrity.HistoricalWarnings.test_old_branch_only) ... ok
+test_reentry_of_historical_root (test_revision_integrity.HistoricalWarnings.test_reentry_of_historical_root) ... ok
+test_stale_changes_and_fresh_retry (test_revision_integrity.LinkGuard.test_stale_changes_and_fresh_retry) ... ok
+test_cross_driver_history_locks_and_payloads (test_storage.StorageTests.test_cross_driver_history_locks_and_payloads) ... ok
+test_directory_sync_error_requires_readback (test_storage.StorageTests.test_directory_sync_error_requires_readback) ... ok
+test_exclusive_publication_and_guard (test_storage.StorageTests.test_exclusive_publication_and_guard) ... skipped 'Creating symlinks requires Windows developer mode or privilege'
+test_four_process_publication_and_compare_write (test_storage.StorageTests.test_four_process_publication_and_compare_write) ... ok
+test_prepublication_write_failures (test_storage.StorageTests.test_prepublication_write_failures) ... ok
+test_process_exit_before_and_after_publication (test_storage.StorageTests.test_process_exit_before_and_after_publication) ... ok
+test_rejected_batches_never_publish_a_prefix (test_storage.StorageTests.test_rejected_batches_never_publish_a_prefix) ... ok
+test_sql_schema_projection_and_authority_drift (test_storage.StorageTests.test_sql_schema_projection_and_authority_drift) ... ok
+test_unreadable_existing_document_not_overwritten (test_storage.StorageTests.test_unreadable_existing_document_not_overwritten) ... ok
+test_identical_stat_during_rollback_journal_commits (test_store_refresh.StoreRefresh.test_identical_stat_during_rollback_journal_commits) ... ok
+test_missing_workspace_row_cannot_reuse_cache (test_store_refresh.StoreRefresh.test_missing_workspace_row_cannot_reuse_cache) ... ok
+test_same_generation_different_content (test_store_refresh.StoreRefresh.test_same_generation_different_content) ... ok
+test_uncheckpointed_wal_commit_refreshes_generation_and_views (test_store_refresh.StoreRefresh.test_uncheckpointed_wal_commit_refreshes_generation_and_views) ... ok
+test_wal_commit_during_reload_belongs_to_next_snapshot (test_store_refresh.StoreRefresh.test_wal_commit_during_reload_belongs_to_next_snapshot) ... ok
+test_warm_polls_reuse_validated_doc_and_graph (test_store_refresh.StoreRefresh.test_warm_polls_reuse_validated_doc_and_graph) ... ok
+test_control_points_and_inverse_map (test_strata.Strata.test_control_points_and_inverse_map) ... ok
+test_predecessors_and_adjacent_profiles (test_strata.Strata.test_predecessors_and_adjacent_profiles) ... ok
+test_repeatable_export_both_drivers (test_strata.Strata.test_repeatable_export_both_drivers) ... ok
+test_shifts_add_four_complete_traverses (test_strata.Strata.test_shifts_add_four_complete_traverses) ... ok
+test_world_and_edit_order_tell_different_stories (test_strata.Strata.test_world_and_edit_order_tell_different_stories) ... ok
+test_exclusive_and_bounded_selectors (test_temporal.Temporal.test_exclusive_and_bounded_selectors) ... ok
+test_live_and_lock_graph_parity (test_temporal.Temporal.test_live_and_lock_graph_parity) ... ok
+test_malformed_spans_stay_visible (test_temporal.Temporal.test_malformed_spans_stay_visible) ... ok
+test_prefix_is_append_order_even_for_forks_and_equal_timestamps (test_temporal.Temporal.test_prefix_is_append_order_even_for_forks_and_equal_timestamps) ... ok
+test_prefix_never_borrows_future_revisions (test_temporal.Temporal.test_prefix_never_borrows_future_revisions) ... ok
+test_saved_state_cannot_reveal_every_selection (test_temporal.Temporal.test_saved_state_cannot_reveal_every_selection) ... ok
+test_world_tick_and_untimed_records (test_temporal.Temporal.test_world_tick_and_untimed_records) ... ok
+test_detail_matches_inspector_without_projecting_live_judgments (test_time_judgments.TimeJudgments.test_detail_matches_inspector_without_projecting_live_judgments) ... ok
+test_advertised_output_matches_each_tool (test_transports.TransportTests.test_advertised_output_matches_each_tool) ... ok
+test_check_timeout_cli (test_transports.TransportTests.test_check_timeout_cli) ... ok
+test_diagnostics_utf8_limit_and_recovery (test_transports.TransportTests.test_diagnostics_utf8_limit_and_recovery) ... ok
+test_injected_mcp_timeout_retains_id (test_transports.TransportTests.test_injected_mcp_timeout_retains_id) ... ok
+test_render_timeout_http_and_recovery (test_transports.TransportTests.test_render_timeout_http_and_recovery) ... ok
+test_shell_skips_blank_lines_until_exit_or_eof (test_transports.TransportTests.test_shell_skips_blank_lines_until_exit_or_eof) ... ok
+test_budget (test_volume.Volume.test_budget) ... ok
+test_geometry_rejects_planar_control (test_volume.Volume.test_geometry_rejects_planar_control) ... ok
+test_guard_and_filter (test_volume.Volume.test_guard_and_filter) ... ok
+test_native_malformed (test_volume.Volume.test_native_malformed) ... ok
+test_samples_and_selection (test_volume.Volume.test_samples_and_selection) ... ok
+test_bad_data (test_workspace.Tests.test_bad_data) ... ok
+test_branch (test_workspace.Tests.test_branch) ... ok
+test_cycle (test_workspace.Tests.test_cycle) ... ok
+test_future_lock (test_workspace.Tests.test_future_lock) ... ok
+test_protocol (test_workspace.Tests.test_protocol) ... ok
+test_self (test_workspace.Tests.test_self) ... ok
+test_unsettled (test_workspace.Tests.test_unsettled) ... ok
+
+----------------------------------------------------------------------
+Ran 204 tests in 158.517s
+
+OK (skipped=13)
+
+Browser
+Playwright 1.66.1 Chromium 159.0.8154.113
+test_baseline_and_canon (__main__.Browser.test_baseline_and_canon) ... ok
+test_baseline_compare_and_fork (__main__.Browser.test_baseline_compare_and_fork) ... ok
+test_bounded_mesh_and_list (__main__.Browser.test_bounded_mesh_and_list) ... ok
+test_decision_and_successive_repairs (__main__.Browser.test_decision_and_successive_repairs) ... ok
+test_delayed_apply_preserves_editor (__main__.Browser.test_delayed_apply_preserves_editor) ... ok
+test_delayed_download (__main__.Browser.test_delayed_download) ... ok
+test_delayed_example_preserves_editor (__main__.Browser.test_delayed_example_preserves_editor) ... ok
+test_delayed_export_preserves_editor (__main__.Browser.test_delayed_export_preserves_editor) ... ok
+test_delayed_inspector (__main__.Browser.test_delayed_inspector) ... ok
+test_delayed_workspace_preserves_draft (__main__.Browser.test_delayed_workspace_preserves_draft) ... ok
+test_direct_rules_and_forwarded_prefix (__main__.Browser.test_direct_rules_and_forwarded_prefix) ... ok
+test_duplicate_preserves_filtered_view (__main__.Browser.test_duplicate_preserves_filtered_view) ... ok
+test_exchange_both_drivers (__main__.Browser.test_exchange_both_drivers) ... ok
+test_export_generation_after_external_rename (__main__.Browser.test_export_generation_after_external_rename) ... ok
+test_float_sibling (__main__.Browser.test_float_sibling) ... ok
+test_graph_navigation (__main__.Browser.test_graph_navigation) ... ok
+test_group_repair (__main__.Browser.test_group_repair) ... ok
+test_historical_shortcut (__main__.Browser.test_historical_shortcut) ... ok
+test_history_actions_fork_and_reversal (__main__.Browser.test_history_actions_fork_and_reversal) ... ok
+test_inspect_path (__main__.Browser.test_inspect_path) ... ok
+test_integrated_cli_and_concurrent_writer (__main__.Browser.test_integrated_cli_and_concurrent_writer) ... ok
+test_json_boundaries (__main__.Browser.test_json_boundaries) ... ok
+test_live_path_is_not_a_citation_chain (__main__.Browser.test_live_path_is_not_a_citation_chain) ... ok
+test_manual_refresh_keeps_snapshot_and_tab (__main__.Browser.test_manual_refresh_keeps_snapshot_and_tab) ... ok
+test_open_example_without_replacing_active (__main__.Browser.test_open_example_without_replacing_active) ... ok
+test_refresh_preserves_cited_revision (__main__.Browser.test_refresh_preserves_cited_revision) ... ok
+test_self_pin_successor (__main__.Browser.test_self_pin_successor) ... ok
+test_settings_and_pins (__main__.Browser.test_settings_and_pins) ... ok
+test_short_landscape (__main__.Browser.test_short_landscape) ... ok
+test_small_portrait (__main__.Browser.test_small_portrait) ... ok
+test_template_and_guidance (__main__.Browser.test_template_and_guidance) ... ok
+test_unchanged_content_and_svg_revision (__main__.Browser.test_unchanged_content_and_svg_revision) ... ok
+
+----------------------------------------------------------------------
+Ran 32 tests in 168.076s
+
+OK
+
+Storage repeat on second NTFS volume
+test_cross_driver_history_locks_and_payloads (test.test_storage.StorageTests.test_cross_driver_history_locks_and_payloads) ... ok
+test_directory_sync_error_requires_readback (test.test_storage.StorageTests.test_directory_sync_error_requires_readback) ... ok
+test_exclusive_publication_and_guard (test.test_storage.StorageTests.test_exclusive_publication_and_guard) ... skipped 'Creating symlinks requires Windows developer mode or privilege'
+test_four_process_publication_and_compare_write (test.test_storage.StorageTests.test_four_process_publication_and_compare_write) ... ok
+test_prepublication_write_failures (test.test_storage.StorageTests.test_prepublication_write_failures) ... ok
+test_process_exit_before_and_after_publication (test.test_storage.StorageTests.test_process_exit_before_and_after_publication) ... ok
+test_rejected_batches_never_publish_a_prefix (test.test_storage.StorageTests.test_rejected_batches_never_publish_a_prefix) ... ok
+test_sql_schema_projection_and_authority_drift (test.test_storage.StorageTests.test_sql_schema_projection_and_authority_drift) ... ok
+test_unreadable_existing_document_not_overwritten (test.test_storage.StorageTests.test_unreadable_existing_document_not_overwritten) ... ok
+test_dangling_symlink_never_creates_target (test.test_document_lock.DocumentLock.test_dangling_symlink_never_creates_target) ... skipped 'POSIX flock and FIFO semantics'
+test_failed_write_releases_existing_lock (test.test_document_lock.DocumentLock.test_failed_write_releases_existing_lock) ... skipped 'POSIX flock and FIFO semantics'
+test_nonregular_lock_rejected (test.test_document_lock.DocumentLock.test_nonregular_lock_rejected) ... skipped 'POSIX flock and FIFO semantics'
+test_private_lock_is_reused_after_publication (test.test_document_lock.DocumentLock.test_private_lock_is_reused_after_publication) ... skipped 'POSIX flock and FIFO semantics'
+test_symlink_never_waits_for_unrelated_lock (test.test_document_lock.DocumentLock.test_symlink_never_waits_for_unrelated_lock) ... skipped 'POSIX flock and FIFO semantics'
+test_companion_is_stable_and_released_on_failure (test.test_document_lock.WindowsDocumentLock.test_companion_is_stable_and_released_on_failure) ... ok
+test_open_reader_sees_its_own_revision (test.test_document_lock.WindowsDocumentLock.test_open_reader_sees_its_own_revision) ... ok
+test_publication_preserves_exact_destination (test.test_document_lock.WindowsDocumentLock.test_publication_preserves_exact_destination) ... ok
+test_malformed (test.test_placement.Placement.test_malformed) ... ok
+test_revisions_and_locks (test.test_placement.Placement.test_revisions_and_locks) ... ok
+test_both_limits_and_lru (test.test_field_residency.FieldResidency.test_both_limits_and_lru) ... ok
+test_concurrent_reads_reuse_bytes_and_direct_results_are_isolated (test.test_field_residency.FieldResidency.test_concurrent_reads_reuse_bytes_and_direct_results_are_isolated) ... ok
+test_json_workspace_and_same_generation_restore (test.test_field_residency.FieldResidency.test_json_workspace_and_same_generation_restore) ... ok
+test_no_retention_of_errors_or_oversized_replies (test.test_field_residency.FieldResidency.test_no_retention_of_errors_or_oversized_replies) ... ok
+test_validation_and_distinct_locks (test.test_field_residency.FieldResidency.test_validation_and_distinct_locks) ... ok
+test_wal_commit_invalidates_live_and_lock (test.test_field_residency.FieldResidency.test_wal_commit_invalidates_live_and_lock) ... ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 22.920s
+
+OK (skipped=6)

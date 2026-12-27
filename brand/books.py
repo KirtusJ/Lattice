@@ -304,17 +304,19 @@ def overview():
         ('Atlas','Supply a common frame and unit for measured positions. Compare 3D distances with a planar view. Ordinary graph layouts do not establish physical distance.')])
     end(y)
     y=page('Getting started','Start a workspace',
-        'Run the editor locally on Linux x86-64 with 64-bit Python 3.11 or later, GNU Make, GCC, binutils, coreutils and gzip. The build works offline from a complete checkout.')
+        'Use 64-bit Python 3.11 or later on Linux or Windows x64. These Linux commands use GNU Make, GCC, binutils, coreutils and gzip.')
     y=code(y,'git clone https://github.com/KirtusJ/Lattice.git','cd Lattice','make all','./lattice serve --open')
+    y=section(y,'Windows and Tailorbird OS',
+        'With LLVM on Windows, run python ports/windows.py and then python lattice serve --open. On Tailorbird OS, use Lattice.txt to review exact inputs offline and return a note.')
     y=section(y,'Try the example, then start fresh',
-        'The editor opens First Light when the workspace file is missing. Stop it with Ctrl+C. Existing files keep their data. Choose Workspace data and create a new workspace for your own project. Give the first card one concrete next action.')
+        'A missing file opens First Light. Choose Workspace data to start your own project. Existing files keep their data. Stop with Ctrl+C.')
     y=section(y,'Link a claim you might need to revisit',
-        'Create a source record with New record. Return to Board. Use Add work to enter a task and choose the source. Keep the relationship specific enough that another person could explain why a change matters.')
+        'Choose New record to add a source. On Board, use Add work to create a task. Link the source and explain why a change would matter.')
     y=section(y,'Choose what leaves the workspace',
-        'Use an export for complete history. A handoff carries one result and its cited inputs. Inspect incoming judgments separately and check the contents for private information before sharing.')
+        'Export the full history for recovery. Share a result and its cited inputs with a handoff. Check for private information first.')
     y=note(y,'Deployment boundary',
         'One operator, local files, a loopback server. Author names are labels. Keep the data in a trusted directory. Use separate controls for shared access, sign-off and recovery.')
-    y=more(y,[('First Light guide','docs/work.md'),('Specification','docs/Lattice-Specification.pdf'),('Offline examples','docs/example/README.md')])
+    y=more(y,[('First Light guide','docs/work.md'),('Specification','docs/Lattice-Specification.pdf'),('Platform guide','docs/platforms.md')])
     end(y)
     c.save()
 
@@ -424,7 +426,7 @@ def specification():
         'These SHA-256 values detect changes relative to a trusted value. Anyone able to replace a file can recompute a digest. No author identity is authenticated.')
     end(y)
     y=page('09    /    Operation','Limits and recovery',
-        'Use one local operator and trusted storage on Linux x86-64. Keep a full export outside the working directory and rehearse recovery before relying on it.')
+        'Use one local operator on Linux x86-64 or Windows x64 with local NTFS. Tailorbird OS handles offline review only. Keep a full export elsewhere and rehearse recovery.')
     y=table(y,[
         ('Workspace','16 MiB encoded, at most 25,000 revisions, 200,000 stored links and 1,000 baselines. History counts toward these limits. Whole-document validation can dominate write latency.'),
         ('Values','UTF-8 JSON with unique keys and depth at most 32 from root zero. Finite numeric magnitude may not exceed 9,007,199,254,740,991. Preserve numeric types and signed floating zero when reproducing checksums.'),
@@ -433,7 +435,7 @@ def specification():
     y=section(y,'Restore to a new path',
         'Stop writers. With the active workspace selected, create a complete export. Import to a new destination, verify it, compare summaries and inspect a known baseline before switching clients.')
     y=code(y,'./lattice export recovery.json','./lattice --db recovered.sqlite import recovery.json','./lattice --db recovered.sqlite verify')
-    y=more(y,[('Operations','docs/operator.md'),('Runtime reproduction','runtime/README.md'),('Review record','audit/workbench/README.md')])
+    y=more(y,[('Operations','docs/operator.md'),('Runtime reproduction','runtime/README.md'),('Review record','audit/platforms/README.md')])
     end(y)
     c.save()
 

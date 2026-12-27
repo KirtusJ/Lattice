@@ -26,7 +26,7 @@ A card’s status, its evidence and a reviewer’s judgment are separate. A move
 
 ## Run it
 
-Use **Linux x86-64**, 64-bit Python 3.11 or later, GNU Make, GCC, binutils, coreutils and gzip. After download, the default build works offline.
+On **Linux x86-64**, install 64-bit Python 3.11 or later, GNU Make, GCC, binutils, coreutils and gzip. The build works offline from a complete checkout.
 
 ```sh
 git clone https://github.com/KirtusJ/Lattice.git
@@ -35,9 +35,22 @@ make all
 ./lattice serve --open
 ```
 
+On **Windows x64**, install 64-bit Python 3.11 or later and LLVM with Clang and LLD. Use local NTFS. The first build fetches and checks a pinned Humboldt runtime. Run in PowerShell.
+
+```powershell
+git clone https://github.com/KirtusJ/Lattice.git
+cd Lattice
+python ports/windows.py
+python lattice serve --open
+```
+
+**Tailorbird OS** runs a native offline review tool. Copy [Lattice.txt](ports/tailorbird/Lattice.txt) and [review.txt](ports/tailorbird/review.txt) into one folder. In that folder run `run Lattice.txt review.txt =issues`. [Trace the example and return a note](ports/tailorbird/README.md).
+
+See the [platform guide](docs/platforms.md) for offline builds, system requirements and tests. The following server instructions apply to Linux and Windows. On Windows use `python lattice` in place of `./lattice`.
+
 Open [127.0.0.1:7331](http://127.0.0.1:7331/) if a browser does not launch. Stop with Ctrl+C. A missing workspace starts with **First Light**, the fictional library project. Existing files retain their data. Choose **Workspace data → New** for a blank project or **Examples** for another copy.
 
-Data stays on disk, normally in `~/.local/share/lattice/workspace.sqlite`. Set `LATTICE_DB` or put `--db PATH` before the command to choose a file. A `.json` suffix selects document storage. Export the complete workspace for a backup.
+Data stays on disk, normally in `~/.local/share/lattice/workspace.sqlite` on Linux or `%LOCALAPPDATA%\lattice\workspace.sqlite` on Windows. Set `LATTICE_DB` or put `--db PATH` before the command to choose a file. A `.json` suffix selects document storage. Export the complete workspace for a backup.
 
 **Deployment scope** — One local operator with a trusted directory. Author and owner names are labels. Keep the service on loopback. There is no shared login, authenticated approval or remote hosting layer. [Operations and recovery](docs/operator.md)
 
@@ -73,7 +86,7 @@ The [integration guide](docs/integration.md) covers CLI and MCP, SQLite reportin
 
 Canary runs the graph kernels. Humboldt builds the browser shell, layouts and offline readers. Python handles storage and interfaces. JavaScript manages browser interaction. The proof suite checks selected rules with Lean and Splendida.
 
-* Run `make test` for the local suite. [Review the checks and limits](audit/workbench/README.md).
+* [Run the platform checks](docs/platforms.md#repeat-the-checks) and [review the findings and limits](audit/platforms/README.md).
 * Inspect the [workspace contract](docs/contract.md), [schemas](schemas/README.md) and [proof boundaries](proofs/README.md).
 * [Reproduce the bundled runtime](runtime/README.md) or inspect the [visual system](brand/README.md).
 

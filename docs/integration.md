@@ -2,9 +2,11 @@
 
 Lattice keeps the current selection and the underlying evidence separate. A graph tells you where to look. A packet tells you which exact revisions supported an output. A complete workspace lets you rebuild either one.
 
+See the [platform guide](platforms.md) for both desktop builds. On Windows substitute `python lattice` for `./lattice` and use a file argument for binary-safe export. For offline review on Tailorbird OS, [export a sheet and check the returned note](../ports/tailorbird/README.md). The host retains the workspace.
+
 ## Create and inspect a study
 
-Run the following in the repository root after `make all`. Use new filenames or a disposable directory. The fixture batch is [readable JSON](../schemas/examples/changes.json). The shell commands have the same meaning on either store.
+Run the following in the repository root after building. Use new filenames or a disposable directory. The fixture batch is [readable JSON](../schemas/examples/changes.json). The shell commands have the same meaning on either store.
 
 ```sh
 export LATTICE_DB="$PWD/rain.sqlite"
@@ -213,7 +215,7 @@ WHERE d.drift OR d.no_canon
 ORDER BY d.source, d.target, d.relation;
 ```
 
-SQL drift is a boolean. The graph API splits changed links by source role. Use Lattice's transaction path for writes. Direct SQL mutation can invalidate the stored digest and projections. The JSON adapter uses local file locking, replacement and synchronization. Use a local filesystem supporting hard links, file locks and atomic replacement. Keep files and their lock companions together. Publishing a new file uses a hard link to prevent overwrites. On unsupported removable or shared volumes, create and work in a local directory, then transfer the completed export. `verify` checks the current document, and for SQLite also checks derived tables and relational integrity. It cannot establish past contents of an edited JSON file.
+SQL drift is a boolean. The graph API splits changed links by source role. Use Lattice's transaction path for writes. Direct SQL mutation can invalidate the stored digest and projections. The JSON adapter uses local file locking, replacement and synchronization. Use a local filesystem supporting hard links, file locks and atomic replacement. Keep files and their lock companions together. Windows uses a byte-range lock and flushes staged file data. Only Linux also syncs the directory. Publishing a new file uses a hard link to prevent overwrites. On unsupported removable or shared volumes, create and work in a local directory, then transfer the completed export. `verify` checks the current document, and for SQLite also checks derived tables and relational integrity. It cannot establish past contents of an edited JSON file.
 
 For a MongoDB snapshot use the optional [archive adapter](../adapters/mongo/README.md) with an explicitly configured connection. Restores create fresh destinations. The adapter never makes MongoDB a live browser dependency.
 

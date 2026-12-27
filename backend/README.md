@@ -1,5 +1,7 @@
 # Canary graph engine
 
+On Windows x64, [build from the repository root](../docs/platforms.md#windows-x64). The [Win64 bridge](windows.c) uses Clang to call the seven System V functions. Only the `win_` exports take Windows arguments. The build compares the original instruction streams in the DLL against the checked bytes. Source recompilation and ELF inspection below use Linux.
+
 Run from the Lattice repository root on Linux x86-64 with 64-bit Python 3, GNU Make, GNU coreutils, GCC and binutils. The default build works offline.
 
 ```sh
