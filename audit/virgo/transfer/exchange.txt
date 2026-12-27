@@ -1,0 +1,9 @@
+init --sample virgo both stores match workspace and shipped HTML
+init --sample local-group both stores match workspace and shipped HTML
+JSON → SQLite → JSON 1562138 bytes, e1dcba0b9d49208f4295725bfd0fde6014dd24b46e59c932ef123cb7722bd7af overwrite rejected
+Atlas live 1458 points, source references, HTML and JSON agree
+Regions 459 frames, 1458 paths exactly once, live
+Atlas Virgo · regional sample 1458 points, source references, HTML and JSON agree
+Regions 459 frames, 1458 paths exactly once, Virgo · regional sample
+CLI and MCP .sqlite 2025-11-25 18 calls, 15 tools, text and structured content agree
+PASS Virgo 106 local, 161 cluster, 1458 untimed, packet across stores and search page boundary

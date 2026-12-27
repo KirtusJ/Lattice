@@ -1,0 +1,2 @@
+.sqlite one commit, one expected-generation conflict, correct heads, history and locks, stale read rejected
+.json one commit, one expected-generation conflict, correct heads, history and locks, stale read rejected

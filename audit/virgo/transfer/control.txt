@@ -1,0 +1,2 @@
+{"code": "usage", "message": "argument --sample: invalid choice: 'virgo' (choose from glass-bay, tide, review, observatory, nine-knocks, archipelago, strata)", "field": ""}
+{"code": "usage", "message": "argument --sample: invalid choice: 'local-group' (choose from glass-bay, tide, review, observatory, nine-knocks, archipelago, strata)", "field": ""}

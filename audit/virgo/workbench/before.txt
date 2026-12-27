@@ -1,0 +1,87 @@
+Control build 9f948e309de5af4a13929e0314cea2bc53779060
+
+Test output with failure names and assertion excerpts. Stack traces omitted.
+
+LATTICE_ENGINE=chromium python3 -B audit/virgo/workbench/check.py -v
+Playwright 1.62.0 Chromium 158.0.8127.0
+test_blank_plane (__main__.Workbench.test_blank_plane) ... FAIL
+test_dense_to_local_and_empty (__main__.Workbench.test_dense_to_local_and_empty) ... FAIL
+test_pending_layout (__main__.Workbench.test_pending_layout) ... pending [flat, spatial, disks] entering 2D then 3D [[0, 17, 17], [17, 0, 0]]
+FAIL
+test_strata (__main__.Workbench.test_strata) ... Strata 22 unique centers, 14 under other targets, {'hint': 14, 'click': 14, 'focus': 14} errors
+FAIL
+test_field_reload (__main__.Workbench.test_field_reload) ... Virgo, 1458 records, pending Field retained 40 flat marks
+FAIL
+test_time_return_with_late_resize (__main__.Workbench.test_time_return_with_late_resize) ... FAIL
+test_filter_and_late_reply (__main__.Workbench.test_filter_and_late_reply) ... ok
+test_regions (__main__.Workbench.test_regions) ... Regions 1440 900 12 XY centers, 22 grid lines, 0 diagonal
+Regions 390 640 12 XY centers, 22 grid lines, 0 diagonal
+ok
+test_stack (__main__.Workbench.test_stack) ... FAIL
+test_touch_and_keyboard (__main__.Workbench.test_touch_and_keyboard) ... FAIL
+test_drag_preserves_z (__main__.Workbench.test_drag_preserves_z) ... FAIL
+
+FAIL: test_blank_plane (__main__.Workbench.test_blank_plane)
+AssertionError: False is not true : (320, 320, '[data-projection="3d"]')
+FAIL: test_dense_to_local_and_empty (__main__.Workbench.test_dense_to_local_and_empty)
+AssertionError: 6 != 0
+FAIL: test_pending_layout (__main__.Workbench.test_pending_layout)
+AssertionError: Lists differ: [[0, 17, 17], [17, 0, 0]] != [[0, 0, 0], [0, 0, 0]]
+FAIL: test_strata (__main__.Workbench.test_strata)
+AssertionError: Counter({'hint': 14, 'click': 14, 'focus': 14}) is not false
+FAIL: test_field_reload (__main__.Workbench.test_field_reload)
+AssertionError: 40 != 0
+FAIL: test_time_return_with_late_resize (__main__.Workbench.test_time_return_with_late_resize)
+AssertionError: 'translate(-6.146666666666725 -10.780000000000001) scale(1.0133333333333334)' != 'translate(-122.9333333333334 -148.22500000000002) scale(1.2666666666666668)'
+FAIL: test_stack (__main__.Workbench.test_stack)
+AssertionError: Items in the second set but not the first:
+'p2'
+FAIL: test_touch_and_keyboard (__main__.Workbench.test_touch_and_keyboard)
+AssertionError: Locator expected to have text 'Anchor 0'
+Actual value: Anchor 1
+FAIL: test_drag_preserves_z (__main__.Workbench.test_drag_preserves_z)
+AssertionError: 529.6437377929688 != 484.64373779296875 within 1 delta (45.0 difference)
+Ran 11 tests in 32.185s
+FAILED (failures=9)
+
+LATTICE_ENGINE=firefox python3 -B audit/virgo/workbench/check.py -v
+Playwright 1.62.0 Firefox 153.0
+test_blank_plane (__main__.Workbench.test_blank_plane) ... FAIL
+test_dense_to_local_and_empty (__main__.Workbench.test_dense_to_local_and_empty) ... FAIL
+test_pending_layout (__main__.Workbench.test_pending_layout) ... pending [flat, spatial, disks] entering 2D then 3D [[0, 17, 17], [17, 0, 0]]
+FAIL
+test_strata (__main__.Workbench.test_strata) ... Strata 22 unique centers, 14 under other targets, {'hint': 14, 'click': 14, 'focus': 14} errors
+FAIL
+test_field_reload (__main__.Workbench.test_field_reload) ... Virgo, 1458 records, pending Field retained 40 flat marks
+FAIL
+test_time_return_with_late_resize (__main__.Workbench.test_time_return_with_late_resize) ... FAIL
+test_filter_and_late_reply (__main__.Workbench.test_filter_and_late_reply) ... ok
+test_regions (__main__.Workbench.test_regions) ... Regions 1440 900 12 XY centers, 22 grid lines, 0 diagonal
+Regions 390 640 12 XY centers, 22 grid lines, 0 diagonal
+ok
+test_stack (__main__.Workbench.test_stack) ... FAIL
+test_touch_and_keyboard (__main__.Workbench.test_touch_and_keyboard) ... FAIL
+test_drag_preserves_z (__main__.Workbench.test_drag_preserves_z) ... FAIL
+
+FAIL: test_blank_plane (__main__.Workbench.test_blank_plane)
+AssertionError: False is not true : (320, 320, '[data-projection="3d"]')
+FAIL: test_dense_to_local_and_empty (__main__.Workbench.test_dense_to_local_and_empty)
+AssertionError: 6 != 0
+FAIL: test_pending_layout (__main__.Workbench.test_pending_layout)
+AssertionError: Lists differ: [[0, 17, 17], [17, 0, 0]] != [[0, 0, 0], [0, 0, 0]]
+FAIL: test_strata (__main__.Workbench.test_strata)
+AssertionError: Counter({'hint': 14, 'click': 14, 'focus': 14}) is not false
+FAIL: test_field_reload (__main__.Workbench.test_field_reload)
+AssertionError: 40 != 0
+FAIL: test_time_return_with_late_resize (__main__.Workbench.test_time_return_with_late_resize)
+AssertionError: 'translate(-6.146666666666725 -10.780000000000001) scale(1.0133333333333334)' != 'translate(-122.9333333333334 -148.22500000000002) scale(1.2666666666666668)'
+FAIL: test_stack (__main__.Workbench.test_stack)
+AssertionError: Items in the second set but not the first:
+'p2'
+FAIL: test_touch_and_keyboard (__main__.Workbench.test_touch_and_keyboard)
+AssertionError: Locator expected to have text 'Anchor 0'
+Actual value: Anchor 1
+FAIL: test_drag_preserves_z (__main__.Workbench.test_drag_preserves_z)
+AssertionError: 529.6416320800781 != 484.6416320800781 within 1 delta (45.0 difference)
+Ran 11 tests in 39.734s
+FAILED (failures=9)

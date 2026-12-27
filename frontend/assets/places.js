@@ -34,7 +34,10 @@ const AtlasPlaces=(()=>{
     for(const g of groups){
       // Re-entering a scale yields the same membership, from either direction.
       // Quantize the extent in CSS pixels, never the member positions.
-      g.folded=adaptive&&g!==open&&g.members.length>=3&&Math.round(g.span*scale)<Math.round(g.threshold)
+      // Stabilize half-pixel ties after a zoom and its reciprocal
+      // (for example 40.5 returning as 40.49999999999999).
+      const size=Math.round(g.span*scale*1e7)/1e7
+      g.folded=adaptive&&g!==open&&g.members.length>=3&&Math.round(size)<Math.round(g.threshold)
     }
   }
   // Convex outline of the projected member centres. This is also the

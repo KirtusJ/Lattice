@@ -1,0 +1,5 @@
+JSON → SQLite → JSON 3624 bytes, 96853e51bfe3d4771ceccfdb6d648e18984817c25cbf20e26a497f55f6e64383 overwrite rejected
+CLI and MCP .json 2025-06-18 17 calls, 6 tools, text and structured content agree
+PASS five ticks, four prefixes, two locks and live, later packet under old lock, parallel pins
+PASS .sqlite signed zero, extrema, rollback, mixed-unit rejection, stale region and packet
+PASS .json signed zero, extrema, rollback, mixed-unit rejection, stale region and packet

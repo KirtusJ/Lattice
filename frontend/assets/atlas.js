@@ -48,7 +48,7 @@ function activate(data){
   for(const p of records)p.local=sub(p.xyz,base)
   const {groups,membership}=AtlasPlaces.index(records)
   const dense=records.length>300
-  let isolated=null,destination=null,foldCount=0
+  let isolated=null,destination=null,foldCount=0,hiddenCount=0
   const planes=AtlasPlane.maps(records), chart=()=>planes.charts[$('plane').selectedIndex]
   for(const spec of planes.charts){
     const label=spec.exact?'True plane':'Projection'
@@ -434,15 +434,23 @@ function activate(data){
   }
   function marks(){
     const list=[],locate=$('markers').checked
-    const open=isolated||(stop==='group'&&destination)
+    const open=isolated||destination
     AtlasPlaces.update(groups,scale,locate&&$('fold').checked,open)
     boundaries()
-    foldCount=0
+    const hiddenGroups=new Set()
+    hiddenCount=0
     for(const p of records){
       const g=membership.get(p),key=p===active||p===second
       if(isolated&&g!==isolated)continue
-      if(g?.folded&&!key&&g.first!==p)continue
       const [x,y,z]=project(p.local)
+      if(g?.folded&&!key&&g.first!==p){
+        // A member can be in frame even when its landmark is just outside.
+        if(x>=0&&x<=W&&y>=0&&y<=H){
+          hiddenGroups.add(g)
+          hiddenCount++
+        }
+        continue
+      }
       const real=(p.radius||0)*scale
       const point=dense?(p.priority>=85?3:1.22+.74*p.priority/100):2.85+1.65*p.priority/100
       const locator=locate?(key?5.6:point):0
@@ -451,9 +459,9 @@ function activate(data){
       if(x < -margin||x>W+margin||y < -margin||y>H+margin)continue
       const landmark=g&&g.first===p&&locate&&(g.folded||
           (dense&&g.members.length>=10&&g.first.priority>=80&&g.span*scale<Math.min(W,H)*.65))
-      if(g?.folded&&g.first===p&&x>=0&&x<W&&y>=0&&y<H)foldCount++
       list.push({p,x,y,z,r,real,plate:landmark&&!key?g.label:p})
     }
+    foldCount=hiddenGroups.size
     items=list.sort((a,b)=>flat?b.r-a.r||a.z-b.z:a.z-b.z)
     if(second){
       const a=project(active.local),b=project(second.local)
@@ -617,7 +625,7 @@ function activate(data){
     }
     for(const id of ['overview','near','closeup'])press(id,id===stop)
     const visible=items.filter(a=>a.x>=0&&a.y>=0&&a.x<=W&&a.y<=H).length
-    const extra=foldCount?' · '+foldCount+' folded groups':''
+    const extra=foldCount?' · '+foldCount+' folded group'+(foldCount===1?'':'s')+' ('+hiddenCount+' hidden)':''
     const count=isolated?isolated.members.length:records.length
     const scaleMode=$('markers').checked?'Locator minimum on':'True scale'
     const [ax,ay]=project(active.local)
@@ -633,7 +641,7 @@ function activate(data){
   }
   function panel(){
     const p=active,g=membership.get(p)
-    if(groups.length&&!g)text('identity',p.id+' · v'+p.version+' · No group listed')
+    text('identity',p.id+' · v'+p.version+(groups.length&&!g?' · No group listed':''))
     $('area').hidden=!g
     if(g){
       text('visit',g.title+' · '+g.members.length)
@@ -644,7 +652,7 @@ function activate(data){
       $('isolate').disabled=!!apart
       $('isolate').title=apart?'Clear the measurement before isolating this group':'Filter to this list'
     }
-    text('kind',p.kind+' · '+(data.lock?'Locked':'Selected'));text('title',p.title);text('identity',p.id+' · v'+p.version)
+    text('kind',p.kind+' · '+(data.lock?'Locked':'Selected'));text('title',p.title)
     $('warning').hidden=!p.risk&&!p.unsettled
     const warning=v=>[v.unsettled?'No canon':'',v.risk===1?'Input needs review':v.risk>1?'Indirect input warning':''].filter(Boolean).join(' · ')
     text('warning',warning(p))
@@ -687,6 +695,7 @@ function activate(data){
   function choose(p,recenter=false){
     if(!p)return
     if(p.place){visit(p.place);return}
+    if(destination&&membership.get(p)!==destination)destination=null
     if(isolated&&membership.get(p)!==isolated)isolated=null
     clearHover();flight=null
     if(second===p)second=active

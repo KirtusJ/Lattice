@@ -1,0 +1,63 @@
+Control build plus app.js, app.css and mesh.js from this repair
+
+LATTICE_ENGINE=chromium python3 -B audit/virgo/workbench/check.py -v
+Playwright 1.62.0 Chromium 158.0.8127.0
+test_blank_plane (__main__.Workbench.test_blank_plane) ... ok
+test_dense_to_local_and_empty (__main__.Workbench.test_dense_to_local_and_empty) ... ok
+test_pending_layout (__main__.Workbench.test_pending_layout) ... pending [flat, spatial, disks] entering 2D then 3D [[0, 0, 0], [0, 0, 0]]
+ok
+test_strata (__main__.Workbench.test_strata) ... Strata 22 unique centers, 14 under other targets, {} errors
+ok
+test_field_reload (__main__.Workbench.test_field_reload) ... Virgo, 1458 records, pending Field retained 0 flat marks
+ok
+test_time_return_with_late_resize (__main__.Workbench.test_time_return_with_late_resize) ... ok
+test_filter_and_late_reply (__main__.Workbench.test_filter_and_late_reply) ... ok
+test_regions (__main__.Workbench.test_regions) ... Regions 1440 900 12 XY centers, 22 grid lines, 0 diagonal
+Regions 390 640 12 XY centers, 22 grid lines, 0 diagonal
+ok
+test_stack (__main__.Workbench.test_stack) ... ok
+test_touch_and_keyboard (__main__.Workbench.test_touch_and_keyboard) ... ok
+test_drag_preserves_z (__main__.Workbench.test_drag_preserves_z) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 32.913s
+
+OK
+
+Offline tour
+nine-knocks 14 positions, 18 details checked
+archipelago 2068 positions, 2069 details checked
+strata 2318 positions, 2319 details checked
+chromium 158.0.8127.0
+Verified 88 offline frames, four sizes, theme, comparison and inspector
+
+LATTICE_ENGINE=firefox python3 -B audit/virgo/workbench/check.py -v
+Playwright 1.62.0 Firefox 153.0
+test_blank_plane (__main__.Workbench.test_blank_plane) ... ok
+test_dense_to_local_and_empty (__main__.Workbench.test_dense_to_local_and_empty) ... ok
+test_pending_layout (__main__.Workbench.test_pending_layout) ... pending [flat, spatial, disks] entering 2D then 3D [[0, 0, 0], [0, 0, 0]]
+ok
+test_strata (__main__.Workbench.test_strata) ... Strata 22 unique centers, 14 under other targets, {} errors
+ok
+test_field_reload (__main__.Workbench.test_field_reload) ... Virgo, 1458 records, pending Field retained 0 flat marks
+ok
+test_time_return_with_late_resize (__main__.Workbench.test_time_return_with_late_resize) ... ok
+test_filter_and_late_reply (__main__.Workbench.test_filter_and_late_reply) ... ok
+test_regions (__main__.Workbench.test_regions) ... Regions 1440 900 12 XY centers, 22 grid lines, 0 diagonal
+Regions 390 640 12 XY centers, 22 grid lines, 0 diagonal
+ok
+test_stack (__main__.Workbench.test_stack) ... ok
+test_touch_and_keyboard (__main__.Workbench.test_touch_and_keyboard) ... ok
+test_drag_preserves_z (__main__.Workbench.test_drag_preserves_z) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 46.611s
+
+OK
+
+Offline tour
+nine-knocks 14 positions, 18 details checked
+archipelago 2068 positions, 2069 details checked
+strata 2318 positions, 2319 details checked
+firefox 153.0
+Verified 88 offline frames, four sizes, theme, comparison and inspector
