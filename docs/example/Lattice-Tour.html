@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:; base-uri 'none'; form-action 'none'">
-<title>Lattice · 1.0.0-alpha.4 · Interactive tour</title>
+<title>Lattice · 1.0.0-alpha.5 · Interactive tour</title>
 <style>
 
 /* Lattice · application surfaces and the SVG mesh */
@@ -1184,7 +1184,7 @@ dialog.wide .delta{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0
 <p>In Field, an outlined hexagon combines nearby points. Amber indicates at least one warning or unchosen head. Select a hexagon to zoom in, or Shift-click it for its members. To inspect overlapping records, focus the graph and press G for a searchable list. The number of warnings applies to the current slice.</p>
 <label>Spatial groups<select id="tourGrouping"><option value="auto">Automatic · dense fields</option><option value="always">Group at any size</option><option value="off">Off · individual points</option></select></label>
 <p>This read-only tour stores precomputed frames from three fictional examples. All controls work locally. Use the Linux app for editing, arbitrary ticks, large revision histories, exact packets and personal workspaces.</p>
-<details><summary>Lattice · 1.0.0-alpha.4 · Credits and licenses</summary><pre id="creditText"><span>MIT License
+<details><summary>Lattice · 1.0.0-alpha.5 · Credits and licenses</summary><pre id="creditText"><span>MIT License
 
 Copyright (c) 2026 Kirtus Justus
 
@@ -1447,6 +1447,36 @@ const Captions=(()=>{
 // A small screen-space label planner for a bounded local view. All geometry
 // is in CSS pixels. It never moves a record, index entry or pointer target.
 class Captions {
+  // Shared marker and caption geometry. The key light is partly fixed to
+  // the cube and partly to the viewer so the glint moves without losing
+  // contrast on the back side. This is a visual cue, not photometry.
+  static light({yaw=0,pitch=0}={}){
+    const c=Math.cos(yaw),s=Math.sin(yaw)
+    const u=-.55*c+.58*s,v=.58*c+.55*s
+    return {x:-.26+.28*u,y:-.29+.28*(-.60*Math.cos(pitch)-v*Math.sin(pitch))}
+  }
+  static stops(color){
+    // Current themes supply six-digit sRGB tokens. Keep unknown palettes
+    // usable without inventing a different role for a high-contrast theme.
+    const tint=t=>{
+      if(!/^#[0-9a-f]{6}$/i.test(color))return color
+      const mix=i=>Math.round(parseInt(color.slice(i,i+2),16)*(1-Math.abs(t))+255*Math.max(t,0))
+      return [mix(1),mix(3),mix(5)]
+    }
+    return [[0,tint(.94)],[.18,tint(.61)],[.46,tint(0)],[.82,tint(-.24)],[1,tint(-.55)]]
+  }
+  static ramp(color){
+    return Captions.stops(color).map(([t,c])=>[t,Array.isArray(c)?'rgb('+c.join(',')+')':c])
+  }
+  static ball(ctx,x,y,r,ramp,key){
+    const paint=ctx.createRadialGradient(x+key.x*r,y+key.y*r,0,x,y,r)
+    if(paint?.addColorStop)for(const [stop,color] of ramp)paint.addColorStop(stop,color)
+    ctx.fillStyle=paint||ramp[2][1]
+    ctx.beginPath()
+    ctx.arc(x,y,r,0,2*Math.PI)
+    ctx.fill()
+  }
+
   // Advance width alone does not bound painted ink. A valid label can
   // contain zero-width format characters or a tower of combining marks.
   // Use the record ID in the graph only, preserving the authored title.
@@ -1464,24 +1494,52 @@ class Captions {
     this.w=w
     this.h=h
     this.boxes=[]
-    this.points=points.filter(p=>p.x>=0&&p.x<=w&&p.y>=0&&p.y<=h)
-    const xs=this.points.map(p=>p.x),ys=this.points.map(p=>p.y)
+    // Keep one exact placement rule for both a sparse scene and a close
+    // view into a dense one. A point belongs to just its center bin. The
+    // query expands by the largest marker radius before testing circles.
+    this.stride=Math.floor(w/40)+1
+    this.pad=0
+    this.bins=new Map()
+    let x0=w,y0=h,x1=0,y1=0
+    for(const p of points){
+      if(p.x<0||p.x>w||p.y<0||p.y>h)continue
+      x0=Math.min(x0,p.x);y0=Math.min(y0,p.y)
+      x1=Math.max(x1,p.x);y1=Math.max(y1,p.y)
+      this.pad=Math.max(this.pad,p.r+2)
+      const id=Math.floor(p.y/40)*this.stride+Math.floor(p.x/40)
+      let bin=this.bins.get(id)
+      if(!bin){bin=[];this.bins.set(id,bin)}
+      bin.push(p)
+    }
     // Budget according to the actual projected footprint. Even a modest
     // graph can be smaller than one title when viewed from far enough away.
-    const dx=Math.max(...xs)-Math.min(...xs),dy=Math.max(...ys)-Math.min(...ys)
-    this.limit=xs.length?Math.max(1,Math.ceil((dx+42)*(dy+35)/7700)):0
+    this.limit=this.bins.size?Math.max(1,Math.ceil((x1-x0+42)*(y1-y0+35)/7700)):0
     this.used=0
   }
   block(x,y,width,height){
     this.boxes.push([x+width/2,y+height/2,width/2,height/2])
   }
-  available(x,y,w,h){
+  available(x,y,w,h,own=null){
     if(x-w<5||x+w>this.w-5||y-h<5||y+h>this.h-5)return false
-    for(const [u,v,a,b] of this.boxes)
+    for(const box of this.boxes){
+      if(box===own)continue
+      const [u,v,a,b]=box
       if(Math.abs(u-x)<w+a+3&&Math.abs(v-y)<h+b+3)return false
-    for(const p of this.points){
-      const dx=Math.max(0,Math.abs(x-p.x)-w),dy=Math.max(0,Math.abs(y-p.y)-h)
-      if(dx*dx+dy*dy<(p.r+2)**2)return false
+    }
+    // A dense field usually has a point inside the box itself. Check the
+    // center bin before walking its neighbors to reject crowded spots early.
+    const center=Math.floor(y/40)*this.stride+Math.floor(x/40)
+    const nearby=this.bins.get(center)
+    if(nearby&&collides(nearby,x,y,w,h))return false
+    const left=Math.floor(Math.max(0,x-w-this.pad)/40)
+    const right=Math.floor(Math.min(this.w,x+w+this.pad)/40)
+    const top=Math.floor(Math.max(0,y-h-this.pad)/40)
+    const bottom=Math.floor(Math.min(this.h,y+h+this.pad)/40)
+    for(let i=top;i<=bottom;i++)for(let j=left;j<=right;j++){
+      const id=i*this.stride+j
+      if(id===center)continue
+      const bin=this.bins.get(id)
+      if(bin&&collides(bin,x,y,w,h))return false
     }
     return true
   }
@@ -1496,11 +1554,20 @@ class Captions {
         const x=p.x+u,y=p.y+v
         if(!this.available(x,y,w,h))continue
         this.used++
-        this.boxes.push([x,y,w,h])
-        return {x,y,w,h,leader:d!==first}
+        const box=[x,y,w,h]
+        this.boxes.push(box)
+        return {x,y,w,h,box,leader:d!==first}
       }
     }
   }
+}
+
+function collides(bin,x,y,w,h){
+  for(const p of bin){
+    const dx=Math.max(0,Math.abs(x-p.x)-w),dy=Math.max(0,Math.abs(y-p.y)-h)
+    if(dx*dx+dy*dy<(p.r+2)**2)return true
+  }
+  return false
 }
 
 return Captions
@@ -1779,18 +1846,38 @@ class Orbit{
       p.el.style.setProperty('--depth',clamp(.87+q.d*.18,.52,1))
       p.el.dataset.depth=q.d.toFixed(4)
       p.el.dataset.xyz=p.xyz.join(',')
-      p.radiusOnScreen=sel?15:Math.max(6,p.radius*a*.83)
+      p.radiusOnScreen=clamp(p.radius*a*.46+(sel?1:0),sel?5:2.5,8)
       const d=p.radiusOnScreen
-      p.ring.setAttribute('r',d+(sel?6:4))
-      p.glow.setAttribute('r',d+(sel?16:7))
+      p.ring.setAttribute('r',d+(sel?5:3))
+      p.glow.setAttribute('r',Math.max(12,d+4))
       p.outer.setAttribute('r',d)
-      p.core.setAttribute('r',d*.65)
-      p.hit.setAttribute('r',Math.max(12,d+4))
-      p.flag.setAttribute('cx',d*.82);p.flag.setAttribute('cy',-d*.82)
+      p.core.setAttribute('r',d)
+      p.disk.setAttribute('r',d)
+      p.disk.setAttribute('cx',p.x)
+      p.disk.setAttribute('cy',p.y)
+      // A small marker still gets a 32 CSS pixel pointer target.
+      p.hit.setAttribute('r',16)
+      p.flag.setAttribute('cx',d+3);p.flag.setAttribute('cy',-d-3)
       list.push(p)
     }
     $('layerCount').textContent=list.length+' of '+m.points.size+' in depth'
-    // Keep DOM order stable while rotating to preserve keyboard focus.
+    const light=Captions.light(this)
+    const css=getComputedStyle(document.documentElement)
+    for(const lamp of m.lights||[]){
+      lamp.paint.setAttribute('fx',.5+light.x/2)
+      lamp.paint.setAttribute('fy',.5+light.y/2)
+      const color=css.getPropertyValue(lamp.color).trim()
+      if(lamp.last===color)continue
+      lamp.last=color
+      Captions.ramp(color).forEach(([offset,tint],i)=>{
+        lamp.stops[i].setAttribute('offset',offset)
+        lamp.stops[i].setAttribute('stop-color',tint)
+      })
+    }
+    // Draw far to near. Equal-depth picks prefer the first input record.
+    const disks=list.slice().sort((a,b)=>a.d-b.d||b.index-a.index)
+    if(m.disks&&(disks.length!==m.disks.childElementCount||disks.some((p,i)=>p.disk!==m.disks.children[i])))
+      m.disks.replaceChildren(...disks.map(p=>p.disk))
     m.viewer?.delta.marks(this.ctx,list)
     this.labels(list)
     for(const w of m.wires){
@@ -1820,11 +1907,14 @@ class Orbit{
       return (p.id===key?500:0)+(p.landmark?120:0)+(p.near?40:0)+score+p.d
     }
     nodes.sort((a,b)=>priority(b)-priority(a))
+    const allowance=Math.ceil(Math.min(w*h/12500,75)*clamp((m.scale-.9)/1.1,0,1))
+    let ordinary=0
     for(const q of nodes){
       const p=q.p,selected=p.id===key
       const eligible=selected||pref!=='none'&&
-        (pref!=='auto'||list.length<=42||p.near||p.landmark||m.scale>=1.25)
+        (pref!=='auto'||m.points.size<=42||p.near||p.landmark||ordinary<allowance)
       const spot=eligible&&planner.place(q,p.width,selected)
+      if(spot&&!selected&&!p.near&&!p.landmark)ordinary++
       const force=eligible&&!spot&&pref==='all'
       p.label.style.display=spot||force?'':'none'
       if(p.leader)p.leader.style.display='none'
@@ -1934,9 +2024,12 @@ class Mesh {
     this.x=this.y=0
     this.pointers=new Map()
     this.el.addEventListener('wheel',e=>{
+      // A trackpad pinch can arrive as Ctrl+wheel. Keep browser zoom available.
+      if(e.ctrlKey||e.metaKey||!e.deltaY)return
       e.preventDefault()
       const r=this.el.getBoundingClientRect()
-      this.zoom(Math.exp(clamp(-e.deltaY*.0016,-.6,.6)),e.clientX-r.x,e.clientY-r.y)
+      const amount=e.deltaY*(e.deltaMode===1?20:e.deltaMode===2?r.height:1)
+      this.zoom(Math.exp(clamp(-amount*.0016,-.6,.6)),e.clientX-r.x,e.clientY-r.y)
     },{passive:false})
     this.el.addEventListener('pointerdown',e=>this.down(e))
     // Our pointer handler opens a sheet. Suppress the compatibility click
@@ -1947,6 +2040,7 @@ class Mesh {
     for(const type of ['pointerup','pointercancel','lostpointercapture'])this.el.addEventListener(type,e=>this.up(e))
     this.el.addEventListener('dblclick',e=>{if(!this.pick(e))this.fit()})
     this.el.addEventListener('keydown',e=>{
+      if(e.ctrlKey||e.metaKey||e.altKey)return
       if(e.key==='Escape')this.orbit.close()
       if(['+','=','-','0'].includes(e.key)){
         e.preventDefault()
@@ -1978,10 +2072,16 @@ class Mesh {
     for(const p of this.app.field.active?this.app.field.visible:this.points.values()){
       if(p.off||!p.xyz)continue
       const d=(p.x-q.x)**2+(p.y-q.y)**2
-      if(d>Math.max(this.app.field.active&&!p.count?6:12,p.radiusOnScreen+4)**2)continue
+      const target=this.app.field.active?(p.count?12:6):16
+      if(d>Math.max(target,p.radiusOnScreen+4)**2)continue
       // At a shared center, Shift-click must reach the enclosing summary.
-      if(e.shiftKey&&d===distance&&p.count&&!best?.count){best=p;continue}
-      if(d<distance||(d===distance&&p.d>best?.d)){distance=d;best=p}
+      // Round trips through the screen CTM can move a coincident center
+      // a few ulps. Use depth for that tie, independent of role and order.
+      if(Math.abs(d-distance)<1e-10){
+        if(e.shiftKey&&!!p.count!==!!best.count){
+          if(p.count)best=p
+        }else if(p.d>best.d)best=p
+      }else if(d<distance){distance=d;best=p}
     }
     return best
   }
@@ -2206,7 +2306,9 @@ class Mesh {
     }
     for(const p of this.points.values()){
       p.near=near.has(p.id)
-      p.el.classList.toggle('faint',!!id&&id!==this.key&&!p.near)
+      const faint=!!id&&id!==this.key&&!p.near
+      p.el.classList.toggle('faint',faint)
+      if(p.disk)p.disk.style.filter=faint?'saturate(.25) brightness(.7)':''
     }
   }
   selected(){
@@ -2235,10 +2337,15 @@ class Mesh {
     p.glow=sv('circle',{'class':'halo',r:r+5},el)
     p.ring=sv('circle',{'class':'ring',r:r+6},el)
     p.outer=sv('circle',{'class':'outline',r},el)
-    if(this.points.size<60)sv('circle',{'class':'light',r:r+2},el)
+    if(!this.spatial&&this.points.size<60)sv('circle',{'class':'light',r:r+2},el)
     p.core=sv('circle',{'class':'core',r:r-4},el)
-    if(n.role==='Catalyst')sv('path',{'class':'point',d:'M0 -4 4 0 0 4 -4 0Z'},el)
-    if(n.role==='Seed')sv('circle',{'class':'point',r:2},el)
+    if(this.spatial){
+      // Keep the semantic hit targets in tab order. A separate decorative
+      // layer between arrows and labels can now sort by depth on each turn.
+      p.glow.style.opacity=p.outer.style.opacity=p.core.style.opacity=0
+      p.disk=sv('circle',{fill:'url(#sphere-'+n.role+')'},this.disks)
+    }else if(n.role==='Catalyst')sv('path',{'class':'point',d:'M0 -4 4 0 0 4 -4 0Z'},el)
+    if(!this.spatial&&n.role==='Seed')sv('circle',{'class':'point',r:2},el)
     p.flag=sv('circle',{'class':'attention',r:n.risk===1||n.unsettled?4.7:0},el)
     p.label=sv('text',{y:32},el)
     el.addEventListener('pointerenter',e=>{
@@ -2327,6 +2434,7 @@ class Mesh {
     this.el.classList.remove('grabbing')
     this.points.clear()
     this.allPoints=[];this.wires=[]
+    this.defs=this.disks=this.lights=null
     $('threads').replaceChildren();$('vertices').replaceChildren()
     $('axisLegend').textContent=''
     $('locate').disabled=true
@@ -2376,6 +2484,16 @@ class Mesh {
     this.allPoints=Array.from(this.points.values())
     this.edgeCount=pairs.size
     for(const e of pairs.values())this.makeWire(this.points.get(e.source),this.points.get(e.to),e.drift||e.noCanon,pairs.has(e.to+' '+e.source))
+    this.disks=this.lights=null
+    if(this.spatial){
+      this.disks=sv('g',{'aria-hidden':'true','pointer-events':'none','class':'spheres'},$('threads'))
+      this.lights=['Seed','Active','Catalyst'].map(role=>{
+        const color='--'+role.toLowerCase()
+        const paint=sv('radialGradient',{id:'sphere-'+role},this.defs)
+        const stops=Array.from({length:5},()=>sv('stop',{},paint))
+        return {paint,color,stops}
+      })
+    }
     for(const p of this.allPoints)this.makeNode(p)
     if(this.spatial){
       if(reset||!this.orbit.radius||!positions)this.orbit.fit(!positions||reset)
@@ -2439,7 +2557,7 @@ class Detail {
   // Visibility of centers in CSS pixels. The enclosing ball survives rotation.
   // For f(u,d)=5u/(5-d), displacement is bounded by
   // (5+|f|) R / (5-d-R). Reject or collapse only with a strict margin.
-  plan(project,r,left,top,w,h,cut,selected,threshold){
+  plan(project,r,left,top,w,h,cut,selected,threshold,refine=null){
     const frame=++this.frame,marks=[],groups=[]
     let on=0,inDepth=0,visited=0,culled=0
     const right=left+w,bottom=top+h
@@ -2503,7 +2621,7 @@ class Detail {
         groups.push(g)
         return
       }
-      if(threshold&&c.count>=4&&bound<threshold){
+      if(threshold&&c.count>=4&&bound<(refine?refine(c):threshold)){
         const center=project(c.xyz)
         if(whole&&!active&&!c.landmarks&&x-bound>=left&&x+bound<=right&&y-bound>=top&&y+bound<=bottom){
           inDepth+=c.count;on+=c.count
@@ -2578,6 +2696,82 @@ function hexagon(s,dpi,ink,bg,alert){
   }
   c.stroke()
   return tile
+}
+
+// Many tiny images incur high per-call cost. Above the batch threshold,
+// rasterize the visible spheres into short transparent strips. A pixel stores
+// the frontmost point index. Disjoint strips need no shared depth state.
+class SphereStrip{
+  constructor(width,height){
+    this.layer=document.createElement('canvas')
+    this.layer.width=width;this.layer.height=height
+    this.drawer=this.layer.getContext('2d')
+    this.image=this.drawer.createImageData(width,height)
+    this.rgba=new Uint32Array(this.image.data.buffer)
+    this.owner=new Uint32Array(width*height)
+    this.palette={}
+  }
+  // Sample the same two-circle gradient as Canvas without reading pixels
+  // from a browser canvas. A radius t has its center at (1−t) times the
+  // light offset. Solve for t at the center of each material texel.
+  material(colors,key){
+    const {x,y}=key,a=1-x*x-y*y
+    for(const role of Object.keys(colors)){
+      const stops=Captions.stops(colors[role])
+      const rgba=new Uint8ClampedArray(32*32*4)
+      this.palette[role]=new Uint32Array(rgba.buffer)
+      for(let i=0;i<32*32;i++){
+        const u=(i%32+.5)/16-1-x,v=((i>>5)+.5)/16-1-y
+        const b=x*u+y*v,t=Math.min(1,(b+Math.sqrt(b*b+a*(u*u+v*v)))/a)
+        let j=1
+        while(t>stops[j][0])j++
+        const [lo,l]=stops[j-1],[hi,h]=stops[j],k=(t-lo)/(hi-lo)
+        for(let c=0;c<3;c++)rgba[4*i+c]=l[c]+k*(h[c]-l[c])
+        rgba[4*i+3]=255
+      }
+    }
+  }
+  paint(ctx,marks,m,dpi,colors,key){
+    const shade=[key.x,key.y,...Object.values(colors)].join('|')
+    if(this.shade!==shade){
+      this.material(colors,key)
+      this.shade=shade
+    }
+    const {width,height}=this.image,rgba=this.rgba,alpha=this.image.data,owner=this.owner
+    ctx.save()
+    ctx.setTransform(1,0,0,1,0,0)
+    for(let y0=0;y0<ctx.canvas.height;y0+=height){
+      const rows=Math.min(height,ctx.canvas.height-y0)
+      rgba.fill(0);owner.fill(0)
+      for(let i=0;i<marks.length;i++){
+        const p=marks[i],r=p.radiusOnScreen*dpi
+        const y=(m.y+p.y)*dpi-y0-.5,edge=r+.5
+        if(y+edge<0||y-edge>=rows)continue
+        const x=(m.x+p.x)*dpi-.5
+        const top=Math.max(0,Math.ceil(y-edge)),bottom=Math.min(rows-1,Math.floor(y+edge))
+        const left=Math.max(0,Math.ceil(x-edge)),right=Math.min(width-1,Math.floor(x+edge))
+        const inside=Math.max(0,r-.5)**2,sq=edge*edge,factor=16/r
+        const colors=this.palette[p.node.role]
+        for(let v=top;v<=bottom;v++){
+          const dy=v-y,offset=v*width
+          for(let u=left;u<=right;u++){
+            const dx=u-x,d=dy*dy+dx*dx
+            if(d>=sq)continue
+            const at=offset+u,prev=owner[at]
+            if(prev&&marks[prev-1].d>=p.d)continue
+            owner[at]=i+1
+            const rim=d>inside
+            const k=d>=r*r?15.99/Math.sqrt(d):factor
+            rgba[at]=colors[((dy*k+16)|0)*32+((dx*k+16)|0)]
+            if(rim)alpha[4*at+3]=255*(edge-Math.sqrt(d))
+          }
+        }
+      }
+      this.drawer.putImageData(this.image,0,0)
+      ctx.drawImage(this.layer,0,0,width,rows,0,y0,width,rows)
+    }
+    ctx.restore()
+  }
 }
 
 class Field {
@@ -2662,7 +2856,7 @@ class Field {
     $('browseField').hidden=true
     $('nearby').close()
     this.edges=[]
-    this.index=this.selection=null
+    this.index=this.selection=this.strip=null
     this.links=this.visible=this.order=[]
     this.bySource=null
     $('fieldReadout').hidden=true
@@ -2693,6 +2887,7 @@ class Field {
     m.identity=null
     m.points.clear()
     m.allPoints=[];m.wires=[]
+    m.defs=m.disks=m.lights=null
     $('threads').replaceChildren();$('vertices').replaceChildren()
     $('overflow').hidden=true
     m.orbit.mode()
@@ -2850,19 +3045,33 @@ class Field {
     const warn=get('warn'),bg=get('map'),ink=get('ink')
     const count=m.points.size
     const large=count>650
-    const size=clamp(28/Math.sqrt(count+5),.8,5.1)*Math.pow(m.scale,.40)
+    const size=clamp(25/Math.sqrt(count+5),1.55,4.6)*Math.pow(m.scale,.35)
     const selected=m.points.get(m.key)
     const detail=this.app.settings.detail||'auto'
     // Sparse, disconnected records often need direct picking more than
     // aggregation. Link density and a narrow viewport lower the threshold.
     const dense=count+Math.min(this.total,count*3)*.5>Math.min(4000,Math.max(2400,w*h/182))
     const adaptive=detail==='always'||(detail==='auto'&&large&&dense)
-    // At maximum zoom only retain groups too small to distinguish.
-    // Their next activation opens the exact list instead of zooming in place.
-    const threshold=adaptive?(m.scale>=48?clamp(size*2,3,20):clamp(Math.min(w,h)*.078,32,65)):0
+    // Tighten the projected grouping radius through the final two octaves.
+    // A hard switch at 48× used to swap entire layers on the last wheel tick.
+    // At the stop, activation of a remaining group opens its exact list.
+    const wide=clamp(Math.min(w,h)*.078,32,65)
+    const closeRadius=clamp(size*2,3,20)
+    const t=clamp((m.scale-12)/36,0,1)
     const index=this.index
-    const {marks,groups:cells,on,inDepth,visited,culled}=index.plan(project,r,-m.x,-m.y,w,h,cut,selected,threshold)
-    this.visible=marks.concat(cells)
+    // Use the occupied box center, independent of pan, clipping, selection
+    // and role. Equal-sized patches then resolve in rings on a regular grid.
+    // Ease out most strongly at the center. Every patch uses the same
+    // limits and stays on its curve all the way to the stop.
+    const refine=adaptive&&t>0?cell=>{
+      const {center,radius}=index.root
+      const [x,y,z]=cell.center
+      const distance=radius?Math.hypot(x-center[0],y-center[1],z-center[2])/radius:0
+      const phase=1-Math.pow(1-t,4-3*Math.min(1,distance))
+      return wide*(1-phase)+closeRadius*phase
+    }:null
+    const {marks,groups:cells,on,inDepth,visited,culled}=index.plan(project,r,-m.x,-m.y,w,h,cut,selected,adaptive?wide:0,refine)
+    this.visible=cells.length?marks.concat(cells):marks
     const focused=selected?.frame===index.frame
     const peeled=selected&&project(selected.xyz).d>cut
     const candidates=[]
@@ -2870,12 +3079,10 @@ class Field {
     const {rows:incident,more}=focused?this.incidentFor(m.key):{rows:[],more:false}
     const related=new Set()
     for(const e of incident){related.add(e.a);related.add(e.b)}
-    const groups=Array.from({length:12},()=>[])
     for(const p of marks){
-      p.radiusOnScreen=clamp(size*p.mag*(1+Math.min(1,Math.sqrt(p.deg)/6)),1.05,9)
-      const role=p.node.role==='Active'?0:p.node.role==='Seed'?1:2
-      const band=clamp(Math.floor(2+p.d*1.8),0,3)
-      groups[role*4+band].push(p)
+      const weight=1+Math.min(.55,Math.sqrt(p.deg)/10)
+      const cue=p===selected?1.6:related.has(p)?.65:0
+      p.radiusOnScreen=clamp(size*p.mag*weight+cue,p===selected?4.5:1.2,7)
     }
     if(focused)candidates.push(selected)
     for(const p of related)if(p!==selected)candidates.push(p)
@@ -2955,23 +3162,22 @@ class Field {
       }
       ctx.stroke();ctx.setLineDash([])
     }
-    for(let i=0;i<groups.length;i++){
-      const points=groups[i]
-      if(!points.length)continue
-      ctx.fillStyle=colors[points[0].node.role]
-      ctx.globalAlpha=(.70+.10*(i%4))*(count>4000&&m.scale<3?.75:1)
-      ctx.beginPath()
-      for(const p of points){
-        const s=p.radiusOnScreen
-        ctx.moveTo(p.x+s,p.y);ctx.arc(p.x,p.y,s,0,2*Math.PI)
-      }
-      ctx.fill()
-    }
-    ctx.globalAlpha=1
-    for(const p of related){
-      if(p.off||!p.inView)continue
-      ctx.beginPath();ctx.arc(p.x,p.y,p.radiusOnScreen+1.5,0,Math.PI*2)
-      ctx.fillStyle=colors[p.node.role];ctx.fill()
+    // Paint only resident spheres. The first visible mark wins a depth
+    // tie in hit testing. The dense path keeps that pixel owner while
+    // the sparse path reverse-sorts to paint that mark last.
+    const key=Captions.light(m.orbit)
+    const batch=marks.length>650&&ctx.canvas?.width>0&&ctx.canvas.height>0&&
+      Object.values(colors).every(color=>/^#[0-9a-f]{6}$/i.test(color))
+    if(batch){
+      const width=ctx.canvas.width
+      const height=Math.min(ctx.canvas.height,Math.max(1,Math.floor(1048576/width)))
+      if(width!==this.strip?.image.width||height!==this.strip?.image.height)this.strip=new SphereStrip(width,height)
+      this.strip.paint(ctx,marks,m,dpi,colors,key)
+    }else{
+      this.strip=null
+      const paint=Object.fromEntries(Object.entries(colors).map(([role,color])=>[role,Captions.ramp(color)]))
+      const ordered=marks.slice().reverse().sort((a,b)=>a.d-b.d)
+      for(const p of ordered)Captions.ball(ctx,p.x,p.y,p.radiusOnScreen,paint[p.node.role],key)
     }
     for(const p of marks)if(p.landmark||p.node.risk===1||p.node.unsettled){
       ctx.strokeStyle=p.node.risk===1||p.node.unsettled?warn:ink
@@ -2980,87 +3186,92 @@ class Field {
       ctx.beginPath();ctx.arc(x,y,s,0,2*Math.PI);ctx.stroke()
     }
     if(focused){
-      const p=selected,c=colors[p.node.role]
-      ctx.fillStyle=c;ctx.strokeStyle=c;ctx.setLineDash([])
-      const s=ring
-      ctx.fillStyle=bg
-      ctx.beginPath();ctx.arc(p.x,p.y,s+7,0,Math.PI*2);ctx.fill()
-      ctx.fillStyle=c;ctx.lineWidth=2
-      ctx.beginPath();ctx.arc(p.x,p.y,s,0,2*Math.PI);ctx.fill()
-      ctx.beginPath();ctx.arc(p.x,p.y,s+5,0,2*Math.PI);ctx.stroke()
-      ctx.fillStyle=bg;ctx.beginPath();ctx.arc(p.x,p.y,3,0,2*Math.PI);ctx.fill()
+      // Selection is an overlay. A hollow reticle leaves an occluding
+      // record visible even when it is closer than the current selection.
+      const p=selected
+      ctx.setLineDash([])
+      ctx.beginPath();ctx.arc(p.x,p.y,ring,0,Math.PI*2)
+      ctx.lineWidth=4;ctx.strokeStyle=bg;ctx.stroke()
+      ctx.lineWidth=1.8;ctx.strokeStyle=colors[p.node.role];ctx.stroke()
     }
     ctx.globalAlpha=1
-    const occupied=[],targets=[]
+    const targets=[],labels=[]
     const close=m.scale>=3&&w>=390&&h>=235&&!m.viewer&&this.app.page==='mesh'&&
       this.app.settings.excerpts&&this.app.data.snapshot
     ctx.textAlign='center';ctx.font='530 12px Inter'
     ctx.lineWidth=4;ctx.lineJoin='round';ctx.strokeStyle=bg
-
-    // A small graph at minimum zoom can be denser than the full survey.
-    // Use exact marker obstacles in small frames and a bounded caption
-    // pass on large ones, where testing every possible pair is too costly.
-    let planner
-    if(this.visible.length<=650&&m.scale<3&&this.app.settings.labels!=='all'){
-      planner=new Captions(w,h,this.visible.map(p=>({x:p.x+m.x,y:p.y+m.y,
-        r:p===selected?ring+7:p.radiusOnScreen+(p.count||p.landmark||p.node.risk===1||p.node.unsettled?4:2)})))
-      planner.block(0,0,Math.min(440,w),80)
-      planner.block(w-88,0,88,88)
-      planner.block(0,h-58,w,58)
-    }
-    const cap=this.app.settings.labels==='none'?1:Math.min(75,Math.max(4,w*h/42000)*Math.pow(m.scale,.3))
+    const pref=this.app.settings.labels
+    const obstacle=p=>({x:p.x+m.x,y:p.y+m.y,
+      r:p===selected?ring+3:p.radiusOnScreen+(p.count||p.landmark||p.node.risk===1||p.node.unsettled?4:1)})
+    const planner=new Captions(w,h,this.visible.map(obstacle))
+    planner.block(0,0,Math.min(440,w),80)
+    planner.block(w-88,0,88,88)
+    planner.block(0,h-58,w,58)
+    // Add label slots progressively. Crossing a single zoom threshold
+    // must not replace the planner or expose a whole new set of titles.
+    const cap=Math.min(75,Math.max(4,w*h/42000)*Math.pow(m.scale,.3))
+    const initial=Math.min(large?6:12,cap)
+    const ordinary=Math.round(initial+(cap-initial)*clamp((m.scale-1)/1.5,0,1))
+    planner.limit=pref==='all'?Math.ceil(cap):Math.min(planner.limit,Math.ceil(cap))
     for(const p of candidates){
-      if(occupied.length>=cap)break
-      if(this.app.settings.labels==='none'&&p!==selected)continue
-      if(p!==selected&&m.scale<1.8&&!related.has(p)&&!p.landmark&&occupied.length>=(large?6:12))break
+      if(planner.used>=planner.limit&&p!==selected)break
+      if(pref==='none'&&p!==selected)continue
+      if(pref!=='all'&&p!==selected&&!related.has(p)&&!p.landmark&&planner.used>=ordinary)continue
       const display=Captions.title(ctx,p.node.title,p.id,12,18)
-      const label=Array.from(display)
-      const title=label.length<=20?display:label.slice(0,18).join('')+'…'
-      let width=ctx.measureText(title).width/2+4
-      let x=p.x,y=p.y+p.radiusOnScreen+(p===selected?25:16)
-      if(planner){
-        const spot=planner.place({x:p.x+m.x,y:p.y+m.y,r:p===selected?ring+7:p.radiusOnScreen+4},width*2-8,p===selected)
-        if(!spot)continue
-        x=spot.x-m.x;y=spot.y-m.y+4
-        if(spot.leader){
-          ctx.save();ctx.lineWidth=1;ctx.strokeStyle=accent
-          ctx.beginPath();ctx.moveTo(p.x,p.y)
-          ctx.lineTo(clamp(p.x,x-spot.w,x+spot.w),clamp(p.y,y-4-spot.h,y-4+spot.h))
-          ctx.stroke();ctx.restore()
+      const chars=Array.from(display)
+      const title=chars.length<=20?display:chars.slice(0,18).join('')+'…'
+      const spot=planner.place(obstacle(p),ctx.measureText(title).width,p===selected)
+      if(!spot)continue
+      labels.push({p,title,spot})
+    }
+    // Reserve only free areas for excerpts after fixing all titles.
+    // Response timing and the 3× load threshold cannot displace names.
+    for(const {p,title,spot} of labels){
+      const x=spot.x-m.x,y=spot.y-m.y+4
+      if(spot.leader){
+        ctx.save();ctx.lineWidth=1;ctx.strokeStyle=accent
+        ctx.beginPath();ctx.moveTo(p.x,p.y)
+        ctx.lineTo(clamp(p.x,x-spot.w,x+spot.w),clamp(p.y,y-4-spot.h,y-4+spot.h))
+        ctx.stroke();ctx.restore()
+      }
+      // The selected note gets a second chance above its title. Shorten
+      // the excerpt before sacrificing a marker or moving any title.
+      let xText=x,yText=y,span=0
+      if(close&&targets.length<8){
+        reserve:for(const half of p===selected?[95,78,62,50,40,32]:[95]){
+          for(const dy of p===selected?[20,-20]:[20]){
+            for(const dx of p===selected?[0,-half*.75,half*.75]:[0]){
+              if(!planner.available(spot.x+dx,spot.y+dy,half,10,spot.box))continue
+              planner.block(spot.x+dx-half,spot.y+dy-10,half*2,20)
+              xText+=dx;yText+=dy;span=half
+              targets.push(p)
+              break reserve
+            }
+          }
         }
       }
-      const sx=x+m.x,sy=y+m.y
-      if(!planner&&(sx<width||sx>w-width||sy<15||sy>h-40||
-        (sy<82&&(sx-width<360||sx+width>w-85))||
-        (sy>h-72&&(sx-width<175||sx+width>w-230))))continue
-      const conflict=(span,row)=>occupied.some(([a,b,v,t])=>Math.abs(a-x)<span+v+6&&b-y<21+row&&y-b<21+t)
-      if(!planner&&conflict(width,0))continue
-      if(!planner&&focused&&p!==selected&&Math.abs(x-selected.x)<width+18&&Math.abs(y-selected.y)<24)continue
-      if(p!==selected&&m.scale<1.8&&!related.has(p)&&occupied.length>=(large?6:12))continue
-      const span=Math.max(width,95)
-      const long=close&&targets.length<8&&sx>span+5&&sx<w-span-5&&sy>85&&sy<h-100&&
-        !conflict(span,16)&&(!focused||p===selected||Math.abs(x-selected.x)>span+18||Math.abs(y-selected.y)>40)
-      if(long){targets.push(p);width=span}
-      const line=long&&this.excerpts.get(p)
-      occupied.push([x,y,width,long?16:0])
+      const line=span&&this.excerpts.get(p)
       if(p===selected||line){
-        ctx.fillStyle=bg;ctx.fillRect(x-width-3,y-14,width*2+6,line?37:20)
+        ctx.fillStyle=bg
+        ctx.fillRect(x-spot.w,y-14,spot.w*2,20)
       }
       if(line){
-        ctx.save();ctx.font='450 11px Inter';ctx.fillStyle=get('muted')||ink
-        ctx.beginPath();ctx.rect(x-width,y+3,width*2,20);ctx.clip()
+        ctx.save();ctx.font='450 11px Inter'
+        ctx.fillStyle=bg;ctx.fillRect(xText-span,yText-14,span*2,20)
+        ctx.fillStyle=get('muted')||ink
+        ctx.beginPath();ctx.rect(xText-span,yText-14,span*2,20);ctx.clip()
         const chars=Array.from(line)
         let text=line
-        if(ctx.measureText(line).width>width*2-6){
+        if(ctx.measureText(line).width>span*2-6){
           let low=0,high=chars.length
           while(high>low+1){
             const mid=(low+high)>>1
-            if(ctx.measureText(chars.slice(0,mid).join('')+'…').width>width*2-6)high=mid
+            if(ctx.measureText(chars.slice(0,mid).join('')+'…').width>span*2-6)high=mid
             else low=mid
           }
           text=chars.slice(0,low).join('')+'…'
         }
-        ctx.fillText(text,x,y+16);ctx.restore()
+        ctx.fillText(text,xText,yText);ctx.restore()
       }
       ctx.fillStyle=p===selected?colors[p.node.role]:ink
       ctx.strokeText(title,x,y);ctx.fillText(title,x,y)
@@ -3406,7 +3617,7 @@ class TimeRoom{
     $('reelFind').oninput=()=>{this.pause();this.list()}
     this.room.oncancel=e=>{e.preventDefault();this.leave()}
     this.room.onkeydown=e=>{
-      if(e.target.closest('input,select,button,#canvas'))return
+      if(e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,select,button,#canvas'))return
       if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
         e.preventDefault();this.advance(e.key==='ArrowRight'?1:-1)
       }
@@ -3714,7 +3925,8 @@ class TimeRoom{
       $('frameName').textContent=name
       input.setAttribute('aria-valuetext',name)
       if(!immediate){
-        $('frameCount').textContent=d.nodes.length+' records · '+d.edges.length+' links'+
+        const count=(value,unit)=>value+' '+unit+(value===1?'':'s')
+        $('frameCount').textContent=count(d.nodes.length,'record')+' · '+count(d.edges.length,'link')+
           (d.omitted?' · '+d.omitted+' outside':'')
         const errors=d.nodes.filter(n=>n.spanError).length
         $('frameInfo').textContent=(time?stamp(time)+' · ':'')+explanation[mode]+
@@ -3978,7 +4190,7 @@ async function tour(){
   const t=app.time=new TimeRoom(app,{esc,icon})
   const head=document.querySelector('.timeHead')
   head.insertAdjacentHTML('afterbegin',`
-    <div id="demoChooser"><b>${icon('layers')} Lattice</b>
+    <div id="demoChooser"><b><svg viewBox="0 0 36 36" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"><path d="m18 2 14 8v16l-14 8-14-8V10zM4 10l14 8 14-8M18 18v16"/><path d="M11 6v15l14 9M25 6v15L11 30"/></g><circle cx="18" cy="18" r="3.5" fill="var(--warn)"/></svg> Lattice</b>
     <select id="sample" aria-label="Sample">
       <option value="0">Nine Knocks</option><option value="1">Archipelago</option><option value="2">Strata</option>
     </select><span>Offline tour</span></div>

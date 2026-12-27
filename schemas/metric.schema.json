@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "lattice://schemas/v1/metric",
+  "title": "Lattice metric",
+  "description": "Structural shape. Use lattice atlas for exact types, trimmed labels, selection and cross-record constraints.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["type", "space", "unit", "frame", "xyz", "radius", "measure", "source", "priority"],
+  "properties": {
+    "type": {"const": "lattice/metric/v1"},
+    "space": {"type": "string"},
+    "unit": {"type": "string", "minLength": 1, "maxLength": 160, "pattern": "^[^\\u0000-\\u001f\\u007f]+$"},
+    "frame": {"type": "string", "minLength": 1, "maxLength": 160, "pattern": "^[^\\u0000-\\u001f\\u007f]+$"},
+    "xyz": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "number",
+        "minimum": -1000000000000.0,
+        "maximum": 1000000000000.0,
+        "anyOf": [{"const": 0}, {"minimum": 1e-12}, {"maximum": -1e-12}]
+      }
+    },
+    "radius": {"type": ["number", "null"], "minimum": 1e-12, "maximum": 1000000000000.0},
+    "measure": {"type": "string", "minLength": 1, "maxLength": 160, "pattern": "^[^\\u0000-\\u001f\\u007f]+$"},
+    "source": {"type": "string", "minLength": 1, "maxLength": 160, "pattern": "^[^\\u0000-\\u001f\\u007f]+$"},
+    "priority": {"type": "integer", "minimum": 0, "maximum": 100}
+  },
+  "oneOf": [{"properties": {"space": {"const": "physical"}, "unit": {"enum": ["mm", "cm", "m", "km", "au", "ly", "pc", "kpc", "Mpc"]}}}, {"properties": {"space": {"const": "coordinates"}, "unit": {"enum": ["u"]}}}]
+}

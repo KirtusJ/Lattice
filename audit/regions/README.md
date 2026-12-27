@@ -9,7 +9,7 @@ decisions. Human usability remains open.
 
 [Start the CLI server](../../docs/operator.md) · [Author a hierarchy](../../docs/sections.md) · [Replay and logs](qa/README.md) · [Manifest](SHA256SUMS)
 
-![Live Coast notebook with outlined sections and a warning](../../docs/screens/regions-coast.webp)
+![Live Coast notebook with outlined sections and a warning](regions-coast.webp)
 
 ## G1–G3 · What would count?
 

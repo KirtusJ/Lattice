@@ -1,0 +1,26 @@
+{
+  "expected": 0,
+  "changes": [
+    {
+      "op": "create", "id": "base", "title": "Reference", "kind": "Marker",
+      "body": "Synthetic origin of a 3–4–12 check. All three dimensions use millimetres.",
+      "components": [{
+        "type": "lattice/metric/v1", "space": "physical", "unit": "mm",
+        "frame": "Bench A · X right, Y up page, Z toward reader",
+        "xyz": [0,0,0], "radius": 0.5, "measure": "Nominal bead radius",
+        "source": "Synthetic test drawing", "priority": 100
+      }]
+    },
+    {
+      "op": "create", "id": "probe", "title": "Probe", "kind": "Marker",
+      "body": "Measured from Reference, the projected XY gap is 5 mm. The full displacement is 13 mm.",
+      "components": [{
+        "type": "lattice/metric/v1", "space": "physical", "unit": "mm",
+        "frame": "Bench A · X right, Y up page, Z toward reader",
+        "xyz": [3,4,12], "radius": 1, "measure": "Nominal bead radius",
+        "source": "Synthetic test drawing", "priority": 80
+      }]
+    },
+    {"op": "lock", "name": "As drawn"}
+  ]
+}
