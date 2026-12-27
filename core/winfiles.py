@@ -45,9 +45,11 @@ def replace(source, destination):
     """Rename the staged file even when another Lattice reader holds the old one."""
     name = str(destination.absolute()).encode("utf-16-le")
 
+    # FileNameLength excludes the trailing wide NUL. Make room for it
+    # explicitly, independent of structure alignment and path length.
     class Rename(c.Structure):
         _fields_ = [("flags", w.DWORD), ("root", w.HANDLE),
-                    ("length", w.DWORD), ("name", c.c_char * len(name))]
+                    ("length", w.DWORD), ("name", c.c_char * (len(name) + 2))]
 
     # FileRenameInfoEx with REPLACE_IF_EXISTS | POSIX_SEMANTICS on local NTFS.
     info = Rename(3, None, len(name))

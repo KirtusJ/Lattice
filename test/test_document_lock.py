@@ -86,6 +86,19 @@ class WindowsDocumentLock(unittest.TestCase):
                 self.assertEqual(reader.read(), before)
             self.assertEqual(store.read()["name"], "Updated")
 
+    def test_publication_preserves_exact_destination(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            expected = set()
+            for size in range(1, 13):
+                name = "\U0001f30a " + "x" * size + ".json"
+                store = Store(folder / name)
+                store.init(blank("Before"))
+                store.commit([dict(op="rename", name="After")], 0)
+                self.assertEqual(store.read()["name"], "After")
+                expected.update((name, name + ".lock"))
+                self.assertEqual({p.name for p in folder.iterdir()}, expected)
+
     def test_companion_is_stable_and_released_on_failure(self):
         import msvcrt
         from core.storage import _document_lock
