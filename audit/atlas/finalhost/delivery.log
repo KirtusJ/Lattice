@@ -1,0 +1,8 @@
+106 input 383165 output 624336 CLI wall seconds 0.141
+4096 input 14805861 output 18795916 CLI wall seconds 0.869
+chromium 158.0.8127.0 106 wall seconds to first status 0.718 then find last 0.569 ID, title and body matched, no HTTP requests or page errors
+chromium 158.0.8127.0 4096 wall seconds to first status 2.792 then find last 0.274 ID, title and body matched, no HTTP requests or page errors
+chromium secondary workspace, exact URL selection, clipped body, explicit Live link returned to editable view, restored stale bookmark refused
+firefox 153.0 106 wall seconds to first status 0.492 then find last 0.335 ID, title and body matched, no HTTP requests or page errors
+firefox 153.0 4096 wall seconds to first status 1.996 then find last 0.227 ID, title and body matched, no HTTP requests or page errors
+firefox secondary workspace, exact URL selection, clipped body, explicit Live link returned to editable view, restored stale bookmark refused

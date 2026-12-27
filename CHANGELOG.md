@@ -1,5 +1,13 @@
 # Lattice releases
 
+## 1.0.0-alpha.5 · Atlas · 26 December 2026
+
+* [Explore 106 galaxy centres](docs/example/Local-Group.html), compare a 3D separation with its 2D projection and inspect either source. Store a [physical or coordinate frame](docs/atlas.md) in ordinary v1 components. The CLI produces JSON or offline HTML. No workspace migration.
+* Shade small spherical marks in 3D and retain horizontal labels through camera motion. Retain larger hit areas, stable keyboard order and depth-aware picking. Ease the last step of dense Field refinement. The [visual trials](audit/atlas/visual/README.md) include the cost of disabling grouping.
+* Bind composite CLI edits to the document they opened. Check publication paths before writing. Separate caller-owned results from internal snapshots. Compare [host behavior](audit/atlas/hardening/README.md) and [selection latency](audit/atlas/finalhost/README.md).
+* Introduce the [Lattice mark](brand/README.md), refresh the [guide images](audit/atlas/gallery/README.md) from one application lock and use a [Lattice workspace](audit/atlas/ledger/gallery.json) to track them.
+* [Adversarial review](audit/atlas/README.md) covers the full application, including the parts unchanged by Atlas. This is a local evaluation build.
+
 ## 1.0.0-alpha.4 · Regions review · 26 December 2026
 
 * Navigate named, explicitly unnamed and unassigned sections in 2D or 3D. Each [frame](docs/sections.md) carries at most 16 records and outlines together. Cross-frame pins still matter.

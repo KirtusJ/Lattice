@@ -63,3 +63,14 @@ The runtime also rejected all 72 structural mutations. Except for checksum-speci
 The first byte probe passed a packet with 16 MiB of text in one output body, impossible in a 16 MiB source workspace. The corrected checker rejects it. A packet over 16 MiB that repeats one valid 8 MiB rule in its guidance still passes. These two controls exercise the difference between the source and packet limits.
 
 A title edit failed the original digest check. Recomputing its digest passed internal consistency. Comparing the edited packet with the original receipt or source detected the change. The suite validates all three schemas against the draft meta-schema, compares shared definitions, exercises all eight operations, and independently traverses cited inputs for 58 live and locked packets across Rain study, Tide and Glass Bay. CLI checks on both stores cover import, export, packet, check-packet, apply, stale replay and rollback after a failed second operation. These fixed cases give no coverage guarantee for other validators or arbitrary graphs.
+
+## Optional metric projection
+
+[metric.schema.json](metric.schema.json) describes a single component.
+[atlas.schema.json](atlas.schema.json) describes the selected output of
+`lattice atlas`. The original workspace and its change-set shape stay
+compatible. Run `python3 -B schemas/check_atlas.py` after building, with
+jsonschema available. Test the result against the runtime as well. JSON
+Schema can accept an integral float as an integer. The host rejects
+floating priorities and checks exact frame agreement across records.
+See [the two-bead example](examples/bench.json) and [guide](../docs/atlas.md).

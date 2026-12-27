@@ -2,7 +2,7 @@
 
 A Catalyst can be useful for one period, lose support and later become useful again. An editor needs to see which inputs came together and which earlier decision still cites them. This is why the volume and the clock are separate. Turning the camera disambiguates crossings. Advancing time changes the records under inspection. Neither operation edits the document.
 
-![An empty workspace with a centered cloud in a measured cube.](screens/empty-dark.webp)
+![An empty workspace with a centered cloud inside a gridded cube.](screens/empty-dark.webp)
 
 The grain is a depth cue with no IDs, links or hit targets. Turn it off in Settings. Only records count. Automatic coordinates have no units. Add [revision-specific coordinates and axis meanings](placement.md) for a measured survey. Distance, direction on the screen and color saturation cannot establish support or causality. Inspect a link to see which revision it cites.
 

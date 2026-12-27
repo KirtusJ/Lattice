@@ -1,6 +1,24 @@
-# Lattice · 1.0.0-alpha.4
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="brand/night.png">
+  <source media="(prefers-color-scheme: light)" srcset="brand/day.png">
+  <img width="100%" src="brand/day.png" alt="Lattice. Trace a decision through space and time. A warm reference connects three planes of changing evidence.">
+</picture>
 
-**What did we rely on, and does it still hold?** Lattice keeps decisions, evidence and working notes in a versioned graph on your machine. Trace a conclusion to the exact observations its author used, inspect a change in three dimensions and compare states across time. You decide which conclusions to revise.
+# Lattice · 1.0.0-alpha.5
+
+**What did we rely on, and does it still hold?** Lattice keeps decisions, evidence and working notes in a versioned graph on your machine. Follow an argument to the exact revisions its author saw. Save a baseline, inspect what changed and decide which conclusions to revise.
+
+[Open the Local Group](docs/example/Local-Group.html) · [Try the workbench tour](docs/example/Lattice-Tour.html) · [Install](#run-it) · [Current review](audit/atlas/README.md) · [Model and color](brand/README.md)
+
+## Start at the Milky Way
+
+Download [Local-Group.html](docs/example/Local-Group.html) with **Download raw file** and open it locally. Explore 106 galaxy centres in one physical frame. Choose **Vicinity** and **Close up** to approach the Milky Way. Or choose **Measure**, enter **M31**, and rotate the view. Does the distance change?
+
+![The Milky Way and Andromeda in a three-dimensional selection from the Local Group.](docs/screens/atlas.png)
+
+Use **Inspect Andromeda → Measure → M32** and switch to **2D**. Two centres almost coincide on screen. The full separation is still about 6.5 kpc. **Inspect M 32** shows how much the answer depends on the input estimates. This historical sample stops at galaxies. The scale spheres use several different definitions of size. [Read the map](docs/atlas.md) · [Selection and sources](examples/local_group/README.md) · [Author a frame](docs/atlas.md#run-it-with-your-own-data)
+
+## Follow the evidence
 
 ![Coast in Regions, with four visible records and four outlined destinations.](docs/screens/regions-coast.webp)
 
@@ -15,13 +33,13 @@
 Use **Linux x86-64**, 64-bit Python 3.11+, GNU Make, GCC, binutils, coreutils and gzip. The default build is offline. It verifies and links the checked Canary assembly and compiles the Humboldt programs with the [bundled runtime](runtime/README.md). No account, remote API, npm or database service is required.
 
 ```sh
-git clone --branch review/regions https://github.com/KirtusJ/Lattice.git
+git clone https://github.com/KirtusJ/Lattice.git
 cd Lattice
 make all
 ./lattice serve --open
 ```
 
-You can also [download the source](https://github.com/KirtusJ/Lattice/archive/refs/heads/review/regions.zip) and run the last two lines inside the extracted folder. If no browser opens, visit [127.0.0.1:7331](http://127.0.0.1:7331/). Ctrl+C stops the server. Your changes stay on disk. If the extraction tool removed the executable bit, run `chmod u+x lattice` in the project directory.
+You can also [download the source](https://github.com/KirtusJ/Lattice/archive/refs/heads/main.zip) and run the last two lines inside the extracted folder. If no browser opens, visit [127.0.0.1:7331](http://127.0.0.1:7331/). Ctrl+C stops the server. Your changes stay on disk. If the extraction tool removed the executable bit, run `chmod u+x lattice` in the project directory.
 
 The first launch creates **Glass Bay**, a fictional coastal survey. Choose **Workspace data → New** for a blank SQLite or JSON workspace. The default file is `$XDG_DATA_HOME/lattice/workspace.sqlite`, usually `~/.local/share/lattice/workspace.sqlite`. The workspace dialog shows the exact local file in use. Set `LATTICE_DB` or pass `--db PATH` before a command to use another file. Back up a full **Export** before experimenting with valuable work.
 
@@ -31,7 +49,7 @@ The first launch creates **Glass Bay**, a fictional coastal survey. Choose **Wor
 | --- | --- |
 | Where should I zoom next? | **Regions** shows section names, outlines and descendant counts. Open one to replace the current level. If no sections are assigned, automatic groups are labeled separately. |
 | Which records depend on this input? | Use **Mesh → Impact**, the inspector or the CLI. A region shows only local connections. |
-| Where were the measurements taken? | **Field** preserves saved coordinates. Region layouts are local diagrams. |
+| How far apart are these records? | **Atlas** uses one declared unit and frame. **Field** supports normalized placement. Regions draws local diagrams. |
 | Which conclusions changed? | **Explore time** compares revisions, saved selections or world intervals. |
 
 To serve just the section reader on a free local port after building, run
@@ -82,7 +100,7 @@ Open [third-bell.html](docs/example/third-bell.html) from the extracted project.
 
 Two more handoffs are in the review files. In [Night ferry](audit/print/README.md), one forwarding choice changes which rules reach a print editor. The [release recommendation](audit/decision/README.md) reconstructs how an apparently clean review still missed a problem.
 
-![The third bell splits into a corrected gauge and a staff reading. Both lead back to the same plan.](docs/screens/citations.png)
+![The third bell splits into a corrected gauge and a staff reading. Both lead back to Glassfin Observatory v1.](docs/screens/citations.png)
 
 ## Command line
 
@@ -118,6 +136,7 @@ Use `./lattice --help` for commands. The in-app terminal and `./lattice shell` s
 
 | What you need | Input or output |
 | --- | --- |
+| Physical or coordinate inspection | [Atlas](docs/atlas.md) emits selected positions, named measurements, warnings and excerpts as JSON or standalone HTML. Check the JSON before sharing. |
 | Durable backup or migration | [Workspace](schemas/workspace.schema.json) with every revision, role, pin, lock, component, fact and payload. Use `validate`, `import`, `verify` and `export`. Import requires a fresh destination. |
 | An exact decision with its cited evidence | [Packet](schemas/packet.schema.json) with one output, all reachable input snapshots, warnings, guidance and checksum. CLI and MCP default to 65,536 UTF-8 bytes. The browser asks for up to 64 MiB. An oversize request returns the required size. |
 | Independent readback | `check-packet FILE` checks internal consistency. Add `--sha256 HEX` to compare with a retained receipt or `--against` for the current source projection, including generation. A matching checksum alone cannot establish origin or truth. |
@@ -147,7 +166,7 @@ Start with `lattice_summary`, then `lattice_search`, `lattice_slice`, `lattice_w
 | Layer | Responsibility |
 | --- | --- |
 | [Canary](backend/README.md) | Native graph indexing, traversal, cycles, degrees, route recovery and pin classification. The C writers and contracts generate checked Canary programs. |
-| [Humboldt](frontend/view.txt) | Browser shell, [Regions view](frontend/regions.txt), rows, inspector, [mesh positions](frontend/layout/README.md) and [packet traversal](taylor/Hops.hn). The runtime uses Emperor internally. |
+| [Humboldt](frontend/view.txt) | Browser shell, [Atlas](frontend/atlas.txt), [Regions view](frontend/regions.txt), rows, inspector, [mesh positions](frontend/layout/README.md) and [packet traversal](taylor/Hops.hn). The runtime uses Emperor internally. |
 | [Host](core/) | Python handles [section partitioning](core/regions.py), document transactions, storage, validation, adapters, CLI, local HTTP and stdio. [JavaScript and CSS](frontend/assets/) handle browser events, editing, SVG paths, motion, camera controls and appearance. |
 | [Splendida and Lean](proofs/README.md) | Check finite invariants, concrete observations and stated mathematical models. Each proof has explicit hypotheses. |
 | [Taylor](taylor/README.md) | Guest trials, [Coast questions](taylor/layers.csv), example tables for Glassfin, Nine Knocks, Archipelago and Strata, protocol templates, a traversal program and a first-use worksheet, coordinated inside Tailorbird on a disposable VM. |
@@ -161,7 +180,7 @@ make test
 make check-layout
 ```
 
-Start with [the Regions review](audit/regions/README.md). Earlier builds are documented in the [adaptive graph and time review](audit/adaptive/README.md), the [main release review](audit/promotion/README.md), [volume and time review](audit/volume/README.md) and [evidence index](evidence/README.md). The following evidence describes earlier builds, including the control. Start with [the review findings](audit/README.md), [how the six challenges were examined](audit/examination.md) and [RC3 qualification](audit/rc3/README.md). The examination found [a search and message-depth discrepancy](audit/acceptance/README.md) after RC1 passed, then [a misleading handoff label](audit/acceptance/rc2.md) after RC2 passed. Both corrections have failing and passing records in Git.
+Start with the [Atlas review and limits](audit/atlas/README.md). The [current guide catalogue](audit/atlas/ledger/README.md) uses Lattice to check its own screenshot history. Earlier builds are documented in the [Regions review](audit/regions/README.md), [adaptive graph and time review](audit/adaptive/README.md), the [main release review](audit/promotion/README.md), [volume and time review](audit/volume/README.md) and [evidence index](evidence/README.md). The following evidence describes earlier builds, including the control. Start with [the review findings](audit/README.md), [how the six challenges were examined](audit/examination.md) and [RC3 qualification](audit/rc3/README.md). The examination found [a search and message-depth discrepancy](audit/acceptance/README.md) after RC1 passed, then [a misleading handoff label](audit/acceptance/rc2.md) after RC2 passed. Both corrections have failing and passing records in Git.
 
 | Inspect | Evidence |
 | --- | --- |

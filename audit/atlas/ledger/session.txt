@@ -1,0 +1,12 @@
+New application 9 stale links 10 upstream ['shot-archipelago-time', 'shot-citations', 'shot-compare', 'shot-delta', 'shot-empty-dark', 'shot-regions-bay', 'shot-regions-coast', 'shot-regions-field', 'shot-strata-zoom']
+Wrong shortcut 0 stale links 0 upstream []
+Captures pending review 9 stale links 1 upstream ['text-archipelago-time', 'text-citations', 'text-compare', 'text-delta', 'text-empty-dark', 'text-regions-bay', 'text-regions-coast', 'text-regions-field', 'text-strata-zoom']
+Reviewed guide 0 stale links 0 upstream []
+Reviewed guide 0 stale links 0 upstream []
+json four locks and guide checked
+Reviewed guide 0 stale links 0 upstream []
+sqlite four locks and guide checked
+Rejected swap
+Rejected crop
+Rejected rewrite
+Rejected old pair

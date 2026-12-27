@@ -1,0 +1,57 @@
+assets	engine	probe	exit_status	seconds	tests_run	note
+V4	node	field-paint	0	1	-	-
+V4	chromium	spatial	0	9	6	-
+V4	chromium	volume_picking	0	6	5	-
+V4	chromium	screen	0	5	1	-
+V4	chromium	field_disclosure	0	9	4	-
+V4	chromium	regions_browser	0	40	13	-
+V4	chromium	adaptive_browser	0	28	8	-
+V4	chromium	stream	0	73	24	-
+V4	chromium	volume_time	0	38	9	-
+V4	chromium	flat_labels	0	18	6	-
+V4	chromium	coincident	1	12	1	5s ready assertion before group checks
+V4	chromium	icon_lifetime	0	8	1	-
+V4	chromium	pop.py	0	21	1	-
+V4	chromium	region_bridge	0	10	2	-
+V4	harness	region_lifetime	1	0	-	harness argument error, rerun as Chromium-only standalone
+V4	chromium	time_judgments_browser	0	7	1	-
+V4	chromium	restored_browser	0	19	7	-
+V4	node	field-paint	0	1	-	-
+V4	firefox	spatial	0	13	6	-
+V4	firefox	volume_picking	0	11	5	-
+V4	firefox	screen	0	8	1	-
+V4	firefox	field_disclosure	0	15	4	-
+V4	firefox	regions_browser	0	55	13	-
+V4	firefox	adaptive_browser	0	43	8	-
+V4	firefox	stream	0	110	24	-
+V4	firefox	volume_time	0	69	9	-
+V4	firefox	flat_labels	0	26	6	-
+V4	firefox	coincident	0	14	1	-
+V4	firefox	icon_lifetime	0	13	1	-
+V4	firefox	pop.py	0	25	1	-
+V4	firefox	region_bridge	0	13	2	-
+V4	harness	region_lifetime	1	0	-	harness argument error, rerun as Chromium-only standalone
+V4	firefox	time_judgments_browser	0	9	1	-
+V4	firefox	restored_browser	0	25	7	-
+V5	node	field-paint	0	1	-	-
+V5	chromium	coincident	0	11	1	-
+V5	chromium	field_disclosure	0	17	4	-
+V5	chromium	spatial	0	21	7	-
+V5	chromium	adaptive_browser	0	45	8	-
+V5	chromium	volume_time	0	50	9	-
+V5	chromium	pop.py	0	16	1	-
+V5	chromium	stream	0	93	24	-
+V5	node	field-paint	0	1	-	-
+V5	firefox	coincident	1	18	1	5s ready assertion before group checks
+V5	firefox	field_disclosure	0	30	4	-
+V5	firefox	spatial	0	28	7	-
+V5	firefox	adaptive_browser	0	60	8	-
+V5	firefox	volume_time	0	60	9	-
+V5	firefox	pop.py	0	24	1	-
+V5	firefox	stream	0	97	24	-
+V5	firefox	coincident	0	19	1	repeat
+V5	chromium	coincident	1	14	1	repeat, 5s ready assertion before group checks
+7005cfc	chromium	coincident	0	8	1	-
+7005cfc	chromium	spatial	0	11	7	-
+7005cfc	firefox	coincident	0	10	1	-
+7005cfc	firefox	spatial	0	14	7	-

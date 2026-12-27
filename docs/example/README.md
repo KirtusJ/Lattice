@@ -1,4 +1,12 @@
-# What can the next researcher defend?
+# Portable views
+
+Download each HTML file with **Download raw file** and open it locally.
+
+* [Local Group](Local-Group.html) shows the metric viewer. See [Atlas](../atlas.md) for units, uncertainty and how to reproduce the view.
+* [Lattice Tour](Lattice-Tour.html) demonstrates the graph and time controls with three sample workspaces. [Rebuild the tour](../../demo/README.md).
+* [Third Bell](third-bell.html) is the earlier exact-pin handoff below. Its historical data and HTML are unchanged and checked against the current reader generator.
+
+## What can the next researcher defend?
 
 Open [third-bell.html](third-bell.html) from the downloaded project in any modern browser. The HTML is self-contained. Follow the upper and lower branches. At the original zero check the gauge offset was 6 cm, so 148 − 6 = 142 cm. The staff photo places the water midway between 140 cm and 144 cm. The agreement applies to the third bell under that correction.
 

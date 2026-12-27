@@ -1,0 +1,8 @@
+json Atlas v1 / risk 0 vs live v2 / risk 1, 800 Unicode characters, 3 named facts, excluded markers absent, notices present, overwrite refused
+json 2 MCP protocols × 5 locked queries matched CLI. Packet retained full payload and pinned input.
+json Restricted assets withheld, 30 mixed reads matched, separate workspace refused, 11 stale actions and changed packet refused after replacement.
+json Unrelated replacement at g1. Snapshot guards refused. Matching packet and generation-only apply accepted. At g2 the previous packet failed.
+sqlite Atlas v1 / risk 0 vs live v2 / risk 1, 800 Unicode characters, 3 named facts, excluded markers absent, notices present, overwrite refused
+sqlite 2 MCP protocols × 5 locked queries matched CLI. Packet retained full payload and pinned input.
+sqlite Restricted assets withheld, 30 mixed reads matched, separate workspace refused, 11 stale actions and changed packet refused after replacement.
+sqlite Unrelated replacement at g1. Snapshot guards refused. Matching packet and generation-only apply accepted. At g2 the previous packet failed.
