@@ -65,6 +65,7 @@ fn shell() {
         "<div class='overline'>Workspace</div>")
     nav("mesh", "waypoints", "Mesh")
     btn("regions", "boxes", "Regions", "plain")
+    put("<button data-a='atlas' hidden>") ico("boxes") put("Atlas</button>")
     nav("records", "list", "Records")
     nav("review", "circle-alert", "Review")
     nav("protocols", "shield-check", "Protocols")

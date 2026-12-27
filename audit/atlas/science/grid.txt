@@ -1,0 +1,6 @@
+'Lattice.Atlas.translation' depends on axioms: [propext, Quot.sound]
+'Lattice.Atlas.uniformScale' depends on axioms: [propext]
+'Lattice.Atlas.scaleOrder' depends on axioms: [propext]
+'Lattice.Atlas.pathRatio' depends on axioms: [propext, Quot.sound]
+'Lattice.Atlas.axisStretchWitness' does not depend on any axioms
+Lean checked 313 centre intervals and rejected the altered M31 X.

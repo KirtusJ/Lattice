@@ -1,0 +1,72 @@
+# Physical and coordinate viewer. Static shell only. Data enters via a separate snapshot.
+fn glyph(d) {
+    put("<svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='",d,"'/></svg>")
+}
+fn tool(id,title,d) {
+    put("<button id='",id,"' title='",title,"' aria-label='",title,"'>")
+    glyph(d)
+    put("</button>")
+}
+fn main(p) {
+    if len(p) { stop("unexpected input") }
+    put("<!doctype html><html lang='en'><head><meta charset='utf-8'>",
+        "<meta name='viewport' content='width=device-width,initial-scale=1'>",
+        "<title>Atlas · Lattice</title><!--assets--><link rel='icon' href='/mark.svg'>",
+        "<link rel='stylesheet' href='/atlas.css'><script defer src='/atlas.js'></script><!--end--></head><body>",
+        "<header><div class='brand'><svg width='29' height='29' viewBox='0 0 36 36' aria-hidden='true'>",
+        "<g stroke='currentColor' stroke-width='2' fill='none' stroke-linejoin='round'>",
+        "<path d='m18 2 14 8v16l-14 8-14-8V10zM4 10l14 8 14-8M18 18v16'/>",
+        "<path d='M11 6v15l14 9M25 6v15L11 30'/></g><circle cx='18' cy='18' r='3.5' fill='var(--sun)'/></svg>",
+        "Lattice</div><span class='slash'>/</span><span class='sub'>Atlas</span>",
+        "<button class='finder' id='find'>")
+    glyph("M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0ZM16 16l5 5")
+    put("<span>Find a record</span><kbd>/</kbd></button><a id='back' hidden>Workbench ↗</a>")
+    tool("theme","Switch theme","M20 15a8.5 8.5 0 0 1-11-11A9 9 0 1 0 20 15Z")
+    tool("help","Controls and conventions","M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2M12 17h.01")
+    put("</header><main><section aria-label='Spatial view' id='scene'>",
+        "<canvas aria-label='Metric atlas. Drag to orbit, shift-drag to pan. Press slash to find a record.' tabindex='0' id='map'></canvas>",
+        "<div id='heading'><div id='category' class='kicker'>Metric atlas</div><h1 id='name'>Opening…</h1>",
+        "<div id='meta' class='mono'></div></div>",
+        "<div id='views' class='float'><button id='three' aria-pressed='true'>3D</button><button id='two' aria-pressed='false'>2D</button></div>",
+        "<div id='tools' class='float'>")
+    tool("plus","Zoom in","M5 12h14M12 5v14")
+    tool("minus","Zoom out","M5 12h14")
+    tool("fit","Fit all (0)","M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5")
+    tool("pan","Pan instead of orbit","M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3")
+    tool("tune","Display settings","M4 7h6m4 0h6M4 17h10m4 0h2M10 7a2 2 0 1 0 4 0 2 2 0 0 0-4 0ZM14 17a2 2 0 1 0 4 0 2 2 0 0 0-4 0Z")
+    put("</div><div id='scale'><div id='scaleText' class='mono'></div><div id='rule'></div></div>",
+        "<div id='stops' class='float'><button id='overview'>Overview</button><button id='near'>Vicinity</button><button id='closeup'>Close up</button></div>",
+        "<div id='zoom' class='mono'></div><div id='hover' hidden></div><div role='alert' id='error' hidden></div></section>",
+        "<aside aria-label='Selected record'><div class='row'><span class='kicker' id='kind'></span><div class='pair'>")
+    tool("prev","Previous record","M15 6l-6 6 6 6")
+    tool("next","Next record","M9 6l6 6-6 6")
+    put("</div></div><h2 id='title' aria-live='polite'></h2><div class='mono' id='identity'></div>",
+        "<p id='warning' hidden></p><p id='body'></p>",
+        "<div class='actions'><button class='primary' id='focus'>")
+    glyph("M19 12a7 7 0 1 1-14 0 7 7 0 1 1 14 0ZM12 2v5m0 10v5M2 12h5m10 0h5")
+    put("Focus</button><button id='compare'>")
+    glyph("M2 15 15 2l7 7L9 22Zm5-5 3 3m1-7 3 3m-3 4 3 3")
+    put("Measure</button></div><section id='measurement' hidden><div class='row'><span class='kicker'>3D separation</span>")
+    tool("clear","Clear measurement","M6 6l12 12M6 18 18 6")
+    put("</div><div id='target'></div><strong id='distance'></strong><button id='framePair'>Fit pair</button></section>",
+        "<div class='block'><div class='row'><span class='kicker'>Position</span><span class='mono' id='unit'></span></div>",
+        "<div id='axes'></div><div id='frame'></div></div>",
+        "<div class='block'><span class='kicker'>Characteristic size</span><div class='metric' id='radius'></div><p id='definition'></p>",
+        "<label><input type='checkbox' id='markers' checked> Enlarge small markers</label><div id='actual'></div></div>",
+        "<details class='block' id='details'><summary>Source &amp; values</summary><p id='source'></p><dl id='facts'></dl><p class='mono' id='hash'></p></details>",
+        "</aside></main><footer><span id='status'></span><span id='hint'>Drag to orbit · Shift + drag to pan · Scroll to zoom</span><span id='edition'></span></footer>",
+        "<dialog id='box' aria-labelledby='dialogTitle'><div class='row'><h2 id='dialogTitle'>Find</h2>")
+    tool("dismiss","Close","M6 6l12 12M6 18 18 6")
+    put("</div><div id='searchPanel'><input type='search' id='query' aria-label='Search name or ID' placeholder='Name or ID' autocomplete='off'><div id='matches'></div></div>",
+        "<div id='prefs'><label for='density'>Nameplates</label><select id='density'><option value='few'>Sparse</option><option value='auto' selected>Adaptive</option><option value='more'>Detailed</option><option value='none'>Off</option></select>",
+        "<label><input id='grid' type='checkbox' checked> Reference grid</label><label><input id='motion' type='checkbox' checked> Smooth navigation</label>",
+        "<label><input id='shade' type='checkbox' checked> Draw scale shells</label>",
+        "<p>One world unit has the same scale along each axis. Rotation can shorten a projected distance. Measure always uses all three coordinates.</p></div>",
+        "<div id='guide'><p>Drag to orbit. Hold Shift or select Pan to slide. Wheel or pinch to zoom. Select a marker, then try Vicinity or Close up. The view stops at the record.</p>",
+        "<p>Search with / to reveal an overlapping record. With the map focused, use arrows to turn, Shift + arrows to pan, + and − to zoom, F to focus or 0 to fit. In 2D the view looks down Z.</p>",
+        "<p>Measure chooses a second record. The line is a ruler, never evidence of a link. Distances use nominal positions without uncertainty propagation.</p>",
+        "<p>A sphere is a scale symbol. Its radius can describe a different measurement for each record. Check the definition and source before comparing. The largest visible disks have a surface grid for orientation.</p>",
+        "<p>Turn off enlarged markers to inspect actual scale. Unresolved sizes have no physical surface. A selection reticle is always a guide. Labels may drop out to avoid collisions.</p>",
+        "<p>Only selected revisions with metric components appear. Reopen the atlas to see changes. Source values are author supplied.</p></div></dialog></body></html>")
+    return 0
+}

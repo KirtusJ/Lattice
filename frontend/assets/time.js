@@ -221,7 +221,7 @@ export class TimeRoom{
     $('reelFind').oninput=()=>{this.pause();this.list()}
     this.room.oncancel=e=>{e.preventDefault();this.leave()}
     this.room.onkeydown=e=>{
-      if(e.target.closest('input,select,button,#canvas'))return
+      if(e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,select,button,#canvas'))return
       if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
         e.preventDefault();this.advance(e.key==='ArrowRight'?1:-1)
       }
@@ -529,7 +529,8 @@ export class TimeRoom{
       $('frameName').textContent=name
       input.setAttribute('aria-valuetext',name)
       if(!immediate){
-        $('frameCount').textContent=d.nodes.length+' records · '+d.edges.length+' links'+
+        const count=(value,unit)=>value+' '+unit+(value===1?'':'s')
+        $('frameCount').textContent=count(d.nodes.length,'record')+' · '+count(d.edges.length,'link')+
           (d.omitted?' · '+d.omitted+' outside':'')
         const errors=d.nodes.filter(n=>n.spanError).length
         $('frameInfo').textContent=(time?stamp(time)+' · ':'')+explanation[mode]+

@@ -7,7 +7,7 @@ import sqlite3
 import stat
 import tempfile
 
-from .document import MAX_BYTES, Fault, digest, encoded, loads, require, validate
+from .document import MAX_BYTES, Fault, digest, encoded, loads, number, require, validate
 from .workspace import apply
 
 
@@ -67,9 +67,18 @@ def _staged(path, data):
         name.unlink(missing_ok=True)
 
 
+def _wire_path(path):
+    """Paths can appear in JSON receipts and in the browser shell."""
+    try:
+        str(path).encode("utf-8")
+    except UnicodeEncodeError:
+        raise Fault("Use a UTF-8 path", field="path") from None
+    return path
+
+
 def publish(path, data):
     """Write a fresh export without overwriting an existing destination."""
-    path = Path(path)
+    path = _wire_path(Path(path))
     _require_sync()
     path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     with _staged(path, data) as temp:
@@ -84,14 +93,17 @@ def _text(x):
     return encoded(x).decode()
 
 
-def _check_snapshot(snapshot, checksum):
+def _check_snapshot(snapshot, checksum, generation, expected):
+    # Keep generation conflicts distinguishable from same-generation restores.
+    require(number(expected, "expected", 0) == generation, "The workspace changed. Reload before editing.",
+            "expected", "conflict")
     require(snapshot == checksum, "The workspace changed. Copy the draft before reloading.",
             "snapshot", "conflict")
 
 
 class Store:
     def __init__(self, path):
-        self.path = Path(path).expanduser().absolute()
+        self.path = _wire_path(Path(path).expanduser().absolute())
         self.document = self.path.suffix.lower() == ".json"
         self.driver = "document" if self.document else "sqlite"
 
@@ -158,7 +170,7 @@ class Store:
                        ((i, l["name"], _text(l)) for i, l in enumerate(doc["locks"][old_locks:], old_locks)))
 
     @staticmethod
-    def _load(db, *, snapshot=None):
+    def _load(db, *, snapshot=None, expected=None):
         row = db.execute("SELECT format, name, generation, unsettled, sha256 FROM workspace WHERE singleton=1").fetchone()
         require(row is not None, "Missing workspace row", code="damaged")
         fmt, name, gen, unsettled, checksum = row
@@ -169,7 +181,7 @@ class Store:
         validate(doc)
         require(digest(doc) == checksum, "Workspace digest differs. Restore a known export.", code="damaged")
         if snapshot is not None:
-            _check_snapshot(snapshot, checksum)
+            _check_snapshot(snapshot, checksum, gen, expected)
         return doc
 
     def _guard(self):
@@ -199,14 +211,14 @@ class Store:
             with _document_lock(self.path):
                 before = self.read()
                 if snapshot is not None:
-                    _check_snapshot(snapshot, digest(before))
+                    _check_snapshot(snapshot, digest(before), before["generation"], expected)
                 after, receipt = apply(before, changes, expected)
                 with _staged(self.path, encoded(after)) as tmp:
                     os.replace(tmp, self.path)
                     _fsync_dir(self.path.parent)
             return receipt
         with self._sql(True) as db:
-            before = self._load(db, snapshot=snapshot)
+            before = self._load(db, snapshot=snapshot, expected=expected)
             after, receipt = apply(before, changes, expected)
             self._save(db, after, len(before["revisions"]), len(before["locks"]))
         return receipt

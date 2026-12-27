@@ -66,7 +66,7 @@ fn main(p) {
         "<p>Named and unnamed sections come from record metadata. No section marks records without it. ",
         "Invalid section marks malformed data. Area groups by position and Set groups by graph traversal. ",
         "Pages divide wide levels. Distances here do not measure physical space.</p>",
-        "<p>Dots are individual records. Select one to see a revision excerpt. Lines connect IDs on this level. ",
+        "<p>Small spheres in 3D and dots in 2D are individual records. Select one to see a revision excerpt. Lines connect IDs on this level. ",
         "A line does not verify a pin. In dense views, select a record to trace its local links. Other pins are counted separately. Use the workbench for the full evidence.</p>",
         "<p><strong>Review</strong> means a direct input changed or has no chosen version. ",
         "<strong>Indirect</strong> means the warning is further along a dependency path. ",

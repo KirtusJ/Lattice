@@ -83,9 +83,12 @@ export class Mesh {
     this.x=this.y=0
     this.pointers=new Map()
     this.el.addEventListener('wheel',e=>{
+      // A trackpad pinch can arrive as Ctrl+wheel. Keep browser zoom available.
+      if(e.ctrlKey||e.metaKey||!e.deltaY)return
       e.preventDefault()
       const r=this.el.getBoundingClientRect()
-      this.zoom(Math.exp(clamp(-e.deltaY*.0016,-.6,.6)),e.clientX-r.x,e.clientY-r.y)
+      const amount=e.deltaY*(e.deltaMode===1?20:e.deltaMode===2?r.height:1)
+      this.zoom(Math.exp(clamp(-amount*.0016,-.6,.6)),e.clientX-r.x,e.clientY-r.y)
     },{passive:false})
     this.el.addEventListener('pointerdown',e=>this.down(e))
     // Our pointer handler opens a sheet. Suppress the compatibility click
@@ -96,6 +99,7 @@ export class Mesh {
     for(const type of ['pointerup','pointercancel','lostpointercapture'])this.el.addEventListener(type,e=>this.up(e))
     this.el.addEventListener('dblclick',e=>{if(!this.pick(e))this.fit()})
     this.el.addEventListener('keydown',e=>{
+      if(e.ctrlKey||e.metaKey||e.altKey)return
       if(e.key==='Escape')this.orbit.close()
       if(['+','=','-','0'].includes(e.key)){
         e.preventDefault()
@@ -127,10 +131,16 @@ export class Mesh {
     for(const p of this.app.field.active?this.app.field.visible:this.points.values()){
       if(p.off||!p.xyz)continue
       const d=(p.x-q.x)**2+(p.y-q.y)**2
-      if(d>Math.max(this.app.field.active&&!p.count?6:12,p.radiusOnScreen+4)**2)continue
+      const target=this.app.field.active?(p.count?12:6):16
+      if(d>Math.max(target,p.radiusOnScreen+4)**2)continue
       // At a shared center, Shift-click must reach the enclosing summary.
-      if(e.shiftKey&&d===distance&&p.count&&!best?.count){best=p;continue}
-      if(d<distance||(d===distance&&p.d>best?.d)){distance=d;best=p}
+      // Round trips through the screen CTM can move a coincident center
+      // a few ulps. Use depth for that tie, independent of role and order.
+      if(Math.abs(d-distance)<1e-10){
+        if(e.shiftKey&&!!p.count!==!!best.count){
+          if(p.count)best=p
+        }else if(p.d>best.d)best=p
+      }else if(d<distance){distance=d;best=p}
     }
     return best
   }
@@ -355,7 +365,9 @@ export class Mesh {
     }
     for(const p of this.points.values()){
       p.near=near.has(p.id)
-      p.el.classList.toggle('faint',!!id&&id!==this.key&&!p.near)
+      const faint=!!id&&id!==this.key&&!p.near
+      p.el.classList.toggle('faint',faint)
+      if(p.disk)p.disk.style.filter=faint?'saturate(.25) brightness(.7)':''
     }
   }
   selected(){
@@ -384,10 +396,15 @@ export class Mesh {
     p.glow=sv('circle',{'class':'halo',r:r+5},el)
     p.ring=sv('circle',{'class':'ring',r:r+6},el)
     p.outer=sv('circle',{'class':'outline',r},el)
-    if(this.points.size<60)sv('circle',{'class':'light',r:r+2},el)
+    if(!this.spatial&&this.points.size<60)sv('circle',{'class':'light',r:r+2},el)
     p.core=sv('circle',{'class':'core',r:r-4},el)
-    if(n.role==='Catalyst')sv('path',{'class':'point',d:'M0 -4 4 0 0 4 -4 0Z'},el)
-    if(n.role==='Seed')sv('circle',{'class':'point',r:2},el)
+    if(this.spatial){
+      // Keep the semantic hit targets in tab order. A separate decorative
+      // layer between arrows and labels can now sort by depth on each turn.
+      p.glow.style.opacity=p.outer.style.opacity=p.core.style.opacity=0
+      p.disk=sv('circle',{fill:'url(#sphere-'+n.role+')'},this.disks)
+    }else if(n.role==='Catalyst')sv('path',{'class':'point',d:'M0 -4 4 0 0 4 -4 0Z'},el)
+    if(!this.spatial&&n.role==='Seed')sv('circle',{'class':'point',r:2},el)
     p.flag=sv('circle',{'class':'attention',r:n.risk===1||n.unsettled?4.7:0},el)
     p.label=sv('text',{y:32},el)
     el.addEventListener('pointerenter',e=>{
@@ -525,6 +542,16 @@ export class Mesh {
     this.allPoints=Array.from(this.points.values())
     this.edgeCount=pairs.size
     for(const e of pairs.values())this.makeWire(this.points.get(e.source),this.points.get(e.to),e.drift||e.noCanon,pairs.has(e.to+' '+e.source))
+    this.disks=null
+    if(this.spatial){
+      this.disks=sv('g',{'aria-hidden':'true','pointer-events':'none','class':'spheres'},$('threads'))
+      this.lights=['Seed','Active','Catalyst'].map(role=>{
+        const color='--'+role.toLowerCase()
+        const paint=sv('radialGradient',{id:'sphere-'+role},this.defs)
+        const stops=Array.from({length:5},()=>sv('stop',{},paint))
+        return {paint,color,stops}
+      })
+    }
     for(const p of this.allPoints)this.makeNode(p)
     if(this.spatial){
       if(reset||!this.orbit.radius||!positions)this.orbit.fit(!positions||reset)

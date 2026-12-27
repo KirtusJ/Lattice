@@ -25,7 +25,7 @@ from .cli import read_command
 
 ASSETS = ROOT / "frontend" / "assets"
 MIME = {"css": "text/css", "js": "text/javascript", "svg": "image/svg+xml", "woff2": "font/woff2"}
-FILES = {"regions.js", "regions.css", "app.css", "app.js", "mesh.js", "editor.css", "volume.css", "orbit.js", "captions.js", "time.js", "delta.js", "field.js", "detail.js", "actions.js", "mark.svg", "icons.svg", "inter.woff2", "plex.woff2"}
+FILES = {"atlas.css", "atlas.js", "regions.js", "regions.css", "app.css", "app.js", "mesh.js", "editor.css", "volume.css", "orbit.js", "captions.js", "time.js", "delta.js", "field.js", "detail.js", "actions.js", "mark.svg", "icons.svg", "inter.woff2", "plex.woff2"}
 # Retain at most four immutable field replies per workspace. Across the
 # library's four resident workspaces the payload budget is at most 12 MiB.
 FIELD_REPLY_BUDGET = 3 * 1024 * 1024
@@ -221,6 +221,10 @@ class Workspace:
                 if p.get("compact") is True and p["request"]["query"] == "slice":
                     return compact_browser_slice(result)
                 return result
+            if op == "atlas":
+                from .atlas import project
+                fields(p, "action snapshot", optional="space lock")
+                return project(doc, p.get("lock"))
             if op == "region":
                 fields(p, "action", optional="space lock snapshot key")
                 key = p.get("key", "root")
@@ -288,6 +292,9 @@ class Workspace:
                     # time slices and exports continue to carry exact typed citations.
                     default = {**default}
                     default["placements"] = placement.index(doc)
+                    from .atlas import available
+                    if available(v):
+                        default["metric"] = True
                     # A workspace title cannot confer survey units. Recognize
                     # only the 12 original immutable station revisions.
                     if (doc["name"] == "Strata" and len(doc["revisions"]) >= 12 and
@@ -397,6 +404,7 @@ class Local(ThreadingHTTPServer):
         self.token = secrets.token_urlsafe(32)
         self._shell_gate = threading.Lock()
         self._regions_page = None
+        self._atlas_page = None
         if regions_only:
             # Validate exactly the opening we intend to serve. Prime the
             # bounded root before advertising readiness. Each actual request
@@ -489,6 +497,15 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(b"{}", status=404)
         if path == "/":
             return self.reply(self.server.page, "text/html")
+        if path == "/atlas":
+            try:
+                with self.server._shell_gate:
+                    if self.server._atlas_page is None:
+                        self.server._atlas_page = self.server._session(native("atlas", b"").decode())
+                    page = self.server._atlas_page
+                return self.reply(page, "text/html")
+            except (OSError, RuntimeError, UnicodeError):
+                return self.reply(b'{"message":"Rebuild the Atlas shell with make ui."}', status=500)
         if path == "/regions":
             try:
                 return self.reply(self.server.regions_page(), "text/html")

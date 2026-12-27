@@ -132,6 +132,7 @@ class Lattice {
     if(this.data&&(this.data.snapshot!==d.snapshot||this.renderLock!==this.lock))
       this.mesh.detach()
     const regions=document.querySelector('nav [data-a="regions"]')
+    document.querySelector('nav [data-a="atlas"]').hidden=!d.metric
     regions.disabled=!!this.lock
     regions.title=this.lock?'Return to live to browse regions':'Browse one section at a time'
     this.renderLock=this.lock
@@ -551,6 +552,13 @@ class Lattice {
         const key=this.pinKey()
         this.pins=this.pins.includes(key)?this.pins.filter(k=>k!==key):[key,...this.pins]
         save(this.pinName,this.pins);this.navigation();if(this.field.active&&this.page==='mesh')return this.draw();return
+      }
+      case 'atlas': {
+        if(!this.data?.metric||this.time.opened)return notify('Return to a metric workspace to open the atlas.')
+        const params=new URLSearchParams({space:this.space,snapshot:this.data.snapshot})
+        if(this.lock)params.set('lock',this.lock)
+        location.href='/atlas?'+params
+        break
       }
       case 'regions':
         if(this.lock||!this.data||this.time.opened)return notify('Return to the live mesh to browse regions.')

@@ -1,6 +1,33 @@
 // A small screen-space label planner for a bounded local view. All geometry
 // is in CSS pixels. It never moves a record, index entry or pointer target.
 export class Captions {
+  // Shared marker and caption geometry. The key light is partly fixed to
+  // the cube and partly to the viewer so the glint moves without losing
+  // contrast on the back side. This is a visual cue, not photometry.
+  static light({yaw=0,pitch=0}={}){
+    const c=Math.cos(yaw),s=Math.sin(yaw)
+    const u=-.55*c+.58*s,v=.58*c+.55*s
+    return {x:-.26+.28*u,y:-.29+.28*(-.60*Math.cos(pitch)-v*Math.sin(pitch))}
+  }
+  static ramp(color){
+    // Current themes supply six-digit sRGB tokens. Keep unknown palettes
+    // usable without inventing a different role for a high-contrast theme.
+    const tint=t=>{
+      if(!/^#[0-9a-f]{6}$/i.test(color))return color
+      const mix=i=>Math.round(parseInt(color.slice(i,i+2),16)*(1-Math.abs(t))+255*Math.max(t,0))
+      return 'rgb('+mix(1)+','+mix(3)+','+mix(5)+')'
+    }
+    return [[0,tint(.94)],[.18,tint(.61)],[.46,color],[.82,tint(-.24)],[1,tint(-.55)]]
+  }
+  static ball(ctx,x,y,r,ramp,key){
+    const paint=ctx.createRadialGradient(x+key.x*r,y+key.y*r,0,x,y,r)
+    if(paint?.addColorStop)for(const [stop,color] of ramp)paint.addColorStop(stop,color)
+    ctx.fillStyle=paint||ramp[2][1]
+    ctx.beginPath()
+    ctx.arc(x,y,r,0,2*Math.PI)
+    ctx.fill()
+  }
+
   // Advance width alone does not bound painted ink. A valid label can
   // contain zero-width format characters or a tower of combining marks.
   // Use the record ID in the graph only, preserving the authored title.

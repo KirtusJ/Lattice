@@ -305,7 +305,7 @@ export class Field {
     const warn=get('warn'),bg=get('map'),ink=get('ink')
     const count=m.points.size
     const large=count>650
-    const size=clamp(28/Math.sqrt(count+5),.8,5.1)*Math.pow(m.scale,.40)
+    const size=clamp(25/Math.sqrt(count+5),1.55,4.6)*Math.pow(m.scale,.35)
     const selected=m.points.get(m.key)
     const detail=this.app.settings.detail||'auto'
     // Sparse, disconnected records often need direct picking more than
@@ -325,12 +325,10 @@ export class Field {
     const {rows:incident,more}=focused?this.incidentFor(m.key):{rows:[],more:false}
     const related=new Set()
     for(const e of incident){related.add(e.a);related.add(e.b)}
-    const groups=Array.from({length:12},()=>[])
     for(const p of marks){
-      p.radiusOnScreen=clamp(size*p.mag*(1+Math.min(1,Math.sqrt(p.deg)/6)),1.05,9)
-      const role=p.node.role==='Active'?0:p.node.role==='Seed'?1:2
-      const band=clamp(Math.floor(2+p.d*1.8),0,3)
-      groups[role*4+band].push(p)
+      const weight=1+Math.min(.55,Math.sqrt(p.deg)/10)
+      const cue=p===selected?1.6:related.has(p)?.65:0
+      p.radiusOnScreen=clamp(size*p.mag*weight+cue,p===selected?4.5:1.2,7)
     }
     if(focused)candidates.push(selected)
     for(const p of related)if(p!==selected)candidates.push(p)
@@ -410,23 +408,31 @@ export class Field {
       }
       ctx.stroke();ctx.setLineDash([])
     }
-    for(let i=0;i<groups.length;i++){
-      const points=groups[i]
-      if(!points.length)continue
-      ctx.fillStyle=colors[points[0].node.role]
-      ctx.globalAlpha=(.70+.10*(i%4))*(count>4000&&m.scale<3?.75:1)
-      ctx.beginPath()
-      for(const p of points){
-        const s=p.radiusOnScreen
-        ctx.moveTo(p.x+s,p.y);ctx.arc(p.x,p.y,s,0,2*Math.PI)
+    // Draw each resident sphere once, far to near, even if it belongs
+    // to another role or the current selection. At identical depths the
+    // lowest traversal index wins a pick, so paint that point last.
+    const key=Captions.light(m.orbit)
+    const paint=Object.fromEntries(Object.entries(colors).map(([role,color])=>[role,Captions.ramp(color)]))
+    const ordered=marks.slice().sort((a,b)=>a.d-b.d||b.index-a.index)
+    if(count<=256){
+      for(const p of ordered)Captions.ball(ctx,p.x,p.y,p.radiusOnScreen,paint[p.node.role],key)
+    }else{
+      // Cache one material sample per role, not one per record. Regenerate
+      // on a turn or theme change. Only the current three images are kept.
+      const shade=[key.x,key.y,...Object.values(colors)].join('|')
+      if(this.shade!==shade){
+        this.shade=shade
+        this.balls??={}
+        for(const [role,ramp] of Object.entries(paint)){
+          const tile=this.balls[role]??=document.createElement('canvas')
+          tile.width=tile.height=32
+          Captions.ball(tile.getContext('2d'),16,16,16,ramp,key)
+        }
       }
-      ctx.fill()
-    }
-    ctx.globalAlpha=1
-    for(const p of related){
-      if(p.off||!p.inView)continue
-      ctx.beginPath();ctx.arc(p.x,p.y,p.radiusOnScreen+1.5,0,Math.PI*2)
-      ctx.fillStyle=colors[p.node.role];ctx.fill()
+      for(const p of ordered){
+        const r=p.radiusOnScreen
+        ctx.drawImage(this.balls[p.node.role],p.x-r,p.y-r,2*r,2*r)
+      }
     }
     for(const p of marks)if(p.landmark||p.node.risk===1||p.node.unsettled){
       ctx.strokeStyle=p.node.risk===1||p.node.unsettled?warn:ink
@@ -435,15 +441,13 @@ export class Field {
       ctx.beginPath();ctx.arc(x,y,s,0,2*Math.PI);ctx.stroke()
     }
     if(focused){
-      const p=selected,c=colors[p.node.role]
-      ctx.fillStyle=c;ctx.strokeStyle=c;ctx.setLineDash([])
-      const s=ring
-      ctx.fillStyle=bg
-      ctx.beginPath();ctx.arc(p.x,p.y,s+7,0,Math.PI*2);ctx.fill()
-      ctx.fillStyle=c;ctx.lineWidth=2
-      ctx.beginPath();ctx.arc(p.x,p.y,s,0,2*Math.PI);ctx.fill()
-      ctx.beginPath();ctx.arc(p.x,p.y,s+5,0,2*Math.PI);ctx.stroke()
-      ctx.fillStyle=bg;ctx.beginPath();ctx.arc(p.x,p.y,3,0,2*Math.PI);ctx.fill()
+      // Selection is an overlay. A hollow reticle leaves an occluding
+      // record visible even when it is closer than the current selection.
+      const p=selected
+      ctx.setLineDash([])
+      ctx.beginPath();ctx.arc(p.x,p.y,ring,0,Math.PI*2)
+      ctx.lineWidth=4;ctx.strokeStyle=bg;ctx.stroke()
+      ctx.lineWidth=1.8;ctx.strokeStyle=colors[p.node.role];ctx.stroke()
     }
     ctx.globalAlpha=1
     const occupied=[],targets=[]

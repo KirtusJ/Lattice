@@ -7,7 +7,7 @@ from pathlib import Path
 import shlex
 import sqlite3
 import sys
-from .document import MAX_BYTES, VERSION, Fault, blank, encoded, fields, loads, number, require, validate
+from .document import MAX_BYTES, VERSION, Fault, blank, digest, encoded, fields, loads, number, require, validate
 from .workspace import View
 from .storage import Store, publish
 from .query import READS, query
@@ -115,6 +115,9 @@ def parser():
             cmd.add_argument("targets", nargs="*")
     mcp = sub.add_parser("mcp", help="Run the local MCP stdio server")
     mcp.add_argument("--allow-write", action="store_true", help="Enable the generation-checked apply tool")
+    atlas = sub.add_parser("atlas", help="Read a metric atlas or save an offline HTML snapshot")
+    atlas.add_argument("--lock", help="Named baseline")
+    atlas.add_argument("--output", metavar="FILE", help="Create HTML with selected coordinates and excerpts")
     regions = sub.add_parser("regions", help="Read one section frame. Start at the root.",
                              description="Read one section frame. Edges index this frame’s nodes only.",
                              epilog="Risk uses the full selection. 0 means no detected input exposure, "
@@ -143,10 +146,17 @@ def from_file(name, limit=MAX_BYTES):
 
 
 def execute(store, cmd, a):
+    if cmd == "atlas":
+        from .atlas import project, offline
+        data = project(store.read(), a["lock"])
+        if a["output"] is None:
+            return data
+        publish(a["output"], offline(data))
+        return {"path": a["output"], "snapshot": data["snapshot"], "lock": a["lock"],
+                "points": len(data["points"]), "omitted": data["omitted"]}
     if cmd == "regions":
         from .web import Workspace
         if a["locate"] is not None:
-            from .document import digest
             from .regions import Regions
             doc = store.read()
             snapshot = digest(doc)
@@ -219,7 +229,10 @@ def execute(store, cmd, a):
             updated = [e for e in links if e["to"] != edge["to"] or e["type"] != edge["type"]]
             require(len(updated) < len(links), "Link not found", code="missing")
         cmd, a = "revise", {"id": a["id"], "links": updated}
-    return store.commit([dict(op=cmd, **a)], doc["generation"] if expected is None else expected)
+    # A restored workspace can share the generation read above. Check the
+    # exact opening under the writer lock, including for derived link lists.
+    return store.commit([dict(op=cmd, **a)], doc["generation"] if expected is None else expected,
+                        snapshot=digest(doc))
 
 
 def main():

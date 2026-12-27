@@ -3,7 +3,16 @@ import json
 from backend import mesh
 from .document import Fault, MUTABLE, digest, encoded, fields, number, require
 from .temporal import slice_graph
-from .workspace import View, compare
+from .workspace import RevisionView, View, compare
+
+
+def _copy_json(value):
+    """Copy each container occurrence in validated JSON, even for repeated Python objects."""
+    if type(value) is list:
+        return [_copy_json(v) for v in value]
+    if type(value) is dict:
+        return {key: _copy_json(v) for key, v in value.items()}
+    return value
 
 
 def witness(view, start, end, reverse=False):
@@ -67,10 +76,13 @@ def contrast(view, key, source, target=None):
             r = view.index.get((key, r["parent"]))
     prior = set(ancestors(left))
     base = next(v for v in ancestors(right) if v in prior)
-    fields = {k: {"before": left[k], "after": right[k]} for k in MUTABLE.split()
-              if encoded(left[k]) != encoded(right[k])}
+    changes = {}
+    for field in MUTABLE.split():
+        # Compare canonical bytes so that -0.0 and 0.0 remain distinct.
+        if encoded(left[field]) != encoded(right[field]):
+            changes[field] = {"before": _copy_json(left[field]), "after": _copy_json(right[field])}
     return {"id": key, "before": left["version"], "after": right["version"],
-            "commonAncestor": base, "changes": fields}
+            "commonAncestor": base, "changes": changes}
 
 
 def overview(doc):
@@ -92,6 +104,7 @@ def literal_match(value, needle):
 
 
 def query(doc, req):
+    """Read a validated document. Returned JSON containers belong to the caller."""
     require(type(req) is dict, "Expected a query")
     name = req.get("query")
     require(type(name) is str and name in READS, "Unknown query", "query")
@@ -105,10 +118,12 @@ def query(doc, req):
         return compare(doc, req["before"], req.get("after"))
     if name == "slice":
         return slice_graph(doc, step=req.get("step"), tick=req.get("tick"), lock=req.get("lock"))
-    view = View(doc, req.get("lock"))
+    # Exact-history reads need the revision index but never the selected-edge projection.
+    exact = name in ("show", "versions", "compare", "trace", "guidance", "packet")
+    view = (RevisionView if exact else View)(doc, req.get("lock"))
     key, v = req.get("id"), req.get("version")
     if name == "show":
-        return view.get(key, v)
+        return _copy_json(view.get(key, v))
     if name == "versions":
         return versions(view, key)
     if name == "compare":

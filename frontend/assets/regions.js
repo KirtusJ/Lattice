@@ -357,7 +357,7 @@ function hexagon(r){
   path(Array.from({length:6},(_,i)=>({x:r*Math.sin(i*Math.PI/3),y:r*Math.cos(i*Math.PI/3)})))
   ctx.closePath()
 }
-function marker(p,colors){
+function marker(p,colors,light){
   const o=p.item,r=p.radius,color=colors[tint(o)]
   ctx.save()
   ctx.translate(p.x,p.y)
@@ -393,10 +393,13 @@ function marker(p,colors){
     if(o.risk||o.unsettled)ctx.strokeStyle=colors.warn
     if(o.risk>1&&!o.unsettled)ctx.setLineDash([2,3])
     ctx.stroke()
-    ctx.fillStyle=color
-    ctx.beginPath()
-    ctx.arc(0,0,r,0,Math.PI*2)
-    ctx.fill()
+    if(spatial)Captions.ball(ctx,0,0,r,Captions.ramp(color),light)
+    else{
+      ctx.fillStyle=color
+      ctx.beginPath()
+      ctx.arc(0,0,r,0,Math.PI*2)
+      ctx.fill()
+    }
   }
   if(p.hot){
     ctx.setLineDash([])
@@ -456,7 +459,8 @@ function draw(){
   const styles=getComputedStyle(canvas)
   const colors=Object.fromEntries(['ink','edge','map','warn','active','seed','catalyst','muted','accent','zone']
     .map(k=>[k,styles.getPropertyValue('--'+(k==='zone'?'active-bg':k))]))
-  const current=selected<0?focus:selected
+  // Enter acts on focus. Keep the selected excerpt visible in its own row.
+  const current=focus<0?selected:focus
   const pointed=items[current]
   $('hint').textContent=pointed?pointed.title+' · '+(pointed.key?plural(pointed.count,'record'):describe(pointed)):
     frame.groups.length?'Select an outline or zoom into it':'Select a record to inspect'
@@ -468,7 +472,8 @@ function draw(){
   for(const p of marks){
     let nearest=Infinity
     for(const other of marks)if(other!==p)nearest=Math.min(nearest,Math.hypot(p.x-other.x,p.y-other.y))
-    const radius=p.group?clamp(Math.min(w,h)*camera.scale*.046*p.m,10,49):clamp(camera.scale*6*p.m,4,12)
+    const radius=p.group?clamp(Math.min(w,h)*camera.scale*.046*p.m,10,49):
+      spatial?clamp(Math.sqrt(camera.scale)*5*p.m,3,8):clamp(camera.scale*6*p.m,4,12)
     p.radius=clamp(nearest*.45-4,3,radius)
     p.r=p.radius+8
   }
@@ -476,8 +481,9 @@ function draw(){
   for(const active of [false,true])for(const [a,b] of frame.edges){
     if((local[a].hot||local[b].hot)===active)link(local[a],local[b],active,colors)
   }
-  const order=[...marks].sort((a,b)=>a.hot-b.hot||a.m-b.m)
-  for(const p of order)marker(p,colors)
+  const light=Captions.light(camera)
+  const order=[...marks].sort((a,b)=>a.m-b.m||b.i-a.i)
+  for(const p of order)marker(p,colors,light)
   const plan=new Captions(w,h,marks)
   plan.limit=marks.length
   for(const p of marks)label(p,plan,colors,w)
@@ -490,7 +496,9 @@ function hit(x,y){
     const b=p.label
     if(b&&Math.abs(b.x-x)<=b.w&&Math.abs(b.y-y)<=b.h)return p.i
     const d=Math.hypot(x-p.x,y-p.y)
-    if(d<best&&d<=Math.max(12,p.radius+4)){result=p.i;best=d}
+    if(d<=Math.max(12,p.radius+4)&&(d<best-1e-8||Math.abs(d-best)<1e-8&&p.m>marks[result].m)){
+      result=p.i;best=d
+    }
   }
   return result
 }
@@ -579,6 +587,7 @@ canvas.onpointerup=e=>{
 }
 canvas.onlostpointercapture=canvas.onpointercancel=e=>{if(drag?.id===e.pointerId)drag=null}
 canvas.onpointerleave=()=>highlight(-1)
+canvas.setAttribute('aria-describedby','hint')
 canvas.onkeydown=e=>{
   if(e.ctrlKey||e.metaKey||e.altKey)return
   if(['ArrowLeft','ArrowRight'].includes(e.key)&&items.length){

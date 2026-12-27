@@ -35,7 +35,7 @@ def render(*parts, program="view"):
 
 @lru_cache(maxsize=48)
 def positions(data):
-    return [list(map(int, line.split())) for line in native("layout", data).decode().splitlines()]
+    return tuple(tuple(map(int, line.split())) for line in native("layout", data).splitlines())
 
 
 def layout(view, ids, width, height, hub=None, trail=False):
@@ -60,7 +60,7 @@ def layout(view, ids, width, height, hub=None, trail=False):
     packet = f"{len(ids)} {w} {h} -1\n" + "".join(f"{i} {j}\n" for i, j in sorted(pairs))
     pts = positions(packet.encode())
     require(len(pts) == len(ids) and all(len(x) == 2 for x in pts), "Invalid layout response")
-    return pts
+    return [list(point) for point in pts]
 
 
 def render_rows(view, graph, ids):

@@ -272,18 +272,38 @@ export class Orbit{
       p.el.style.setProperty('--depth',clamp(.87+q.d*.18,.52,1))
       p.el.dataset.depth=q.d.toFixed(4)
       p.el.dataset.xyz=p.xyz.join(',')
-      p.radiusOnScreen=sel?15:Math.max(6,p.radius*a*.83)
+      p.radiusOnScreen=clamp(p.radius*a*.46+(sel?1:0),sel?5:2.5,8)
       const d=p.radiusOnScreen
-      p.ring.setAttribute('r',d+(sel?6:4))
-      p.glow.setAttribute('r',d+(sel?16:7))
+      p.ring.setAttribute('r',d+(sel?5:3))
+      p.glow.setAttribute('r',Math.max(12,d+4))
       p.outer.setAttribute('r',d)
-      p.core.setAttribute('r',d*.65)
-      p.hit.setAttribute('r',Math.max(12,d+4))
-      p.flag.setAttribute('cx',d*.82);p.flag.setAttribute('cy',-d*.82)
+      p.core.setAttribute('r',d)
+      p.disk.setAttribute('r',d)
+      p.disk.setAttribute('cx',p.x)
+      p.disk.setAttribute('cy',p.y)
+      // A small marker still gets a 32 CSS pixel pointer target.
+      p.hit.setAttribute('r',16)
+      p.flag.setAttribute('cx',d+3);p.flag.setAttribute('cy',-d-3)
       list.push(p)
     }
     $('layerCount').textContent=list.length+' of '+m.points.size+' in depth'
-    // Keep DOM order stable while rotating to preserve keyboard focus.
+    const light=Captions.light(this)
+    const css=getComputedStyle(document.documentElement)
+    for(const lamp of m.lights||[]){
+      lamp.paint.setAttribute('fx',.5+light.x/2)
+      lamp.paint.setAttribute('fy',.5+light.y/2)
+      const color=css.getPropertyValue(lamp.color).trim()
+      if(lamp.last===color)continue
+      lamp.last=color
+      Captions.ramp(color).forEach(([offset,tint],i)=>{
+        lamp.stops[i].setAttribute('offset',offset)
+        lamp.stops[i].setAttribute('stop-color',tint)
+      })
+    }
+    // Draw far to near. Equal-depth picks prefer the first input record.
+    const disks=list.slice().sort((a,b)=>a.d-b.d||b.index-a.index)
+    if(m.disks&&(disks.length!==m.disks.childElementCount||disks.some((p,i)=>p.disk!==m.disks.children[i])))
+      m.disks.replaceChildren(...disks.map(p=>p.disk))
     m.viewer?.delta.marks(this.ctx,list)
     this.labels(list)
     for(const w of m.wires){

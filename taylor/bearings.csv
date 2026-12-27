@@ -1,0 +1,5 @@
+question,action,trap
+Does zoom change the gap?,Measure one pair at two zooms,Pixel gaps grow as you zoom in
+Are overlapping dots neighbors?,Rotate the pair a quarter turn,One view can hide a large gap
+Which dot owns this label?,Pick the dot and compare names,Nearest text may name another dot
+Can I trace this distance?,Match ID and units to source row,Same digits can mean other units

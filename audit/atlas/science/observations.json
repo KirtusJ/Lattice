@@ -1,0 +1,40 @@
+{
+  "pairs": 5565,
+  "maxPairErrorKpc": 1.3409930943453219e-08,
+  "maxAngularErrorDeg": 3.0214813762086123e-08,
+  "maxRadialErrorKpc": 6.054506229702383e-09,
+  "maxDistanceWidthErrorKpc": 4.898133454389608e-09,
+  "samplePairsKpc": {
+    "mw/m_031": 780.22051327,
+    "mw/m_033": 863.85851842,
+    "m_031/m_033": 225.80161253,
+    "lmc/smc": 24.06885721,
+    "m_031/m_032": 6.48416028
+  },
+  "nearestAtLowNominalHigh": {
+    "andromeda_13": [
+      "m_031",
+      "m_031",
+      "m_033"
+    ],
+    "andromeda_14": [
+      "m_031",
+      "m_033",
+      "m_033"
+    ],
+    "lgs_3": [
+      "m_031",
+      "m_033",
+      "m_033"
+    ]
+  },
+  "fartherM31NearerM32Kpc": 46.68691,
+  "rejected": [
+    "axes",
+    "unit",
+    "anchor",
+    "absent",
+    "distance"
+  ],
+  "checkedPackets": 106
+}

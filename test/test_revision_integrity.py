@@ -98,8 +98,8 @@ class LinkGuard(unittest.TestCase):
                                              links=[dict(to="b"), dict(to="c")])], 1)
                     return read
 
-                def commit(self, changes, expected):
-                    return store.commit(changes, expected)
+                def commit(self, changes, expected, **kwargs):
+                    return store.commit(changes, expected, **kwargs)
 
             args = dict(id="a", type="depends", target="d" if action == "link" else "b")
             if action == "link":

@@ -186,52 +186,21 @@ def compare(doc, earlier, later=None):
             if before.get(k) != after.get(k) or (k in lost) != (k in new)]
 
 
-class View:
-    """Project a graph with selected heads while retaining exact snapshot references."""
+class RevisionView:
+    """Read exact revisions without materializing every selected edge.
+
+    The document and records returned by get() are borrowed, read-only values.
+    Use core.query.query for editable results.
+    """
     def __init__(self, doc, lock=None):
         self.doc, self.lock = doc, lock
         self.state = at(doc, lock)
         self.heads = self.state["heads"]
         self.unsettled = set(self.state["unsettled"])
         self.index = snapshots(doc)
-        self.keys = sorted(self.heads)
-        self.pos = {k: i for i, k in enumerate(self.keys)}
-        self.links, self.edges, rows = [], [], []
-        for i, k in enumerate(self.keys):
-            r = self.get(k)
-            for link in r["links"]:
-                dest = link["to"]
-                self.edges.append((i, self.pos[dest]))
-                rows.append((link["version"], self.heads[dest], ROLES.index(r["role"])))
-                self.links.append(dict(link, source=k, head=self.heads[dest], noCanon=dest in self.unsettled))
-        for link, status in zip(self.links, mesh.pins(rows), strict=True):
-            link["drift"] = status
 
     def get(self, key, version=None):
         return lookup(self.index, key, get_version(self.state, key, version))
-
-    def graph(self, root=None):
-        if not self.keys:
-            require(root is None, "Empty workspace", "id", "missing")
-            return {"nodes": [], "edges": [], "root": None}
-        if root is None:
-            root = self.keys[0]
-        self.get(root)
-        n = len(self.keys)
-        a = mesh.analyze(n, self.edges, self.pos[root])
-        cycle, orphan = set(a["cycles"]), set(a["orphans"])
-        direct = {e["source"] for e in self.links if e["drift"] or e["noCanon"]}
-        # A virtual root gives all warnings a common starting point in a single reverse BFS.
-        rev = [(b, a) for a, b in self.edges]
-        risk = mesh.propagate(n + 1, rev + [(n, self.pos[k]) for k in direct], n)
-        nodes = []
-        for i, key in enumerate(self.keys):
-            r = self.get(key)
-            nodes.append({**{k: r[k] for k in ("id", "version", "title", "kind", "role")},
-                          "cycle": i in cycle, "orphan": i in orphan,
-                          "unsettled": key in self.unsettled, "risk": max(0, risk[i]),
-                          **{k: a[k][i] for k in ("incoming", "outgoing", "impact", "dependencies")}})
-        return {"nodes": nodes, "edges": self.links, "root": root}
 
     def trace(self, key, version=None, guidance=False):
         """Traverse exact pins. The first direct protocol always applies.
@@ -270,6 +239,47 @@ class View:
             r = self.index[k, v]
             item = {"id": k, "version": v, "depth": depth, "title": r["title"]}
             if guidance:
-                item["rules"] = r["rules"]
+                item["rules"] = {k: lines.copy() for k, lines in r["rules"].items()}
             results.append(item)
         return results
+
+
+class View(RevisionView):
+    """Read-only graph projection. graph() also borrows the projected links."""
+    def __init__(self, doc, lock=None):
+        super().__init__(doc, lock)
+        self.keys = sorted(self.heads)
+        self.pos = {k: i for i, k in enumerate(self.keys)}
+        self.links, self.edges, rows = [], [], []
+        for i, k in enumerate(self.keys):
+            r = self.get(k)
+            for link in r["links"]:
+                dest = link["to"]
+                self.edges.append((i, self.pos[dest]))
+                rows.append((link["version"], self.heads[dest], ROLES.index(r["role"])))
+                self.links.append(dict(link, source=k, head=self.heads[dest], noCanon=dest in self.unsettled))
+        for link, status in zip(self.links, mesh.pins(rows), strict=True):
+            link["drift"] = status
+
+    def graph(self, root=None):
+        if not self.keys:
+            require(root is None, "Empty workspace", "id", "missing")
+            return {"nodes": [], "edges": [], "root": None}
+        if root is None:
+            root = self.keys[0]
+        self.get(root)
+        n = len(self.keys)
+        a = mesh.analyze(n, self.edges, self.pos[root])
+        cycle, orphan = set(a["cycles"]), set(a["orphans"])
+        direct = {e["source"] for e in self.links if e["drift"] or e["noCanon"]}
+        # A virtual root gives all warnings a common starting point in a single reverse BFS.
+        rev = [(b, a) for a, b in self.edges]
+        risk = mesh.propagate(n + 1, rev + [(n, self.pos[k]) for k in direct], n)
+        nodes = []
+        for i, key in enumerate(self.keys):
+            r = self.get(key)
+            nodes.append({**{k: r[k] for k in ("id", "version", "title", "kind", "role")},
+                          "cycle": i in cycle, "orphan": i in orphan,
+                          "unsettled": key in self.unsettled, "risk": max(0, risk[i]),
+                          **{k: a[k][i] for k in ("incoming", "outgoing", "impact", "dependencies")}})
+        return {"nodes": nodes, "edges": self.links, "root": root}

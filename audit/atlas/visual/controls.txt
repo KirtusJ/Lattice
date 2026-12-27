@@ -1,0 +1,9 @@
+FAIL: test_browser_modifiers (__main__.Spatial.test_browser_modifiers)
+AssertionError: Lists differ: [[False, '121%'], [False, '151%'], [False, [54 chars]0%']] != [[True, '100%'], [True, '100%'], [True, '10[48 chars]0%']]
+FAIL: test_count_grammar (__main__.Spatial.test_count_grammar)
+AssertionError: Locator expected to have text '2 records · 1 link'
+Actual value: 2 records · 1 links
+FAIL: test_keyboard_target (__main__.Spatial.test_keyboard_target)
+AssertionError: Locator expected to contain text 'Unnamed section'
+Actual value: Can we compare visits? · Catalyst · v1 · Indirect
+Ran 3 tests in 13.605s

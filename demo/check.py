@@ -89,7 +89,8 @@ def run(path):
                     ready(page)
                     assert page.input_value('#frame') == str(j)
                     n, m, o = len(frame['nodes']), len(frame['edges']), frame['omitted']
-                    expected = f'{n} records · {m} links' + (f' · {o} outside' if o else '')
+                    expected = (f"{n} record{'' if n == 1 else 's'} · {m} link{'' if m == 1 else 's'}"
+                                + (f' · {o} outside' if o else ''))
                     expect(page.locator('#frameCount')).to_have_text(expected)
                     if n:
                         key = page.input_value('#reelList')

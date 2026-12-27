@@ -147,7 +147,9 @@ class Stream(browser.Browser):
         self.assertEqual([r["label"] for r in first[:-1]][::-1],[r["label"] for r in back])
         for row in first:
             doc=self.cli("slice","--tick",str(row["tick"]))
-            self.assertEqual(row["label"], f"{len(doc['nodes'])} records · {len(doc['edges'])} links" +
+            n, m = len(doc['nodes']), len(doc['edges'])
+            expected = f"{n} record{'' if n == 1 else 's'} · {m} link{'' if m == 1 else 's'}"
+            self.assertEqual(row["label"], expected +
                              (f" · {doc['omitted']} outside" if doc["omitted"] else ""))
         self.assertEqual(self.before,self.raw("export"))
         if not CONTROL:
@@ -517,7 +519,7 @@ class Stream(browser.Browser):
                     for i in range(1,46)])
         for batch in range(2,46,8):
             frames=self.seek(list(range(batch,min(46,batch+8))))
-            self.assertTrue(all(row["label"]=="1 records · 0 links" for row in frames))
+            self.assertTrue(all(row["label"]==("1 records · 0 links" if CONTROL else "1 record · 0 links") for row in frames))
         self.assertEqual(self.seek([1])[0]["reads"],1)
         self.assertEqual(self.before,self.raw("export"))
 
