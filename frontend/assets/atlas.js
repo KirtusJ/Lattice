@@ -469,21 +469,34 @@ function activate(data){
     document.querySelector('aside').scrollTop=0
     if(recenter)focus()
   }
+  // Index the identities before excluding either endpoint. Otherwise an
+  // exact self-match can quietly turn into the first partial match instead.
+  const alias=s=>s.toLowerCase().replace(/^([a-z]+)[ _-]*0*([0-9]+)([a-z]?)$/,'$1$2$3')
+  const searchIndex=records.map(p=>{
+    const names=[p.title,p.id,...p.title.split(/[()]/)].map(t=>alias(t.trim())).filter(Boolean)
+    return {p,names,search:(p.title+' '+p.id).toLowerCase()}
+  })
   function findList(){
-    const raw=$('query').value.trim(),q=raw.toLowerCase()
-    // Only broaden discovery. Exact case-sensitive IDs win and every
-    // row retains its true ID. M31, M 31 and m_031 are search equivalents.
-    const alias=value=>value.toLowerCase().replace(/^([a-z]+)[ _-]*0*([0-9]+)$/,'$1$2')
-    const needle=alias(raw)
-    const list=records.filter(p=>(mode!=='compare'||p!==active)&&(
-      (p.title+' '+p.id).toLowerCase().includes(q)||
-      (needle!==''&&(alias(p.id)===needle||alias(p.title)===needle))))
-    if(q){
-      const score=p=>p.id===raw?3:p.id.toLowerCase()===q?2:p.title.toLowerCase()===q||alias(p.id)===needle?1:0
-      list.sort((a,b)=>score(b)-score(a))
+    const raw=$('query').value.trim(),q=raw.toLowerCase(),needle=alias(raw)
+    const hits=[]
+    for(const {p,names,search} of searchIndex){
+      const score=!q ? 0 : p.id===raw ? 5 : p.id.toLowerCase()===q ? 4 :
+        p.title.toLowerCase()===q ? 3 : names.includes(needle) ? 2 :
+        search.includes(q) ? 1 : -1
+      if(score>=0)hits.push({p,score})
     }
+    hits.sort((a,b)=>b.score-a.score)
+    const match=hits[0],single=q&&match&&match.score!==hits[1]?.score
+    const measuring=mode==='compare'
+    const self=measuring&&hits.some(h=>h.p===active&&h.score>=2&&h.score===match.score)
+    const list=hits.filter(h=>!measuring||h.p!==active).map(h=>h.p)
+    const prompt=$('prompt')
+    prompt.hidden=!q||(!self&&(single||!list.length))
+    prompt.textContent=self?'This is the starting record. Choose a different endpoint.':
+      'Several records match. Choose a result or enter its exact ID.'
     const entries=list.slice(0,100).map(p=>{
       const row=element('button',p.title)
+      if(single&&!self&&match.p===p)row.dataset.accept='true'
       row.append(element('span',mode==='compare'?fmt(distance(p,active))+' '+unit+' · '+p.id:p.id))
       row.onclick=()=>{
         $('box').close()
@@ -495,7 +508,7 @@ function activate(data){
       }
       return row
     })
-    if(!entries.length)entries.push(element('p','No matching records.'))
+    if(!entries.length&&!self)entries.push(element('p','No matching records.'))
     if(list.length>100)entries.push(element('p','Showing the first 100. Refine your search or enter an exact ID.'))
     $('matches').replaceChildren(...entries)
     $('matches').scrollTop=0
@@ -533,7 +546,14 @@ function activate(data){
   $('query').oninput=findList
   $('query').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){
       e.preventDefault()
-      if(!e.repeat)$('matches').querySelector('button')?.click()
+      if(!e.repeat){
+        const entry=$('matches').querySelector('[data-accept]')
+        if(entry)entry.click()
+        else if(!$('query').value.trim()){
+          $('prompt').hidden=false
+          text('prompt','Type a name or choose a result.')
+        }
+      }
     }}
   $('clear').onclick=()=>{if(stop==='pair')stop='';second=null;panel()}
   $('framePair').onclick=()=>pair()

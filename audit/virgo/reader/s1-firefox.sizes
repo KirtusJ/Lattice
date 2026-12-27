@@ -1,0 +1,8 @@
+firefox 153.0 510 sizes 1 adverse
+['scale under stops'] 1 [(320, 240)]
+Exceptions []
+Traceback (most recent call last):
+  File "/workspace/scratch/53372d54c63d/Lattice/audit/virgo/reader/viewports.py", line 57, in <module>
+    assert not (errors or results)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

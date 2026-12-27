@@ -1,0 +1,20 @@
+chromium 158.0.8127.0
+reader 1.0.0-alpha.6 · f103bfa931
+contrast dark [[18.304, 18.304], [18.304, 18.304], [18.304, 18.304], [18.304, 18.304], [18.304, 18.304], [18.304, 18.304], [18.304, 18.304], [18.304, 18.304], [18.304, 18.304], [18.304, 18.304]]
+contrast light [[15.98, 15.98], [15.98, 15.98], [15.98, 15.98], [15.98, 15.98], [15.98, 15.98], [15.98, 15.98], [15.98, 15.98], [15.98, 15.98], [15.98, 15.98], [15.98, 15.98]]
+viewport 844 240 []
+viewport 844 260 []
+viewport 844 390 []
+viewport 400 350 []
+viewport 390 844 []
+viewport 320 480 []
+viewport 520 320 []
+viewport 781 601 []
+viewport 820 600 []
+viewport 1024 640 []
+viewport 1280 720 []
+Andromeda requires choice
+Androm requires choice
+m_031 requires choice
+A1 requires choice
+outstanding []

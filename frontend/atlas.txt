@@ -57,7 +57,7 @@ fn main(p) {
         "</aside></main><footer><span id='status'></span><span id='hint'>Drag to orbit · Shift + drag to pan · Scroll to zoom</span><span id='edition'></span></footer>",
         "<dialog id='box' aria-labelledby='dialogTitle'><div class='row'><h2 id='dialogTitle'>Find</h2>")
     tool("dismiss","Close","M6 6l12 12M6 18 18 6")
-    put("</div><div id='searchPanel'><input type='search' id='query' aria-label='Search name or ID' placeholder='Name or ID' autocomplete='off'><div id='matches'></div></div>",
+    put("</div><div id='searchPanel'><input type='search' id='query' aria-label='Search name or ID' placeholder='Name or ID' autocomplete='off'><p id='prompt' role='status' hidden></p><div id='matches'></div></div>",
         "<div id='prefs'><label for='density'>Nameplates</label><select id='density'><option value='few'>Sparse</option><option value='auto' selected>Adaptive</option><option value='more'>Detailed</option><option value='none'>Off</option></select>",
         "<label><input id='grid' type='checkbox' checked> Reference grid</label><label><input id='motion' type='checkbox' checked> Smooth navigation</label>",
         "<label><input id='shade' type='checkbox' checked> Surface grid on large spheres</label>",

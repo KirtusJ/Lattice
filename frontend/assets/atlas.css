@@ -116,3 +116,62 @@ input[type=search],select{padding:10px 12px;width:100%;margin:10px 0}
 #precision{margin:-5px 0 12px;color:var(--muted);font-size:12px}
 .rulerActions{display:flex;gap:6px;align-items:start}
 #framePair{white-space:nowrap}#swap{text-align:left;color:var(--blue);overflow-wrap:anywhere;min-width:0}
+
+/* The scale has its own opaque surface, even when the selected body
+   fills the entire canvas. Hide neither the rendered unit nor the ticks. */
+#scene{container-type:size}
+#scale,#zoom{border-radius:6px;background:var(--sky);padding:5px 8px;text-shadow:none}
+#rule,#rule:after{border-color:var(--ink)}
+#prompt{font-size:13px;color:var(--sun);margin:0 0 9px}
+#matches button[data-accept]{background:var(--active);color:var(--blue)}
+#box .row h2{overflow-wrap:anywhere}
+#dismiss{flex-shrink:0}
+@media(max-height:600px) and (orientation:landscape) and (max-width:629px){
+ main{grid-template-columns:100%;grid-template-rows:minmax(0,62%) minmax(0,38%)}
+ aside{border-left:0}
+}
+@container (max-width:650px){
+ #scale{bottom:61px;left:9px}
+ #zoom{bottom:61px;right:9px}
+ #stops{bottom:9px}
+ #stops button{padding:5px 9px}
+ #tools{right:9px}
+ #views{top:9px;right:9px}
+ #heading{left:13px;top:12px;max-width:calc(100% - 128px)}
+ h1{font-size:20px}
+}
+@container (max-height:440px){
+ #heading{left:9px;top:10px;max-width:calc(100% - 132px)}
+ #meta{display:none}
+ #views{top:8px;right:8px}
+ #tools{display:flex;flex-direction:row;top:50%;right:8px;padding:3px}
+ #tools button{min-width:30px;min-height:29px;padding:4px}
+ #stops{bottom:8px}
+ #scale{bottom:60px;left:9px}
+ #zoom{bottom:58px;right:8px}
+}
+@container (max-height:305px){
+ #heading .kicker,#meta{display:none}
+ h1{font-size:16px}
+ #heading{top:7px;max-width:calc(100% - 110px)}
+ #views,#stops,#tools{padding:3px}
+ #views button,#stops button{min-height:27px;padding:4px 7px;font-size:12px}
+ #scale{bottom:auto;top:50%;transform:translateY(-50%);left:5px;padding:4px}
+ #zoom{display:none}
+ #tools{right:5px}
+ #views{top:5px;right:5px}
+ #stops{bottom:5px}
+}
+@container (max-width:370px){
+ #stops button{font-size:12px;padding:4px 6px}
+ #tools button{min-width:26px;padding:3px}
+}
+@media(max-height:310px){
+ body{grid-template-rows:42px minmax(0,1fr) 21px}
+ header{padding:0 8px}
+}
+@container (max-height:150px){
+ #stops{bottom:2px}
+ #views{top:2px}
+ #scale{padding:1px 4px}
+}
