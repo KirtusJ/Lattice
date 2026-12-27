@@ -11,34 +11,34 @@ OUTCOMES = ("Reviewed", "Revisit", "Disagree")
 
 def repinned(view, record):
     """Same decision content and link identities but different version pins."""
-    if not record["parent"] or not record["links"]:
-        return False
-    base = view.index[record["id"], record["parent"]]
-    def rest(r):
+    def facts(r):
+        if r["kind"] != "Work item":
+            return r["facts"]
         return {k: v for k, v in r["facts"].items() if k != "status"}
 
-    # Look through status-only moves on this branch. A move creates a
-    # revision but cannot resolve a discrepancy in the decision text.
-    while (record["kind"] == "Work item" and base["kind"] == "Work item"
-           and record["links"] == base["links"]
-           and record["facts"].get("status") != base["facts"].get("status")):
-        if encoded(rest(record)) != encoded(rest(base)) or any(
-                encoded(record[k]) != encoded(base[k])
-                for k in ("title", "body", "role", "rules", "payload", "components")):
-            return False
-        if not base["parent"]:
-            return False
-        record = base
-        base = view.index[record["id"], record["parent"]]
-    if len(base["links"]) != len(record["links"]):
-        return False
     def signature(r):
         return {(e["to"], e["type"], e["propagate"]): e["version"] for e in r["links"]}
-    a, b = signature(base), signature(record)
-    if a == b or a.keys() != b.keys():
+
+    # A status change, including one made during the repair, does not
+    # address the decision. Follow actual parents through unchanged saves
+    # on this branch. Validation guarantees strictly decreasing versions.
+    if not record["links"]:
         return False
-    return all(encoded(base[k]) == encoded(record[k])
-               for k in ("body", "title", "kind", "role", "facts", "rules", "payload", "components"))
+    while record["parent"]:
+        base = view.index[record["id"], record["parent"]]
+        if len(base["links"]) != len(record["links"]):
+            return False
+        if encoded(facts(record)) != encoded(facts(base)) or any(
+                encoded(record[k]) != encoded(base[k])
+                for k in ("kind", "title", "body", "role", "rules", "payload", "components")):
+            return False
+        a, b = signature(base), signature(record)
+        if a != b:
+            return a.keys() == b.keys()
+        if record["kind"] != "Work item":
+            return False
+        record = base
+    return False
 
 
 def _binding(record):

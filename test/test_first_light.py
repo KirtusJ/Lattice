@@ -79,3 +79,14 @@ class FirstLight(unittest.TestCase):
         view = View(apply(doc, steps, doc["generation"])[0])
         self.assertEqual([repinned(view, view.get("proof", i)) for i in range(1, 7)],
                          [False, True, True, True, False, True])
+
+    def test_unchanged_save_and_combined_move(self):
+        from core.workspace import apply
+        from core.review import repinned
+        doc = sample("first-light")
+        steps = [dict(op="repair", id="proof"),
+                 dict(op="revise", id="proof", author="Second operator"),
+                 dict(op="revise", id="proof", base=1, facts=dict(status="Done", owner="Mira"),
+                      links=[dict(to="room", type="uses", propagate=False)])]
+        v = View(apply(doc, steps, doc["generation"])[0])
+        self.assertEqual([repinned(v, v.get("proof", i)) for i in (2, 3, 4)], [True]*3)

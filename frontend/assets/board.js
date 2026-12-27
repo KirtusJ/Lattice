@@ -238,6 +238,9 @@ export class Board{
     const update=()=>{
       const term=find.value.trim().toLowerCase()
       const rows=nodes.filter(n=>n.id.toLowerCase().includes(term)||n.title.toLowerCase().includes(term))
+      // A title shared by hundreds of records must never hide an exact ID.
+      const exact=rows.findIndex(n=>n.id===find.value.trim())
+      if(exact>0)rows.unshift(...rows.splice(exact,1))
       select.innerHTML=`<option value="">${term?'Choose an input':'No input'}</option>`+rows.slice(0,60).map(n=>
         `<option value="${E(n.id)}">${E(n.title)} · ${E(n.id)} v${n.version}${n.unsettled?' · no canon':''}</option>`).join('')
       feedback(rows.length>60?'First 60 matches. Refine your search.':

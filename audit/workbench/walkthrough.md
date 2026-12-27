@@ -18,3 +18,19 @@ through pure status changes. A later edit to other fields can end this
 specific cue. It remains a reminder, never a test of the prose itself.
 Replay with `python3 -m unittest test.test_first_light` and
 `python3 test/board_browser.py`. The examiner is an AI using the same host.
+
+A second examiner reproduced a no-op revision and a combined status
+change plus citation update losing the cue. The failing three readings
+were true, false, false. The repaired classifier reports true for all
+three. The branch, status and body controls are in test_first_light.py.
+When the owner or other decision fields change the reminder can end.
+It is a comparison heuristic. Record a new assessment for a new judgment.
+
+The second trial also delayed a save until another writer committed.
+A request to close the pending editor now explains that the write can
+still land. A conflict preserves the open draft. Choosing to close
+anyway still discards the draft. A browser may suppress an unload
+prompt. Changes to automatic placement participate in the draft guard.
+A search among 71 identically titled records now puts an exact typed
+ID ahead of the 60-row cutoff without implicitly selecting it.
+Replay with `python3 test/draft_browser.py`.

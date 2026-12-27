@@ -106,6 +106,7 @@ export class Actions{
     cancel.textContent='Dismiss'
     try{await this.submit(data)}
     finally{
+      if(form.isConnected&&this.prompt?.open)this.prompt.close()
       for(const field of controls)field.disabled=false
       primary.textContent=label
       cancel.textContent='Cancel'
@@ -133,15 +134,16 @@ export class Actions{
     this.dirty=false
   }
   requestClose(){
-    if(!this.dirty||this.box.querySelector('.foot .primary')?.disabled)return this.close()
+    if(!this.dirty)return this.close()
+    const pending=this.box.querySelector('.foot .primary')?.disabled
     if(this.prompt?.open)return
     const prompt=document.createElement('dialog')
     prompt.id='draftPrompt'
     prompt.setAttribute('aria-labelledby','draftQuestion')
-    prompt.innerHTML=`<h2 id="draftQuestion">Discard unsaved changes?</h2>
-      <p>Your edits have not been saved. Keep editing to return to this draft.</p>
-      <div class="foot"><button type="button" autofocus data-do="keep">Keep editing</button>
-      <button type="button" data-do="discard">Discard changes</button></div>`
+    prompt.innerHTML=`<h2 id="draftQuestion">${pending?'Close while saving?':'Discard unsaved changes?'}</h2>
+      <p>${pending?'Closing cannot cancel a submitted change. If it fails, you will lose this draft.':'Your edits have not been saved. Keep editing to return to this draft.'}</p>
+      <div class="foot"><button type="button" autofocus data-do="keep">${pending?'Stay here':'Keep editing'}</button>
+      <button type="button" data-do="discard">${pending?'Close anyway':'Discard changes'}</button></div>`
     this.prompt=prompt
     document.body.append(prompt)
     prompt.onclose=()=>prompt.remove()
@@ -218,6 +220,7 @@ export class Actions{
     const current=r&&a.mesh.points.get(r.id)
     const canUse=a.page==='mesh'&&current&&current.node.version===r?.version&&a.mesh.coordinates(current,position?.xyz)
     const fillPoint=xyz=>{
+      this.markDraft()
       xyz.forEach((x,i)=>this.box.querySelector('[name=coord'+i+']').value=x)
       refreshPosition()
     }
