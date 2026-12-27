@@ -134,7 +134,29 @@ function activate(data){
   function pair(animate=true){
     if(!second)return
     initial=framing(records)[1]
-    move(...framing([active,second]),'pair',animate)
+    const pair=[active,second],[aim,fit]=framing(pair)
+    const room=canvas.getBoundingClientRect(),pad=12
+    const avoid=['heading','views','tools','scale','stops','zoom'].flatMap(id=>{
+      const r=$(id).getBoundingClientRect()
+      if(!r.width||!r.height)return []
+      // The ruler and the zoom number change width after a fit.
+      const left=id==='zoom'?Math.min(r.left,r.right-98):r.left
+      const right=id==='scale'?Math.max(r.right,r.left+(W<460?82:128)):r.right
+      return [[left-room.left-pad,r.top-room.top-pad,right-room.left+pad,r.bottom-room.top+pad]]
+    })
+    if(W>=400&&H>=425)avoid.push([W-122,68,W-14,163])
+    const endpoints=pair.map(p=>camera(sub(p.local,aim)))
+    // Try the original physical fit first. If a control obscures a
+    // centre, step back uniformly. Only the camera changes.
+    for(const factor of [1,.96,.91,.85,.78,.7,.6,.5,.4,.3,.2,.1]){
+      const k=zoomRange(fit*factor)
+      const safe=endpoints.every(([a,b])=>{
+        const x=cx+a*k,y=cy-b*k
+        return !avoid.some(([l,t,r,u])=>x>=l&&x<=r&&y>=t&&y<=u)
+      })
+      if(safe){move(aim,k,'pair',animate);return}
+    }
+    move(aim,fit,'pair',animate)
   }
   function focus(){
     // Carry scale across targets unless the new extent would swallow

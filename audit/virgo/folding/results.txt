@@ -1,0 +1,93 @@
+27 December 2026 · Offline list controls · Linux x86-64
+Selected test output. Assertion traces and temporary paths omitted.
+626c36b assets · 7 original cases
+
+Playwright 1.62.0 Chromium 158.0.8127.0
+test_half_pixel (__main__.Folding.test_half_pixel) ... FAIL
+test_pan_and_reverse (__main__.Folding.test_pan_and_reverse) ... ok
+test_visit_survives_pan (__main__.Folding.test_visit_survives_pan) ... FAIL
+test_unlisted (__main__.Folding.test_unlisted) ... FAIL
+test_depth (__main__.Folding.test_depth) ... FAIL
+test_spatial_pair (__main__.Folding.test_spatial_pair) ... ok
+test_virgo (__main__.Folding.test_virgo) ... M66 centre matches [5, 5, 5, 5, 5, 2, 2, 2, 2, 2, 5, 5, 5, 5, 5]
+AssertionError: 3 != 7
+AssertionError: 3 != 7
+AssertionError: 'No group listed' not found in 'U · v1'
+AssertionError: 1 != 5
+Ran 7 tests in 9.638s
+FAILED (failures=4)
+
+Playwright 1.62.0 Firefox 153.0
+test_half_pixel (__main__.Folding.test_half_pixel) ... FAIL
+test_pan_and_reverse (__main__.Folding.test_pan_and_reverse) ... ok
+test_visit_survives_pan (__main__.Folding.test_visit_survives_pan) ... FAIL
+test_unlisted (__main__.Folding.test_unlisted) ... FAIL
+test_depth (__main__.Folding.test_depth) ... FAIL
+test_spatial_pair (__main__.Folding.test_spatial_pair) ... ok
+test_virgo (__main__.Folding.test_virgo) ... M66 centre matches [5, 5, 5, 5, 5, 2, 2, 2, 2, 2, 5, 5, 5, 5, 5]
+AssertionError: 3 != 7
+AssertionError: 3 != 7
+AssertionError: 'No group listed' not found in 'U · v1'
+AssertionError: 1 != 5
+Ran 7 tests in 18.079s
+FAILED (failures=4)
+
+116b442 scripts · 7 original cases and separate offscreen landmark probe
+
+Playwright 1.62.0 Chromium 158.0.8127.0
+Ran 7 tests in 11.211s
+OK
+folding on
+  Selection off screen · Focus · 0 / 7 centres in view · Locator minimum on
+  disk X in bounds []
+folding off
+  Selection off screen · Focus · 1 / 7 centres in view · Locator minimum on
+  disk X in bounds [2.2]
+
+Playwright 1.62.0 Firefox 153.0
+Ran 7 tests in 20.002s
+OK
+folding on
+  Selection off screen · Focus · 0 / 7 centres in view · Locator minimum on
+  disk X in bounds []
+folding off
+  Selection off screen · Focus · 1 / 7 centres in view · Locator minimum on
+  disk X in bounds [2.2]
+
+a90d3ec scripts · 8 cases, including edge and additional M66 clicks
+Node 24.24.0
+9000 threshold and reciprocal probes passed, including Z-only positions
+
+Playwright 1.62.0 Chromium 158.0.8127.0
+test_half_pixel (__main__.Folding.test_half_pixel) ... ok
+test_pan_and_reverse (__main__.Folding.test_pan_and_reverse) ... ok
+test_visit_survives_pan (__main__.Folding.test_visit_survives_pan) ... ok
+test_unlisted (__main__.Folding.test_unlisted) ... ok
+test_depth (__main__.Folding.test_depth) ... ok
+test_spatial_pair (__main__.Folding.test_spatial_pair) ... ok
+test_virgo (__main__.Folding.test_virgo) ... M66 centre matches [5, 5, 5, 5, 5, 2, 2, 2, 2, 2, 5, 5, 5, 5, 5]
+M66 clicked ['pgc_35043', 'pgc_34612', 'pgc_34697', 'pgc_34695', 'pgc_34257']
+ok
+test_folded_edge (__main__.Folding.test_folded_edge) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 11.122s
+
+OK
+
+Playwright 1.62.0 Firefox 153.0
+test_half_pixel (__main__.Folding.test_half_pixel) ... ok
+test_pan_and_reverse (__main__.Folding.test_pan_and_reverse) ... ok
+test_visit_survives_pan (__main__.Folding.test_visit_survives_pan) ... ok
+test_unlisted (__main__.Folding.test_unlisted) ... ok
+test_depth (__main__.Folding.test_depth) ... ok
+test_spatial_pair (__main__.Folding.test_spatial_pair) ... ok
+test_virgo (__main__.Folding.test_virgo) ... M66 centre matches [5, 5, 5, 5, 5, 2, 2, 2, 2, 2, 5, 5, 5, 5, 5]
+M66 clicked ['pgc_35043', 'pgc_34612', 'pgc_34697', 'pgc_34695', 'pgc_34257']
+ok
+test_folded_edge (__main__.Folding.test_folded_edge) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 20.738s
+
+OK

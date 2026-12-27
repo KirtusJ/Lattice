@@ -104,7 +104,7 @@ input[type=search],select{padding:10px 12px;width:100%;margin:10px 0}
 @media(max-height:600px) and (orientation:landscape){
  main{grid-template-columns:minmax(0,1fr) 275px;grid-template-rows:100%}aside{border-left:1px solid var(--line)}
  #scale{bottom:57px}#zoom{bottom:57px}#stops{bottom:8px}
- #tools{display:grid;grid-template-columns:1fr 1fr}#meta{display:none}
+ #meta{display:none}
 }
 @media(prefers-reduced-motion:reduce){button{transition:none}}
 
@@ -140,27 +140,36 @@ input[type=search],select{padding:10px 12px;width:100%;margin:10px 0}
  #heading{left:13px;top:12px;max-width:calc(100% - 128px)}
  h1{font-size:20px}
 }
+/* Reserve the middle for the ruler. A horizontal strip halfway down
+   the scene would cover a fitted, almost horizontal pair. */
 @container (max-height:440px){
- #heading{left:9px;top:10px;max-width:calc(100% - 132px)}
+ #heading{left:9px;top:7px;max-width:calc(100% - 295px)}
  #meta{display:none}
- #views{top:8px;right:8px}
- #tools{display:flex;flex-direction:row;top:50%;right:8px;padding:3px}
+ #views{top:7px;right:8px;padding:3px}
+ #views button{width:38px;min-height:29px;padding:4px}
+ #tools{display:flex;flex-direction:row;top:7px;right:100px;padding:3px;transform:none}
  #tools button{min-width:30px;min-height:29px;padding:4px}
  #stops{bottom:8px}
- #scale{bottom:60px;left:9px}
- #zoom{bottom:58px;right:8px}
+ #scale{bottom:52px;left:9px}
+ #zoom{bottom:56px;right:8px}
+}
+@container (max-height:440px) and (max-width:550px){
+ #heading{top:51px;max-width:calc(100% - 24px)}
+ #heading .kicker{display:none}
 }
 @container (max-height:305px){
  #heading .kicker,#meta{display:none}
  h1{font-size:16px}
- #heading{top:7px;max-width:calc(100% - 110px)}
  #views,#stops,#tools{padding:3px}
  #views button,#stops button{min-height:27px;padding:4px 7px;font-size:12px}
- #scale{bottom:auto;top:50%;transform:translateY(-50%);left:5px;padding:4px}
+ #scale{bottom:5px;left:5px;padding:4px}
  #zoom{display:none}
- #tools{right:5px}
+ #tools{top:5px;right:96px}
  #views{top:5px;right:5px}
- #stops{bottom:5px}
+ #stops{bottom:5px;left:auto;right:5px;transform:none}
+}
+@container (max-height:238px) and (max-width:550px){
+ #heading{display:none}
 }
 @container (max-width:370px){
  #stops button{font-size:12px;padding:4px 6px}

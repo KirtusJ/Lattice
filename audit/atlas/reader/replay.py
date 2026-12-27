@@ -84,6 +84,7 @@ def desktop(browser):
     capture(page, '01-overview')
     page.mouse.click(733, 242)  # Andromeda label, initial camera
     page.get_by_role('heading', name='Andromeda', exact=True).wait_for()
+    page.get_by_text('m_031 · v1', exact=True).wait_for()
     button(page, 'Measure').click()
     query(page, 'M32')
     capture(page, '02-query')
@@ -140,6 +141,7 @@ def mobile(browser, width, height, label):
     capture(page, f'{width}-overview')
     page.touchscreen.tap(*label)
     page.get_by_role('heading', name='Andromeda', exact=True).wait_for()
+    page.get_by_text('m_031 · v1', exact=True).wait_for()
     if width < 350:
         page.mouse.move(110, 457)
         page.mouse.wheel(0, 166)
@@ -165,5 +167,6 @@ with sync_playwright() as playwright:
     print('Chromium', browser.version)
     desktop(browser)
     mobile(browser, 390, 844, (247, 150))
-    mobile(browser, 320, 568, (60, 171))
+    # On alpha.6 the former target (60,171) is now Leo A.
+    mobile(browser, 320, 568, (247, 130))
     browser.close()
