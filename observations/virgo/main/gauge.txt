@@ -1,0 +1,8 @@
+sqlite both files reproduced
+json both files reproduced
+chromium In plane ['xy', 'xz', 'yz', 'uv'] X–Y 65 mm · Depth 60 mm 88.45903006477066 mm
+chromium U–V 88.459 mm · Depth 0 mm
+chromium Raised corner ['xy', 'xz', 'yz'] X–Y 65 mm · Depth 61 mm 89.14033879226622 mm
+firefox In plane ['xy', 'xz', 'yz', 'uv'] X–Y 65 mm · Depth 60 mm 88.45903006477066 mm
+firefox U–V 88.459 mm · Depth 0 mm
+firefox Raised corner ['xy', 'xz', 'yz'] X–Y 65 mm · Depth 61 mm 89.14033879226622 mm

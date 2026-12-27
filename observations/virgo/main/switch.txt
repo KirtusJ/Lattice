@@ -1,0 +1,6 @@
+chromium 158.0.8127.0
+{"target": "NGC 4270 (pgc_39718 · v1) ↔ NGC 4522 (pgc_41729 · v1)", "visits": {"xy": 50, "xz": 50, "yz": 50}, "count": 450, "maxDriftPx": 5.9117155615240335e-12, "maxDirectionSine": 3.9468896393101604e-17}
+{"target": "Milky Way (mw · v1) ↔ M87 (NGC 4486) (pgc_41361 · v1)", "visits": {"xy": 50, "xz": 50, "yz": 50}, "count": 450, "maxDriftPx": 1.1368683772161603e-13, "maxDirectionSine": 1.0697789867531966e-16}
+firefox 153.0
+{"target": "NGC 4270 (pgc_39718 · v1) ↔ NGC 4522 (pgc_41729 · v1)", "visits": {"xy": 50, "xz": 50, "yz": 50}, "count": 450, "maxDriftPx": 2.688693712116219e-11, "maxDirectionSine": 5.356907385533119e-17}
+{"target": "Milky Way (mw · v1) ↔ M87 (NGC 4486) (pgc_41361 · v1)", "visits": {"xy": 50, "xz": 50, "yz": 50}, "count": 450, "maxDriftPx": 1.1368683772161603e-13, "maxDirectionSine": 1.0697789867531966e-16}

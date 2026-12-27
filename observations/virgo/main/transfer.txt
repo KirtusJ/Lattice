@@ -1,0 +1,29 @@
+### 2026-12-27T02:13:56.799804+00:00 python3 -B -m audit.virgo.transfer.exchange
+init --sample virgo both stores match workspace and shipped HTML
+init --sample local-group both stores match workspace and shipped HTML
+JSON → SQLite → JSON 1562138 bytes, e1dcba0b9d49208f4295725bfd0fde6014dd24b46e59c932ef123cb7722bd7af overwrite rejected
+Atlas live 1458 points, source references, HTML and JSON agree
+Regions 459 frames, 1458 paths exactly once, live
+Atlas Virgo · regional sample 1458 points, source references, HTML and JSON agree
+Regions 459 frames, 1458 paths exactly once, Virgo · regional sample
+CLI and MCP .sqlite 2025-11-25 18 calls, 15 tools, text and structured content agree
+PASS Virgo 106 local, 161 cluster, 1458 untimed, packet across stores and search page boundary
+exit 0 seconds 30.556
+### 2026-12-27T02:14:27.357342+00:00 python3 -B -m audit.virgo.transfer.branches
+JSON → SQLite → JSON 3624 bytes, 96853e51bfe3d4771ceccfdb6d648e18984817c25cbf20e26a497f55f6e64383 overwrite rejected
+CLI and MCP .json 2025-06-18 17 calls, 6 tools, text and structured content agree
+PASS five ticks, four prefixes, two locks and live, later packet under old lock, parallel pins
+PASS .sqlite signed zero, extrema, rollback, mixed-unit rejection, stale region and packet
+PASS .json signed zero, extrema, rollback, mixed-unit rejection, stale region and packet
+exit 0 seconds 7.672
+### 2026-12-27T02:14:35.029392+00:00 python3 -B -m audit.virgo.transfer.writers
+.sqlite one commit, one expected-generation conflict, correct heads, history and locks, stale read rejected
+.json one commit, one expected-generation conflict, correct heads, history and locks, stale read rejected
+exit 0 seconds 7.247
+### 2026-12-27T02:14:42.276635+00:00 python3 -B -m audit.virgo.host.measure
+3 clock calls, peak traced bytes [13941, 13941, 13941, 13941, 13941, 13941, 13941], median 13941
+exit 0 seconds 0.153
+### 2026-12-27T02:14:42.430350+00:00 python3 -B test/region_soak.py --seconds 135
+{"rounds": 60, "stats": {"sqlite/disk/409": 15, "sqlite/http/200": 15, "sqlite/read/409": 21, "sqlite/read/200": 99, "oldRootRefused": 60, "document/disk/409": 15, "document/http/200": 15, "document/read/409": 33, "document/read/200": 87, "sqlite/disk/200": 15, "sqlite/http/409": 15, "document/disk/200": 15, "document/http/409": 15}}
+{"rounds": 68, "stats": {"sqlite/disk/409": 17, "sqlite/http/200": 17, "sqlite/read/409": 28, "sqlite/read/200": 108, "oldRootRefused": 68, "document/disk/409": 17, "document/http/200": 17, "document/read/409": 36, "document/read/200": 100, "sqlite/disk/200": 17, "sqlite/http/409": 17, "document/disk/200": 17, "document/http/409": 17}, "seconds": 135.394, "successfulChildMs": {"50": 6.939, "95": 33.5, "99": 37.306, "100": 49.344}}
+exit 0 seconds 135.99

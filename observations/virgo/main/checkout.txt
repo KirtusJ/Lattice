@@ -1,0 +1,4 @@
+Adapted Windows naming screen: 938 files and directories, 850 files
+Longest relative name in UTF-16 units: 45
+Eight bad-name controls rejected
+Linux Git checkout with autocrlf, ignorecase, protectNTFS: 850 unchanged byte sequences and 849 matching file digests

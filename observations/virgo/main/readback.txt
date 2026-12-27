@@ -1,0 +1,70 @@
+849 audit/virgo/SHA256SUMS
+120 audit/virgo/ledger/product.sha256
+v0 80 jobs 0 nonzero
+v12 80 jobs 1 nonzero
+v14 80 jobs 1 nonzero
+v15 32 jobs 1 nonzero
+v16 23 jobs 0 nonzero
+closure 11 jobs 0 nonzero
+soak3 750 writer races, 3000 child reads, 1500.884 seconds
+soak14 560 writer races, 2240 child reads, 1120.421 seconds
+Checked retained outputs, failures and counterexamples. This cannot attest execution.
+make -C backend
+make[1]: Entering directory '<scratch>/b6main/backend'
+Matched 1923 native code bytes across seven functions
+make[1]: Leaving directory '<scratch>/b6main/backend'
+build/humboldt make frontend/layout/layout.txt --output build/layout.hb
+build/layout.hb: 3513 bytes
+build/humboldt make frontend/layout/volume.txt --output build/volume.hb
+build/volume.hb: 2189 bytes
+build/humboldt make frontend/layout/field.txt --output build/field.hb
+build/field.hb: 1703 bytes
+build/humboldt make frontend/view.txt --output build/view.hb
+build/view.hb: 9842 bytes
+build/humboldt make frontend/regions.txt --output build/regions.hb
+build/regions.hb: 4809 bytes
+build/humboldt make frontend/atlas.txt --output build/atlas.hb
+build/atlas.hb: 8851 bytes
+build/humboldt make frontend/time.txt --output build/time.hb
+build/time.hb: 2007 bytes
+build/humboldt make taylor/Hops.hn --output build/depth.hb
+build/depth.hb: 453 bytes
+build/humboldt make frontend/report.txt --output build/report.hb
+build/report.hb: 5318 bytes
+1.0.0-alpha.6
+11 guides, 180 local links and banner assets, 20 anchors, 13 external URLs skipped
+18 rendered captions for 17 screenshot files
+Zoom counterexample (14, 15)
+Membership repaired (14, 15)
+Frame edge (14, 15)
+Short screens (14, 15)
+Clear endpoints (14, 15)
+New pictures (14, 1)
+Virgo guide (0, 0)
+sqlite 14 locks with old history intact, 35 inputs
+Zoom counterexample (14, 15)
+Membership repaired (14, 15)
+Frame edge (14, 15)
+Short screens (14, 15)
+Clear endpoints (14, 15)
+New pictures (14, 1)
+Virgo guide (0, 0)
+json 14 locks with old history intact, 35 inputs
+Rejected old-image
+Rejected caption
+Rejected mixed-version
+Rejected wrong-pin
+Rejected placement
+Rejected clean-lock
+Rejected middle-lock
+Separation on sky 66.785 arcsec, nominal 1470.016 kpc, common-distance trial 6.994 kpc
+Gram determinant (kpc^6) 393067111334401545640508156635322853005348892523641687569543560048672654536538036298896397955863937024 × 2^ -276 ≈ 3237336947391477000
+Affine ranks 0..3 [ 20, 52, 94, 182 ] views 2875 pair checks 18763
+Largest absolute screen residual (px) 2.2914314707516465e-13 largest scaled scalar residual 4.440892098500626e-16
+Rank of thin tetrahedron | exact 3 Number mutant 2
+Milky Way ↔ M87 (kpc) 16519.48552497377 flat/3D in depth.csv order [ 0.9763066419173214, 1, 0.4999999999999999, 1.3766147155903565e-16 ]
+Swapped depth at 60 degrees 0.8660254037844385
+xy pairs 1062153 projected ≤ half 140020 median 0.8767855177068153 minimum 0.0018139765717596083 worst (ids and kpc) [ 'pgc_69270', 'pgc_69253', 31.689113818534288, 17469.41736286867 ]
+xz pairs 1062153 projected ≤ half 55689 median 0.9436307079244826 minimum 0.0028081658003646084 worst (ids and kpc) [ 'pgc_18431', 'pgc_18315', 45.856990169406195, 16329.872745922688 ]
+yz pairs 1062153 projected ≤ half 276712 median 0.7310237615569545 minimum 0.0006847770972129442 worst (ids and kpc) [ 'pgc_39718', 'pgc_41729', 6.681141546959975, 9756.666182546625 ]
+readback-ok

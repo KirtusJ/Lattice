@@ -1,0 +1,70 @@
+"""From a Git checkout run python3 /path/to/checkout.py.txt VERIFIED-COMMIT.
+This uses local objects. Only a temporary clone's working tree is populated.
+https://learn.microsoft.com/en-us/windows/win32/fileio/naming-a-file
+https://git-scm.com/docs/gitattributes
+"""
+import hashlib
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+import unicodedata
+
+source = Path.cwd()
+ref = sys.argv[1]
+assert re.fullmatch('[a-f0-9]{40}',ref)
+blocked = {'con','nul','prn','aux','conin$','conout$'}
+blocked.update(f'{k}{n}' for k in ('com','lpt') for n in range(1,10))
+
+
+def git(*args,root=source):
+    return subprocess.check_output(['git',*args],cwd=root)
+
+
+def portable(names):
+    entries = {}
+    for name in names:
+        for i, part in enumerate(name.split('/'),1):
+            if not part or part.endswith((' ','.')) or re.search(r'[\x00-\x1f<>:"\\|?*]',part):
+                raise ValueError(name)
+            path = '/'.join(name.split('/')[:i])
+            key = unicodedata.normalize('NFKC',path).casefold()
+            if key.split('/')[-1].split('.')[0] in blocked or entries.setdefault(key,path)!=path:
+                raise ValueError(name)
+    return len(entries)
+
+
+records = git('ls-tree','-rz','--full-tree',ref).rstrip(b'\0').split(b'\0')
+files = {}
+for line in records:
+    header,name = line.decode().split('\t',1)
+    mode,kind,sha = header.split()
+    assert mode in ('100644','100755') and kind=='blob'
+    files[name]=sha
+print('Adapted Windows naming screen:',portable(files),'files and directories,',len(files),'files')
+print('Longest relative name in UTF-16 units:',max(len(s.encode('utf-16le'))//2 for s in files))
+for invalid in [['a','A'],['a/b','A/c'],['PRN.exe'],['Com¹.xls'],['x.'],['c '],['a:b'],['a/b?']]:
+    try:
+        portable(invalid)
+    except ValueError:
+        continue
+    raise AssertionError(invalid)
+print('Eight bad-name controls rejected')
+with tempfile.TemporaryDirectory() as tmp:
+    dest = Path(tmp)/'trial'
+    git('clone','-q','--no-checkout','--no-hardlinks','.',str(dest))
+    git('-c','core.autocrlf=true','-c','core.ignorecase=true','-c','core.protectNTFS=true',
+        'checkout','-q','--detach',ref,root=dest)
+    for name,blob in files.items():
+        b=(dest/name).read_bytes()
+        assert hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()==blob,name
+    receipt=(dest/'audit/virgo/SHA256SUMS').read_text().splitlines()
+    seen=set()
+    for line in receipt:
+        sha,name=line.split('  ',1)
+        assert name not in seen and hashlib.sha256((dest/name).read_bytes()).hexdigest()==sha,name
+        seen.add(name)
+    assert seen==set(files)-{'audit/virgo/SHA256SUMS'}
+    print('Linux Git checkout with autocrlf, ignorecase, protectNTFS:', len(files),
+          'unchanged byte sequences and',len(receipt),'matching file digests')

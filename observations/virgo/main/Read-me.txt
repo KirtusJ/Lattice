@@ -1,0 +1,55 @@
+Lattice alpha.6   /   Checks after publication
+
+The parent decision is in Lattice/audit/virgo/README.md. This appendix
+tests the tree actually fetched from main. Main and review/virgo both
+pointed at the same commit shown in branch.txt. The table in history.txt
+maps each public revision of this round to the matching tree in the supplied Git
+bundle. The bundle has 26 local construction commits for this round,
+grouped as 11 commits on GitHub.
+
+Readback
+  readback.txt captures a fresh export of the Git tree, both manifests,
+  the build, retained QA results, two-store guide replay, the Antennae
+  calculation and planar tests. The science and motion output comparisons
+  were silent on success. A second full-file verification followed.
+
+Post-publication commands
+  build.txt, readers.txt, chromium.txt, firefox.txt and transfer.txt
+  retain start time in UTC, command, output, return code and duration.
+  The build, transfer and browser schedules overlapped. The browser lane
+  ran its two engines consecutively. Paths and local ports are normalized.
+  For a browser lane set LATTICE_ENGINE and TOUR_ENGINE to its name.
+  All 30 commands exited 0.
+  The additional 135-second writer test ran 68 rounds in fresh local
+  workspaces. They are separate from the earlier 1,310.
+
+Switching
+  switch.py.txt drove the standalone Virgo export. The release copy and
+  the delivered single file have matching bytes. Motion was enabled.
+  For two pairs in each engine, the trial rotated the view, interrupted
+  a fit, changed to a flat chart and panned it. It checked that the ruler
+  followed the right direction and that both endpoints translated together
+  by the documented step. Each case covers 150 cycles, or 50 visits to
+  each of X–Y, X–Z and Y–Z. The four cases give 600 cycles and 1,800
+  sampled states. These are instrumented canvas paths and interface values.
+  They do not show how people experience the transition.
+  Run in a built Lattice/ directory
+    python3 -B ../Delivery/main/switch.py.txt
+
+Counterexample
+  gauge.txt records both engines reading the two locks in Delivery/Plane.
+  The synthetic example uses the released app and lives in the download.
+  It is separate from the catalogue and the main source tree.
+
+Checkout
+  checkout.py.txt screened for ambiguous paths and compared every Git
+  blob with a fresh checkout using automatic line endings, case-insensitive
+  indexing and NTFS protection on Linux. It does not test Windows itself,
+  device-specific filesystem behavior or the path to a user's extraction
+  directory. Run from a repository containing the published commit
+    python3 -B /path/to/checkout.py.txt 7f98dd890679a2821f530504dc7498c224c17eca
+
+The manifest excludes itself. Its SHA-256 at readback was
+c22f7ae874b36027789222a0cc86e80011bb5935cd48f54c3eb6222b90b375d3
+The delivery receipt also lists digests for the supplements. These are
+consistency checks with no identity signature or external timestamp.

@@ -1,0 +1,470 @@
+### 2026-12-27T02:13:56.789279+00:00 make test
+make -C backend
+make[1]: Entering directory '<scratch>/b6main/backend'
+make[1]: Leaving directory '<scratch>/b6main/backend'
+make -C backend test
+make[1]: Entering directory '<scratch>/b6main/backend'
+python3 qa/identity.py build/liblattice.so
+Matched 1923 native code bytes across seven functions
+python3 -m unittest discover -s qa -v
+test_bad_data_rejected_before_native (test_mesh.MeshTests.test_bad_data_rejected_before_native) ... ok
+test_concurrent_multigraphs (test_mesh.MeshTests.test_concurrent_multigraphs) ... ok
+test_exhaustive_through_three (test_mesh.MeshTests.test_exhaustive_through_three) ... ok
+test_failure_does_not_publish_partial_data (test_mesh.MeshTests.test_failure_does_not_publish_partial_data) ... ok
+test_hand_fixture_and_mutants (test_mesh.MeshTests.test_hand_fixture_and_mutants) ... ok
+test_missing_library_has_no_fallback (test_mesh.MeshTests.test_missing_library_has_no_fallback) ... ok
+test_pins (test_mesh.MeshTests.test_pins) ... ok
+test_propagation_through_selected_edges (test_mesh.MeshTests.test_propagation_through_selected_edges) ... ok
+test_exhaustive_witnesses_through_three (test_path.PathTests.test_exhaustive_witnesses_through_three) ... ok
+test_invalid_endpoints_before_native (test_path.PathTests.test_invalid_endpoints_before_native) ... ok
+test_reject_inconsistent_results (test_path.PathTests.test_reject_inconsistent_results) ... ok
+test_seeded_multigraphs (test_path.PathTests.test_seeded_multigraphs) ... ok
+test_tie_break_direction_and_filter (test_path.PathTests.test_tie_break_direction_and_filter) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.254s
+
+OK
+make[1]: Leaving directory '<scratch>/b6main/backend'
+python3 -m unittest discover -s test -v
+test_day_boundaries_and_the_one_pin_outside (test_archipelago.Archipelago.test_day_boundaries_and_the_one_pin_outside) ... ok
+test_new_sqlite_and_json_match_byte_for_byte (test_archipelago.Archipelago.test_new_sqlite_and_json_match_byte_for_byte) ... ok
+test_realignment_cannot_light_the_other_six_skiffs (test_archipelago.Archipelago.test_realignment_cannot_light_the_other_six_skiffs) ... ok
+test_recount_and_exact_handoffs (test_archipelago.Archipelago.test_recount_and_exact_handoffs) ... ok
+test_register_and_all_672_crossings (test_archipelago.Archipelago.test_register_and_all_672_crossings) ... ok
+test_available_tracks_selected_lock_and_store (test_atlas.Metric.test_available_tracks_selected_lock_and_store) ... ok
+test_bound_and_priority (test_atlas.Metric.test_bound_and_priority) ... ok
+test_common_frame_and_pins (test_atlas.Metric.test_common_frame_and_pins) ... ok
+test_document_text_is_data (test_atlas.Metric.test_document_text_is_data) ... ok
+test_units_are_labels_not_conversion_instructions (test_atlas.Metric.test_units_are_labels_not_conversion_instructions) ... ok
+test_loopback_matches_cli_and_rejects_old_opening (test_atlas_delivery.Delivery.test_loopback_matches_cli_and_rejects_old_opening) ... ok
+test_restricted_server_withholds_atlas (test_atlas_delivery.Delivery.test_restricted_server_withholds_atlas) ... ok
+test_saved_selection_and_published_receipt (test_atlas_delivery.Delivery.test_saved_selection_and_published_receipt) ... ok
+test_exact_excerpt (test_captions.Captions.test_exact_excerpt) ... ok
+test_non_file_streams (test_cli_encoding.TerminalEncoding.test_non_file_streams) ... ok
+test_pretty_and_help (test_cli_encoding.TerminalEncoding.test_pretty_and_help) ... ok
+test_shell_invalid_line_does_not_consume_next_command (test_cli_encoding.TerminalEncoding.test_shell_invalid_line_does_not_consume_next_command) ... ok
+test_live_and_baseline_render_inputs (test_compact.Compact.test_live_and_baseline_render_inputs) ... ok
+test_dangling_symlink_never_creates_target (test_document_lock.DocumentLock.test_dangling_symlink_never_creates_target) ... ok
+test_failed_write_releases_existing_lock (test_document_lock.DocumentLock.test_failed_write_releases_existing_lock) ... ok
+test_nonregular_lock_rejected (test_document_lock.DocumentLock.test_nonregular_lock_rejected) ... ok
+test_private_lock_is_reused_after_publication (test_document_lock.DocumentLock.test_private_lock_is_reused_after_publication) ... ok
+test_symlink_never_waits_for_unrelated_lock (test_document_lock.DocumentLock.test_symlink_never_waits_for_unrelated_lock) ... ok
+test_calibration_is_disputed (test_examples.Examples.test_calibration_is_disputed) ... ok
+test_fixed_samples_open_in_both_stores (test_examples.Examples.test_fixed_samples_open_in_both_stores) ... ok
+test_selected_revision_cannot_establish_latest (test_examples.Examples.test_selected_revision_cannot_establish_latest) ... ok
+test_empty_single_and_live (test_field.Field.test_empty_single_and_live) ... ok
+test_full_interface_budget (test_field.Field.test_full_interface_budget) ... ok
+test_native_contract (test_field.Field.test_native_contract) ... ok
+test_order_and_topology (test_field.Field.test_order_and_topology) ... ok
+test_reject_bad_response (test_field.Field.test_reject_bad_response) ... ok
+test_both_limits_and_lru (test_field_residency.FieldResidency.test_both_limits_and_lru) ... ok
+test_concurrent_reads_reuse_bytes_and_direct_results_are_isolated (test_field_residency.FieldResidency.test_concurrent_reads_reuse_bytes_and_direct_results_are_isolated) ... ok
+test_json_workspace_and_same_generation_restore (test_field_residency.FieldResidency.test_json_workspace_and_same_generation_restore) ... ok
+test_no_retention_of_errors_or_oversized_replies (test_field_residency.FieldResidency.test_no_retention_of_errors_or_oversized_replies) ... ok
+test_validation_and_distinct_locks (test_field_residency.FieldResidency.test_validation_and_distinct_locks) ... ok
+test_wal_commit_invalidates_live_and_lock (test_field_residency.FieldResidency.test_wal_commit_invalidates_live_and_lock) ... ok
+test_circular_and_unselected (test_handoff.Packet.test_circular_and_unselected) ... ok
+test_consistency_even_with_a_new_digest (test_handoff.Packet.test_consistency_even_with_a_new_digest) ... ok
+test_historical_pin_absent_from_lock (test_handoff.Packet.test_historical_pin_absent_from_lock) ... ok
+test_independent_reply_required (test_handoff.Packet.test_independent_reply_required) ... ok
+test_roundtrip_and_boundary (test_handoff.Packet.test_roundtrip_and_boundary) ... ok
+test_canonical_results_across_operation_prefixes (test_history_budget.HistoryBudget.test_canonical_results_across_operation_prefixes) ... ok
+test_locks_share_budget_with_revisions (test_history_budget.HistoryBudget.test_locks_share_budget_with_revisions) ... ok
+test_mutable_fields_may_shrink_before_final_validation (test_history_budget.HistoryBudget.test_mutable_fields_may_shrink_before_final_validation) ... ok
+test_non_json_values_keep_validation_faults (test_history_budget.HistoryBudget.test_non_json_values_keep_validation_faults) ... ok
+test_reconcile_checks_each_member (test_history_budget.HistoryBudget.test_reconcile_checks_each_member) ... ok
+test_revisions_inherit_body (test_history_budget.HistoryBudget.test_revisions_inherit_body) ... ok
+test_equivalent_geometry_reuses_one_field_packet (test_host_contracts.HostContracts.test_equivalent_geometry_reuses_one_field_packet) ... ok
+test_generation_is_a_json_integer (test_host_contracts.HostContracts.test_generation_is_a_json_integer) ... ok
+test_license_text_cannot_close_or_rewrite_template (test_host_contracts.HostContracts.test_license_text_cannot_close_or_rewrite_template) ... ok
+test_utf8_outside_locale (test_host_contracts.HostContracts.test_utf8_outside_locale) ... ok
+test_output_paths_checked_before_publication (test_host_receipts.Receipts.test_output_paths_checked_before_publication) ... ok
+test_same_generation_restoration (test_host_receipts.Receipts.test_same_generation_restoration) ... ok
+test_fork_from_valid_ancestor (test_judgments.Attribution.test_fork_from_valid_ancestor) ... ok
+test_forward_reference_in_import (test_judgments.Attribution.test_forward_reference_in_import) ... ok
+test_mechanical_successor_and_reason_edit (test_judgments.Attribution.test_mechanical_successor_and_reason_edit) ... ok
+test_no_preapproval (test_judgments.Attribution.test_no_preapproval) ... ok
+test_filenames_with_same_workspace_key (test_local.LocalTests.test_filenames_with_same_workspace_key) ... ok
+test_framing_checks_before_body_read (test_local.LocalTests.test_framing_checks_before_body_read) ... ok
+test_identity_bytes_need_symbol (test_local.LocalTests.test_identity_bytes_need_symbol) ... ok
+test_packet_capacity_bound_before_parsing (test_local.LocalTests.test_packet_capacity_bound_before_parsing) ... ok
+test_worker_capacity_returns_after_failures (test_local.LocalTests.test_worker_capacity_returns_after_failures) ... ok
+test_aligned_pins_can_still_count_the_wrong_lamps (test_nine_knocks.NineKnocks.test_aligned_pins_can_still_count_the_wrong_lamps) ... ok
+test_replay_and_live_fidelity (test_nine_knocks.NineKnocks.test_replay_and_live_fidelity) ... ok
+test_steps_cannot_reconstruct_the_rollback (test_nine_knocks.NineKnocks.test_steps_cannot_reconstruct_the_rollback) ... ok
+test_volume_of_each_city_scene (test_nine_knocks.NineKnocks.test_volume_of_each_city_scene) ... ok
+test_vote_packets_preserve_the_disputed_instruction (test_nine_knocks.NineKnocks.test_vote_packets_preserve_the_disputed_instruction) ... ok
+test_world_eras_include_endpoints_and_only_active_links (test_nine_knocks.NineKnocks.test_world_eras_include_endpoints_and_only_active_links) ... ok
+test_web_import_without_fcntl (test_optional_lock.OptionalLock.test_web_import_without_fcntl) ... ok
+test_malformed (test_placement.Placement.test_malformed) ... ok
+test_revisions_and_locks (test_placement.Placement.test_revisions_and_locks) ... ok
+test_abbreviations_do_not_enable_writes (test_ports.PortTests.test_abbreviations_do_not_enable_writes) ... ok
+test_all_reads_cli_mcp_and_resources (test_ports.PortTests.test_all_reads_cli_mcp_and_resources) ... ok
+test_batch_depth_excludes_transport_fields (test_ports.PortTests.test_batch_depth_excludes_transport_fields) ... ok
+test_cli_payload_paths_and_exchange (test_ports.PortTests.test_cli_payload_paths_and_exchange) ... ok
+test_exact_packet_branches_and_bytes (test_ports.PortTests.test_exact_packet_branches_and_bytes) ... ok
+test_handshake_and_fault_recovery (test_ports.PortTests.test_handshake_and_fault_recovery) ... ok
+test_invalid_import_and_cli_shell (test_ports.PortTests.test_invalid_import_and_cli_shell) ... ok
+test_literal_and_encoded_search (test_ports.PortTests.test_literal_and_encoded_search) ... ok
+test_mcp_result_ceiling_and_frame_recovery (test_ports.PortTests.test_mcp_result_ceiling_and_frame_recovery) ... ok
+test_null_arguments_never_select_defaults (test_ports.PortTests.test_null_arguments_never_select_defaults) ... ok
+test_packet_cycle_and_parallel_pins (test_ports.PortTests.test_packet_cycle_and_parallel_pins) ... ok
+test_stdio_writes_atomic_and_visible_to_cli (test_ports.PortTests.test_stdio_writes_atomic_and_visible_to_cli) ... ok
+test_workspace_byte_limit_pipes (test_ports.PortTests.test_workspace_byte_limit_pipes) ... ok
+test_all_query_families (test_query_ownership.Ownership.test_all_query_families) ... ok
+test_guidance_and_compare_do_not_write_rules (test_query_ownership.Ownership.test_guidance_and_compare_do_not_write_rules) ... ok
+test_history_reads_skip_selected_edge_projection (test_query_ownership.Ownership.test_history_reads_skip_selected_edge_projection) ... ok
+test_locked_revision_unchanged_after_show (test_query_ownership.Ownership.test_locked_revision_unchanged_after_show) ... ok
+test_reused_layout_does_not_reuse_output (test_query_ownership.Ownership.test_reused_layout_does_not_reuse_output) ... ok
+test_show_behaves_like_decoding_json_even_for_repeated_containers (test_query_ownership.Ownership.test_show_behaves_like_decoding_json_even_for_repeated_containers) ... ok
+test_selection_and_replacement (test_region_host.FrameWire.test_selection_and_replacement) ... ok
+test_simultaneous_open (test_region_host.FrameWire.test_simultaneous_open) ... ok
+test_overload_recovers (test_region_host.Operator.test_overload_recovers) ... ok
+test_reader_scope (test_region_host.Operator.test_reader_scope) ... ok
+test_real_cli (test_region_host.Operator.test_real_cli) ... ok
+test_startup_reuses_validated_opening (test_region_host.Operator.test_startup_reuses_validated_opening) ... ok
+test_closed_before_cleanup (test_region_host.Publication.test_closed_before_cleanup) ... ok
+test_unsupported_directory_sync (test_region_host.Publication.test_unsupported_directory_sync) ... ok
+test_cancelled_upload (test_region_host.Requests.test_cancelled_upload) ... ok
+test_coincident_and_featured (test_regions.Index.test_coincident_and_featured) ... ok
+test_dense_ends (test_regions.Index.test_dense_ends) ... ok
+test_distinct_route_descriptions (test_regions.Index.test_distinct_route_descriptions) ... ok
+test_empty_and_bound (test_regions.Index.test_empty_and_bound) ... ok
+test_equal_coordinates_preserve_interleaved_pairs (test_regions.Index.test_equal_coordinates_preserve_interleaved_pairs) ... ok
+test_fault_controls (test_regions.Index.test_fault_controls) ... ok
+test_fold_empty_corridor (test_regions.Index.test_fold_empty_corridor) ... ok
+test_fresh_concurrent_reads (test_regions.Index.test_fresh_concurrent_reads) ... ok
+test_keep_authored_outlines_when_they_fit (test_regions.Index.test_keep_authored_outlines_when_they_fit) ... ok
+test_no_hidden_targets (test_regions.Index.test_no_hidden_targets) ... ok
+test_partition_version (test_regions.Index.test_partition_version) ... ok
+test_path_semantics (test_regions.Index.test_path_semantics) ... ok
+test_pins_and_locks (test_regions.Index.test_pins_and_locks) ... ok
+test_taylor (test_regions.Index.test_taylor) ... ok
+test_replacement_before_write_lock (test_restored.WriterSnapshot.test_replacement_before_write_lock) ... ok
+test_changed_branch_only (test_revision_integrity.HistoricalWarnings.test_changed_branch_only) ... ok
+test_direct_absent_from_lock (test_revision_integrity.HistoricalWarnings.test_direct_absent_from_lock) ... ok
+test_lock_no_canon_and_nonforwarding_edges (test_revision_integrity.HistoricalWarnings.test_lock_no_canon_and_nonforwarding_edges) ... ok
+test_old_branch_only (test_revision_integrity.HistoricalWarnings.test_old_branch_only) ... ok
+test_reentry_of_historical_root (test_revision_integrity.HistoricalWarnings.test_reentry_of_historical_root) ... ok
+test_stale_changes_and_fresh_retry (test_revision_integrity.LinkGuard.test_stale_changes_and_fresh_retry) ... ok
+test_cross_driver_history_locks_and_payloads (test_storage.StorageTests.test_cross_driver_history_locks_and_payloads) ... ok
+test_directory_sync_error_requires_readback (test_storage.StorageTests.test_directory_sync_error_requires_readback) ... ok
+test_exclusive_publication_and_guard (test_storage.StorageTests.test_exclusive_publication_and_guard) ... ok
+test_four_process_publication_and_compare_write (test_storage.StorageTests.test_four_process_publication_and_compare_write) ... ok
+test_prepublication_write_failures (test_storage.StorageTests.test_prepublication_write_failures) ... ok
+test_process_exit_before_and_after_publication (test_storage.StorageTests.test_process_exit_before_and_after_publication) ... ok
+test_rejected_batches_never_publish_a_prefix (test_storage.StorageTests.test_rejected_batches_never_publish_a_prefix) ... ok
+test_sql_schema_projection_and_authority_drift (test_storage.StorageTests.test_sql_schema_projection_and_authority_drift) ... ok
+test_unreadable_existing_document_not_overwritten (test_storage.StorageTests.test_unreadable_existing_document_not_overwritten) ... ok
+test_identical_stat_during_rollback_journal_commits (test_store_refresh.StoreRefresh.test_identical_stat_during_rollback_journal_commits) ... ok
+test_missing_workspace_row_cannot_reuse_cache (test_store_refresh.StoreRefresh.test_missing_workspace_row_cannot_reuse_cache) ... ok
+test_same_generation_different_content (test_store_refresh.StoreRefresh.test_same_generation_different_content) ... ok
+test_uncheckpointed_wal_commit_refreshes_generation_and_views (test_store_refresh.StoreRefresh.test_uncheckpointed_wal_commit_refreshes_generation_and_views) ... ok
+test_wal_commit_during_reload_belongs_to_next_snapshot (test_store_refresh.StoreRefresh.test_wal_commit_during_reload_belongs_to_next_snapshot) ... ok
+test_warm_polls_reuse_validated_doc_and_graph (test_store_refresh.StoreRefresh.test_warm_polls_reuse_validated_doc_and_graph) ... ok
+test_control_points_and_inverse_map (test_strata.Strata.test_control_points_and_inverse_map) ... ok
+test_predecessors_and_adjacent_profiles (test_strata.Strata.test_predecessors_and_adjacent_profiles) ... ok
+test_repeatable_export_both_drivers (test_strata.Strata.test_repeatable_export_both_drivers) ... ok
+test_shifts_add_four_complete_traverses (test_strata.Strata.test_shifts_add_four_complete_traverses) ... ok
+test_world_and_edit_order_tell_different_stories (test_strata.Strata.test_world_and_edit_order_tell_different_stories) ... ok
+test_exclusive_and_bounded_selectors (test_temporal.Temporal.test_exclusive_and_bounded_selectors) ... ok
+test_live_and_lock_graph_parity (test_temporal.Temporal.test_live_and_lock_graph_parity) ... ok
+test_malformed_spans_stay_visible (test_temporal.Temporal.test_malformed_spans_stay_visible) ... ok
+test_prefix_is_append_order_even_for_forks_and_equal_timestamps (test_temporal.Temporal.test_prefix_is_append_order_even_for_forks_and_equal_timestamps) ... ok
+test_prefix_never_borrows_future_revisions (test_temporal.Temporal.test_prefix_never_borrows_future_revisions) ... ok
+test_saved_state_cannot_reveal_every_selection (test_temporal.Temporal.test_saved_state_cannot_reveal_every_selection) ... ok
+test_world_tick_and_untimed_records (test_temporal.Temporal.test_world_tick_and_untimed_records) ... ok
+test_detail_matches_inspector_without_projecting_live_judgments (test_time_judgments.TimeJudgments.test_detail_matches_inspector_without_projecting_live_judgments) ... ok
+test_advertised_output_matches_each_tool (test_transports.TransportTests.test_advertised_output_matches_each_tool) ... ok
+test_check_timeout_cli (test_transports.TransportTests.test_check_timeout_cli) ... ok
+test_diagnostics_utf8_limit_and_recovery (test_transports.TransportTests.test_diagnostics_utf8_limit_and_recovery) ... ok
+test_injected_mcp_timeout_retains_id (test_transports.TransportTests.test_injected_mcp_timeout_retains_id) ... ok
+test_render_timeout_http_and_recovery (test_transports.TransportTests.test_render_timeout_http_and_recovery) ... ok
+test_shell_skips_blank_lines_until_exit_or_eof (test_transports.TransportTests.test_shell_skips_blank_lines_until_exit_or_eof) ... ok
+test_budget (test_volume.Volume.test_budget) ... ok
+test_geometry_rejects_planar_control (test_volume.Volume.test_geometry_rejects_planar_control) ... ok
+test_guard_and_filter (test_volume.Volume.test_guard_and_filter) ... ok
+test_native_malformed (test_volume.Volume.test_native_malformed) ... ok
+test_samples_and_selection (test_volume.Volume.test_samples_and_selection) ... ok
+test_bad_data (test_workspace.Tests.test_bad_data) ... ok
+test_branch (test_workspace.Tests.test_branch) ... ok
+test_cycle (test_workspace.Tests.test_cycle) ... ok
+test_future_lock (test_workspace.Tests.test_future_lock) ... ok
+test_protocol (test_workspace.Tests.test_protocol) ... ok
+test_self (test_workspace.Tests.test_self) ... ok
+test_unsettled (test_workspace.Tests.test_unsettled) ... ok
+
+----------------------------------------------------------------------
+Ran 167 tests in 44.407s
+
+OK
+python3 taylor/check.py taylor/Tide.hn build/humboldt
+Tide input 783376c4e47fe42cf0a346e65932cfb6967dd5adc55af2b2197feeb0292939bc
+unique history sets 259 history+last auto-focus 302 probes incl. initial 2417
+accepted 351 rejected 2065 [((-1, False), 302), ((0, False), 252), ((0, True), 50), ((1, False), 302), ((2, False), 259), ((2, True), 43), ((3, False), 216), ((3, True), 86), ((4, False), 216), ((4, True), 86), ((5, False), 216), ((5, True), 86), ((6, False), 302)]
+OK incl. every older value, all pin bytes, status, reach, auto-focus, return code
+python3 taylor/challenge.py taylor/Tide.hn build/humboldt
+unedited accepted
+same result, equivalent comparison accepted
+silent repin rejected
+drop indirect warnings rejected
+drop upstream guard rejected
+corrupt old camera pin rejected
+drop transitive impact rejected
+judge heads by side of threshold rejected
+wrong units rejected
+exit 0 seconds 46.869
+### 2026-12-27T02:14:43.658911+00:00 make sdk
+make -C backend
+make[1]: Entering directory '<scratch>/b6main/backend'
+make[1]: Leaving directory '<scratch>/b6main/backend'
+python3 test/sdk_client.py
+MCP Python SDK 1.29.0
+2025-11-25 15 tools. Write enabled False
+2025-11-25 16 tools. Write enabled True
+2025-11-25 15 tools. Write enabled False
+2025-11-25 16 tools. Write enabled True
+exit 0 seconds 2.982
+### 2026-12-27T02:14:46.640813+00:00 make check-layout
+python3 frontend/layout/qa.py --humboldt build/humboldt --stress
+<temporary>/layout.hb: 3513 bytes
+HB03 563ea1e6156e9a2f363d6dc1296b45cff001e44e161897502d148724590d8261
+fixture       n    m   boxes  crossings   nodes  labels    median ms
+singleton     1    0       0          0       0       0         2.36
+pair          2    1       0          0       0       0         2.73
+tide          6    6       0          0       0       0         2.80
+field        16   21       0          0       0       0         6.00
+glass-bay    17   23       0          1       0       0         5.71
+path         24   23       0          0       0       0         9.07
+star         22   21       0          0       0       2         7.85
+tree         23   22       0          0       0       0         7.65
+ring         21   21       0          0       0       0         6.54
+islands      20   14       0          0       0       0         6.40
+isolated     18    0       0          0       0       0         3.61
+twins        18   32       0         56       1       5         8.37
+braid        19   25       0          1       0       0        10.67
+clique       16  120       0       1312      23      52         2.86
+ladder       24   34       0          1       0       0        10.66
+23 malformed packets rejected without positions
+150 stress cases, median 5.43 ms, maximum 66.80 ms
+seed 3391, 40 drawings, sums (0, 159, 3, 22), median 8.37 ms, maximum 16.04 ms
+seed 20261226, 40 drawings, sums (0, 157, 0, 24), median 9.73 ms, maximum 56.25 ms
+18 long paths and rings, no measured conflicts
+exit 0 seconds 4.651
+### 2026-12-27T02:14:51.292823+00:00 python3 -B schemas/check.py
+....58 exact packets checked
+....workspace · 32 structural cases · 11 runtime-only cases
+changes · 25 structural cases · 7 runtime-only cases
+packet · 15 structural cases · 9 runtime-only cases
+.
+----------------------------------------------------------------------
+Ran 9 tests in 3.654s
+
+OK
+exit 0 seconds 3.786
+### 2026-12-27T02:14:55.079052+00:00 python3 -B audit/virgo/guide/test_rendered.py
+test_count_order_alt_and_page (__main__.Guide.test_count_order_alt_and_page) ... ok
+test_equivalent_renderings (__main__.Guide.test_equivalent_renderings) ... ok
+test_file_set (__main__.Guide.test_file_set) ... ok
+test_issue_1 (__main__.Guide.test_issue_1) ... ok
+test_media (__main__.Guide.test_media) ... ok
+test_raw_html (__main__.Guide.test_raw_html) ... ok
+test_unsupported_images (__main__.Guide.test_unsupported_images) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 1.117s
+
+OK
+exit 0 seconds 1.191
+### 2026-12-27T02:14:56.270744+00:00 make proofs
+make -C backend
+make[1]: Entering directory '<scratch>/b6main/backend'
+make[1]: Leaving directory '<scratch>/b6main/backend'
+make -C proofs test
+make[1]: Entering directory '<scratch>/b6main/proofs'
+Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
+rustc 1.101.0 (4fe83d837 2026-12-22)
+'Lattice.Plane.projectedGap' depends on axioms: [propext, Quot.sound]
+'Lattice.Plane.coincidence' depends on axioms: [propext, Quot.sound]
+'Lattice.Plane.gramSquare' depends on axioms: [propext, Quot.sound]
+'Lattice.Plane.sameGram' depends on axioms: [propext, Quot.sound]
+'Lattice.Plane.noFlatFit' depends on axioms: [propext, Quot.sound]
+'Lattice.Atlas.translation' depends on axioms: [propext, Quot.sound]
+'Lattice.Atlas.uniformScale' depends on axioms: [propext]
+'Lattice.Atlas.scaleOrder' depends on axioms: [propext]
+'Lattice.Atlas.pathRatio' depends on axioms: [propext, Quot.sound]
+'Lattice.Atlas.axisStretchWitness' does not depend on any axioms
+'Lattice.driftIff' depends on axioms: [propext]
+'Lattice.catalystIff' depends on axioms: [propext]
+'Lattice.warningIff' depends on axioms: [propext]
+'Lattice.repairSpec' depends on axioms: [propext]
+'Lattice.roleHistory' depends on axioms: [propext]
+'Lattice.accepted' depends on axioms: [propext]
+'Lattice.exactStates' depends on axioms: [propext, Quot.sound]
+'Lattice.simulation' depends on axioms: [propext]
+'Lattice.closure' depends on axioms: [propext, Quot.sound]
+'Lattice.History.appendOnly' depends on axioms: [propext]
+'Lattice.History.sealCaptures' depends on axioms: [propext]
+'Lattice.History.inspectionStable' depends on axioms: [propext]
+'Lattice.History.exactPaths' depends on axioms: [propext]
+'Lattice.History.immediatelyClosed' depends on axioms: [propext]
+'Lattice.History.unresolvedAtBoundary' depends on axioms: [propext]
+'Lattice.History.Plan.completeAfter' depends on axioms: [propext, Quot.sound]
+'Lattice.History.Plan.headOrder' depends on axioms: [propext, Quot.sound]
+'Lattice.History.Plan.result' depends on axioms: [propext]
+'Lattice.History.Plan.targetsChosen' depends on axioms: [propext, Quot.sound]
+'Lattice.History.Plan.oldEvidence' depends on axioms: [propext]
+'Lattice.History.Cycle.atomicBoundary' depends on axioms: [propext, Quot.sound]
+'Lattice.Volume.tdivBound' depends on axioms: [propext]
+'Lattice.Volume.axisBound' depends on axioms: [propext, Quot.sound]
+'Lattice.Volume.framed' depends on axioms: [propext, Quot.sound]
+'Lattice.Volume.fieldBound' depends on axioms: [propext, Quot.sound]
+'Lattice.Volume.fieldCentered' depends on axioms: [propext]
+'Lattice.Volume.nudged' depends on axioms: [propext]
+'Lattice.Volume.aperture' depends on axioms: [propext]
+'Lattice.Volume.fieldAperture' depends on axioms: [propext]
+'Lattice.Volume.fieldBins' depends on axioms: [propext]
+'Lattice.Volume.between' depends on axioms: [propext]
+'Lattice.Volume.corners' depends on axioms: [propext]
+'Lattice.Volume.coverage' depends on axioms: [propext, Quot.sound]
+'Lattice.Volume.missingCorner' depends on axioms: [propext]
+'Lattice.Volume.tooClose' depends on axioms: [propext]
+'Lattice.Frame.endpoints' depends on axioms: [propext, Quot.sound]
+'Lattice.Frame.hidden' depends on axioms: [propext, Quot.sound]
+'Lattice.Frame.cutWitness' depends on axioms: [propext, Quot.sound]
+'Lattice.Frame.stale' depends on axioms: [propext, Quot.sound]
+'Lattice.Frame.detailVisible' depends on axioms: [propext, Quot.sound]
+'Lattice.Frame.sameFrameWitness' depends on axioms: [propext, Quot.sound]
+'Lattice.RegionBounds.strictCuts' depends on axioms: [propext]
+'Lattice.RegionBounds.conserveRows' depends on axioms: [propext]
+'Lattice.RegionBounds.spatialHalves' depends on axioms: [propext]
+'Lattice.RegionBounds.pageBound' depends on axioms: [propext]
+'Lattice.RegionBounds.directFanout' depends on axioms: [propext]
+'Lattice.Clock.epochMono' depends on axioms: [propext]
+'Lattice.Clock.epochQuiet' depends on axioms: [propext]
+'Lattice.Clock.epochStable' depends on axioms: [propext]
+'Lattice.Clock.epochLinkStable' depends on axioms: [propext]
+'Lattice.Clock.untimed' does not depend on any axioms
+'Lattice.Clock.inclusive' depends on axioms: [propext]
+'Lattice.Clock.localStable' depends on axioms: [propext]
+'Lattice.Clock.stable' depends on axioms: [propext, Quot.sound]
+'Lattice.Clock.linkStable' depends on axioms: [propext, Quot.sound]
+'Lattice.Clock.endpointsAlone' depends on axioms: [propext, Quot.sound]
+<scratch>/b6main/proofs/build/Grid.hb: 2320 bytes
+Camera: 729 native projections matched. Splendida accepted 15 states, 8 corners.
+Detected missing corner, zero denominator, changed screen coordinate and changed depth.
+39 frame and coverage statements
+Lean checked observed section links and rejected the empty-link mutation
+<scratch>/b6main/proofs/build/Field.hb: 2036 bytes
+343 native axis triples, 343 field projections, 323 tick observations
+Lean checked field and world-time observations and rejected both mutations
+Observed 864 transitions with before, after and lock reads, including historical traces
+Splendida checked 6 graphs × 4 states over 864 real transitions
+Rejected missing start, missing state, wrong acceptance, drift, role, lock and canon branch
+Authored pins: 7 future references denied at their operation and 3 valid controls accepted
+Source reversal: historical roles preserved, drift follows the selected versions
+Glass Bay: 5 states preserved role, payload, locked trace and expected shortest warning distances
+Group sensitivity: clean cycle accepted, stale internal pin, edited past, moved lock and two substituted conflicts detected
+Group grid: {'no drift': 1664, 'success': 1104, 'no canon': 2416} with 1,296 order comparisons
+Lean correctly rejected the changed rollback observation
+Lean kernel checked all 864 observation statements
+3b95ea56b71899ed138157ecfd8321d2c069e511d141052b19cb80f5333335e6 backend/build/liblattice.so
+90e0140816e206f638ecad7c66ae3276dc7f8ba550c06c9c4bdad96daa99e657 backend/mesh.py
+5a35467ec2dfe9314a8b12b11b4a07e2a962d04b36d85d886736b5ebb1a83db5 core/document.py
+f3149fa0459973a1a68ef76495a7d0f947c83f2b66aa86a659f193b03043ddee core/workspace.py
+40358b3ed3d83bd3d781c5b10a551f7bd9b4ac810920de388426e827e678b1da core/regions.py
+bd5594e403bc5bdc5b659cc949d0c401c49f4e162edf459e7b22d33aaf802f59 core/web.py
+c4f462afdd91eb7ac39271422b62b326f0ee3f57bd3c5f6f5c4d2be1c853ec5c core/placement.py
+c58b43f6aa503af64c8d8c2556492a361f851318ab540ec4e51b0db92f47220b examples/Coast.json
+cf0f5e12c66357594134ad0fce1d485621bdfff4dda99045ce282cf94656b8a3 frontend/assets/regions.js
+eb1f70ac87d67682a48027adea21ae2c34b2202486e671a9e85cd94b060f46da core/sample.py
+69d6fc52f54e2c0c2a465d3dfbee43070378e72cbc779cc71b820da9ae066902 core/temporal.py
+cae687c9e075e811884bbfd15a3faab45adb803f5569b3cf8c1358bb78862433 frontend/layout/volume.txt
+6ca43d06f461b224b90afe8a5ed4e3ecff18a68c4b65d1e6b9a485f5925ba228 frontend/layout/field.txt
+c78645390d945f449e1641b918d857e2d8fd304234eccc57c333fe3386611294 build/humboldt
+f103bfa931207c5680ce56a52b883c03344e9ed1118372718b4e5f83583245ae examples/Local-Group.json
+47fe905472959f82f84658b055c4489539123a451a0c79727e966cc1b2f56a3e core/atlas.py
+Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
+'Lattice.Packet.paths' does not depend on any axioms
+'Lattice.Packet.exactVertices' does not depend on any axioms
+'Lattice.Packet.omittedLink' does not depend on any axioms
+'Lattice.Packet.certify' does not depend on any axioms
+'Lattice.Packet.directOrForwarded' does not depend on any axioms
+4 packet refusals, 1 offline acceptance and 2 incorrect distance tables distinguished
+Lean checked 64 guidance lists and rejected the altered direct depth
+make[1]: Leaving directory '<scratch>/b6main/proofs'
+exit 0 seconds 60.271
+### 2026-12-27T02:15:56.542305+00:00 make -C backend reproduce
+make: Entering directory '<scratch>/b6main/backend'
+"<temporary>/compiler/target/release/canary" check --bare checked/graph.canary checked/lattice.canary checked/route.canary
+checked/graph.canary: 2 functions hold, checked in 927.293µs, 3e31b80d5724a3ef79fe99fba8493c3daac17c6913a8ac0748d5277165e7299f
+checked/lattice.canary: 4 functions hold, checked in 1.224784ms, eaf130dc0c90d0ebcdf4ac03ebf36f2834bf33fad7acf000adbd0281314ef2c1
+checked/route.canary: 1 functions hold, checked in 311.511µs, 29eb9d47d299de1d4e0ab0df5a73cb80037e7e3c92e88d34204bf84607de8759
+python3 qa/identity.py build/liblattice.so
+Matched 1923 native code bytes across seven functions
+gcc -std=c11 -O1 -fno-tree-loop-optimize -fno-tree-vectorize -ffreestanding -fno-tree-loop-distribute-patterns -fno-stack-protector -fno-jump-tables -ffunction-sections -fno-ipa-ra -fno-ipa-stack-alignment -fcf-protection=none -mno-red-zone -fno-asynchronous-unwind-tables -Wall -Wextra -Werror -c src/lattice.c -o build/writer.o
+"<temporary>/compiler/target/release/canary" adopt build/writer.o src/contracts.json -o build/lattice.canary
+lattice_pins             accepted: 94 bytes, stack 0, always ends, found in 9.031922ms
+lattice_degrees          accepted: 122 bytes, stack 8, always ends, found in 27.203578ms
+lattice_finish           accepted: 395 bytes, stack 56, always ends, found in 206.543505ms
+lattice_cycles           accepted: 451 bytes, stack 56, always ends, found in 2.366582054s
+4 of 4 accepted, 11602 bytes, eaf130dc0c90d0ebcdf4ac03ebf36f2834bf33fad7acf000adbd0281314ef2c1
+gcc -std=c11 -O1 -fno-tree-loop-optimize -fno-tree-vectorize -ffreestanding -fno-tree-loop-distribute-patterns -fno-stack-protector -fno-jump-tables -ffunction-sections -fno-ipa-ra -fno-ipa-stack-alignment -fcf-protection=none -mno-red-zone -fno-asynchronous-unwind-tables -Wall -Wextra -Werror -c src/route.c -o build/route.o
+"<temporary>/compiler/target/release/canary" adopt build/route.o src/route.json -o build/route.canary
+lattice_path             accepted: 187 bytes, stack 24, always ends, found in 66.926055ms
+1 of 1 accepted, 2886 bytes, 29eb9d47d299de1d4e0ab0df5a73cb80037e7e3c92e88d34204bf84607de8759
+"<temporary>/compiler/target/release/canary" pick "<temporary>/compiler/std/x86-64.canary" canary_links canary_reach -o build/graph.canary
+cmp checked/lattice.canary build/lattice.canary
+cmp checked/graph.canary build/graph.canary
+cmp checked/route.canary build/route.canary
+make: Leaving directory '<scratch>/b6main/backend'
+exit 0 seconds 2.865
+### 2026-12-27T02:15:59.407855+00:00 make -C backend stress
+make: Entering directory '<scratch>/b6main/backend'
+python3 qa/identity.py build/liblattice.so
+Matched 1923 native code bytes across seven functions
+python3 -m unittest discover -s qa -v
+test_bad_data_rejected_before_native (test_mesh.MeshTests.test_bad_data_rejected_before_native) ... ok
+test_concurrent_multigraphs (test_mesh.MeshTests.test_concurrent_multigraphs) ... ok
+test_exhaustive_through_three (test_mesh.MeshTests.test_exhaustive_through_three) ... ok
+test_failure_does_not_publish_partial_data (test_mesh.MeshTests.test_failure_does_not_publish_partial_data) ... ok
+test_hand_fixture_and_mutants (test_mesh.MeshTests.test_hand_fixture_and_mutants) ... ok
+test_missing_library_has_no_fallback (test_mesh.MeshTests.test_missing_library_has_no_fallback) ... ok
+test_pins (test_mesh.MeshTests.test_pins) ... ok
+test_propagation_through_selected_edges (test_mesh.MeshTests.test_propagation_through_selected_edges) ... ok
+test_exhaustive_witnesses_through_three (test_path.PathTests.test_exhaustive_witnesses_through_three) ... ok
+test_invalid_endpoints_before_native (test_path.PathTests.test_invalid_endpoints_before_native) ... ok
+test_reject_inconsistent_results (test_path.PathTests.test_reject_inconsistent_results) ... ok
+test_seeded_multigraphs (test_path.PathTests.test_seeded_multigraphs) ... ok
+test_tie_break_direction_and_filter (test_path.PathTests.test_tie_break_direction_and_filter) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.202s
+
+OK
+python3 qa/stress.py
+{"python": "3.12.16", "machine": "x86_64", "platform": "linux", "timer": "perf_counter_ns"}
+{"fixture": "chain-250000", "elapsed_ms": [231.09, 210.101, 121.786], "median_ms": 210.101}
+{"fixture": "witness-250000", "elapsed_ms": [103.56, 82.919, 85.964], "median_ms": 85.964}
+{"fixture": "ring-250000", "elapsed_ms": [216.236, 149.651, 135.17], "median_ms": 149.651}
+{"fixture": "clique-tail-isolate-262146-edges", "elapsed_ms": [60.707, 60.727, 62.389], "median_ms": 60.727}
+{"fixture": "star-25000-parallel-200000-edges", "elapsed_ms": [49.851, 44.551, 52.127], "median_ms": 49.851}
+{"fixture": "pins-200000", "elapsed_ms": [94.331, 72.193, 87.977], "median_ms": 87.977}
+{"fixture": "four-vertex-all-directed-subsets", "roots_checked": 262144}
+make: Leaving directory '<scratch>/b6main/backend'
+exit 0 seconds 10.28
+### 2026-12-27T02:16:09.689849+00:00 python3 -B audit/virgo/plane/certificate.py --negative
+YZ at most half 276712 minimum pair pgc_39718 pgc_41729
+XZ at most half 55689 minimum pair pgc_18315 pgc_18431
+XY at most half 140020 minimum pair pgc_69253 pgc_69270
+Gram determinant in kpc^6 374858008703614755287655026088068821912144558452264487809699592636749891792810474680801771121849/115792089237316195423570985008687907853269984665640564039457584007913129639936
+Integer grid steps per kpc 70368744177664
+'Lattice.Plane.projectedGap' depends on axioms: [propext, Quot.sound]
+'Lattice.Plane.coincidence' depends on axioms: [propext, Quot.sound]
+'Lattice.Plane.gramSquare' depends on axioms: [propext, Quot.sound]
+'Lattice.Plane.sameGram' depends on axioms: [propext, Quot.sound]
+'Lattice.Plane.noFlatFit' depends on axioms: [propext, Quot.sound]
+'Lattice.Virgo.obstruction' depends on axioms: [propext, Quot.sound]
+Lean rejected a second copy of M87 in place of Triangulum.
+exit 0 seconds 17.706

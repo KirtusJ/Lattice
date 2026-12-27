@@ -1,0 +1,59 @@
+PUBLISHED COMMIT  /  BUNDLE COMMIT  /  IDENTICAL TREE
+
+Baseline 66209d162ecd09458e5706e6e7d16e1e1da49858
+
+V0 | challenge alpha.5 after 80 green jobs, retain Taylor controls and viewport, ruler and endpoint failures
+7c0c553d08bd22c1afb9919283284270db597531
+a7b084216aa6fed7506779f1cb442f91885b284a
+36bf97c5ea1a352afdf2219d5cb806cc6beda168
+
+V1 | isolate short-window controls, protect scale contrast and require explicit endpoint selection
+ad448083fb545fd1b47875ffdb6c6bf6fbfff787
+a47664eb496d334ed5b832187268f232b031f102
+80b2492d2e98e4f64843c990a990635069709643
+
+V2–V3 | bound append-only history early, test affine rank and open an independent flat chart
+b423875554b04ec62447a43dfcc04bfdeed9ac4a
+a82b5d4d195492403cf2fb3d0fd669eab6d6c5f1
+391d977f6ad1c5adf18dbd4798698d76bc508ed1
+
+V4–V5 | map the Virgo Supercluster region, test all pair distances and verify rendered guide images
+5d3d72751353ccbe9e871d6d95d5a2657b193f99
+7ab5604192e5ed73d6bc3911e476d85aef742fab
+786067e2a3701b9cffc6aefd8f8f4ea976e4a812
+
+Virgo V6–7 · Flat geometry with Lean, Home trials and first group navigation candidate
+f7cca573004a048be19af01e877b1b20f7e02a93
+762a9813d5e8c21fa2fe62de072b64cc18bbc61a
+796da3884980e9894b6b2494f7df223bbd150b46
+
+Virgo V8–12 · Fix overlapping endpoints, independent flat and spatial lifetimes, live samples and standalone readers
+e114fa11bfc38b284ae19944cd18ffa151997c33
+626c36bdac399eccc4e11f22075ddd8c9ecdf6dc
+32297c88be689ea3a6da354b108971d47645a65d
+
+Virgo V13–14 · Recover after reciprocal zoom, pool counts across frame edges and replay the saved histories
+d856ce5297d4fbb6d262fc339b41021c2e144601
+a90d3ec395f9f0658586767cb0075fdd67c1bfff
+c01eab579e13e3f7dcdfe2f071512bf9e43aa65f
+
+Virgo V15–16 · Exercise Taylor’s folding cases and refit crowded measurement endpoints on phones
+d6dde463908d5a802ad9c5961a0132121d529c59
+5c99246fad85f465a223ff696a9817e8f533b137
+b8aa05ee2a1e941f11ab870ef59653df34db6b86
+
+V17 · Lock Virgo guide, 17 current captures, 18 rendered uses and seven new Lattice baselines
+51d6ce66dfcfcb4399bf95f139bfec4aa6f35d60
+f25b0c4637afccc959369927c2245b6754e4e936
+f37a3a5801c10ae6b4f29dace1b157cf98e2b327
+
+V18 · Check motion, retain the three interrupted trials, test five pairs and challenge distance assumptions
+0650f23b4551d7f1bd8f0d0b5608c9ec30e1e2c5
+86ed90f738e69ce88dc7bec308fc3900e59b2ac0
+66218d467e310658a1f66444bd302f302c6d4397
+
+V19–20 · Lock alpha.6 against 849 files, 1,310 writer races, independent reader and guide reviews
+7f98dd890679a2821f530504dc7498c224c17eca
+3c42ff2f1b4e313166f0edfbb6890a2f4045275f
+b264800240020c6b034a92dde7f6d38cf4d0ab44
+

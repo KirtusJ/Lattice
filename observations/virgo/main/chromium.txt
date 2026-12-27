@@ -1,0 +1,94 @@
+### 2026-12-27T02:14:11.305332+00:00 python3 -B audit/virgo/reader/review.py chromium --compare
+chromium 158.0.8127.0
+reader 1.0.0-alpha.6 · f103bfa931
+contrast dark [[18.304, 18.304], [18.304, 18.304], [18.304, 18.304], [18.304, 18.304], [18.304, 18.304], [18.304, 18.304], [18.304, 18.304], [18.304, 18.304], [18.304, 18.304], [18.304, 18.304]]
+contrast light [[15.98, 15.98], [15.98, 15.98], [15.98, 15.98], [15.98, 15.98], [15.98, 15.98], [15.98, 15.98], [15.98, 15.98], [15.98, 15.98], [15.98, 15.98], [15.98, 15.98]]
+viewport 844 240 []
+viewport 844 260 []
+viewport 844 390 []
+viewport 400 350 []
+viewport 390 844 []
+viewport 320 480 []
+viewport 520 320 []
+viewport 781 601 []
+viewport 820 600 []
+viewport 1024 640 []
+viewport 1280 720 []
+Andromeda requires choice
+Androm requires choice
+m_031 requires choice
+A1 requires choice
+outstanding []
+exit 0 seconds 12.299
+### 2026-12-27T02:14:23.604433+00:00 python3 -B audit/virgo/reader/eyepiece.py chromium
+chromium 158.0.8127.0
+touch Virgo Cluster -> M87 (NGC 4486)
+touch Local Group -> Milky Way
+X–Y 16,134 kpc, 3D 16,519 kpc
+X–Z 16,378 kpc, 3D 16,519 kpc
+Y–Z 4,152.7 kpc, 3D 16,519 kpc
+click (647, 626) -> Milky Way
+reversed endpoints, 3D 16,519 kpc
+exit 0 seconds 2.451
+### 2026-12-27T02:14:26.056090+00:00 python3 -B audit/virgo/reader/pairs.py chromium
+chromium 158.0.8127.0
+('pgc_41361', 'mw') 144 fresh ruler endpoints
+('mw', 'm_031') 144 fresh ruler endpoints
+('m_031', 'm_032') 144 fresh ruler endpoints
+('pgc_39718', 'pgc_41729') 144 fresh ruler endpoints
+('pgc_37967', 'pgc_37969') 144 fresh ruler endpoints
+0 page errors, 0 obstructed cases
+exit 0 seconds 30.635
+### 2026-12-27T02:14:56.690916+00:00 python3 -B audit/virgo/workbench/check.py -v
+Playwright 1.62.0 Chromium 158.0.8127.0
+test_blank_plane (__main__.Workbench.test_blank_plane) ... ok
+test_dense_to_local_and_empty (__main__.Workbench.test_dense_to_local_and_empty) ... ok
+test_pending_layout (__main__.Workbench.test_pending_layout) ... pending [flat, spatial, disks] entering 2D then 3D [[0, 0, 0], [0, 0, 0]]
+ok
+test_strata (__main__.Workbench.test_strata) ... Strata 22 unique centers, 14 under other targets, {} errors
+ok
+test_field_reload (__main__.Workbench.test_field_reload) ... Virgo, 1458 records, pending Field retained 0 flat marks
+ok
+test_time_return_with_late_resize (__main__.Workbench.test_time_return_with_late_resize) ... ok
+test_filter_and_late_reply (__main__.Workbench.test_filter_and_late_reply) ... ok
+test_regions (__main__.Workbench.test_regions) ... Regions 1440 900 12 XY centers, 22 grid lines, 0 diagonal
+Regions 390 640 12 XY centers, 22 grid lines, 0 diagonal
+ok
+test_stack (__main__.Workbench.test_stack) ... ok
+test_touch_and_keyboard (__main__.Workbench.test_touch_and_keyboard) ... ok
+test_drag_preserves_z (__main__.Workbench.test_drag_preserves_z) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 24.151s
+
+OK
+exit 0 seconds 24.385
+### 2026-12-27T02:15:21.077793+00:00 python3 -B audit/virgo/folding/check.py -v
+Playwright 1.62.0 Chromium 158.0.8127.0
+test_half_pixel (__main__.Folding.test_half_pixel) ... ok
+test_pan_and_reverse (__main__.Folding.test_pan_and_reverse) ... ok
+test_visit_survives_pan (__main__.Folding.test_visit_survives_pan) ... ok
+test_unlisted (__main__.Folding.test_unlisted) ... ok
+test_depth (__main__.Folding.test_depth) ... ok
+test_spatial_pair (__main__.Folding.test_spatial_pair) ... ok
+test_virgo (__main__.Folding.test_virgo) ... M66 centre matches [5, 5, 5, 5, 5, 2, 2, 2, 2, 2, 5, 5, 5, 5, 5]
+M66 clicked ['pgc_35043', 'pgc_34612', 'pgc_34697', 'pgc_34695', 'pgc_34257']
+ok
+test_folded_edge (__main__.Folding.test_folded_edge) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 9.258s
+
+OK
+exit 0 seconds 9.54
+### 2026-12-27T02:15:30.618325+00:00 python3 -B audit/virgo/plane/readout.py chromium
+chromium 158.0.8127.0
+All centre distances fit this plane. | 6.1644e+11 kpc | U–V 6.1644e+11 kpc · Depth 0 kpc
+The full sample spans three dimensions. No flat map preserves all its centre distances. | 1.4142e+11 kpc | X–Y 1.4142e+11 kpc · Depth 1.0000e-12 kpc
+Depth is omitted. Select X–Z to preserve all centre distances. | 3 kpc | X–Y 0 kpc · Depth 3 kpc
+ArrowRight marker 18.0 grid 18.0
+ArrowDown marker 18.0 grid 18.0
+exit 0 seconds 2.883
+### 2026-12-27T02:15:33.502040+00:00 python3 -B audit/virgo/reader/fit.py chromium docs/example/Virgo.html --grid
+510 viewports, 0 affected, 0 covered centres, 0 pointer interceptions, 0 page errors
+exit 0 seconds 39.489

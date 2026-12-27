@@ -1,0 +1,92 @@
+"""Run python3 -B ../Delivery/main/switch.py.txt from an extracted Lattice/."""
+import os
+from pathlib import Path
+import sys
+import json
+import math
+from playwright.sync_api import sync_playwright
+
+TRIAL = """async ({steps,vector,distance})=>{
+  const $=id=>document.getElementById(id), c=$('map')
+  const proto=CanvasRenderingContext2D.prototype, draw=proto.lineTo
+  let points=[], maxDrift=0, maxDirection=0, visits={}, count=0
+  const target=$('target').textContent
+  proto.lineTo=function(x,y) {
+    if(this.canvas===c && this.getLineDash().join()==='6,5') points.push([x,y])
+    return draw.call(this,x,y)
+  }
+  const require=(v,d)=>{if(!v)throw Error(JSON.stringify([count,d]))}
+  const frame=async()=>{
+    points=[]
+    await new Promise(requestAnimationFrame)
+    if(points.length<2)await new Promise(requestAnimationFrame)
+    require(points.length>=2,'no fresh ruler')
+    require($('target').textContent===target,'endpoint changed')
+    require(Math.abs(parseFloat($('distance').title)-distance)<1e-7,'3D distance changed')
+    count++
+    return points.slice(-2)
+  }
+  for(let i=0;i<steps;i++){
+    // Rotate between visits. Interrupt a fit before its animation completes.
+    $('three').click()
+    $('framePair').click()
+    c.focus({preventScroll:true})
+    c.dispatchEvent(new KeyboardEvent('keydown',{key:i%2?'ArrowLeft':'ArrowDown',bubbles:true}))
+    await frame()
+    require($('two').getAttribute('aria-pressed')==='false','3D state')
+    require($('flatPanel').hidden && !$('pan').disabled,'3D controls')
+    if(i%5===0)$('theme').click()
+    $('framePair').click()
+    let which=['xy','xz','yz'][i%3], choice=$('plane')
+    choice.value=which
+    choice.dispatchEvent(new Event('change'))
+    $('framePair').click()
+    $('two').click()
+    const start=await frame()
+    require(!$('flatPanel').hidden && $('pan').disabled,'flat controls')
+    require($('two').getAttribute('aria-pressed')==='true','flat state')
+    require($('projected').textContent.startsWith(which.toUpperCase().split('').join('–')),'chart title')
+    visits[which]=(visits[which]||0)+1
+    const [a,b]=start, u=b[0]-a[0], v=b[1]-a[1]
+    const x=vector['xyz'.indexOf(which[0])],y=-vector['xyz'.indexOf(which[1])]
+    const sine=Math.abs(u*y-v*x)/(Math.hypot(u,v)*Math.hypot(x,y))
+    require(sine<1e-9 && u*x+v*y>0,[which,u,v,x,y,sine])
+    maxDirection=Math.max(maxDirection,sine)
+    const dx=i%2?18:0,dy=i%2?0:18
+    c.focus({preventScroll:true})
+    c.dispatchEvent(new KeyboardEvent('keydown',{key:i%2?'ArrowRight':'ArrowDown',bubbles:true}))
+    const end=await frame()
+    for(let k=0;k<2;k++){
+      const drift=Math.hypot(end[k][0]-start[k][0]-dx,end[k][1]-start[k][1]-dy)
+      require(drift<1e-6,[which,dx,dy,start,end,drift])
+      maxDrift=Math.max(drift,maxDrift)
+    }
+  }
+  return {target,visits,count,maxDriftPx:maxDrift,maxDirectionSine:maxDirection}
+}"""
+
+if __name__=='__main__':
+    workspace=json.loads(Path("examples/Virgo.json").read_bytes())
+    selected={v['id']:v for v in workspace['revisions'] if workspace['heads'][v['id']]==v['version']}
+    url=Path(sys.argv[1] if len(sys.argv)>1 else "docs/example/Virgo.html").resolve().as_uri()
+    with sync_playwright() as p:
+        for engine in ('chromium','firefox'):
+            b=getattr(p,engine).launch(executable_path=os.getenv('LATTICE_CHROMIUM') if engine=='chromium' else None)
+            print(engine,b.version,flush=True)
+            for a,z in [('pgc_39718','pgc_41729'),('mw','pgc_41361')]:
+                page=b.new_page(viewport=dict(width=1366,height=768),reduced_motion='no-preference')
+                faults=[]
+                page.on('request',lambda req:faults.append(req.url) if req.url.startswith('http') else None)
+                page.on('pageerror',lambda e:faults.append(str(e)))
+                page.goto(url)
+                for control,key in [('find',a),('compare',z)]:
+                    page.click('#'+control)
+                    page.fill('#query',key)
+                    page.press('#query','Enter')
+                assert all(key+' · v1' in page.locator('#target').text_content() for key in [a,z])
+                x,y=[next(v['xyz'] for v in selected[key]['components'] if v['type']=='lattice/metric/v1') for key in (a,z)]
+                result=page.evaluate(TRIAL,dict(steps=150,vector=[j-i for i,j in zip(x,y)],distance=math.dist(x,y)))
+                print(json.dumps(result,ensure_ascii=False),flush=True)
+                assert not faults,faults
+                page.close()
+            b.close()
