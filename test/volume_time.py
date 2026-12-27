@@ -127,6 +127,7 @@ class Volume(browser.Browser):
     def test_new_world_record(self):
         self.cli('init')
         self.start()
+        self.go("mesh")
         expect(self.find('#spaceDust')).to_be_visible()
         self.act('plus')
         expect(self.find('#scale')).to_have_text('125%')

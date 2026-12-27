@@ -92,7 +92,8 @@ export class Orbit{
   }
   resize(){
     const m=this.mesh,w=m.el.clientWidth,h=m.el.clientHeight
-    if(this.lastSize?.[0]===w&&this.lastSize?.[1]===h)return this.paint()
+    // A late size delivery after reparenting must keep a fresh pointer hint.
+    if(this.lastSize?.[0]===w&&this.lastSize?.[1]===h)return this.paint(true)
     if(!this.lastSize||!m.viewer&&m.scale===1)return this.fit(false)
     const [pw,ph]=this.lastSize
     // A mobile caption can wrap as playback advances. A temporary resize

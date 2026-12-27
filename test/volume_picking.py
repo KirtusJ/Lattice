@@ -91,6 +91,31 @@ class Picking(browser.Browser):
         self.p.mouse.click(*self.center('camera'))
         self.panel('Camera',1)
 
+    def test_late_same_size_observation(self):
+        self.start()
+        # Capture the actual observer callback. A duplicate delivery with
+        # unchanged size can arrive after pointermove on reparenting.
+        self.p.add_init_script("""{
+            const Native = window.ResizeObserver
+            window.ResizeObserver = class extends Native {
+                constructor(callback){super(callback);this.deliver=callback}
+                observe(node,...opts){
+                    if(node.id==='canvas')window.reobserve=()=>this.deliver([],this)
+                    return super.observe(node,...opts)
+                }
+            }
+        }""")
+        self.p.reload()
+        self.ready()
+        self.click('#exploreTime')
+        expect(self.find('#reelBody')).to_have_attribute('aria-busy','false')
+        self.p.evaluate('() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))')
+        self.p.mouse.move(*self.center('pack'))
+        hint = self.find('#timeRoom #hint')
+        expect(hint).to_contain_text('Field pack · v1')
+        self.p.evaluate('() => window.reobserve()')
+        self.assertIn('Field pack · v1', hint.inner_text())
+
     def test_time_and_workspace_use_distinct_selection(self):
         self.start()
         self.panel('Camera',1)

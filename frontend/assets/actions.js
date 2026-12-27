@@ -246,7 +246,8 @@ export class Actions{
       <p>When this object exists in your project. Use whole ticks, including both endpoints. Leave both blank for an untimed record.</p>
       <div class="horizontal">${['Start','End'].map((name,i)=>`<label>${name}<input name="tick${i}" type="number" min="-1000000000" max="1000000000" step="1" value="${range?.[i]??''}" placeholder="Untimed"></label>`).join('')}</div></div></div>`
     const old=r&&r.version!==a.byID.get(r.id).version
-    const changes=initial.links.filter(e=>a.byID.get(e.to).version!==e.version&&!a.byID.get(e.to).unsettled)
+    const changes=initial.links.filter(e=>!a.byID.get(e.to).unsettled&&
+      (a.byID.get(e.to).version!==e.version||(e.to===r?.id&&repins.has(e.to))))
     const text=(label,name,value,n=3)=>`<label>${label}<textarea name="${name}" rows="${n}" class="code" spellcheck="false">${E(initial._text?.[name]??pretty(value))}</textarea></label>`
     this.modal(!r?'New record':old?`Fork from v${r.version}`:'Revise record',
       `<label>Title<input autofocus required name="title" value="${E(initial.title)}" maxlength="160" placeholder="What are you working on?"></label>
@@ -376,9 +377,12 @@ export class Actions{
     const {app:a,esc:E}=this
     const expected=a.data.generation,r=await this.record()
     const links=new Map(),versions=new Map()
+    // A selected self target advances with its own repair. Include every
+    // relation to that target even if one pin matches the outgoing head.
+    const moveSelf=r.links.some(e=>e.to===r.id&&e.version!==a.byID.get(r.id).version)
     r.links.forEach((e,i)=>{
       const dest=a.byID.get(e.to)
-      if(e.version===dest.version&&!dest.unsettled)return
+      if(e.version===dest.version&&!dest.unsettled&&!(moveSelf&&e.to===r.id))return
       if(!links.has(e.to))links.set(e.to,[])
       if(e.version!==dest.version){
         if(!versions.has(e.to))versions.set(e.to,new Set())

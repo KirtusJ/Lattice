@@ -149,7 +149,7 @@ class Lattice {
     }
     // A same-generation replacement also invalidates a passive historical
     // selection. An ordinary append can still preserve a cited revision.
-    if(this.data?.generation===d.generation&&this.data.snapshot!==d.snapshot)passive=false
+    if(this.data?.generation>=d.generation&&this.data.snapshot!==d.snapshot)passive=false
     // State and inspector can arrive before the replacement layout. Never
     // let a new revision capture, pick or annotate a previous source's point.
     if(this.data&&(this.data.snapshot!==d.snapshot||this.renderLock!==this.lock))
@@ -273,7 +273,23 @@ class Lattice {
     try{
       res=await this.api({action:'panel',id:this.key,version:this.version,tab:this.tab,
         pages:this.pages,snapshot:this.data.snapshot})
-    }catch(e){if(e.status!==409)throw e}
+    }catch(e){
+      if(seq!==this.panelSeq)return
+      if(this.version&&e.code==='missing'&&e.field==='version'){
+        // A restored file can lack a revision saved in browser preferences.
+        // Never silently substitute the head for an exact shortcut.
+        $('panel').innerHTML=`<div class="tile"><h3>Saved revision unavailable</h3>
+          <p>${esc(this.key)} v${this.version} is absent from this workspace. Check the source or remove the shortcut using the pin button.</p>
+          <button class="thin" data-id="${esc(this.key)}">View selected v${this.node.version}</button></div>`
+        $('panel').setAttribute('aria-busy','false')
+        return
+      }
+      if(e.status!==409){
+        $('panel').textContent='Could not load this record. Try again or refresh the workspace.'
+        $('panel').setAttribute('aria-busy','false')
+        throw e
+      }
+    }
     if(seq!==this.panelSeq)return
     if(!res||res.generation!==this.data.generation||res.snapshot!==this.data.snapshot){
       if(this.opening)throw Error('Workspace changed during opening.')
