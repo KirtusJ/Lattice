@@ -1,0 +1,8 @@
+Playwright 1.62.0 Chromium 158.0.8127.0
+test_ceiling (__main__.Scale.test_ceiling) ... 24999 cards, launch, filter, move wall seconds 2.95 0.044 6.473
+ok
+
+----------------------------------------------------------------------
+Ran 1 test in 17.547s
+
+OK

@@ -1,0 +1,8 @@
+Playwright 1.62.0 Firefox 153.0
+test_ceiling (__main__.Scale.test_ceiling) ... 24999 cards, launch, filter, move wall seconds 3.129 0.063 5.952
+ok
+
+----------------------------------------------------------------------
+Ran 1 test in 18.668s
+
+OK
