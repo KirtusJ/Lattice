@@ -1,0 +1,20 @@
+chromium 158.0.8127.0
+reader 1.0.0-alpha.5 · f103bfa931
+contrast dark [[9.223, 9.336], [8.576, 9.282], [8.587, 9.282], [8.576, 9.328], [9.115, 9.282], [1.1, 9.372], [2.023, 3.47], [1.312, 1.562], [1.002, 1.065], [1.112, 1.145]]
+contrast light [[6.949, 7.08], [6.209, 7.08], [6.192, 7.08], [6.176, 7.08], [6.759, 7.08], [1.318, 7.08], [1.003, 1.721], [2.228, 2.653], [3.27, 3.501], [3.873, 3.987]]
+viewport 844 240 ['three->plus', 'two->minus', 'two 1× to 0.714×', 'three 0.714× to 1×']
+viewport 844 260 ['three->none', 'two->none', 'two 1× to 1×']
+viewport 844 390 []
+viewport 400 350 ['overview->none', 'closeup->none']
+viewport 390 844 []
+viewport 320 480 []
+viewport 520 320 []
+viewport 781 601 []
+viewport 820 600 []
+viewport 1024 640 []
+viewport 1280 720 []
+Andromeda Andromeda (m_031 · v1) ↔ Andromeda XIX (andromeda_19 · v1)
+Androm Andromeda (m_031 · v1) ↔ Andromeda XIX (andromeda_19 · v1)
+m_031 requires choice
+A1 Reference (A1 · v1) ↔ Probe (A10 · v1)
+outstanding ['contrast dark', 'contrast light', [844, 240, ['three->plus', 'two->minus', 'two 1× to 0.714×', 'three 0.714× to 1×']], [844, 260, ['three->none', 'two->none', 'two 1× to 1×']], [400, 350, ['overview->none', 'closeup->none']], 'accepted Andromeda', 'accepted Androm', 'accepted A1']

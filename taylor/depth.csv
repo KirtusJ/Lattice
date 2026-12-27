@@ -1,0 +1,5 @@
+action,expect,trap
+Pick Virgo and Local Group markers,3D gap is at least the flat gap,Pixels need a scale conversion
+Turn until both have equal depth,Flat gap equals the 3D gap,Equal screen height can fool you
+Tilt their line 60 deg out of plane,Flat gap halves and 3D gap holds,Measuring tilt from the line of sight
+Look straight along their line,Flat gap vanishes and 3D gap holds,One dot can hide two markers
