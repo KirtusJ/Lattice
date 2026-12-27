@@ -1,10 +1,16 @@
 # Changes to the workbench
 
+## Windows installer and native Tailorbird application
+
+* [Windows x64 MSI 1.0.0](downloads/README.md) installs the compiled workbench and its private runtime for one user. A Start shortcut opens the local editor.
+* The [Tailorbird OS default image](https://github.com/KirtusJ/Tailorbird-OS/blob/main/docs/Lattice.md) preloads the native Humboldt editor. It reads and writes complete JSON workspaces. The standalone reader remains available.
+* The CLI build label remains `workbench` and the workspace format remains `lattice/v1`. See the [delivery review](audit/delivery/README.md) and [active manifest](audit/delivery/SHA256SUMS).
+
 ## Desktop and offline review
 
 * [Windows x64](docs/platforms.md#windows-x64) builds the same graph kernels and nine interface programs as Linux. Use local NTFS for the new Windows document lock and replacement path.
 * [Tailorbird OS](ports/tailorbird/README.md) can inspect exact citations and return a note. The desktop commands `bird-pack` and `bird-note` export a sheet and draft a snapshot-bound change for explicit approval.
-* The CLI build label remains `workbench` and the workspace format remains `lattice/v1`. See the [current review](audit/platforms/README.md) and [active manifest](audit/platforms/SHA256SUMS).
+* The CLI build label remains `workbench` and the workspace format remains `lattice/v1`. See the [original assessment and manifest](https://github.com/KirtusJ/Lattice/tree/34635b6a3031f0f67ad4cb188a69eb492d1e5bc6/audit/platforms).
 
 ## Workbench edition
 

@@ -8,7 +8,7 @@
 
 **Lattice is a local workbench for projects whose decisions depend on changing information.** Put work on a board, link each decision to the exact evidence behind it and save a baseline before the next change. When a source changes, follow the affected work without losing the original reasoning.
 
-[Overview · PDF](docs/Lattice-Overview.pdf) · [Specification · PDF](docs/Lattice-Specification.pdf) · [Run locally](#run-it) · [Walkthrough](docs/work.md) · [Offline examples](docs/example/README.md)
+[Windows installer](https://github.com/KirtusJ/Lattice/raw/main/downloads/Lattice-1.0.0-x64.msi) · [Tailorbird OS](https://github.com/KirtusJ/Tailorbird-OS/blob/main/docs/Lattice.md) · [Overview · PDF](docs/Lattice-Overview.pdf) · [Specification · PDF](docs/Lattice-Specification.pdf) · [Run locally](#run-it) · [Walkthrough](docs/work.md) · [Offline examples](docs/example/README.md)
 
 ![First Light work board. A changed gallery booking affects an invitation in review and the task of sending it.](docs/screens/opening.png)
 
@@ -26,6 +26,10 @@ A card’s status, its evidence and a reviewer’s judgment are separate. A move
 
 ## Run it
 
+**Windows x64** · [Download the 1.0.0 MSI](https://github.com/KirtusJ/Lattice/raw/main/downloads/Lattice-1.0.0-x64.msi). Install it and choose **Lattice** in Start. It includes the runtime and compiled programs. No Python, LLVM or build commands are required. The installer is unsigned. See the [checksum and installation guide](downloads/README.md).
+
+**Tailorbird OS** · Lattice comes preloaded in the [default OS image](https://github.com/KirtusJ/Tailorbird-OS/raw/main/tailorbird.iso). Press **Super**, type **Lattice**, then press **Enter**. Edit and save complete JSON workspaces on the desk. [Try the changed booking](https://github.com/KirtusJ/Tailorbird-OS/blob/main/docs/Lattice.md).
+
 On **Linux x86-64**, install 64-bit Python 3.11 or later, GNU Make, GCC, binutils, coreutils and gzip. The build works offline from a complete checkout.
 
 ```sh
@@ -35,20 +39,9 @@ make all
 ./lattice serve --open
 ```
 
-On **Windows x64**, install 64-bit Python 3.11 or later and LLVM with Clang and LLD. Use local NTFS. The first build fetches and checks a pinned Humboldt runtime. Run in PowerShell.
+For a [source build](docs/platforms.md), use `./lattice` on Linux and `python lattice` on Windows. The installer also includes the [CLI](downloads/README.md#command-line).
 
-```powershell
-git clone https://github.com/KirtusJ/Lattice.git
-cd Lattice
-python ports/windows.py
-python lattice serve --open
-```
-
-**Tailorbird OS** runs a native offline review tool. Copy [Lattice.txt](ports/tailorbird/Lattice.txt) and [review.txt](ports/tailorbird/review.txt) into one folder. In that folder run `run Lattice.txt review.txt =issues`. [Trace the example and return a note](ports/tailorbird/README.md).
-
-See the [platform guide](docs/platforms.md) for offline builds, system requirements and tests. The following server instructions apply to Linux and Windows. On Windows use `python lattice` in place of `./lattice`.
-
-Open [127.0.0.1:7331](http://127.0.0.1:7331/) if a browser does not launch. Stop with Ctrl+C. A missing workspace starts with **First Light**, the fictional library project. Existing files retain their data. Choose **Workspace data → New** for a blank project or **Examples** for another copy.
+On Linux and Windows, open the local URL printed in the terminal if a browser does not launch. Stop with Ctrl+C. A missing workspace starts with **First Light**, the fictional library project. Existing files retain their data. Choose **Workspace data → New** for a blank project or **Examples** for another copy.
 
 Data stays on disk, normally in `~/.local/share/lattice/workspace.sqlite` on Linux or `%LOCALAPPDATA%\lattice\workspace.sqlite` on Windows. Set `LATTICE_DB` or put `--db PATH` before the command to choose a file. A `.json` suffix selects document storage. Export the complete workspace for a backup.
 
@@ -86,7 +79,7 @@ The [integration guide](docs/integration.md) covers CLI and MCP, SQLite reportin
 
 Canary runs the graph kernels. Humboldt builds the browser shell, layouts and offline readers. Python handles storage and interfaces. JavaScript manages browser interaction. The proof suite checks selected rules with Lean and Splendida.
 
-* [Run the platform checks](docs/platforms.md#repeat-the-checks) and [review the findings and limits](audit/platforms/README.md).
+* [Run the platform checks](docs/platforms.md#repeat-the-checks) and [review the findings and limits](audit/delivery/README.md).
 * Inspect the [workspace contract](docs/contract.md), [schemas](schemas/README.md) and [proof boundaries](proofs/README.md).
 * [Reproduce the bundled runtime](runtime/README.md) or inspect the [visual system](brand/README.md).
 

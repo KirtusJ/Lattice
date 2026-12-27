@@ -1,5 +1,7 @@
 # Review a Lattice result in Tailorbird OS
 
+For full workspace editing open **Lattice** from the desk on the [current default image](https://github.com/KirtusJ/Tailorbird-OS/blob/main/docs/Lattice.md). This guide covers the separate, smaller review reader and its original OS baseline.
+
 The observatory used a gauge reading to correct a water level. Which conclusion depends on that correction? Try the supplied [review sheet](review.txt) with [Lattice.txt](Lattice.txt). The program runs inside Tailorbird OS using its own Humboldt tools. It needs no network, model, Python installation or live database.
 
 ## In the guest

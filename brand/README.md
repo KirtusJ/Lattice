@@ -61,4 +61,4 @@ Plex files provide the embedded faces. Run
 existing scratch directory to avoid replacing the tracked files.
 `python3 brand/render.py` regenerates the two banners with Playwright
 and Chromium. Local rasterization and font library versions can change
-bytes. The [current manifest](../audit/platforms/SHA256SUMS) identifies the published copies.
+bytes. The [current manifest](../audit/delivery/SHA256SUMS) identifies the published copies.

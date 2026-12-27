@@ -2,7 +2,7 @@
 
 Lattice keeps the current selection and the underlying evidence separate. A graph tells you where to look. A packet tells you which exact revisions supported an output. A complete workspace lets you rebuild either one.
 
-See the [platform guide](platforms.md) for both desktop builds. On Windows substitute `python lattice` for `./lattice` and use a file argument for binary-safe export. For offline review on Tailorbird OS, [export a sheet and check the returned note](../ports/tailorbird/README.md). The host retains the workspace.
+See the [platform guide](platforms.md) for both desktop builds. On Windows substitute `python lattice` for `./lattice` and use a file argument for binary-safe export. For the [native Tailorbird editor](platforms.md#tailorbird-os), transfer a full JSON export. For a limited review, [export a sheet and check the returned note](../ports/tailorbird/README.md). The host retains the workspace.
 
 ## Create and inspect a study
 

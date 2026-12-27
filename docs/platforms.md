@@ -4,9 +4,9 @@
 | --- | --- | --- |
 | [Linux x86-64](#linux-x86-64) | Editor, CLI, local server, MCP, Canary and Humboldt | Local SQLite or JSON |
 | [Windows x64](#windows-x64) | Same desktop tools with a native DLL and Windows Humboldt | Local NTFS, SQLite or JSON |
-| [Tailorbird OS 1.0.0](../ports/tailorbird/README.md) | Native Humboldt reader with list, warnings, exact traversal and a return note | A bounded offline copy of one output and its inputs |
+| [Tailorbird OS with Lattice](#tailorbird-os) | Native desk editor, baselines, work board, exact walks and assessments | Complete JSON workspaces |
 
-The [platform review](../audit/platforms/README.md) lists the particular machines, exclusions and tests. Use a trusted local directory and one operator. Desktop instructions start at the repository root with 64-bit Python 3.11 or later. Stop the server before rebuilding.
+The [delivery review](../audit/delivery/README.md) covers the installer and native app. The [earlier platform review](../audit/platforms/README.md) covers desktop builds and the standalone reader. Use a trusted local directory and one operator. Source builds start at the repository root with 64-bit Python 3.11 or later. Stop the server before rebuilding.
 
 ## Linux x86-64
 
@@ -21,7 +21,11 @@ The default location follows `XDG_DATA_HOME`, normally `~/.local/share/lattice/w
 
 ## Windows x64
 
-Use 64-bit Python and LLVM with Clang and LLD. Keep workspaces on local NTFS. Run in PowerShell.
+[Download the installer](../downloads/README.md) for a self-contained per-user installation. Keep workspaces on local NTFS. The installer launches a loopback server on a free port.
+
+### Build from source
+
+Only developers building the Windows program need 64-bit Python and LLVM with Clang and LLD. Run in PowerShell.
 
 ```powershell
 python ports/windows.py
@@ -40,6 +44,10 @@ Use `python lattice` in place of `./lattice` in other guides. For MCP hosts conf
 
 JSON writers lock a byte in the stable companion file. NTFS replacement lets an existing Lattice reader finish on the old file. An unrelated program can still deny access. A long wait for another writer can time out. Reopen and verify before retrying a failed save. Staged data is flushed, but Linux directory sync and power-loss guarantees do not carry over. Protect the workspace folder with your account permissions.
 
+## Tailorbird OS
+
+The [default image on main](https://github.com/KirtusJ/Tailorbird-OS/raw/main/tailorbird.iso) preloads the [native workbench](https://github.com/KirtusJ/Tailorbird-OS/blob/main/docs/Lattice.md). Press Super, type Lattice and press Enter. Use **New file** for a blank project. On first save the example goes to `/notes/Lattice.json`. **Save copy** writes and opens a new full copy. The app runs offline. SQLite, MCP, browser views, 3D rendering and desktop reporting stay on the desktop. Use one writer and a separate full backup.
+
 ## Move a workspace
 
 Use file arguments to preserve UTF-8 bytes across shells. Stop edits, export to a fresh name, transfer the export, then import into a fresh destination. For example, start on Windows.
@@ -56,7 +64,7 @@ On Linux, compare the verified SHA-256 with the one from Windows.
 ./lattice --db restored.sqlite verify
 ```
 
-The reverse direction works the same way. Never move a live database by copying its main file alone. For Tailorbird OS, use [a review sheet](../ports/tailorbird/README.md) and retain the full workspace on the desktop. Review sheets omit unrelated records and cannot restore a database.
+The reverse direction works the same way. Never move a live database by copying its main file alone. For Tailorbird OS transfer the complete JSON to a second FAT volume and use **Open** on the desk. On return, validate and import the saved JSON into a fresh destination. For a deliberately limited exchange, [a review sheet](../ports/tailorbird/README.md) omits unrelated records and cannot restore a database.
 
 ## Repeat the checks
 
@@ -68,4 +76,4 @@ python -m unittest discover -s test -v
 python test/browser.py -v
 ```
 
-The last command requires [Playwright and a browser](../CONTRIBUTING.md). On Linux, `make -C backend test` also checks the linked instruction streams. For the guest, follow the [boot procedure](../ports/tailorbird/README.md#repeat-the-guest-test). The release [manifest and receipts](../audit/platforms/README.md) cover specific sources and outputs. Optional proofs, MongoDB, hardware, other processor architectures and network filesystems require separate qualification.
+The last command requires [Playwright and a browser](../CONTRIBUTING.md). On Linux, `make -C backend test` also checks the linked instruction streams. For the native app, use the [OS checks](https://github.com/KirtusJ/Tailorbird-OS/blob/main/docs/Lattice.md#scope-and-evidence). For the standalone reader use the [older boot procedure](../ports/tailorbird/README.md#repeat-the-guest-test). The release [manifest and receipts](../audit/delivery/README.md) cover specific sources and outputs. Optional proofs, MongoDB, hardware, other processor architectures and network filesystems require separate qualification.

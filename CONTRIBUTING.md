@@ -4,6 +4,8 @@ Start on Linux x86-64 with Python 3.11 or newer, GNU Make, GCC, binutils, coreut
 
 On Windows x64 use `python ports/windows.py` with LLVM and local NTFS. Substitute `python` for `python3` and `python lattice` for `./lattice`. See [desktop builds and tests](docs/platforms.md). Use the [guest test](ports/tailorbird/README.md#repeat-the-guest-test) for any review format or reader change. Keep the bundled sheet byte-identical to the generated example.
 
+For packaging changes, [build and exercise the MSI](ports/msi/README.md). For native Tailorbird changes, run [the cross-system replay](audit/delivery/README.md#replay). The original reader has a separate review format.
+
 ## Find the right layer
 
 | If you want to change | Read first | First check |
@@ -28,7 +30,7 @@ Start from the disposable Nine Knocks example. Choose a label in `frontend/time.
 
 Browser tests require the Python Playwright package and an installed browser. The earlier workbench review used Playwright 1.62.0. See the [platform review](audit/platforms/README.md) for the Windows run. The default browser is Chromium. Set `LATTICE_CHROMIUM` for a nondefault executable or `LATTICE_ENGINE=firefox` for the alternate runner in `test/browser.py`. Firefox uses touch emulation without the Chromium mobile viewport flag or clipboard permissions. For the separate offline tour checker use `TOUR_ENGINE=firefox`. See [how to regenerate the reader](demo/README.md). Recheck both the generated file and the live application after shared renderer changes.
 
-When reporting a failure include the build, exact input or a public substitute, expected and observed answers, and the smallest repeatable check. Avoid posting private workspace exports or live session credentials. Keep a failing test and a known-good comparison. The [current assessment](audit/platforms/README.md) distinguishes tested behavior from remaining questions.
+When reporting a failure include the build, exact input or a public substitute, expected and observed answers, and the smallest repeatable check. Avoid posting private workspace exports or live session credentials. Keep a failing test and a known-good comparison. The [current assessment](audit/delivery/README.md) distinguishes tested behavior from remaining questions.
 
 ## Workbench changes
 

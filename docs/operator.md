@@ -4,9 +4,9 @@
 line controls the server. There is no server administration GUI. Run from
 a built checkout. The browser is the graph client.
 
-Follow the [platform guide](platforms.md) first. On Windows, build with
+Follow the [platform guide](platforms.md) first. With the [MSI](../downloads/README.md), use the bundled CLI. For a Windows source build, run
 `python ports/windows.py` and use `python lattice` wherever a Linux example
-calls `./lattice`. Tailorbird OS runs the [offline review tool](../ports/tailorbird/README.md).
+calls `./lattice`. Tailorbird OS has a [native desk app](platforms.md#tailorbird-os).
 
 ## First walk
 

@@ -1,0 +1,39 @@
+Windows Installer | main engine return codes
+final-base 0
+final-upgrade 0
+final-reject 1603
+final-repair 0
+last-uninstall 0
+last-install 0
+last-remove 0
+
+Linux guest | selected build and engine output
+Python 3.13.5
+gcc (Debian 14.2.0-19) 14.2.0
+b157922ecffc4ff92f81fec95eb0a8493535d1afa7df8e397035e174d39df7a6  made.iso
+048fe9b6470fa587f7b843494c1bd58f592589b835e347283ee30d1edad8a11a  kernel.canary
+BUILD=0
+PASS First Light, exact walks, assessment, append, rollback, fork, selection, baseline and 16 rejections
+b157922ecffc4ff92f81fec95eb0a8493535d1afa7df8e397035e174d39df7a6  made.iso
+76246312070456b9b5a5f6cfde39122e232f769b0d284468386b4c3ebf3e04fd  hall.humboldt
+048fe9b6470fa587f7b843494c1bd58f592589b835e347283ee30d1edad8a11a  kernel.canary
+EXIT=0
+
+Windows host | exchange.py with compiler temp paths removed
+PASS First Light, exact walks, assessment, append, rollback, fork, selection, baseline and 16 rejections
+Coast.json 11499 bytes. Revisions 25 Echo + append OK
+Local-Group.json 136120 bytes. Revisions 106 Echo + append OK
+notebook.json 551052 bytes. Revisions 312 Echo + append OK
+Virgo.json 1562138 bytes. Revisions 1458 Echo + append OK
+glass-bay.json 8040 bytes. Revisions 18 Echo + append OK
+nine-knocks.json 11272 bytes. Revisions 18 Echo + append OK
+observatory.json 4098 bytes. Revisions 9 Echo + append OK
+tide.json 3337 bytes. Revisions 7 Echo + append OK
+first-light.json 4102 bytes. Revisions 10 Echo + append OK
+guest.json 5065 bytes. Revisions 12 Echo + append OK
+blank-start.json 407 bytes. Revisions 1 Echo + append OK
+guest json aad813b832f61133a28c5fcad2fc1b60a2b083225f246f840511fa8f3e2fb515
+guest sqlite aad813b832f61133a28c5fcad2fc1b60a2b083225f246f840511fa8f3e2fb515
+blank-start json 97bd4144c5f46b429adcd1ef89e9ab4c6e0c589a9fd5143709b77f2c4bceaa0b
+blank-start sqlite 97bd4144c5f46b429adcd1ef89e9ab4c6e0c589a9fd5143709b77f2c4bceaa0b
+Guest assessment returned intact
