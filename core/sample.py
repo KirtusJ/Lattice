@@ -8,11 +8,14 @@ SAMPLES = {"glass-bay":"glass-bay.json", "tide":"tide.json",
            "review":"review/browser.json", "observatory":"observatory.json",
            "nine-knocks":"nine-knocks.json"}
 SKIES = {"local-group":"Local-Group.json", "virgo":"Virgo.json"}
-SAMPLE_NAMES = (*SAMPLES, *SKIES, "archipelago", "strata")
+SAMPLE_NAMES = ("first-light", *SAMPLES, *SKIES, "archipelago", "strata")
 
 
 def sample(name):
     require(type(name) is str and name in SAMPLE_NAMES, "Unknown example", "sample")
+    if name == "first-light":
+        from .first_light import sample as first_light
+        return first_light()
     if name in SKIES:
         return validate(loads((Path(__file__).resolve().parents[1]/"examples"/SKIES[name]).read_bytes()))
     if name == "strata":

@@ -1,0 +1,52 @@
+"""Exercise Taylor's four moves against real selections in both stores."""
+from pathlib import Path
+import tempfile
+import unittest
+
+from core.document import digest
+from core.query import query
+from core.review import assessment
+from core.sample import sample
+from core.storage import Store
+from core.workspace import View
+
+
+class FirstLight(unittest.TestCase):
+    def test_original(self):
+        doc = sample("first-light")
+        self.assertEqual(doc, sample("first-light"))
+        self.assertEqual(len([r for r in doc["revisions"] if r["kind"] == "Work item"]), 7)
+        before = query(doc, dict(query="diagnostics", lock="Print proof"))
+        self.assertEqual(before["direct"], [])
+        after = query(doc, dict(query="diagnostics"))
+        self.assertEqual([(w["source"], w["to"]) for w in after["direct"]], [("proof", "room")])
+        self.assertIn("send", after["indirect"])
+
+    def test_taylor(self):
+        for suffix in ("json", "sqlite"):
+            with self.subTest(driver=suffix), tempfile.TemporaryDirectory() as temp:
+                store = Store(Path(temp) / ("show." + suffix))
+                store.init(sample("first-light"))
+
+                def write(*ops):
+                    doc = store.read()
+                    store.commit(list(ops), doc["generation"], snapshot=digest(doc))
+
+                def move(status):
+                    r = View(store.read()).get("send")
+                    return dict(op="revise", id="send", facts=dict(r["facts"], status=status))
+
+                write(move("Done"), dict(op="lock", name="B1"))
+                write(move("In review"), dict(op="lock", name="B2"))
+                write(dict(op="revise", id="proof", body="Friday at 7 pm.",
+                           links=[dict(to="room", type="uses", propagate=False)]))
+                doc = store.read()
+                for lock, label in (("B2", "In review"), ("B1", "Done"), ("Print proof", "To do")):
+                    view = View(doc, lock)
+                    self.assertEqual(view.get("send")["facts"]["status"], label)
+                    self.assertEqual(view.get("send")["links"][0]["version"], 1)
+                live = View(doc)
+                self.assertEqual(live.get("send")["facts"]["status"], "In review")
+                self.assertEqual(live.get("proof")["links"][0]["version"], 2)
+                self.assertEqual(assessment(live, live.get("timing"))["version"], 1)
+                self.assertEqual(live.get("proof")["version"], 2)

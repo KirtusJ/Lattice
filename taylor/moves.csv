@@ -1,0 +1,5 @@
+action,expect,trap
+Move task A from To Do to Done,A appears once in Done,A remains in both columns
+Save B1 then move A to Review,B1 still shows A in Done,B1 follows the live board
+Record dissent on A then revise it,Old dissent stays on the old revision,Dissent appears on the new revision
+Save B2 then reopen B1,B1 shows A in Done and B2 in Review,B2 overwrites B1
