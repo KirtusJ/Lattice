@@ -12,9 +12,26 @@ const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const icon=name=>`<svg aria-hidden="true" class="ico"><use href="#region-glyph-${name}"/></svg>`
 const defaults={excerpts:true,placements:true,detail:'auto',rank:'review',projection:'3d',dust:true,theme:'dark',motion:true,density:'comfortable',labels:'auto',max:40,depth:2,author:'Local',refresh:true}
 const pageNames={board:'Work board',mesh:'Dependency mesh',records:'All records',review:'Review',protocols:'Protocols',locks:'Baselines'}
-// A historical assessment can still have an independent structural issue.
-const liveCheck=n=>n.cycle||n.orphan||n.unsettled||n.reviewPending||n.reviewInvalid||
-  (!n.historicalReview&&(n.risk===1||['Disagree','Revisit'].includes(n.reviewOutcome)))
+// A cycle may also have an independent stale pin. Queue counts can overlap.
+const queues={
+  liveQueue:{
+    name:'Open checks',
+    match:n=>n.unsettled||n.reviewPending||n.reviewInvalid||
+      (!n.historicalReview&&(n.risk===1||['Disagree','Revisit'].includes(n.reviewOutcome))),
+    note:'Check changed pins, missing canon, pending or invalid judgments and current Revisit or Disagree findings. For indirect changes, use Mesh.',
+    empty:'No open checks. This does not imply approval.'
+  },
+  historyQueue:{
+    name:'Historical', match:n=>n.historicalReview,
+    note:'Selected judgments about other revisions. Inspect the original subject before drawing a new conclusion.',
+    empty:'No historical judgments.'
+  },
+  shapeQueue:{
+    name:'Topology', match:n=>n.cycle||n.orphan,
+    note:'Cycles and isolated records can be intentional. A record with a separate warning also appears in Open checks.',
+    empty:'No cycles or isolated records.'
+  }
+}
 const roles=['Catalyst','Active','Seed']
 function read(name,other){
   try{return JSON.parse(localStorage.getItem('lattice.v1.'+name))??other}catch{return other}
@@ -40,6 +57,7 @@ class Lattice {
     this.settings={...defaults,...read('settings',{})}
     this.space=new URLSearchParams(location.search).get('space')||'main'
     this.page='mesh'
+    this.queue='liveQueue'
     this.roles=new Set(roles)
     this.inspector=!mobile()
     this.lens=''
@@ -141,7 +159,7 @@ class Lattice {
     regions.disabled=!!this.lock
     regions.title=this.lock?'Return to live to browse regions':'Browse one section at a time'
     this.renderLock=this.lock
-    if(!this.data&&!this.opening&&d.cards.length){
+    if(!this.data&&!this.opening&&(d.cards.length||!d.nodes.length)){
       this.page='board'
       this.inspector=false
     }
@@ -168,10 +186,10 @@ class Lattice {
     document.title=d.name+' · Lattice'
     $('name').textContent=d.name
     $('local').innerHTML=`${d.driver==='sqlite'?'SQLite':'Document'} · Local<span class="mono">g${d.generation}</span>`
-    this.counts={board:d.cards.length,records:d.nodes.length,review:d.nodes.filter(liveCheck).length,
-                 history:d.nodes.filter(n=>n.historicalReview).length,
+    this.queueCounts=Object.fromEntries(Object.entries(queues).map(([key,q])=>[key,d.nodes.filter(q.match).length]))
+    this.counts={board:d.cards.length,records:d.nodes.length,review:this.queueCounts.liveQueue,
                  protocols:d.nodes.filter(n=>n.kind==='Protocol').length}
-    for(const [k,v] of Object.entries(this.counts))if(k!=='history')$('count-'+k).textContent=v||''
+    for(const [k,v] of Object.entries(this.counts))$('count-'+k).textContent=v||''
     for(const role of roles)$('role-'+role).textContent=d.nodes.filter(n=>n.role===role).length
     if(!this.key)this.inspector=false
     if(this.lens&&this.key)await this.calculateLens()
@@ -187,7 +205,7 @@ class Lattice {
     $('boot').hidden=true
   }
   async edit(changes,expected,prefer,toast,jsonFields,worldSpan,placement){
-    if(this.lock)throw new Error('Exit the baseline to edit the working mesh.')
+    if(this.lock||this.renderLock!==this.lock)throw new Error('Return to live before editing.')
     const seq=this.actions.seq
     const snapshot=this.actions.editSnapshot
     if(!snapshot)throw new Error('Reopen the editor to bind this change to its source.')
@@ -198,7 +216,7 @@ class Lattice {
       return
     }
     this.actions.close()
-    if(jsonFields&&this.page!=='board'){
+    if(jsonFields&&(this.page!=='board'||changes[0].op==='create')){
       this.reset()
       if(changes[0].op==='create')this.page='mesh'
     }
@@ -300,7 +318,8 @@ class Lattice {
     if(this.page==='mesh')this.mesh.selected()
     this.navigation()
     if(this.lens&&!same)await this.calculateLens()
-    if(this.page!=='mesh'||this.lens||this.hub||this.trail||exiting||!this.mesh.points.has(key))await this.draw()
+    if(this.page==='board')this.board.highlight()
+    else if(this.page!=='mesh'||this.lens||this.hub||this.trail||exiting||!this.mesh.points.has(key))await this.draw()
     await this.inspect()
     if(this.key!==key||$('modal').open)return
     if(mobile())$('aside').querySelector('[data-a=close]').focus()
@@ -328,7 +347,6 @@ class Lattice {
   reset(){
     this.trail=null
     this.roles=new Set(roles)
-    this.historyQueue=false
     this.board.reset()
     this.kind=this.filter=this.lens=''
     this.offset=0
@@ -337,6 +355,7 @@ class Lattice {
   go(page){
     document.body.classList.remove('nav-on')
     this.page=page
+    this.queue='liveQueue'
     this.reset()
     if(mobile()||page==='board')this.inspector=false
     this.navigation()
@@ -358,7 +377,7 @@ class Lattice {
   filtered(){
     if(this.trail)return this.trail.path.map(k=>this.byID.get(k))
     let nodes=this.data.nodes
-    if(this.page==='review')nodes=nodes.filter(this.historyQueue?n=>n.historicalReview:liveCheck)
+    if(this.page==='review')nodes=nodes.filter(queues[this.queue].match)
     if(this.page==='board')nodes=nodes.filter(n=>n.kind==='Work item')
     if(this.page==='protocols')nodes=nodes.filter(n=>n.kind==='Protocol')
     if(this.page==='mesh'&&this.lens){
@@ -399,7 +418,7 @@ class Lattice {
   async draw(reset=false){
     if(this.time.opened)return
     const seq=++this.drawSeq
-    const map=this.page==='mesh',locks=this.page==='locks',d=this.data
+    const map=this.page==='mesh',locks=this.page==='locks',board=this.page==='board',d=this.data
     // A new layout or Field can take a round trip. Retire the old plane
     // or volume before its marks can be drawn or picked in the other view.
     if(map&&this.mesh.spatial!==$('map').classList.contains('volume')){
@@ -410,7 +429,7 @@ class Lattice {
     $('heading').textContent=pageNames[this.page]
     const nodes=this.filtered()
     const ids=new Set(nodes.map(n=>n.id))
-    const links=this.trail?this.trail.relations.flat():nodes.length===d.nodes.length?d.edges:d.edges.filter(e=>ids.has(e.source)&&ids.has(e.to))
+    const links=board?[]:this.trail?this.trail.relations.flat():nodes.length===d.nodes.length?d.edges:d.edges.filter(e=>ids.has(e.source)&&ids.has(e.to))
     $('counts').textContent=locks?`${d.locks.length} saved · ${d.revisions} revisions`:
       `${nodes.length} record${nodes.length===1?'':'s'}  ·  ${links.length} link${links.length===1?'':'s'}`
     const filters=[this.kind,this.filter,this.lens&&this.lens+' · '+this.node?.title+' · '+this.settings.depth+' hops',this.roles.size!==3&&'Role filter'].filter(Boolean).join(' · ')
@@ -424,8 +443,8 @@ class Lattice {
         <button data-a="clear" aria-label="Close path"><span class="truncate">${name}</span> ${i+1} / ${p.length} ${icon('x')}</button>
         <button data-a="nextStep" ${i===p.length-1?'disabled':''} aria-label="Next step">›</button></div>`)
     }
-    const board=this.page==='board'
     const noData=!nodes.length&&!locks&&!board&&this.page!=='protocols'&&this.page!=='review'
+    if(!board&&!$('board').hidden)$('board').replaceChildren()
     $('board').hidden=!board
     $('stage').classList.toggle('onBoard',board)
     document.querySelector('[data-a="addWork"]').hidden=!board||!!this.lock
@@ -441,9 +460,9 @@ class Lattice {
     const field=this.field.toggle(map&&this.mesh.spatial&&!this.trail&&!localLens&&!noData)
     if(board)return this.board.show(ids)
     if(noData){
-      const blank=!d.nodes.length,review=this.page==='review'&&this.counts.review===0
-      $('empty').innerHTML=`<h2>${review?'No open checks':blank?'Start a mesh':'No matching records'}</h2><p>${review?'No direct drift, unchosen canon, cycles or orphans in this selection.':blank?'Create a record, then pin it as an input to another record.':'Change the filters to expand this view.'}</p>`+
-        (review||blank&&this.lock?'':`<button class="thin" data-a="${blank?'create':'clear'}">${blank?'New record':'Clear filters'}</button>`)
+      const blank=!d.nodes.length
+      $('empty').innerHTML=`<h2>${blank?'Start a mesh':'No matching records'}</h2><p>${blank?'Create a record, then pin it as an input to another record.':'Change the filters to expand this view.'}</p>`+
+        (blank&&this.lock?'':`<button class="thin" data-a="${blank?'create':'clear'}">${blank?'New record':'Clear filters'}</button>`)
       if(map){
         $('overflow').hidden=true
         await this.mesh.show([],[],reset)
@@ -494,10 +513,13 @@ class Lattice {
       const n=this.byID.get(el.dataset.id)
       if(n.id===this.key)el.setAttribute('aria-current','true')
       const warn=el.querySelector('span:nth-child(4)')
-      if(this.page==='review'&&this.historyQueue){
+      if(this.page==='review'&&this.queue==='historyQueue'){
         warn.textContent='Past'
         warn.classList.remove('warn')
-      }else if(n.cycle||n.orphan||n.unsettled){
+      }else if(this.page==='review'&&this.queue==='shapeQueue'){
+        warn.textContent=n.cycle?'Cycle':'Isolated'
+        warn.classList.remove('warn')
+      }else if(n.unsettled||this.page!=='review'&&(n.cycle||n.orphan)){
         warn.textContent=n.unsettled?'No canon':n.cycle?'Cycle':'Isolated'
         warn.classList.add('warn')
       }else if(n.reviewPending||n.reviewInvalid||n.reviewOutcome){
@@ -507,15 +529,14 @@ class Lattice {
     }
   }
   reviewHeader(length){
-    const past=!!this.historyQueue,c=this.counts
-    return `<div class="tile"><div class="checkQueues">
-      <button class="thin" data-a="liveQueue" aria-pressed="${!past}">Open checks · ${c.review}</button>
-      <button class="thin" data-a="historyQueue" aria-pressed="${past}">Historical · ${c.history}</button></div>
-      <p>${past?'Selected judgments about other revisions. Inspect the original subject before drawing a new conclusion.':
-      'Direct input changes, unsettled choices, open judgments, invalid reviews, cycles and isolated records. Check indirect changes in Mesh.'}</p>
+    const q=queues[this.queue],counts=this.queueCounts
+    const buttons=Object.entries(queues).map(([key,entry])=>
+      `<button class="thin" data-a="${key}" aria-pressed="${this.queue===key}">${entry.name} · ${counts[key]}</button>`).join('')
+    return `<div class="tile"><div class="checkQueues">${buttons}</div>
+      <p>${q.note}</p>
       <button data-a="diagnostics" class="thin">Open report</button>
-      ${past||this.lock?'':'<button data-a="reconcile" class="thin">Group repair</button>'}</div>
-      ${length?'':`<p class="queueEmpty">${(past?c.history:c.review)?'No matches for these filters.':past?'No historical judgments.':'No open checks. This does not imply approval.'}</p>`}`
+      ${this.queue==='historyQueue'||this.lock?'':'<button data-a="reconcile" class="thin">Group repair</button>'}</div>
+      ${length?'':`<p class="queueEmpty">${counts[this.queue]?'No matches for these filters.':q.empty}</p>`}`
   }
   bind(){
     document.addEventListener('click',e=>{
@@ -551,7 +572,7 @@ class Lattice {
       if(action){e.preventDefault();this.act(action)}
       if(k==='escape'){
         if(document.body.classList.contains('nav-on'))document.body.classList.remove('nav-on')
-        else if(mobile()&&this.inspector)this.act('close')
+        else if((mobile()||this.page==='board')&&this.inspector)this.act('close')
         else this.act('clear')
       }
     })
@@ -570,8 +591,8 @@ class Lattice {
   act(name){
     if(name!=='menu')document.body.classList.remove('nav-on')
     switch(name){
-      case 'historyQueue':case 'liveQueue':
-        this.historyQueue=name==='historyQueue'
+      case 'historyQueue':case 'liveQueue':case 'shapeQueue':
+        this.queue=name
         this.offset=0
         return this.draw().then(()=>$('table').querySelector(`[data-a="${name}"]`)?.focus({preventScroll:true}))
       case 'addWork':return this.board.add()
@@ -599,7 +620,9 @@ class Lattice {
         return this.inspect()
       case 'dismissRestore':this.lostBaseline=false;return this.draw()
       case 'clear':this.reset();return this.draw(true)
-      case 'live':this.lock=null;this.reset();return this.load(null,true)
+      case 'live':
+        if(this.page==='board')return this.board.baseline('')
+        this.lock=null;this.reset();return this.load(null,true)
       case 'openSelected':return this.select(this.key,null,'panel')
       case 'pin':{
         const key=this.pinKey()

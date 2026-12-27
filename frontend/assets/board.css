@@ -17,7 +17,9 @@
 .boardTools select:hover{border-color:var(--line2)}
 .boardTools select option{background:var(--panel)}
 .boardTools button{font-size:12px}
+#findWork{width:min(100%,240px);margin:0 4px 0 auto;padding:7px 10px}
 .boardTools [data-board-help]{margin-left:auto}
+#findWork+[data-board-help]{margin-left:0}
 .boardTools [data-board-help] .ico{flex-shrink:0}
 .lanes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
 .lane{--accent:var(--quiet);border-radius:9px;padding:2px 2px 32px;min-width:0}
@@ -51,13 +53,14 @@
 .workTitle strong{font-size:15px;letter-spacing:-.022em;font-weight:610;line-height:1.4}
 .workTitle:hover strong{color:var(--mint)}
 .workExcerpt{font-weight:430;font-size:12.5px;line-height:1.55;color:var(--muted);
- overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+ overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3}
+.workVerdict{color:var(--lilac);display:flex;align-items:center;gap:6px;font-weight:570;font-size:12px}
 .workAlert,.boardDelta{align-self:flex-start;border-radius:6px;background:var(--warnbg);color:var(--warn);
  font-size:12px;font-weight:550;line-height:1.4;gap:6px;padding:5px 7px}
 .boardDelta{color:var(--mint);background:var(--mintbg)}
 #board .workInput{display:flex;justify-content:flex-start;width:calc(100% + 10px);padding:0 5px;
  margin:8px -5px 0;gap:6px;font-size:12px;text-align:left;height:32px;color:var(--mint)}
-#board .workInput:is(:hover,[aria-current]){background:var(--mintbg)}
+#board .workInput:is(:hover,[data-matching]){background:var(--mintbg)}
 #board .workInput .ico{width:14px;height:14px}
 .workInput span:not(.truncate){flex-shrink:0;font:11px var(--mono)}
 .workFoot{border-top:1px solid var(--line);padding-top:6px;margin-top:10px;font-size:12px;
@@ -82,6 +85,7 @@
  #board{--pad:14px}
  .boardTools{margin-bottom:10px}
  .boardTools label{max-width:45%;flex:1}
+ #findWork{order:1;width:100%;margin:5px 0 0}
  .boardTools [data-board-help] span{display:none}
  .boardTools button{padding:0 5px;gap:5px}
  #stage .controls [data-a="addWork"]{padding:0 9px;gap:4px}

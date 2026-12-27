@@ -5,7 +5,7 @@ const glyphs=['circle-dashed','circle-dot','eye','circle-check','circle-help']
 const size=20
 const laneName=i=>lanes[i]??'Unclassified'
 const nextLane=status=>(lanes.indexOf(status)+1)%lanes.length
-const laneOf=card=>card.status===null?lanes.length:lanes.indexOf(card.status)
+const laneOf=card=>lanes.includes(card.status)?lanes.indexOf(card.status):lanes.length
 const options=(selected,omit)=>lanes.map(s=>s===omit?'':`<option ${s===selected?'selected':''}>${s}</option>`).join('')
 
 export class Board{
@@ -22,6 +22,7 @@ export class Board{
   }
   reset(){
     this.pages=[]
+    this.term=''
     this.returnTo=null
     this.reveal=null
     this.root.scrollTop=0
@@ -30,7 +31,8 @@ export class Board{
     const a=this.app
     for(const b of this.root.querySelectorAll('[data-id]')){
       const on=a.inspector&&b.dataset.id===a.key&&(Number(b.dataset.version)||null)===(a.version||a.node.version)
-      if(on)b.setAttribute('aria-current','true')
+      if(b.classList.contains('workInput'))b.toggleAttribute('data-matching',on)
+      else if(on)b.setAttribute('aria-current','true')
       else b.removeAttribute('aria-current')
     }
   }
@@ -41,17 +43,17 @@ export class Board{
   show(ids){
     this.clearDrag()
     const {app:a,esc:E,icon:I}=this
-    const {cards,locks}=a.data
-    const groups=lanes.map(()=>[])
-    const visible=cards.filter(c=>ids.has(c.id))
-    for(const card of visible)(groups[laneOf(card)]??=[]).push(card)
-    if(this.reveal){
-      for(const [i,items] of groups.entries()){
-        const index=items.findIndex(c=>c.id===this.reveal)
-        if(index>=0)this.pages[i]=Math.floor(index/size)
-      }
+    const {cards,locks,edges}=a.data
+    // Only a bound judgment has a reviewOutcome and therefore exactly
+    // one subject. Never attach a pending or historical opinion to a card.
+    this.opinions=new Map()
+    for(const e of edges){
+      const r=a.byID.get(e.source)
+      if(!r.reviewOutcome||r.reviewPending||r.historicalReview||!ids.has(e.to))continue
+      if(!this.opinions.has(e.to))this.opinions.set(e.to,new Map())
+      const counts=this.opinions.get(e.to)
+      counts.set(r.reviewOutcome,(counts.get(r.reviewOutcome)||0)+1)
     }
-    this.$('counts').textContent=`${visible.length===cards.length?'':visible.length+' of '}${cards.length} item${cards.length===1?'':'s'} · ${groups[3].length} done`
     const baseline=locks.findIndex(b=>b.name===a.lock)
     const tools=`<div class="boardTools">
       <label>${I('layers')}<select id="boardBaseline" aria-label="View live board or a saved baseline">
@@ -60,14 +62,40 @@ export class Board{
       </select></label>
       ${a.lock?`<button data-diff="${baseline}">${I('git-compare-arrows')}Compare with live</button>`:
         `<button data-a="lock">${I('bookmark-plus')}Save baseline</button>`}
-      <button data-board-help>${I('circle-help')}<span>How it works</span></button>
+      ${cards.length>size||this.term?`<input id="findWork" type="search" maxlength="160" aria-label="Find work by title, ID or owner" placeholder="Title, ID or owner" value="${E(this.term)}">`:''}
+      <button data-board-help aria-label="How it works">${I('circle-help')}<span>How it works</span></button>
     </div>`
+    this.root.innerHTML=tools+'<div id="workResults"></div>'
+    const find=this.$('findWork')
+    if(find){
+      find.oninput=()=>{
+        this.term=find.value
+        this.pages=[]
+        this.results(ids)
+      }
+    }
+    this.results(ids)
+  }
+  results(ids){
+    const a=this.app,{cards}=a.data
+    const groups=lanes.map(()=>[])
+    const term=this.term.trim().toLowerCase()
+    const visible=cards.filter(c=>ids.has(c.id)&&(!term||
+      [c.id,c.owner,a.byID.get(c.id).title].some(label=>label.toLowerCase().includes(term))))
+    for(const card of visible)(groups[laneOf(card)]??=[]).push(card)
+    if(this.reveal){
+      for(const [i,items] of groups.entries()){
+        const index=items.findIndex(c=>c.id===this.reveal)
+        if(index>=0)this.pages[i]=Math.floor(index/size)
+      }
+    }
+    this.$('counts').textContent=`${visible.length===cards.length?'':visible.length+' of '}${cards.length} item${cards.length===1?'':'s'} · ${groups[3].length} done`
     const empty=!visible.length?`<div class="boardBlank">
         <h2>${cards.length?'No matching work':a.lock?'This baseline has no work items':'Start with one task'}</h2>
-        <p>${cards.length?'Change the filters to see more work.':a.lock?'Return to live to add work.':'Add a work item and link the record behind it. Move it as the work progresses.'}</p>
+        <p>${cards.length?'Change the filters to see more work.':a.lock?'Return to live to add work.':'Add a work item and link the record behind it. Use Move to update its status.'}</p>
         ${cards.length?'<button class="thin" data-a="clear">Clear filters</button>':''}
       </div>`:''
-    this.root.innerHTML=tools+empty+`<div class="lanes">${groups.map((items,i)=>this.lane(items,i)).join('')}</div>`
+    this.$('workResults').innerHTML=empty+`<div class="lanes">${groups.map((items,i)=>this.lane(items,i)).join('')}</div>`
     this.highlight()
     if(this.reveal){
       this.root.querySelector(`[data-card="${CSS.escape(this.reveal)}"] .workTitle`)?.focus()
@@ -94,11 +122,15 @@ export class Board{
     const {app:a,esc:E,icon:I}=this
     const n=a.byID.get(c.id),p=c.pin,target=p&&a.byID.get(p.id)
     const editable=!a.lock&&!n.unsettled
+    const opinions=this.opinions.get(c.id)
+    const verdicts=opinions?['Disagree','Revisit','Reviewed'].filter(label=>opinions.has(label))
+      .map(label=>opinions.get(label)+' '+label).join(' · '):''
     const warnings=[]
     if(n.unsettled)warnings.push('No canon')
     if(n.cycle)warnings.push('Cycle')
+    if(c.repinned)warnings.push('Citations changed')
     if(n.risk>1)warnings.push('Upstream change')
-    if(n.risk===1)warnings.push(target.unsettled?'Input has no canon':`Input v${p.version} → v${target.version}`)
+    if(n.risk===1)warnings.push(target.unsettled?'Input has no canon':`Pinned v${p.version} · selected v${target.version}`)
     const pin=p?`<button class="workInput" data-id="${E(p.id)}" data-version="${p.version}"
        title="Open pinned input · ${E(p.title)} · ${E(p.id)} v${p.version}">
       ${I('link')}<span class="truncate">${E(p.title)}</span><span>v${p.version}</span>
@@ -114,6 +146,7 @@ export class Board{
         <strong>${E(n.title)}</strong>
         ${c.excerpt?`<span class="workExcerpt">${E(c.excerpt)}</span>`:''}
         ${warnings.length?`<span class="workAlert">${I('circle-alert')}${warnings.join(' · ')}</span>`:''}
+        ${verdicts?`<span class="workVerdict">${I('message-square')}${verdicts}</span>`:''}
         ${delta}
       </button>${pin}
       <div class="workFoot">
@@ -141,50 +174,86 @@ export class Board{
     this.app.actions.modal('Working on the board',`
       <h3>Set the status</h3><p>Add work, then use Move or drag the card to another column. Confirm the destination. Each move saves a new revision of the work item. Its role, evidence and input pins stay as they were.</p>
       <h3>Read the evidence</h3><p>Open an item for all inputs and judgments. The link on a card opens an exact input, with changed inputs shown first. Use Link to add more. Done records progress only. A changed input can still need review.</p>
+      <p><strong>Citations changed</strong> means input versions changed while the decision content stayed the same. Moving the card alone keeps this reminder. Check whether the inputs still support the decision.</p>
+      <p>The speech bubble counts current judgments on this exact work revision. Review shows pending and historical judgments separately.</p>
       <h3>Save a checkpoint</h3><p>Save a baseline to freeze the whole selection. Choose it from Live board to see the earlier status and compare with live.</p>
       <p>The board shows records of kind Work item. Unrecognized or missing status appears under Unclassified. A work item without canon needs a choice in the inspector before it can move.</p>`)
   }
   async baseline(value){
     const a=this.app
     if(a.renderLock!==a.lock)return
-    a.lock=value===''?null:a.data.locks[Number(value)].name
+    const selector=this.$('boardBaseline')
+    const next=value===''?null:a.data.locks[Number(value)].name
+    selector.disabled=true
+    a.lock=next
     a.reset()
     a.inspector=false
-    await a.load(null,true)
-    this.$('boardBaseline')?.focus()
+    try{
+      await a.load(null,true)
+      if(a.page==='board')this.$('boardBaseline')?.focus()
+    }catch(error){
+      if(a.lock===next&&a.renderLock!==next){
+        a.lock=a.renderLock
+        a.navigation()
+        await a.draw()
+      }
+      throw error
+    }finally{selector.disabled=false}
   }
   add(status=lanes[0]){
     const {app:a,esc:E}=this
     if(a.lock||a.renderLock!==a.lock)return
     const {generation,nodes}=a.data
+    const choiceError='Choose an input or clear your search to add work without an input.'
     const evidence=nodes.length?`<label>Link an input · optional
-       <input id="boardFind" type="search" placeholder="Find by title or ID" maxlength="160"></label>
-       <select name="input" aria-label="Pinned input"></select>
-       <p id="boardMatches"></p>`:''
+       <input id="boardFind" name="findInput" type="search" placeholder="Find by title or ID" maxlength="160"
+        aria-controls="boardInput" aria-describedby="boardMatches"></label>
+       <select id="boardInput" name="input" aria-label="Pinned input" aria-describedby="boardMatches"></select>
+       <p id="boardMatches" role="status"></p>`:''
     a.actions.modal('Add work',`
       <label>Title<input name="title" required autofocus maxlength="160" placeholder="What needs doing?"></label>
       <div class="horizontal"><label>Status<select name="status">${options(status)}</select></label>
       <label>Owner · optional<input name="owner" maxlength="80" placeholder="Name"></label></div>
       <label>Details<textarea name="body" rows="3" placeholder="What will count as done?"></textarea></label>
       ${evidence}`,'Add work',async data=>{
-        const id='work-'+crypto.randomUUID().slice(0,8)
+        if(data.findInput?.trim()&&!data.input)
+          throw new Error(choiceError)
+        let number=1
+        while(a.byID.has('work-'+number))number++
+        const id='work-'+number
         const facts={status:data.status}
         if(data.owner.trim())facts.owner=data.owner.trim()
-        const input=data.input&&a.byID.get(data.input)
+        const input=data.input&&nodes.find(n=>n.id===data.input)
         const links=input?[{to:input.id,type:'uses',propagate:false,version:input.version}]:[]
         const change={op:'create',id,kind:'Work item',title:data.title.trim(),facts,body:data.body,links,author:a.settings.author}
         await a.edit([change],generation,id,'Work item added.')
         this.focusSaved(id)
       })
     if(!nodes.length)return
-    const find=this.$('boardFind'),select=find.form.elements.input
+    const find=this.$('boardFind'),select=this.$('boardInput')
+    const feedback=hint=>{
+      if(this.$('error').textContent===choiceError)this.$('error').textContent=''
+      this.$('boardMatches').textContent=hint
+    }
     const update=()=>{
       const term=find.value.trim().toLowerCase()
       const rows=nodes.filter(n=>n.id.toLowerCase().includes(term)||n.title.toLowerCase().includes(term))
-      select.innerHTML='<option value="">No input</option>'+rows.slice(0,60).map(n=>
+      select.innerHTML=`<option value="">${term?'Choose an input':'No input'}</option>`+rows.slice(0,60).map(n=>
         `<option value="${E(n.id)}">${E(n.title)} · ${E(n.id)} v${n.version}${n.unsettled?' · no canon':''}</option>`).join('')
-      this.$('boardMatches').textContent=rows.length>60?'First 60 matches. Refine your search.':rows.length?'Choose a record to pin its exact revision.':'No matching records.'
+      feedback(rows.length>60?'First 60 matches. Refine your search.':
+        !rows.length?'No matching records. Try another search or clear the field.':
+        term?'Choose a record below the search field or clear your search.':'Choose a record to pin its exact revision.')
     }
+    select.onchange=()=>{
+      if(select.value)feedback('Will pin '+select.selectedOptions[0].textContent+'.')
+      else update()
+    }
+    find.addEventListener('keydown',e=>{
+      if(e.key==='Enter'&&!e.isComposing){
+        e.preventDefault()
+        select.focus()
+      }
+    })
     find.addEventListener('input',update)
     update()
   }

@@ -242,7 +242,7 @@ fn details(c, risk, editable, selected) {
     pins = num(c) detached = num(c) reviews = num(c) shown = num(c)
     if detached { put("<p class='pinNotice'>Review binding is invalid in this revision or its history. Record a new judgment from the subject.</p>") }
     if pins {
-        put("<div class='pinNotice'><strong>Citations changed</strong><p>The conclusion and data are unchanged. Check whether the new inputs still support them.</p>")
+        put("<div class='pinNotice'><strong>Citations changed</strong><p>The citations changed without a change to the decision text. Check whether the new inputs still support it.</p>")
         if editable { btn("assess","","Record judgment","textbtn") }
         put("</div>")
     }

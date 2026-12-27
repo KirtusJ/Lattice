@@ -14,6 +14,22 @@ def repinned(view, record):
     if not record["parent"] or not record["links"]:
         return False
     base = view.index[record["id"], record["parent"]]
+    def rest(r):
+        return {k: v for k, v in r["facts"].items() if k != "status"}
+
+    # Look through status-only moves on this branch. A move creates a
+    # revision but cannot resolve a discrepancy in the decision text.
+    while (record["kind"] == "Work item" and base["kind"] == "Work item"
+           and record["links"] == base["links"]
+           and record["facts"].get("status") != base["facts"].get("status")):
+        if encoded(rest(record)) != encoded(rest(base)) or any(
+                encoded(record[k]) != encoded(base[k])
+                for k in ("title", "body", "role", "rules", "payload", "components")):
+            return False
+        if not base["parent"]:
+            return False
+        record = base
+        base = view.index[record["id"], record["parent"]]
     if len(base["links"]) != len(record["links"]):
         return False
     def signature(r):

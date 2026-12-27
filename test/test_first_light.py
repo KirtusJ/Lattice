@@ -66,3 +66,16 @@ class FirstLight(unittest.TestCase):
         self.assertIn("6 pm", proof["body"])
         self.assertTrue(repinned(current, proof))
         self.assertEqual(query(after, dict(query="diagnostics"))["direct"][0]["to"], "proof")
+
+    def test_status_after_citation_change(self):
+        from core.workspace import apply
+        from core.review import repinned
+        doc = sample("first-light")
+        change = dict(op="revise", id="proof", facts={"owner": "Mira", "status": "Done"})
+        steps = [dict(op="repair", id="proof"), change,
+                 dict(change, facts={"owner": "Mira", "status": "In review"}),
+                 dict(op="revise", id="proof", body="Friday at 7 pm."),
+                 dict(change, base=2)]
+        view = View(apply(doc, steps, doc["generation"])[0])
+        self.assertEqual([repinned(view, view.get("proof", i)) for i in range(1, 7)],
+                         [False, True, True, True, False, True])

@@ -50,9 +50,9 @@ class Browser(unittest.TestCase):
     def cli(self, *args, **kwargs):
         return json.loads(self.raw(*args, **kwargs))
 
-    def start(self, width=1440, height=900, touch=False):
+    def start(self, width=1440, height=900, touch=False, *, welcome=False):
         # These scenarios target Glass Bay independent of the welcome project.
-        if not self.db.exists():
+        if not welcome and not self.db.exists():
             self.cli("init", "--sample", "glass-bay")
         srv = subprocess.Popen([BIN, "--db", self.db, "serve", "--port", "0"],
                                cwd=ROOT, stdout=subprocess.PIPE, text=True)
@@ -114,6 +114,8 @@ class Browser(unittest.TestCase):
 
     def dismiss(self):
         self.p.keyboard.press("Escape")
+        if self.find("#draftPrompt[open]").count():
+            self.click("#draftPrompt [data-do=discard]")
         expect(self.find("#modal")).to_be_hidden()
 
     def panel(self, title, revision):

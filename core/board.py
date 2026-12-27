@@ -1,5 +1,7 @@
 """Bounded previews of the selected work records. No separate board store."""
 
+from .review import repinned
+
 STATUSES = ("To do", "In progress", "In review", "Done")
 
 
@@ -21,6 +23,7 @@ def cards(view):
     comes from its own revision, including across rollbacks and baselines.
     """
     items = []
+    live_unsettled = set(view.doc["unsettled"]) if view.lock is not None else set()
     for key in view.keys:
         record = view.get(key)
         if record["kind"] != "Work item":
@@ -29,6 +32,8 @@ def cards(view):
                "owner": preview(record["facts"].get("owner"), 80)}
         links = record["links"]
         if links:
+            if repinned(view, record):
+                row["repinned"] = True
             pin = next((e for e in links if e["to"] in view.unsettled or
                         view.heads[e["to"]] != e["version"]), links[0])
             target = view.index[pin["to"], pin["version"]]
@@ -37,6 +42,6 @@ def cards(view):
             latest = view.index[key, view.doc["heads"][key]]
             row["live"] = {"version": latest["version"],
                            "status": status(latest) if latest["kind"] == "Work item" else "Off board",
-                           "unsettled": key in view.doc["unsettled"]}
+                           "unsettled": key in live_unsettled}
         items.append(row)
     return items

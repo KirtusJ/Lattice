@@ -96,7 +96,7 @@ def collect(browser, scratch, release):
         items = p.locator("#items button")
         items.filter(has_text="Can we compare visits?").click()
         expect(p.locator("#caption")).to_have_text("Can we compare visits?")
-        expect(p.locator("#status")).to_have_text("4 regions · 4 records here · 4 local links · 1 omitted pin")
+        expect(p.locator("#status")).to_have_text("4 regions · 4 records here · 4 local links · 1 other pin")
         save(p, "regions-coast.webp")
         p.locator("#close").click()
         p.locator("#theme").click()
@@ -110,6 +110,7 @@ def collect(browser, scratch, release):
         save(p, "regions-bay.webp")
 
     with server(browser, scratch, release, "empty") as p:
+        p.locator("[data-page=mesh]").click()
         expect(p.locator("#empty")).to_contain_text("Start a mesh")
         save(p, "empty-dark.webp")
 

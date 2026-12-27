@@ -72,12 +72,18 @@ export class Actions{
     this.app=app
     Object.assign(this,helpers)
     this.box=this.$('modal')
-    this.box.addEventListener('cancel',()=>{this.seq++})
+    // Reload protection is best effort. Never persist unsaved review text.
+    this.guardLeave=e=>{e.preventDefault();e.returnValue=true}
+    this.box.addEventListener('cancel',e=>{e.preventDefault();this.requestClose()})
+    this.box.addEventListener('input',()=>{this.markDraft()})
+    this.box.addEventListener('click',e=>{
+      if(e.target.closest('.rule-row button'))this.markDraft()
+    })
     this.box.addEventListener('click',e=>{
       const b=e.target.closest('[data-do]')
       if(!b)return
       const key=b.dataset.do
-      if(key==='cancel')this.close()
+      if(key==='cancel')this.requestClose()
       else if(this.handlers[key])this.safely(()=>this.handlers[key](b),b)
     })
     this.box.addEventListener('submit',e=>{
@@ -110,11 +116,45 @@ export class Actions{
     if(this.$('error'))this.$('error').textContent=''
     if(b)b.disabled=true
     try{await task()}catch(e){
-      if(seq===this.seq&&this.box.open&&this.$('error'))this.$('error').textContent=e.message
+      if(seq===this.seq&&this.box.open&&this.$('error')){
+        this.$('error').textContent=this.dirty&&e.status===409?
+          'Your draft was not saved. Copy your edits before reloading, then compare with the latest record. '+e.message:e.message
+      }
       else this.notify(e.message)
     }finally{if(b)b.disabled=false}
   }
-  close(){this.seq++;if(this.box.open)this.box.close()}
+  markDraft(){
+    if(!this.protectDraft||this.dirty)return
+    this.dirty=true
+    window.addEventListener('beforeunload',this.guardLeave)
+  }
+  clearDraft(){
+    window.removeEventListener('beforeunload',this.guardLeave)
+    this.dirty=false
+  }
+  requestClose(){
+    if(!this.dirty||this.box.querySelector('.foot .primary')?.disabled)return this.close()
+    if(this.prompt?.open)return
+    const prompt=document.createElement('dialog')
+    prompt.id='draftPrompt'
+    prompt.setAttribute('aria-labelledby','draftQuestion')
+    prompt.innerHTML=`<h2 id="draftQuestion">Discard unsaved changes?</h2>
+      <p>Your edits have not been saved. Keep editing to return to this draft.</p>
+      <div class="foot"><button type="button" autofocus data-do="keep">Keep editing</button>
+      <button type="button" data-do="discard">Discard changes</button></div>`
+    this.prompt=prompt
+    document.body.append(prompt)
+    prompt.onclose=()=>prompt.remove()
+    prompt.querySelector('[data-do=keep]').onclick=()=>prompt.close()
+    prompt.querySelector('[data-do=discard]').onclick=()=>this.close()
+    prompt.showModal()
+  }
+  close(){
+    this.clearDraft()
+    this.seq++
+    if(this.prompt?.open)this.prompt.close()
+    if(this.box.open)this.box.close()
+  }
   async copyAndClose(text,message='Copied JSON.'){
     const seq=this.seq
     await navigator.clipboard.writeText(text)
@@ -123,6 +163,9 @@ export class Actions{
   }
   modal(title,body,submit,fn,handlers={}){
     this.seq++
+    if(this.prompt?.open)this.prompt.close()
+    this.clearDraft()
+    this.protectDraft=['New record','Revise record','Add work','Record judgment'].includes(title)||title.startsWith('Fork from v')
     this.box.classList.remove('wide')
     this.editSnapshot=this.app.data?.snapshot
     this.submit=fn;this.handlers=handlers
@@ -570,7 +613,7 @@ export class Actions{
     this.modal('Changes since '+before,`<label>Compare with
       <select id="compareWith"><option value="">Live selection</option>
       ${locks.map((b,i)=>`<option value="${i}" ${after===b.name?'selected':''}>Baseline · ${E(b.name)}</option>`).join('')}</select></label>
-      <p id="comparisonCounts">${rows.length} changed selections · ${added} new · ${removed} removed · ${changed} version changes · ${canon} canon only</p>
+      <p id="comparisonCounts">${rows.length} changed selection${rows.length===1?"":"s"} · ${added} new · ${removed} removed · ${changed} version change${changed===1?"":"s"} · ${canon} canon only</p>
       <div class="diff-list">${rows.slice(0,100).map(render).join('')}</div>
       ${rows.length>100?'<p>Showing the first 100. The complete list is below.</p>':''}
       <pre>${E(pretty(rows))}</pre>`+this.button('copy','Copy JSON','copy'),null,null,{
@@ -627,6 +670,7 @@ export class Actions{
     this.modal('Save baseline','<label>Name<input name="name" placeholder="Before review" autofocus required maxlength="160"></label><p>The baseline holds selected versions and canon choices. You can continue working on new revisions.</p>','Save baseline',async d=>{
       await a.edit([{op:'lock',name:d.name.trim()}],expected,null,'Baseline saved.')
       if(a.page!=='board')a.go('locks')
+      else if(!this.box.open)this.$('board')?.querySelector('[data-a=lock]')?.focus({preventScroll:true})
     })
   }
   templates(){
