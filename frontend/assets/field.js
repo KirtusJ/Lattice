@@ -35,6 +35,82 @@ function hexagon(s,dpi,ink,bg,alert){
   return tile
 }
 
+// Many tiny images incur high per-call cost. Above the batch threshold,
+// rasterize the visible spheres into short transparent strips. A pixel stores
+// the frontmost point index. Disjoint strips need no shared depth state.
+class SphereStrip{
+  constructor(width,height){
+    this.layer=document.createElement('canvas')
+    this.layer.width=width;this.layer.height=height
+    this.drawer=this.layer.getContext('2d')
+    this.image=this.drawer.createImageData(width,height)
+    this.rgba=new Uint32Array(this.image.data.buffer)
+    this.owner=new Uint32Array(width*height)
+    this.palette={}
+  }
+  // Sample the same two-circle gradient as Canvas without reading pixels
+  // from a browser canvas. A radius t has its center at (1−t) times the
+  // light offset. Solve for t at the center of each material texel.
+  material(colors,key){
+    const {x,y}=key,a=1-x*x-y*y
+    for(const role of Object.keys(colors)){
+      const stops=Captions.stops(colors[role])
+      const rgba=new Uint8ClampedArray(32*32*4)
+      this.palette[role]=new Uint32Array(rgba.buffer)
+      for(let i=0;i<32*32;i++){
+        const u=(i%32+.5)/16-1-x,v=((i>>5)+.5)/16-1-y
+        const b=x*u+y*v,t=Math.min(1,(b+Math.sqrt(b*b+a*(u*u+v*v)))/a)
+        let j=1
+        while(t>stops[j][0])j++
+        const [lo,l]=stops[j-1],[hi,h]=stops[j],k=(t-lo)/(hi-lo)
+        for(let c=0;c<3;c++)rgba[4*i+c]=l[c]+k*(h[c]-l[c])
+        rgba[4*i+3]=255
+      }
+    }
+  }
+  paint(ctx,marks,m,dpi,colors,key){
+    const shade=[key.x,key.y,...Object.values(colors)].join('|')
+    if(this.shade!==shade){
+      this.material(colors,key)
+      this.shade=shade
+    }
+    const {width,height}=this.image,rgba=this.rgba,alpha=this.image.data,owner=this.owner
+    ctx.save()
+    ctx.setTransform(1,0,0,1,0,0)
+    for(let y0=0;y0<ctx.canvas.height;y0+=height){
+      const rows=Math.min(height,ctx.canvas.height-y0)
+      rgba.fill(0);owner.fill(0)
+      for(let i=0;i<marks.length;i++){
+        const p=marks[i],r=p.radiusOnScreen*dpi
+        const y=(m.y+p.y)*dpi-y0-.5,edge=r+.5
+        if(y+edge<0||y-edge>=rows)continue
+        const x=(m.x+p.x)*dpi-.5
+        const top=Math.max(0,Math.ceil(y-edge)),bottom=Math.min(rows-1,Math.floor(y+edge))
+        const left=Math.max(0,Math.ceil(x-edge)),right=Math.min(width-1,Math.floor(x+edge))
+        const inside=Math.max(0,r-.5)**2,sq=edge*edge,factor=16/r
+        const colors=this.palette[p.node.role]
+        for(let v=top;v<=bottom;v++){
+          const dy=v-y,offset=v*width
+          for(let u=left;u<=right;u++){
+            const dx=u-x,d=dy*dy+dx*dx
+            if(d>=sq)continue
+            const at=offset+u,prev=owner[at]
+            if(prev&&marks[prev-1].d>=p.d)continue
+            owner[at]=i+1
+            const rim=d>inside
+            const k=d>=r*r?15.99/Math.sqrt(d):factor
+            rgba[at]=colors[((dy*k+16)|0)*32+((dx*k+16)|0)]
+            if(rim)alpha[4*at+3]=255*(edge-Math.sqrt(d))
+          }
+        }
+      }
+      this.drawer.putImageData(this.image,0,0)
+      ctx.drawImage(this.layer,0,0,width,rows,0,y0,width,rows)
+    }
+    ctx.restore()
+  }
+}
+
 export class Field {
   constructor(app){
     this.app=app
@@ -117,7 +193,7 @@ export class Field {
     $('browseField').hidden=true
     $('nearby').close()
     this.edges=[]
-    this.index=this.selection=null
+    this.index=this.selection=this.strip=null
     this.links=this.visible=this.order=[]
     this.bySource=null
     $('fieldReadout').hidden=true
@@ -148,6 +224,7 @@ export class Field {
     m.identity=null
     m.points.clear()
     m.allPoints=[];m.wires=[]
+    m.defs=m.disks=m.lights=null
     $('threads').replaceChildren();$('vertices').replaceChildren()
     $('overflow').hidden=true
     m.orbit.mode()
@@ -317,7 +394,7 @@ export class Field {
     const threshold=adaptive?(m.scale>=48?clamp(size*2,3,20):clamp(Math.min(w,h)*.078,32,65)):0
     const index=this.index
     const {marks,groups:cells,on,inDepth,visited,culled}=index.plan(project,r,-m.x,-m.y,w,h,cut,selected,threshold)
-    this.visible=marks.concat(cells)
+    this.visible=cells.length?marks.concat(cells):marks
     const focused=selected?.frame===index.frame
     const peeled=selected&&project(selected.xyz).d>cut
     const candidates=[]
@@ -408,31 +485,22 @@ export class Field {
       }
       ctx.stroke();ctx.setLineDash([])
     }
-    // Draw each resident sphere once, far to near, even if it belongs
-    // to another role or the current selection. At identical depths the
-    // lowest traversal index wins a pick, so paint that point last.
+    // Paint only resident spheres. The first visible mark wins a depth
+    // tie in hit testing. The dense path keeps that pixel owner while
+    // the sparse path reverse-sorts to paint that mark last.
     const key=Captions.light(m.orbit)
-    const paint=Object.fromEntries(Object.entries(colors).map(([role,color])=>[role,Captions.ramp(color)]))
-    const ordered=marks.slice().sort((a,b)=>a.d-b.d||b.index-a.index)
-    if(count<=256){
-      for(const p of ordered)Captions.ball(ctx,p.x,p.y,p.radiusOnScreen,paint[p.node.role],key)
+    const batch=marks.length>650&&ctx.canvas?.width>0&&ctx.canvas.height>0&&
+      Object.values(colors).every(color=>/^#[0-9a-f]{6}$/i.test(color))
+    if(batch){
+      const width=ctx.canvas.width
+      const height=Math.min(ctx.canvas.height,Math.max(1,Math.floor(1048576/width)))
+      if(width!==this.strip?.image.width||height!==this.strip?.image.height)this.strip=new SphereStrip(width,height)
+      this.strip.paint(ctx,marks,m,dpi,colors,key)
     }else{
-      // Cache one material sample per role, not one per record. Regenerate
-      // on a turn or theme change. Only the current three images are kept.
-      const shade=[key.x,key.y,...Object.values(colors)].join('|')
-      if(this.shade!==shade){
-        this.shade=shade
-        this.balls??={}
-        for(const [role,ramp] of Object.entries(paint)){
-          const tile=this.balls[role]??=document.createElement('canvas')
-          tile.width=tile.height=32
-          Captions.ball(tile.getContext('2d'),16,16,16,ramp,key)
-        }
-      }
-      for(const p of ordered){
-        const r=p.radiusOnScreen
-        ctx.drawImage(this.balls[p.node.role],p.x-r,p.y-r,2*r,2*r)
-      }
+      this.strip=null
+      const paint=Object.fromEntries(Object.entries(colors).map(([role,color])=>[role,Captions.ramp(color)]))
+      const ordered=marks.slice().reverse().sort((a,b)=>a.d-b.d)
+      for(const p of ordered)Captions.ball(ctx,p.x,p.y,p.radiusOnScreen,paint[p.node.role],key)
     }
     for(const p of marks)if(p.landmark||p.node.risk===1||p.node.unsettled){
       ctx.strokeStyle=p.node.risk===1||p.node.unsettled?warn:ink

@@ -120,10 +120,10 @@ function activate(data){
     if(!active.radius){move(active.local,scale);return}
     move(active.local,Math.min(W,H)*.246/active.radius,'closeup')
   }
-  function pair(){
+  function pair(animate=true){
     if(!second)return
     initial=framing(records)[1]
-    move(...framing([active,second]))
+    move(...framing([active,second]),'pair',animate)
   }
   function focus(){move(active.local,scale)}
   function zoomAt(f,x=cx,y=cy){
@@ -143,28 +143,36 @@ function activate(data){
     yaw=(yaw+dx)%tau;pitch=clamp(pitch+dy,-Math.PI/2,Math.PI/2)
     axes=basis();request()
   }
+  // A view change and a resize preserve a pending navigation target.
+  // Explicit steering (drag, wheel, keys) takes control at the current pose.
+  function arrive(){
+    if(!flight)return
+    center=flight.aim;scale=flight.k;flight=null
+  }
   function plane(next){
+    arrive()
     flat=next;axes=basis()
     initial=framing(records)[1]
     press('two',flat);press('three',!flat)
     press('pan',pan||flat);$('pan').disabled=flat
     text('hint',flat?'X–Y projection · Drag to pan · Scroll to zoom':'Drag to orbit · Shift + drag to pan · Scroll to zoom')
     if(stop==='overview')overview(false)
-    else {flight=null;request()}
+    else if(stop==='pair'&&second)pair(false)
+    else request()
   }
   function size(){
     const rect=canvas.getBoundingClientRect()
     if(rect.width<=0||rect.height<=0)return
     // Honour a pending destination. A one-pixel resize during a flight
     // must never leave the selected object outside the viewport.
-    if(flight){center=flight.aim;scale=flight.k}
+    arrive()
     W=rect.width;H=rect.height;cx=W*.5-8;cy=H*.5+4
     dpr=clamp(devicePixelRatio||1,1,2)
     canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr)
     ctx.setTransform(dpr,0,0,dpr,0,0)
-    flight=null
     initial=framing(records)[1]
     if(stop==='overview')overview(false)
+    else if(stop==='pair'&&second)pair(false)
     else if(stop==='closeup'&&active.radius){center=active.local;scale=zoomRange(Math.min(W,H)*.246/active.radius)}
     else scale=zoomRange(scale)
     request()
@@ -503,8 +511,8 @@ function activate(data){
       e.preventDefault()
       if(!e.repeat)$('matches').querySelector('button')?.click()
     }}
-  $('clear').onclick=()=>{second=null;panel()}
-  $('framePair').onclick=pair
+  $('clear').onclick=()=>{if(stop==='pair')stop='';second=null;panel()}
+  $('framePair').onclick=()=>pair()
   $('theme').onclick=()=>theme(dark)
   $('pan').onclick=()=>{pan=!pan;press('pan',pan)}
   $('two').onclick=()=>plane(true)

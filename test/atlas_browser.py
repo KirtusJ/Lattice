@@ -189,6 +189,9 @@ class Reader(Browser):
         self.assertGreater(max(xs)-min(xs),600)
         self.assertEqual(self.find("#distance").inner_text(),"1 m")
         self.assertIn("2 / 3",self.find("#status").inner_text())
+        self.p.set_viewport_size(dict(width=360,height=840))
+        self.settle()
+        self.assertIn("2 / 3", self.find("#status").inner_text())
 
     def test_identity_and_text(self):
         ids=[''.join(c.upper() if i&(1<<j) else c for j,c in enumerate("testing")) for i in range(128)]

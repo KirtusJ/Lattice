@@ -9,15 +9,18 @@ export class Captions {
     const u=-.55*c+.58*s,v=.58*c+.55*s
     return {x:-.26+.28*u,y:-.29+.28*(-.60*Math.cos(pitch)-v*Math.sin(pitch))}
   }
-  static ramp(color){
+  static stops(color){
     // Current themes supply six-digit sRGB tokens. Keep unknown palettes
     // usable without inventing a different role for a high-contrast theme.
     const tint=t=>{
       if(!/^#[0-9a-f]{6}$/i.test(color))return color
       const mix=i=>Math.round(parseInt(color.slice(i,i+2),16)*(1-Math.abs(t))+255*Math.max(t,0))
-      return 'rgb('+mix(1)+','+mix(3)+','+mix(5)+')'
+      return [mix(1),mix(3),mix(5)]
     }
-    return [[0,tint(.94)],[.18,tint(.61)],[.46,color],[.82,tint(-.24)],[1,tint(-.55)]]
+    return [[0,tint(.94)],[.18,tint(.61)],[.46,tint(0)],[.82,tint(-.24)],[1,tint(-.55)]]
+  }
+  static ramp(color){
+    return Captions.stops(color).map(([t,c])=>[t,Array.isArray(c)?'rgb('+c.join(',')+')':c])
   }
   static ball(ctx,x,y,r,ramp,key){
     const paint=ctx.createRadialGradient(x+key.x*r,y+key.y*r,0,x,y,r)
@@ -77,17 +80,20 @@ export class Captions {
       const [u,v,a,b]=box
       if(Math.abs(u-x)<w+a+3&&Math.abs(v-y)<h+b+3)return false
     }
+    // A dense field usually has a point inside the box itself. Check the
+    // center bin before walking its neighbors to reject crowded spots early.
+    const center=Math.floor(y/40)*this.stride+Math.floor(x/40)
+    const nearby=this.bins.get(center)
+    if(nearby&&collides(nearby,x,y,w,h))return false
     const left=Math.floor(Math.max(0,x-w-this.pad)/40)
     const right=Math.floor(Math.min(this.w,x+w+this.pad)/40)
     const top=Math.floor(Math.max(0,y-h-this.pad)/40)
     const bottom=Math.floor(Math.min(this.h,y+h+this.pad)/40)
     for(let i=top;i<=bottom;i++)for(let j=left;j<=right;j++){
-      const bin=this.bins.get(i*this.stride+j)
-      if(!bin)continue
-      for(const p of bin){
-        const dx=Math.max(0,Math.abs(x-p.x)-w),dy=Math.max(0,Math.abs(y-p.y)-h)
-        if(dx*dx+dy*dy<(p.r+2)**2)return false
-      }
+      const id=i*this.stride+j
+      if(id===center)continue
+      const bin=this.bins.get(id)
+      if(bin&&collides(bin,x,y,w,h))return false
     }
     return true
   }
@@ -108,4 +114,12 @@ export class Captions {
       }
     }
   }
+}
+
+function collides(bin,x,y,w,h){
+  for(const p of bin){
+    const dx=Math.max(0,Math.abs(x-p.x)-w),dy=Math.max(0,Math.abs(y-p.y)-h)
+    if(dx*dx+dy*dy<(p.r+2)**2)return true
+  }
+  return false
 }

@@ -493,6 +493,7 @@ export class Mesh {
     this.el.classList.remove('grabbing')
     this.points.clear()
     this.allPoints=[];this.wires=[]
+    this.defs=this.disks=this.lights=null
     $('threads').replaceChildren();$('vertices').replaceChildren()
     $('axisLegend').textContent=''
     $('locate').disabled=true
@@ -542,7 +543,7 @@ export class Mesh {
     this.allPoints=Array.from(this.points.values())
     this.edgeCount=pairs.size
     for(const e of pairs.values())this.makeWire(this.points.get(e.source),this.points.get(e.to),e.drift||e.noCanon,pairs.has(e.to+' '+e.source))
-    this.disks=null
+    this.disks=this.lights=null
     if(this.spatial){
       this.disks=sv('g',{'aria-hidden':'true','pointer-events':'none','class':'spheres'},$('threads'))
       this.lights=['Seed','Active','Catalyst'].map(role=>{

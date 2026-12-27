@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" fill="none">
  <style>
-  g{stroke:#9abaff} .inner{stroke:#77d3ff}
-  @media(prefers-color-scheme:light){g{stroke:#204fb5}.inner{stroke:#2564bb}}
+  g{stroke:#9abaff} circle{fill:#ffcd87}
+  @media(prefers-color-scheme:light){g{stroke:#204fb5}circle{fill:#914400}}
  </style>
- <g stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-  <path d="m18 3 14 8v14l-14 8-14-8V11z"/>
-  <path d="m4 11 14 8 14-8M18 19v14"/>
-  <path class="inner" d="M11 7v14l14 8m0-22v14l-14 8"/>
+ <g stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+  <path d="m18 2 14 8v16l-14 8-14-8V10zM4 10l14 8 14-8M18 18v16"/>
+  <path d="M11 6v15l14 9M25 6v15L11 30"/>
  </g>
+ <circle cx="18" cy="18" r="3.5"/>
 </svg>

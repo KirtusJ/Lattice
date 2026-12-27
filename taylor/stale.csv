@@ -1,0 +1,5 @@
+change,test,failure
+Swap two screenshots,Check each caption's capture ID,Caption points to the other image
+Crop a screenshot,Find the detail named in the caption,Crop hides the evidence
+Rewrite a caption,Check each new claim against the image,Image cannot support the new claim
+Reuse an older pair,Match its revision to the guide's target,Pair agrees but shows the wrong version

@@ -35,7 +35,7 @@ async function tour(){
   const t=app.time=new TimeRoom(app,{esc,icon})
   const head=document.querySelector('.timeHead')
   head.insertAdjacentHTML('afterbegin',`
-    <div id="demoChooser"><b>${icon('layers')} Lattice</b>
+    <div id="demoChooser"><b><svg viewBox="0 0 36 36" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"><path d="m18 2 14 8v16l-14 8-14-8V10zM4 10l14 8 14-8M18 18v16"/><path d="M11 6v15l14 9M25 6v15L11 30"/></g><circle cx="18" cy="18" r="3.5" fill="var(--warn)"/></svg> Lattice</b>
     <select id="sample" aria-label="Sample">
       <option value="0">Nine Knocks</option><option value="1">Archipelago</option><option value="2">Strata</option>
     </select><span>Offline tour</span></div>

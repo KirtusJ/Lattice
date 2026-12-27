@@ -42,6 +42,92 @@ class Spatial(browser.Browser):
         self.p.keyboard.press('Enter')
         expect(self.find('#title')).to_have_text('Pacific coast')
 
+    def test_strip_overlap(self):
+        # Put a coincident projection across the boundary between batches.
+        # The far role should affect neither half until the camera reverses.
+        from regions_stress import row
+        from core.document import blank, encoded
+
+        nodes = [row(i, point=[-.2, .05, .2]) for i in range(2501)]
+        nodes[1] = row(1, point=[0, 0, .9])
+        nodes[2] = row(2, point=[0, 0, -.9])
+        nodes[2]['role'] = 'Catalyst'
+        doc = blank('Seam')
+        doc.update(revisions=nodes, heads={r['id']: 1 for r in nodes})
+        self.db = self.folder / 'seam.json'
+        self.db.write_bytes(encoded(doc))
+        before = self.db.read_bytes()
+        self.start(1920, 1400)
+        expect(self.find('#fieldReadout')).to_be_visible()
+        result = self.p.evaluate("""async()=>{
+          const {Field}=await import('/field.js')
+          let f
+          const old=Field.prototype.paint
+          Field.prototype.paint=function(...args){f=this;return old.apply(this,args)}
+          peel.dispatchEvent(new Event('input'))
+          const m=f.app.mesh,c=spaceDust.getContext('2d')
+          f.app.settings.detail='off'
+          f.app.key='n00000'
+          const {Captions}=await import('/captions.js')
+          const shape=document.createElement('canvas').getContext('2d')
+          const oracle=()=>{
+            const key=Captions.light(m.orbit)
+            const grad=shape.createRadialGradient(16+16*key.x,16+16*key.y,0,16,16,16)
+            const tint=getComputedStyle(document.documentElement).getPropertyValue('--seed').trim()
+            for(const [t,c] of Captions.ramp(tint))grad.addColorStop(t,c)
+            shape.fillStyle=grad
+            shape.fillRect(0,0,32,32)
+            const expected=shape.getImageData(0,0,32,32).data
+            const actual=new Uint8ClampedArray(f.strip.palette.Seed.buffer)
+            let peak=0
+            for(let i=0;i<32*32;i++){
+              if(Math.hypot(i%32-15.5,(i>>5)-15.5)>14)continue
+              for(let j=4*i;j<4*i+4;j++)peak=Math.max(peak,Math.abs(actual[j]-expected[j]))
+            }
+            return peak
+          }
+          const observe=(angle,shade)=>{
+            document.documentElement.style.setProperty('--catalyst',shade)
+            m.orbit.yaw=angle
+            m.orbit.pitch=0
+            m.orbit.paint()
+            const center=(new DOMPoint(0,0)).matrixTransform(world.getScreenCTM())
+            const x=Math.round(m.x*devicePixelRatio),y=f.strip.image.height
+            const sample=v=>Array.from(c.getImageData(x,v,1,1).data)
+            return {pick:m.pick({clientX:center.x,clientY:center.y}).id,
+                    top:sample(y-1),bottom:sample(y),rows:spaceDust.height,
+                    seam:y,total:f.visible.length,pixels:f.strip.owner.length,error:oracle()}
+          }
+          const reports=[]
+          for(const ratio of [1,1.5,2]){
+            Object.defineProperty(window,'devicePixelRatio',{configurable:true,value:ratio})
+            m.orbit.paint()
+            m.y=f.strip.image.height/ratio
+            m.x=Math.round(m.x*ratio)/ratio
+            reports.push([observe(0,'#eece40'),observe(0,'#6812a7'),
+                          observe(Math.PI,'#eece40'),observe(Math.PI,'#6812a7')])
+          }
+          delete window.devicePixelRatio
+          document.documentElement.style.removeProperty('--catalyst')
+          peel.value=100
+          peel.dispatchEvent(new Event('input'))
+          return {reports,count:f.visible.length,released:f.strip===null}
+        }""")
+        self.assertEqual(result['count'], 0)
+        self.assertTrue(result['released'])
+        print('Peak shade delta', max(r['error'] for rows in result['reports'] for r in rows))
+        for rows in result['reports']:
+            self.assertEqual([r['pick'] for r in rows], ['n00001', 'n00001', 'n00002', 'n00002'])
+            for r in rows:
+                self.assertLess(r['seam'], r['rows'])
+                self.assertLessEqual(r['error'], 10)
+                self.assertLessEqual(r['pixels'], 1048576)
+                self.assertEqual(r['total'], len(nodes))
+            for side in ['top', 'bottom']:
+                self.assertEqual(rows[0][side], rows[1][side])
+                self.assertNotEqual(rows[2][side], rows[3][side])
+        self.assertEqual(before, self.db.read_bytes())
+
     def test_visual_depth(self):
         self.cli('init')
         rows = []
