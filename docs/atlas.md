@@ -116,8 +116,8 @@ an author intended by a frame label.
 Each selected record may carry one [metric component](../schemas/metric.schema.json).
 The three coordinates are numbers, each zero or magnitude 10⁻¹² to 10¹².
 The radius is null or a positive number in that range. Priority is an
-integer from 0 to 100. Higher priorities win nameplate space and the first
-selection, with exact IDs breaking ties. They do not affect distances.
+integer from 0 to 100. Priority favors a nameplate when space permits. The highest priority
+determines the initial selection, with exact IDs breaking ties. They do not affect distances.
 Atlas rejects mixed frames, malformed metric components and more than
 4,096 placed records. Ordinary v1 storage can preserve a custom component
 that Atlas will reject. Test it with the atlas command.

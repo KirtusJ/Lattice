@@ -88,3 +88,7 @@ this one-column variance with the same application. Preserve the original
 bytes. A changed file needs inspection even if it is plausible that the
 rasterizer, font loading or compositor caused it. Fixed file hashes verify
 the published gallery. They do not promise pixel-identical recapture.
+
+The Third Bell handoff is a separate print reader. Its teal diamond is
+part of the archived HTML, regenerated unchanged with this release.
+See the [independent catalogue checks](../catalogue/README.md).

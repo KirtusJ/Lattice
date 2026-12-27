@@ -100,6 +100,8 @@ Open [third-bell.html](docs/example/third-bell.html) from the extracted project.
 
 Two more handoffs are in the review files. In [Night ferry](audit/print/README.md), one forwarding choice changes which rules reach a print editor. The [release recommendation](audit/decision/README.md) reconstructs how an apparently clean review still missed a problem.
 
+The self-contained print handoff keeps its teal diamond and compact layout. We reproduced this earlier file byte for byte with the current generator.
+
 ![The third bell splits into a corrected gauge and a staff reading. Both lead back to Glassfin Observatory v1.](docs/screens/citations.png)
 
 ## Command line

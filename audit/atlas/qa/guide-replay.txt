@@ -1,0 +1,65 @@
+Evidence in <temporary>
+11 guides, 163 local targets including 14 anchors, 7 external URLs (excluded from automated checks)
+15 captions for 14 files
+b723838 9 files across 5 commits, 6 earlier release labels
+Publication 14 images agree with their captions and receipts
+Mixed gallery 6 direct 7 indirect
+New application 9 direct 10 indirect
+Captures pending review 9 direct 1 indirect
+Reviewed guide 0 direct 0 indirect
+Selected caption correction 14 direct 15 indirect
+Recaptured after correction 14 direct 1 indirect
+Publication 0 direct 0 indirect
+Checked 112 product receipts.
+README.md 2 commands 1 exit 0
+README.md 3 commands 6 exit 0
+README.md 4 commands 7 exit 0
+docs/atlas.md 0 commands 1 exit 0
+docs/atlas.md 1 commands 4 exit 0
+docs/integration.md 0 commands 15 exit 0
+docs/integration.md 1 commands 7 exit 0
+docs/operator.md 1 commands 3 exit 0
+docs/operator.md 2 commands 1 exit 0
+docs/sections.md 0 commands 3 exit 0
+docs/sections.md 1 commands 2 exit 0
+docs/sections.md 2 commands 5 exit 0
+docs/sections.md 3 commands 2 exit 0
+docs/example/README.md 0 commands 3 exit 0
+audit/atlas/ledger/README.md 0 commands 5 exit 0
+Calibration yielded 13 mm in 3D, 5 mm in projection.
+Equal priority 45. Sorted IDs ['test00', 'test01', 'test02', 'test03', 'test04', 'test05', 'test06', 'test07', 'test08', 'test09', 'test10', 'test11', 'test12', 'test13', 'test14', 'test15', 'test16', 'test17', 'test18', 'test19']
+Initial selection test00
+Visible names ['test00', 'test19', 'test18', 'test17']
+{"lock":null,"omitted":0,"path":"<temporary>/reader/Local-Group.html","points":106,"snapshot":"f103bfa931207c5680ce56a52b883c03344e9ed1118372718b4e5f83583245ae"}
+Separation kpc, MW-M31, M31-M32, M31-M32 xy 780.2205132672104 6.484160279470018 0.8734576384459353
+158.0.8127.0
+atlas 106 / 106 centres in view · Locator minimum on identical to guide? True
+vicinity 34 / 106 centres in view · Locator minimum on identical to guide? True
+milky-way 3 / 106 centres in view · Locator minimum on identical to guide? True
+ruler 70 / 106 centres in view · Locator minimum on identical to guide? False
+overlap 2 / 106 centres in view · Locator minimum on identical to guide? False
+Overview after 2D, 2D still active = true
+Page or network errors []
+Playwright 1.62.0 Chromium 158.0.8127.0
+test_printed_sky (__main__.Reader.test_printed_sky) ... ok
+test_dense_pair (__main__.Reader.test_dense_pair) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 8.084s
+
+OK
+Lattice 1.0.0-alpha.5 Playwright 1.62.0 Chromium 158.0.8127.0
+archipelago-time.webp exact
+atlas.png diff 858 pixels in 1x858+1124+60
+citations.png exact
+compare.webp exact
+delta.webp exact
+empty-dark.webp exact
+milky-way.png diff 14 pixels in 1x619+1124+177
+overlap.png diff 8 pixels in 1x517+1124+279
+regions-bay.webp exact
+regions-coast.webp exact
+regions-field.webp exact
+ruler.png exact
+strata-zoom.webp exact
+vicinity.png diff 219 pixels in 1x857+1124+60

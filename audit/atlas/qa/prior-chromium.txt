@@ -1,0 +1,25 @@
+### transitions
+Playwright 1.62.0 Chromium 158.0.8127.0
+test_flat_projection_while_listed (__main__.Transitions.test_flat_projection_while_listed) ... ok
+test_revisions_keep_chosen_record (__main__.Transitions.test_revisions_keep_chosen_record) ... ok
+test_time_does_not_borrow_live_zoom (__main__.Transitions.test_time_does_not_borrow_live_zoom) ... ok
+test_time_renderer_switch (__main__.Transitions.test_time_renderer_switch) ... ok
+test_return_restores_field_and_zoom (__main__.Transitions.test_return_restores_field_and_zoom) ... ok
+test_resize_after_locate (__main__.Transitions.test_resize_after_locate) ... ok
+test_culled_field_point (__main__.Transitions.test_culled_field_point) ... ok
+test_full_filtered_depth_and_plane (__main__.Transitions.test_full_filtered_depth_and_plane) ... ok
+test_selected_caption_beyond_candidate_limit (__main__.Transitions.test_selected_caption_beyond_candidate_limit) ... FAIL
+test_mobile_full_and_filtered_taps (__main__.Transitions.test_mobile_full_and_filtered_taps) ... ok
+
+======================================================================
+FAIL: test_selected_caption_beyond_candidate_limit (__main__.Transitions.test_selected_caption_beyond_candidate_limit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<checkout>/audit/volume/field-review/transitions.py", line 259, in test_selected_caption_beyond_candidate_limit
+    self.assertEqual(center, 100)
+AssertionError: 47 != 100
+
+----------------------------------------------------------------------
+Ran 10 tests in 17.254s
+
+FAILED (failures=1)
