@@ -30,7 +30,7 @@ async function openData(){
   const response=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json','X-Lattice':session},
     body:JSON.stringify({action:'atlas',space,lock:params.get('lock'),snapshot:params.get('snapshot')})})
   const payload=await response.json()
-  if(!response.ok)throw Error(payload.message||'Reopen Atlas from the current workspace.')
+  if(!response.ok)throw Error([payload.field,payload.message||'Reopen Atlas from the current workspace.'].filter(Boolean).join(' · '))
   return payload
 }
 function activate(data){
@@ -52,11 +52,14 @@ function activate(data){
       upper[i]=Math.max(upper[i],x+(p.radius||0))
     })
   }
-  const origin=mul(add(lower,upper),.5)
+  const midpointWorld=mul(add(lower,upper),.5)
   const extent=Math.max(...sub(upper,lower))||1
   const minimum=Math.max(Number.MIN_VALUE,Number.EPSILON*Math.max(extent)*32)
-  const maxScale=()=>Math.min(Math.min(W,H)/minimum,initial*1e7)
-  const zoomRange=s=>clamp(s,initial*.28,maxScale())
+  // Derive navigation limits from the full sample, independent of the
+  // projected span. Looking down a long axis must never reverse the wheel.
+  const baseScale=()=>Math.min(W,H)/extent
+  const maxScale=()=>Math.min(Math.min(W,H)/minimum,baseScale()*1e7)
+  const zoomRange=s=>clamp(s,Math.min(initial*.28,baseScale()*.06),maxScale())
   function basis(){
     if(flat)return identity
     const c=Math.cos(yaw),s=Math.sin(yaw),h=Math.sin(pitch),v=Math.cos(pitch)
@@ -69,6 +72,7 @@ function activate(data){
   }
   function shift(x,y){return add(mul(axes[0],x/scale),mul(axes[1],-y/scale))}
   function framing(points){
+    const origin=points===records?midpointWorld:points[0].local
     let left=Infinity,right=-Infinity,top=-Infinity,bottom=Infinity,near=Infinity,far=-Infinity
     for(const p of points){
       const [x,y,z]=camera(sub(p.local,origin)),r=p.radius||0
@@ -77,8 +81,9 @@ function activate(data){
       near=Math.min(near,z);far=Math.max(far,z)
     }
     const aim=add(origin,add(add(mul(axes[0],(left+right)*.5),mul(axes[1],(top+bottom)*.5)),mul(axes[2],(near+far)*.5)))
-    const spanX=Math.max(right-left,extent/1000,minimum)
-    const spanY=Math.max(top-bottom,extent/1000,minimum)
+    const floor=points===records?extent/1000:extent/1e7
+    const spanX=Math.max(right-left,floor,minimum)
+    const spanY=Math.max(top-bottom,floor,minimum)
     return [aim,Math.min(Math.max(40,W-122)/spanX,Math.max(40,H-183)/spanY)*.91]
   }
   function overview(animate=true){
@@ -148,7 +153,11 @@ function activate(data){
     else {flight=null;request()}
   }
   function size(){
-    const rect=canvas.getBoundingClientRect(),before=scale/initial
+    const rect=canvas.getBoundingClientRect()
+    if(rect.width<=0||rect.height<=0)return
+    // Honour a pending destination. A one-pixel resize during a flight
+    // must never leave the selected object outside the viewport.
+    if(flight){center=flight.aim;scale=flight.k}
     W=rect.width;H=rect.height;cx=W*.5-8;cy=H*.5+4
     dpr=clamp(devicePixelRatio||1,1,2)
     canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr)
@@ -157,7 +166,7 @@ function activate(data){
     initial=framing(records)[1]
     if(stop==='overview')overview(false)
     else if(stop==='closeup'&&active.radius){center=active.local;scale=zoomRange(Math.min(W,H)*.246/active.radius)}
-    else scale=zoomRange(initial*before)
+    else scale=zoomRange(scale)
     request()
   }
   function theme(light){
@@ -378,7 +387,7 @@ function activate(data){
     const length=roundStep((W<460?70:115)/scale)
     $('rule').style.width=(length*scale)+'px'
     text('scaleText',fmt(length)+' '+unit)
-    text('zoom',Number((scale/initial).toPrecision(3)).toLocaleString('en-US')+'×')
+    text('zoom',Number((scale/initial).toPrecision(3)).toLocaleString('en-US',{maximumSignificantDigits:3})+'×')
     ground();marks();triad();captions(dt)
     for(const id of ['overview','near','closeup'])press(id,id===stop)
     const visible=items.filter(a=>a.x>=0&&a.y>=0&&a.x<=W&&a.y<=H).length
