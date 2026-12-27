@@ -77,7 +77,7 @@ def offline(data):
     """Self-contained atlas. No workspace text interpreted as markup or code."""
     shell = native('atlas', b'').decode()
     css = (ASSETS/'atlas.css').read_text(encoding='utf-8')
-    js = '\n;\n'.join((ASSETS/name).read_text(encoding='utf-8') for name in ('plane.js', 'atlas.js'))
+    js = '\n;\n'.join((ASSETS/name).read_text(encoding='utf-8') for name in ('plane.js', 'places.js', 'atlas.js'))
     for font in ('inter','plex'):
         css = css.replace('/'+font+'.woff2', 'data:font/woff2;base64,' + b64((ASSETS/(font+'.woff2')).read_bytes()))
     notices = [ROOT/'LICENSE', *sorted(ASSETS.glob('LICENSE-*'))]

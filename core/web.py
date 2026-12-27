@@ -25,7 +25,7 @@ from .cli import read_command
 
 ASSETS = ROOT / "frontend" / "assets"
 MIME = {"css": "text/css", "js": "text/javascript", "svg": "image/svg+xml", "woff2": "font/woff2"}
-FILES = {"atlas.css", "plane.js", "atlas.js", "regions.js", "regions.css", "app.css", "app.js", "mesh.js", "editor.css", "volume.css", "orbit.js", "captions.js", "time.js", "delta.js", "field.js", "detail.js", "actions.js", "mark.svg", "icons.svg", "inter.woff2", "plex.woff2"}
+FILES = {"atlas.css", "plane.js", "places.js", "atlas.js", "regions.js", "regions.css", "app.css", "app.js", "mesh.js", "editor.css", "volume.css", "orbit.js", "captions.js", "time.js", "delta.js", "field.js", "detail.js", "actions.js", "mark.svg", "icons.svg", "inter.woff2", "plex.woff2"}
 # Retain at most four immutable field replies per workspace. Across the
 # library's four resident workspaces the payload budget is at most 12 MiB.
 FIELD_REPLY_BUDGET = 3 * 1024 * 1024

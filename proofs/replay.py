@@ -12,6 +12,7 @@ BUILD = HERE / "build"
 MODEL = "35fea16e2343661858b3de32061dd0862c048b09782443b1735808abe6b75557"
 RUST = "b69c12cb3403a7bd2673091126d92951807d7dc8234c92bc4471b85d910f5764"
 PRINTS = {
+    "Plane": {"projectedGap", "coincidence", "gramSquare", "sameGram", "noFlatFit"},
     "Atlas": {"translation", "uniformScale", "scaleOrder", "pathRatio", "axisStretchWitness"},
     "Pin": {"driftIff", "catalystIff", "warningIff", "repairSpec", "roleHistory",
             "accepted", "exactStates", "simulation", "closure"},

@@ -1,0 +1,32 @@
+27 December 2026 UTC · Standalone inspector with Playwright 1.62.0 and reduced motion
+
+The synthetic centres in export order were
+alpha      0     0     0
+bravo    1e11  2e11  3e11
+charlie  3e11  5e11  2e11
+
+Select 2D, choose U–V and measure alpha to charlie. Whitespace is collapsed.
+Initial probe at 01:31 UTC used a copy of the current Virgo packet with
+only three markers, substituting synthetic IDs, titles and coordinates,
+and null radii. Both browsers then read back the saved pre-repair page.
+
+Before · raw dot product for omitted coordinate
+
+Chromium 158.0.8127.0
+All centre distances fit this plane. | 6.1644e+11 kpc | U–V 6.1644e+11 kpc · Depth 3.6240e-5 kpc
+Firefox 153.0
+All centre distances fit this plane. | 6.1644e+11 kpc | U–V 6.1644e+11 kpc · Depth 3.6240e-5 kpc
+
+After · certified plane uses centre separation and zero depth
+
+At 01:34 UTC readout.py rebuilt the matching synthetic geometry, added a
+noncoplanar fourth marker test and an axial overlap test.
+
+Chromium 158.0.8127.0
+All centre distances fit this plane. | 6.1644e+11 kpc | U–V 6.1644e+11 kpc · Depth 0 kpc
+These centres span three dimensions. No flat map preserves all distances. | 1.4142e+11 kpc | X–Y 1.4142e+11 kpc · Depth 1.0000e-12 kpc
+Depth is omitted. Select X–Z to preserve all centre distances. | 3 kpc | X–Y 0 kpc · Depth 3 kpc
+Firefox 153.0
+All centre distances fit this plane. | 6.1644e+11 kpc | U–V 6.1644e+11 kpc · Depth 0 kpc
+These centres span three dimensions. No flat map preserves all distances. | 1.4142e+11 kpc | X–Y 1.4142e+11 kpc · Depth 1.0000e-12 kpc
+Depth is omitted. Select X–Z to preserve all centre distances. | 3 kpc | X–Y 0 kpc · Depth 3 kpc

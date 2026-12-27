@@ -46,6 +46,9 @@ function activate(data){
   // frame preserves neighbouring centres near a large catalogue offset.
   const base=records[0].xyz
   for(const p of records)p.local=sub(p.xyz,base)
+  const {groups,membership}=AtlasPlaces.index(records)
+  const dense=records.length>300
+  let isolated=null,destination=null,foldCount=0
   const planes=AtlasPlane.maps(records), chart=()=>planes.charts[$('plane').selectedIndex]
   for(const spec of planes.charts){
     const label=spec.exact?'True plane':'Projection'
@@ -93,6 +96,8 @@ function activate(data){
     return [aim,Math.min(Math.max(40,W-122)/spanX,Math.max(40,H-183)/spanY)*.91]
   }
   function overview(animate=true){
+    if(isolated){isolated=null;panel()}
+    destination=null
     axes=basis()
     const [aim,k]=framing(records)
     initial=k
@@ -179,6 +184,7 @@ function activate(data){
     text('hint',flat?chart().name+' map · Drag to pan · Scroll to zoom':'Drag to orbit · Shift + drag to pan · Scroll to zoom')
     if(stop==='overview')overview(false)
     else if(stop==='pair'&&second)pair(false)
+    else if(stop==='group'&&destination)frameGroup(destination,false)
     else request()
   }
   function size(){
@@ -194,6 +200,7 @@ function activate(data){
     initial=framing(records)[1]
     if(stop==='overview')overview(false)
     else if(stop==='pair'&&second)pair(false)
+    else if(stop==='group'&&destination)frameGroup(destination,false)
     else if(stop==='closeup'&&active.radius){center=active.local;scale=zoomRange(Math.min(W,H)*.246/active.radius)}
     else scale=zoomRange(scale)
     request()
@@ -227,14 +234,15 @@ function activate(data){
     // of the bounding box. U and V use the first record as the origin.
     ctx.fillStyle=palette.sky;ctx.fillRect(0,0,W,H)
     if(!$('grid').checked)return
-    const [x,y]=camera(chart().key==='uv'?center:add(center,base))
+    // Reduce the large offset separately so a sub-ulp pan still moves the grid.
+    const [x,y]=camera(center),[bx,by]=chart().key==='uv'?[0,0]:camera(base)
     const pitch=roundStep(150/scale),span=pitch*scale
-    const left=cx-(x%pitch)*scale,top=cy+(y%pitch)*scale
+    const left=cx-((x%pitch+bx%pitch)%pitch)*scale,top=cy+((y%pitch+by%pitch)%pitch)*scale
     for(let i=left-Math.ceil(left/span)*span;i<W;i+=span)
       path([[i,0],[i,H]],palette.grid,.8,.3)
     for(let j=top-Math.ceil(top/span)*span;j<H;j+=span)
       path([[0,j],[W,j]],palette.grid,.8,.3)
-    const zeroX=cx-x*scale,zeroY=cy+y*scale
+    const zeroX=cx-(x+bx)*scale,zeroY=cy+(y+by)*scale
     if(zeroX>=0&&zeroX<=W)path([[zeroX,0],[zeroX,H]],palette.ring,1,.52)
     if(zeroY>=0&&zeroY<=H)path([[0,zeroY],[W,zeroY]],palette.ring,1,.52)
   }
@@ -326,16 +334,90 @@ function activate(data){
       for(let j=0;j<8;j++)curve(t=>parallel(t,j*tau/16))
     }
   }
+  function frameGroup(g,animate=true){
+    destination=g
+    if(g.span>0)move(...framing(g.members),'group',animate)
+    else move(g.first.local,scale,'group',animate)
+  }
+  function visit(g,p=g.first,only=false){
+    isolated=only?g:null
+    if(isolated&&second&&membership.get(second)!==g)isolated=null
+    choose(p)
+    frameGroup(g)
+  }
+  function browse(){
+    const q=$('groupQuery').value.trim().toLowerCase()
+    const matches=groups.filter(g=>g.title.toLowerCase().includes(q))
+    const rows=matches.map(g=>{
+      const row=element('button',g.title+' · '+g.members.length)
+      row.append(element('span',g.first.title))
+      row.onclick=()=>{$('box').close();visit(g)}
+      return row
+    })
+    if(!matches.length)rows.push(element('p','No matching groups.'))
+    $('matchesGroup').replaceChildren(...rows)
+    $('matchesGroup').scrollTop=0
+  }
+  if(groups.length){
+    for(const id of ['groups','groupSettings','groupGuide'])$(id).hidden=false
+    $('fold').checked=$('outline').checked=dense
+    $('groupQuery').oninput=browse
+    $('groupQuery').onkeydown=e=>{
+      if(e.key==='Enter'&&!e.isComposing&&!e.repeat){
+        e.preventDefault()
+        const rows=$('matchesGroup').querySelectorAll('button')
+        if(rows.length===1)rows[0].click()
+      }
+    }
+    $('groups').onclick=()=>dialog('groups')
+    $('visit').onclick=()=>visit(membership.get(active),active,!!isolated)
+    $('isolate').onclick=()=>visit(membership.get(active),active,!isolated)
+    if(dense){
+      for(const g of groups.filter(g=>g.members.length>1).slice(0,2)){
+        const button=element('button',g.title)
+        button.title='Visit '+g.title+' · '+g.members.length
+        button.onclick=()=>visit(g)
+        $('shortcuts').append(button)
+      }
+      $('shortcuts').hidden=false
+    }
+  }
+  function boundaries(){
+    if(!$('outline').checked)return
+    const selected=membership.get(active)
+    for(const g of groups){
+      if(g.folded||g.members.length<3||(isolated&&isolated!==g))continue
+      if(g!==selected&&(g.members.length<10||g.first.priority<80))continue
+      const outline=AtlasPlaces.hull(g.members.map(p=>project(p.local)))
+      if(outline.length<3)continue
+      const color=g===selected?palette.sun:palette.blue
+      ctx.setLineDash([4,4])
+      path([...outline,outline[0]],color,1,g===selected?.82:.5)
+      ctx.setLineDash([])
+      ctx.fillStyle=color;ctx.globalAlpha=g===selected?.046:.026;ctx.fill();ctx.globalAlpha=1
+    }
+  }
   function marks(){
-    const list=[]
+    const list=[],locate=$('markers').checked
+    const open=isolated||(stop==='group'&&destination)
+    AtlasPlaces.update(groups,scale,locate&&$('fold').checked,open)
+    boundaries()
+    foldCount=0
     for(const p of records){
+      const g=membership.get(p),key=p===active||p===second
+      if(isolated&&g!==isolated)continue
+      if(g?.folded&&!key&&g.first!==p)continue
       const [x,y,z]=project(p.local)
       const real=(p.radius||0)*scale
-      const locator=$('markers').checked?(p===active||p===second?5.6:2.85+1.65*p.priority/100):0
+      const point=dense?(p.priority>=85?3.1:1.24+1.1*p.priority/100):2.85+1.65*p.priority/100
+      const locator=locate?(key?5.6:point):0
       const r=Math.max(locator,real)
       const margin=Math.max(24,r+5)
       if(x < -margin||x>W+margin||y < -margin||y>H+margin)continue
-      list.push({p,x,y,z,r,real})
+      const landmark=g&&g.first===p&&locate&&(g.folded||
+          (dense&&g.members.length>=10&&g.first.priority>=80&&g.span*scale<Math.min(W,H)*.65))
+      if(g?.folded&&g.first===p&&x>=0&&x<W&&y>=0&&y<H)foldCount++
+      list.push({p,x,y,z,r,real,plate:landmark&&!key?g.label:p})
     }
     items=list.sort((a,b)=>flat?b.r-a.r||a.z-b.z:a.z-b.z)
     if(second){
@@ -344,7 +426,13 @@ function activate(data){
       path([a,b],palette.violet,1.4,.95)
       ctx.setLineDash([])
     }
-    for(const a of items)sphere(a)
+    for(const a of items){
+      sphere(a)
+      if(a.plate.place&&a.r<8){
+        circle(a.x,a.y,a.r+3)
+        ctx.strokeStyle=palette.blue;ctx.lineWidth=1;ctx.globalAlpha=.86;ctx.stroke();ctx.globalAlpha=1
+      }
+    }
     for(const {x,y,r,p} of items){
       const key=p===active, ruler=p===second
       if(!key&&!ruler&&p!==hovered)continue
@@ -361,12 +449,18 @@ function activate(data){
       }
     }
   }
+  // Retain a label's attachment as obstacles move. Look around its
+  // last place before considering a different side of the point.
+  const nudges=[[0,0]]
+  for(const d of [2,5,9,14,20,26]){
+    for(let i=0;i<12;i++)nudges.push([Math.cos(tau*i/12)*d,Math.sin(tau*i/12)*d])
+  }
   function captions(dt){
     const density=$('density').value
     if(density==='none'){labels.clear();return}
     const rank=p=>p===active?1000:p===second?999:p.priority
     const byPriority=items.filter(a=>a.x>0&&a.x<W&&a.y>0&&a.y<H&&(a.r>=.5||rank(a.p)>100))
-      .sort((a,b)=>rank(b.p)-rank(a.p))
+      .sort((a,b)=>rank(b.plate)-rank(a.plate))
     const cap=clamp(Math.sqrt(W*H)/85,4,18)*({few:.48,auto:1,more:2.1})[density]
     const occupied=[],placed=new Map()
     const room=canvas.getBoundingClientRect()
@@ -384,7 +478,7 @@ function activate(data){
     ctx.textAlign='left';ctx.textBaseline='middle';ctx.font='520 12px Inter, sans-serif'
     let count=0,changing=false
     for(const a of byPriority.slice(0,160)){
-      const {p,x,y,r}=a,special=rank(p)>100
+      const {plate:p,x,y,r}=a,special=p===active||p===second
       const old=labels.get(p)
       const weight=special?1:clamp(cap+.7-count,0,1)
       if(!weight)break
@@ -396,14 +490,34 @@ function activate(data){
       const width=ctx.measureText(p.caption).width+12
       const n=special||p.priority>=94?offset.length:8
       const order=Array.from({length:n},(_,i)=>i)
-      if(old&&old.j<n){order.splice(old.j,1);order.unshift(old.j)}
-      for(const j of order){
-        const [ax,ay,reach]=offset[j]
-        const gap=(special?19:9)+r+reach
-        const sx=x+ax*gap*(ay?.76:1),sy=y+ay*gap*(ax?.65:1)
-        const left=sx-(1-ax)*width*.5,top=sy+10*(ay-1)
+      const carry=old&&Math.abs(old.x-x)+Math.abs(old.y-y)<100&&Math.abs(old.r-r)<40
+      if(old&&old.j>=0&&old.j<n){order.splice(old.j,1);order.unshift(old.j)}
+      const reuse=carry?(special?nudges.length:9):0
+      for(let trial=0;trial<n+reuse;trial++){
+        const sticky=trial<reuse,j=sticky?-1:order[trial-reuse]
+        let left,top,reach
+        if(sticky){
+          const [u,v]=nudges[trial]
+          left=old.rect[0]+(x-old.x)+u;top=old.rect[1]+(y-old.y)+v
+          const dx=clamp(x,left,left+width)-x,dy=clamp(y,top,top+20)-y
+          const d=Math.hypot(dx,dy)
+          const clearance=special?Math.max(19,r+12):r+6
+          if(!d||d>r+(special?216:88))continue
+          // Maintain a small gap to the actual sphere. A growing marker
+          // pushes the plate away a few pixels instead of flipping it.
+          if(d<clearance){
+            left+=dx*(clearance/d-1);top+=dy*(clearance/d-1)
+          }
+          reach=d>clearance+10
+        }else{
+          const [ax,ay,t]=offset[j]
+          reach=t
+          const gap=(special?19:9)+r+reach
+          const sx=x+ax*gap*(ay?.76:1),sy=y+ay*gap*(ax?.65:1)
+          left=sx-(1-ax)*width*.5;top=sy+10*(ay-1)
+        }
         const rect=[left,top,left+width,top+20]
-        const margin=j===old?.j?1:5
+        const margin=sticky||j===old?.j?1:5
         const space=Math.min(left,top,W-left-width,H-top-20)
         if(space<edge||occupied.some(b=>intersects(rect,b,margin)))continue
         if(items.some(b=>b!==a&&b.r>0&&!(flat&&b.r>28&&special)&&
@@ -414,7 +528,7 @@ function activate(data){
         const alpha=!special&&$('motion').checked&&!motionOK.matches?
           Math.min(target,(old?.alpha||0)+dt/120):target
         if(alpha<target)changing=true
-        if(reach||special){
+        if(reach||special||p.place){
           const endX=clamp(x,left+3,left+width-3),endY=clamp(y,top+2,top+18)
           const h=Math.hypot(endX-x,endY-y)
           const f=(special?Math.max(11,r+6):r+2)/h
@@ -424,10 +538,10 @@ function activate(data){
         ctx.globalAlpha=alpha
         ctx.fillStyle=palette.sky
         ctx.beginPath();ctx.roundRect(left,top,width,20,4);ctx.fill()
-        ctx.fillStyle=p===active?palette.sun:p===second?palette.violet:palette.ink
+        ctx.fillStyle=p===active?palette.sun:p===second?palette.violet:p.place?palette.blue:palette.ink
         ctx.fillText(p.caption,left+6,top+10.5)
         ctx.globalAlpha=1
-        placed.set(p,{j,rect,alpha});occupied.push(rect);count++;break
+        placed.set(p,{j,rect,alpha,x,y,r});occupied.push(rect);count++;break
       }
     }
     labels=placed
@@ -445,20 +559,36 @@ function activate(data){
     ground();marks();triad();captions(dt)
     if(second){
       const [x,y,z]=camera(sub(second.xyz,active.xyz))
-      const value=(flat?chart().name:'On screen')+'  '+fmt(Math.hypot(x,y))+' '+unit+
-        '  ·  Depth '+fmt(Math.abs(z))+' '+unit
+      // The affine certificate is exact. Do not report a floating-point
+      // residue of the U–V basis as physical separation in depth.
+      const samePlane=flat&&chart().exact
+      const projected=samePlane?distance(active,second):Math.hypot(x,y)
+      const value=(flat?chart().name:'On screen')+'  '+fmt(projected)+' '+unit+
+        '  ·  Depth '+fmt(samePlane?0:Math.abs(z))+' '+unit
       if($('projected').textContent!==value)text('projected',value)
     }
     for(const id of ['overview','near','closeup'])press(id,id===stop)
     const visible=items.filter(a=>a.x>=0&&a.y>=0&&a.x<=W&&a.y<=H).length
-    text('status',visible+' / '+records.length+' centres in view · '+($('markers').checked?'Locator minimum on':'True scale'))
+    const extra=foldCount?' · '+foldCount+' folded groups':''
+    const count=isolated?isolated.members.length:records.length
+    text('status',(isolated?'Isolated · ':'')+visible+' / '+count+' centres in view'+extra+' · '+($('markers').checked?'Locator minimum on':'True scale'))
     const r=active.radius*scale
     text('actual',!active.radius?($('markers').checked?'Unspecified size · locator only':'Unspecified size · reticle only'):
       ($('markers').checked&&r<5.6?'Enlarged · ':'')+'Projected radius '+fmt(r)+' px')
     if(flight)request()
   }
   function panel(){
-    const p=active
+    const p=active,g=membership.get(p)
+    $('area').hidden=!g
+    if(g){
+      text('visit',g.title+' · '+g.members.length)
+      $('visit').title='Fit '+g.title
+      press('isolate',!!isolated)
+      text('isolate',isolated?'Show all':'Isolate')
+      const apart=second&&membership.get(second)!==g
+      $('isolate').disabled=!!apart
+      $('isolate').title=apart?'Clear the measurement before isolating this group':'Filter to this list'
+    }
     text('kind',p.kind+' · '+(data.lock?'Locked':'Selected'));text('title',p.title);text('identity',p.id+' · v'+p.version)
     $('warning').hidden=!p.risk&&!p.unsettled
     const warning=v=>[v.unsettled?'No canon':'',v.risk===1?'Input needs review':v.risk>1?'Indirect input warning':''].filter(Boolean).join(' · ')
@@ -501,6 +631,8 @@ function activate(data){
   }
   function choose(p,recenter=false){
     if(!p)return
+    if(p.place){visit(p.place);return}
+    if(isolated&&membership.get(p)!==isolated)isolated=null
     clearHover();flight=null
     if(second===p)second=active
     if(p!==active)stop=''
@@ -540,6 +672,7 @@ function activate(data){
       row.onclick=()=>{
         $('box').close()
         if(mode==='compare'){
+          if(isolated&&membership.get(p)!==isolated)isolated=null
           second=p;panel();pair()
           $('measurement').scrollIntoView({block:'nearest'})
         }
@@ -554,11 +687,13 @@ function activate(data){
   }
   function dialog(view){
     clearHover();mode=view
-    text('dialogTitle',({prefs:'Display settings',guide:'Using Atlas',find:'Find a record',compare:'Measure from '+active.title})[view])
+    $('directory').hidden=view!=='groups'
+    text('dialogTitle',({groups:'Browse groups',prefs:'Display settings',guide:'Using Atlas',find:'Find a record',compare:'Measure from '+active.title})[view])
     $('guide').hidden=view!=='guide'
     $('prefs').hidden=view!=='prefs'
     $('searchPanel').hidden=!['compare','find'].includes(view)
     $('box').showModal()
+    if(view==='groups'){$('groupQuery').value='';browse();$('groupQuery').focus()}
     if(!$('searchPanel').hidden){
       $('query').value=''
       findList();$('query').focus()
@@ -616,7 +751,7 @@ function activate(data){
   $('focus').onclick=focus
   $('prev').onclick=()=>choose(records[(records.indexOf(active)+records.length-1)%records.length],true)
   $('next').onclick=()=>choose(records[(records.indexOf(active)+1)%records.length],true)
-  for(const id of ['markers','density','grid','motion','shade'])$(id).onchange=request
+  for(const id of ['markers','density','grid','motion','shade','fold','outline'])$(id).onchange=request
   function clearHover(){
     if(hovered){hovered=null;request()}
     $('hover').hidden=true
@@ -648,7 +783,7 @@ function activate(data){
       if(!hit){clearHover();return}
       hovered=hit;request()
       const tip=$('hover')
-      tip.textContent=hit.title+' · '+hit.id
+      tip.textContent=hit.place?'Fit '+hit.title:hit.title+' · '+hit.id
       tip.hidden=false
       tip.style.left=clamp(p.x+12,0,W-tip.offsetWidth-5)+'px'
       tip.style.top=clamp(p.y-tip.offsetHeight-10,0,H-tip.offsetHeight-5)+'px'
@@ -718,7 +853,7 @@ function activate(data){
   axes=basis()
   size();panel()
   new ResizeObserver(size).observe(canvas)
-  document.fonts.ready.then(()=>{for(const p of records)delete p.caption;request()})
+  document.fonts.ready.then(()=>{for(const g of groups)delete g.label.caption;for(const p of records)delete p.caption;request()})
 }
 openData().then(activate).catch(e=>{
   text('name','Cannot open this atlas')

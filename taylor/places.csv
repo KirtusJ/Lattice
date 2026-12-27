@@ -1,0 +1,5 @@
+action,expect,trap
+Select A then zoom out and back,A is still selected,Selection jumps to a neighbor
+Zoom in to split a group of five,Each of the five IDs appears once,A duplicate masks a missing member
+Pan a pair off center and rezoom,Pair splits at the same zoom level,A screen grid creates a false split
+Zoom past a split then back,Same zoom restores the same members,Zoom direction shifts the boundary

@@ -18,3 +18,12 @@ guest image matched their recorded checksums. A direct connection from a
 different process namespace was refused. The supplied relay used the
 guest's actual network context. No access value or private guest image
 is required to replay the Lattice tests.
+
+A second brief through the same guest asked for tests of folding and
+identity. A fresh Home participant delivered a [second table](../../taylor/places.csv).
+The guest accepted 411 bytes with CRLF. The repository normalizes to
+406 bytes with LF. The observations below apply to the interface, not
+to the reach of a human usability study.
+
+* Request SHA-256 b4380681ca1ac8525bc82278c6643b05f0dc68f643d4651dbd764a6d0bbc2abe
+* Reply SHA-256 51fe2bc59d8eb1c4199f2c1ef0982bc1335934d631f3cd0ed66e151fa53cf633

@@ -84,10 +84,10 @@ label{display:flex;align-items:center;gap:8px;margin:16px 0 4px;font-size:13px}
 input{margin:0;accent-color:var(--blue)}
 input[type=checkbox]{width:15px;height:15px}
 input[type=search],select{padding:10px 12px;width:100%;margin:10px 0}
-#matches{max-height:48dvh;overflow:auto}
-#matches button{border:none;background:transparent;display:flex;justify-content:space-between;text-align:left;width:100%;min-height:39px;overflow-wrap:anywhere}
-#matches button:hover,#matches button:focus-visible{background:var(--active);outline-offset:-2px}
-#matches span{font:11px Plex,monospace;color:var(--muted);text-align:right;max-width:48%}
+:is(#matches,#matchesGroup){max-height:48dvh;overflow:auto}
+:is(#matches,#matchesGroup) button{border:none;background:transparent;display:flex;justify-content:space-between;text-align:left;width:100%;min-height:39px;overflow-wrap:anywhere}
+:is(#matches,#matchesGroup) button:hover,:is(#matches,#matchesGroup) button:focus-visible{background:var(--active);outline-offset:-2px}
+:is(#matches,#matchesGroup) span{font:11px Plex,monospace;color:var(--muted);text-align:right;max-width:48%}
 @media(max-width:1000px){#hint{display:none}#heading{left:14px;top:14px}#scale{bottom:73px;left:16px}#zoom{bottom:77px;right:16px}#views{top:14px;right:14px}#tools{right:14px}aside{padding:14px 16px}#stops{bottom:16px}}
 @media(max-width:780px){
  body{grid-template-rows:49px minmax(0,1fr) 27px}
@@ -110,7 +110,7 @@ input[type=search],select{padding:10px 12px;width:100%;margin:10px 0}
 
 #category{text-transform:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #secondWarning{color:var(--sun)}
-#target,#hover,#matches button,#dialogTitle{overflow-wrap:anywhere}
+#target,#hover,:is(#matches,#matchesGroup) button,#dialogTitle{overflow-wrap:anywhere}
 #hover{max-height:45%;overflow:hidden}
 
 #precision{margin:-5px 0 12px;color:var(--muted);font-size:12px}
@@ -123,7 +123,7 @@ input[type=search],select{padding:10px 12px;width:100%;margin:10px 0}
 #scale,#zoom{border-radius:6px;background:var(--sky);padding:5px 8px;text-shadow:none}
 #rule,#rule:after{border-color:var(--ink)}
 #prompt{font-size:13px;color:var(--sun);margin:0 0 9px}
-#matches button[data-accept]{background:var(--active);color:var(--blue)}
+:is(#matches,#matchesGroup) button[data-accept]{background:var(--active);color:var(--blue)}
 #box .row h2{overflow-wrap:anywhere}
 #dismiss{flex-shrink:0}
 @media(max-height:600px) and (orientation:landscape) and (max-width:629px){
@@ -182,3 +182,16 @@ input[type=search],select{padding:10px 12px;width:100%;margin:10px 0}
 #flatNote{grid-column:1/-1;color:var(--muted);margin:0;font-size:12px}
 #projected{margin:-6px 0 9px;font-size:11px}
 .flat canvas{cursor:move}
+
+#groups{padding-inline:9px;color:var(--blue);border-color:var(--line)}
+#shortcuts{display:flex;margin-top:12px;gap:7px}
+#shortcuts button,#visit{display:block;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;color:var(--blue)}
+#shortcuts button{pointer-events:auto;background:var(--paper);min-height:30px;padding:4px 10px;font-size:12px}
+#shortcuts button:hover,#visit:hover{background:var(--active)}
+#area{display:flex;gap:6px;margin-top:12px}
+#area button{min-height:30px;padding:5px 10px;font-size:12px}
+#visit{flex:1;text-align:left}
+#directory p{font-size:13px;margin:8px 0}
+@media(max-width:780px){#groups span{display:none}#groups{padding-inline:5px}}
+@media(max-width:420px){#back{font-size:11px}.brand{font-size:15px}}
+@container (max-height:470px) or (max-width:480px){#shortcuts{display:none}}
