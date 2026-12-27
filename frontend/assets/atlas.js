@@ -951,8 +951,12 @@ function activate(data){
   text('meta',records.length+' placed · '+data.omitted+' unplaced')
   text('edition','Snapshot · '+data.snapshot.slice(0,10))
   $('motion').checked=!motionOK.matches
-  let light=false
-  if(!packet)try{light=JSON.parse(localStorage.getItem('lattice.v1.settings'))?.theme==='light'}catch{}
+  let light
+  try{
+    light=!packet&&JSON.parse(localStorage.getItem('lattice.v1.settings'))?.theme==='light'
+  }catch{
+    light=false
+  }
   theme(light)
   axes=basis()
   size();panel()

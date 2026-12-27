@@ -50,3 +50,19 @@ class FirstLight(unittest.TestCase):
                 self.assertEqual(live.get("proof")["links"][0]["version"], 2)
                 self.assertEqual(assessment(live, live.get("timing"))["version"], 1)
                 self.assertEqual(live.get("proof")["version"], 2)
+
+    def test_night(self):
+        from core.workspace import apply
+        from core.review import repinned
+        before = sample("first-light")
+        original = View(before).get("proof")
+        after = apply(before, [dict(op="repair", id="proof")], before["generation"])[0]
+        current = View(after)
+        proof = current.get("proof")
+        pin, = proof["links"]
+        self.assertEqual(current.get(pin["to"], pin["version"])["facts"]["Start"], "19:00")
+        self.assertEqual(current.get("proof", 1), original)
+        self.assertEqual(original["body"], proof["body"])
+        self.assertIn("6 pm", proof["body"])
+        self.assertTrue(repinned(current, proof))
+        self.assertEqual(query(after, dict(query="diagnostics"))["direct"][0]["to"], "proof")

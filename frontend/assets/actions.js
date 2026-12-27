@@ -790,10 +790,11 @@ export class Actions{
   }
   driver(){return '<label>Storage<select name="driver"><option value="sqlite">SQLite · relational</option><option value="document">JSON · local document</option></select></label>'}
   help(){
-    this.modal('Working in Lattice',`<p>Each circle is a record. Arrows point toward its inputs. Amber dashed links need review. A dot marks a direct warning or a missing canon.</p>
+    this.modal('Working in Lattice',`<h3>Plan the work</h3><p>Open Board and choose Add work. Use Move to change a card’s status. Save a baseline before a decision, then come back to compare it with live work. Use Review to check changed inputs and dissent.</p>
+      <h3>Read the mesh</h3><p>Each circle is a record. Arrows point toward its inputs. Amber dashed links need review. A dot marks a direct warning or a missing canon.</p>
       <h3>Explore time</h3><p>Revisions follow file order. Baselines preserve author selections. World ticks use optional inclusive ranges on live records. Set both ticks in the editor or leave both blank. Time playback uses the live layout to keep matching IDs in place. Points are records. The faint grain in the cube is a depth cue.</p>
       <h3>Trace a decision</h3><p>Select a record, then choose <b>Focus</b> for its neighborhood or <b>Impact</b> for records that rely on it. Set the depth in Settings. Drag the cube to orbit. Locate a record to turn around it. Shift-drag to pan. Use the axis compass for angle buttons and a depth cut, or switch to 2D to move individual nodes. Fit resets the camera. Use Records for the same data without dragging.</p>
-      <h3>Keep a version</h3><p>Seed is an idea. Active is work in progress. A Catalyst is a chosen reference. Every revision keeps its own pins. A warning leaves that decision in your hands.</p>
+      <h3>Keep a version</h3><p>Seed marks an idea, Active a working record and Catalyst a chosen reference. Moving a card leaves that role unchanged. Every revision keeps its own pins. A warning leaves that decision in your hands.</p>
       <p>Use Baselines to save the current selections. A baseline opens read-only. Find an older snapshot on Versions and fork it if needed.</p>
       <h3>Keyboard</h3><p><kbd>Ctrl K</kbd> Search &nbsp; <kbd>N</kbd> Create &nbsp; <kbd>I</kbd> Inspector &nbsp; <kbd>F</kbd> Fit<br><kbd>&#96;</kbd> Command line &nbsp; <kbd>?</kbd> Guide &nbsp; <kbd>Esc</kbd> Dismiss</p>
       <p>Tab to individual records in the local mesh. For large scenes, use Records, search or the time picker to select a point. Use Enter to inspect, arrow keys to pan, Shift + arrows to orbit, + or − to zoom and 0 to fit.</p>`,null,null)

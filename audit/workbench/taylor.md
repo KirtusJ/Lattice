@@ -19,3 +19,14 @@ shares the development infrastructure. Table rows guide testing.
 [Storage scenarios](../../test/test_first_light.py) use separate
 send and proof cards for movement and dissent. Reading a baseline
 preserves the earlier selection without overwriting live work.
+
+The second trial used the library's invitation and its change of time.
+[Guest table](../../taylor/night.csv) installed as night-csv.csv.
+Request 02 SHA-256 `c2a40406f60d579c0111d9fbcaea288bca1b6f677cf2a75426a1709a689b9c06`.
+Reply 02 SHA-256 `b915d12fa80b5735f37b8f28e606041bceadbe6c5535c0950563d47296480e67`.
+
+The first trap is deliberately ambiguous. The invitation **must** still
+say 6 pm after a mechanical repair. That is the workflow failure to
+catch before mailing. A pin contains a record ID and revision. The time
+lives on that revision. Revision metadata also changes during repair.
+The executable check uses those stricter expectations.

@@ -1,0 +1,5 @@
+Pinned source 32e42db79d6a222f8ee434e8cf417022855d6b6c
+python3 -I tests/second.py run: the same bytes for the gates and the routines
+python3 -I tests/second.py run: the same 502358 bytes for humboldt
+python3 -I tests/second.py run: the same 505344 bytes for humboldt.exe
+Linux bytes match 502358 c78645390d945f449e1641b918d857e2d8fd304234eccc57c333fe3386611294

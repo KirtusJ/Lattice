@@ -31,8 +31,12 @@ function presentation(data){
 }
 let frame, items=[], marks=[], focus=-1, selected=-1, camera=fresh(), drag, pending
 let queued=0, lastWheel=-Infinity
-let settings={}
-try{settings=JSON.parse(localStorage.getItem('lattice.v1.settings'))||{}}catch{}
+let settings
+try{
+  settings=JSON.parse(localStorage.getItem('lattice.v1.settings'))||{}
+}catch{
+  settings={}
+}
 let spatial=settings.projection!=='2d'
 let light=settings.theme==='light'
 const describe=o=>o.key!==undefined?kinds[o.kind]:o.role+' · v'+o.version+

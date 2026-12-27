@@ -1,0 +1,4 @@
+step,truth,trap
+Check the latest booking,Start time is 7 pm,Invitation still says 6 pm
+Reopen the edited pin,Pin shows 7 pm,Pin still shows 6 pm
+Compare the invitation and history,Only the pin changed,Original invitation was rewritten

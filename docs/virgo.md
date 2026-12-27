@@ -65,6 +65,21 @@ separation shrinks to about 7 kpc. That second value illustrates
 sensitivity to an assumption. Neither calculation establishes their
 true separation. The map keeps both original measurements.
 
+## Why does the Fornax group look stretched?
+
+Find NGC 1399 and rotate the view. Across its 49 sampled group members
+the individual distance estimates span 8.59 to 23.12 Mpc. The median
+fractional error is 13%. The group distance field gives 18.09 Mpc
+for every member. Substituting that value would flatten much of the
+depth and would silently change the question.
+
+A radial streak can resemble the “fingers of God” seen when velocities
+are converted to distances. Atlas uses the catalogue’s individual
+distance field directly. Shape alone cannot establish the cause or the
+true depth of this group. The [pair check](../audit/workbench/fornax.py)
+reconstructs all 1,176 separations from the catalogue directions and
+distances. NGC 1792 belongs to a different catalogue group.
+
 ## What the outlines mean
 
 * **Groups** uses the exact nonblank text in `facts.list`, up to 160

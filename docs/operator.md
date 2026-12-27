@@ -77,7 +77,7 @@ check exact citations. The section reader has no export endpoint.
 | Option | Behavior |
 | --- | --- |
 | `--db PATH` | Before the command. A .json suffix selects the document driver. Other names select SQLite. |
-| `serve` | Loopback only. Starts the editor and seeds a missing workspace with Glass Bay. |
+| `serve` | Loopback only. Starts the editor and seeds a missing workspace with First Light. |
 | `--regions-only` | Requires an existing valid source. Only the primary workspace, section frames, their revision excerpts and reader assets are exposed. No creation, editing, sibling browsing, report import or export endpoint. |
 | `--workers N` | Between 1 and 12 active HTTP requests. Default 12. Excess demand can return 503. At most two simultaneous packet jobs in regular mode. |
 | `--port N` | Default 7331. Use 0 for a disposable test. |
@@ -120,3 +120,18 @@ or guarantee against local filesystem writes. SQLite recovery may touch
 journals. Names, counts and record bodies can disclose other information.
 Anyone with local access could walk the graph. Keep the service on a
 trusted machine. Never forward its port to a shared network.
+
+## Files and trust
+
+Use a local directory that only trusted users and processes can change.
+The JSON driver opens the file without following a final symbolic link.
+The SQLite driver checks the database and its journal, shared memory and
+WAL paths before connecting. A process with directory write access can
+still replace paths between checks and use. Keep the workspace and its
+sidecars together. Stop local writers and close connections before
+restoring files. Prefer a complete export into a fresh destination.
+
+The workspace menu can show cached names. A validated open determines
+the content you see and the snapshot you edit. If other processes update
+data, reload before making a decision. Loopback access and session
+checks provide no accounts, roles for access control or remote hosting.
