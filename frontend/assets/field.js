@@ -557,7 +557,8 @@ export class Field {
       const display=Captions.title(ctx,p.node.title,p.id,12,18)
       const chars=Array.from(display)
       const title=chars.length<=20?display:chars.slice(0,18).join('')+'…'
-      const spot=planner.place(obstacle(p),ctx.measureText(title).width,p===selected)
+      const origin=obstacle(p),width=ctx.measureText(title).width
+      const spot=planner.place(origin,width,p===selected)||(p===selected&&planner.distant(origin,width))
       if(!spot)continue
       labels.push({p,title,spot})
     }

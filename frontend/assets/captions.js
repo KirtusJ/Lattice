@@ -97,6 +97,27 @@ export class Captions {
     }
     return true
   }
+  // An isolated selection can be deep in a crowded cloud. Look beyond the
+  // usual anchors for its nearest clear nameplate, reserving that space
+  // before any other title. Cap the search cost even on large displays.
+  distant(p,width){
+    const w=width/2+5,h=11
+    const dx=Math.max(10,this.w/125),dy=Math.max(8,this.h/100)
+    let best=Infinity,box
+    for(let y=h+5;y<=this.h-h-5;y+=dy){
+      const v=(p.y-y)**2
+      if(v>=best)continue
+      for(let x=w+5;x<=this.w-w-5;x+=dx){
+        const d=(p.x-x)**2+v
+        if(d>=best||!this.available(x,y,w,h))continue
+        best=d;box=[x,y,w,h]
+      }
+    }
+    if(!box)return
+    this.used++
+    this.boxes.push(box)
+    return {x:box[0],y:box[1],w,h,box,leader:true}
+  }
   place(p,width,selected=false){
     if(!selected&&this.used>=this.limit)return
     if(p.x<0||p.x>this.w||p.y<0||p.y>this.h)return

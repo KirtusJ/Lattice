@@ -15,6 +15,9 @@ PAST = "Mixed gallery"
 CANDIDATE = "New application"
 SHOTS = "Captures pending review"
 FINAL = "Reviewed guide"
+REPAIR = "Selected caption correction"
+RECAPTURE = "Recaptured after correction"
+DELIVERY = "Publication"
 VERSION = "1.0.0-alpha.5"
 
 
@@ -140,8 +143,39 @@ def finish(db):
                         dict(op="lock",name=FINAL)])
     measure(db,FINAL,(0,0))
     cli(db,"verify")
-    check(cli(db,"export","-"))
     cli(db,"export", HERE/"gallery.json")
+
+
+def advance(db):
+    """Record a real post-review product change without discarding the first pass."""
+    assert cli(db, "summary")["generation"] == 4
+    gallery=inspect_pages()
+    previous=cli(db,"export","-")
+    states={r["id"]:r for r in previous["revisions"]}
+    new=sha256((HERE/"product.sha256").read_bytes()).hexdigest()
+    assert new!=states["release"]["facts"]["product"]
+    commit(db,[revise("release",body=VERSION,facts=dict(product=new,reason="Selected Field caption fallback")),
+               dict(op="lock",name=REPAIR)])
+    measure(db,REPAIR,(14,15))
+    captures, captions = [], []
+    for filename, body in gallery.items():
+        key="shot-"+sid(filename)
+        facts=states[key]["facts"].copy()
+        before=facts["sha256"]
+        facts.update(product=new,sha256=sha256(content(facts["path"])).hexdigest())
+        same=facts["sha256"]==before
+        print(filename, "same bytes" if same else "changed bytes")
+        captures.append(revise(key,body="Captured again after Field change. "+
+                               ("Identical bytes." if same else "Different bytes."),facts=facts,links=[link("release")]))
+        captions.append(revise("text-"+sid(filename),body="\n".join(body),links=[link(key)]))
+    commit(db,captures+[dict(op="lock",name=RECAPTURE)])
+    measure(db,RECAPTURE,(14,1))
+    commit(db,captions+[revise("guide",body="Rechecked after the selected Field caption fix.",
+                               links=[link("text-"+sid(k)) for k in gallery]),
+                        dict(op="lock",name=DELIVERY)])
+    measure(db,DELIVERY,(0,0))
+    cli(db,"verify")
+    check(cli(db,"export","-"))
 
 
 def check(data):
@@ -172,13 +206,13 @@ def replay():
         for extension in ("json","sqlite"):
             db=Path(scratch)/("copy."+extension)
             cli(db,"import",original)
-            measure(db,FINAL,(0,0))
+            measure(db,DELIVERY,(0,0))
             data=cli(db,"export","-")
             check(data)
-            for lock,n in [(PAST,6),(CANDIDATE,9),(SHOTS,9),(FINAL,0)]:
+            for lock,n in [(PAST,6),(CANDIDATE,9),(SHOTS,9),(FINAL,0),(REPAIR,14),(RECAPTURE,14),(DELIVERY,0)]:
                 assert len(cli(db,"diagnostics","--lock",lock)["direct"])==n
             assert cli(db,"show","shot-compare","--lock",PAST)["facts"]["version"]=="1.0.0-alpha.2"
-            print(extension, "four locks and guide checked")
+            print(extension, "seven locks and guide checked")
         for key, lock, count in (("old", ["--lock", PAST], 3), ("guide", [], 0)):
             target=HERE/(key+".packet.json")
             assert run(ROOT/"lattice","--db",db,"packet","guide",*lock)==target.read_bytes()
@@ -220,6 +254,6 @@ if __name__=="__main__":
     if len(sys.argv)==1:
         replay()
     elif len(sys.argv)==3:
-        {"begin":begin,"finish":finish}[sys.argv[1]](Path(sys.argv[2]).resolve())
+        {"begin":begin,"finish":finish,"advance":advance}[sys.argv[1]](Path(sys.argv[2]).resolve())
     else:
         raise SystemExit("Run without arguments to replay")

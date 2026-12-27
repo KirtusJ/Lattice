@@ -1,0 +1,27 @@
+Selected caption correction 14 stale links 15 upstream ['shot-archipelago-time', 'shot-atlas', 'shot-citations', 'shot-compare', 'shot-delta', 'shot-empty-dark', 'shot-milky-way', 'shot-overlap', 'shot-regions-bay', 'shot-regions-coast', 'shot-regions-field', 'shot-ruler', 'shot-strata-zoom', 'shot-vicinity']
+archipelago-time.webp same bytes
+atlas.png changed bytes
+citations.png same bytes
+compare.webp same bytes
+delta.webp same bytes
+empty-dark.webp same bytes
+milky-way.png changed bytes
+overlap.png same bytes
+regions-bay.webp same bytes
+regions-coast.webp same bytes
+regions-field.webp same bytes
+ruler.png same bytes
+strata-zoom.webp same bytes
+vicinity.png changed bytes
+Recaptured after correction 14 stale links 1 upstream ['text-archipelago-time', 'text-atlas', 'text-citations', 'text-compare', 'text-delta', 'text-empty-dark', 'text-milky-way', 'text-overlap', 'text-regions-bay', 'text-regions-coast', 'text-regions-field', 'text-ruler', 'text-strata-zoom', 'text-vicinity']
+Publication 0 stale links 0 upstream []
+Publication 0 stale links 0 upstream []
+json seven locks and guide checked
+Publication 0 stale links 0 upstream []
+sqlite seven locks and guide checked
+old 22 inputs 3 packet warnings
+guide 29 inputs 0 packet warnings
+Rejected swap
+Rejected crop
+Rejected rewrite
+Rejected old pair

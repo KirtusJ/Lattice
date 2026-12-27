@@ -10,8 +10,8 @@ warnings as prompts to inspect, not proof that pixels were wrong.
 
 We used the actual CLI to develop this guide. A capture cites the version
 of the application it shows. Each caption cites its capture. The guide
-cites the captions. The resulting 30-record, 53-revision workspace keeps
-four selections. The times record this reconstruction in UTC. They do
+cites the captions. The resulting 30-record, 83-revision workspace keeps
+seven selections. The times record this reconstruction in UTC. They do
 not backdate the records to the original builds.
 
 | Selection | Direct links needing review | Upstream records | What happened |
@@ -20,6 +20,9 @@ not backdate the records to the original builds.
 | New application | 9 | 10 | Moving only the application head left every old capture behind. |
 | Captures pending review | 9 | 1 | Fresh images moved the warnings to their captions. The guide still depended on the older text. |
 | Reviewed guide | 0 | 0 | We reviewed the new states, revised captions, added five Atlas scenes and changed the guide. |
+| Selected caption correction | 14 | 15 | The browser trial exposed missing names. A new Field build invalidated the whole gallery under our conservative release rule. |
+| Recaptured after correction | 14 | 1 | Repeating the recordings left three [one-column differences](../gallery/README.md). Every old caption still pinned its previous capture. |
+| Publication | 0 | 0 | We checked the descriptions against the new views and updated their pins. |
 
 An instructive difference surfaced. The first [handoff](old.packet.json)
 reports **three** stale inputs, because each old revision of the release
@@ -60,8 +63,14 @@ unset LATTICE_DB
 ```
 
 The default replay imports into fresh SQLite and JSON stores, inspects
-all four locks, regenerates both handoffs and checks the four negative
-controls. To reconstruct from history, use a disposable copy with the
-alpha.4 Git object available. Move the existing gallery.json aside in
-that copy and run the script with `begin /path/to/new.sqlite` followed by
-`finish /path/to/new.sqlite`. Live timestamps will change the receipts.
+all seven locks, regenerates both handoffs and checks the four negative
+controls. The [first session](session.txt) and [follow-up](advance.txt) record the
+actual stages. For a fresh experiment, start from the first gallery
+construction checkpoint `f1967ca` in the bundled history, with the
+alpha.4 object available. In a disposable copy move the exported
+gallery.json aside. Run that checkpoint's catalogue script with
+`begin /path/to/new.sqlite` and then `finish /path/to/new.sqlite`. Apply
+the final script's `advance /path/to/new.sqlite` from the corrected build.
+The intermediate output is intentionally written only to the experiment
+store on advance. Export to a fresh path. Live timestamps will change
+the receipts. The default replay instead checks the delivered workspace.

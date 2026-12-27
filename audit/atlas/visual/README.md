@@ -181,3 +181,34 @@ sweep had two such steps above 10 px per engine. Clipped strings can
 alias. Occlusion, text readability, free motion, ease of learning and the
 relative usefulness of 2D and 3D remain human questions. Preserve the
 timing and cold-start limits when considering deployment.
+
+### V7 follow-up · crowded selections
+
+The older [transition suite](../../volume/field-review/transitions.py)
+found a stale 10 × 10 opacity assumption **and a real regression**. On
+2,201 isolated records the first check saw 47 solid pixels instead of 100.
+Instrumenting the actual paint revealed that r0000 and r1999 had no title,
+r2000 had one below and r2200 had one to the left. The strengthened test
+(f548802) failed on the missing r0000 title in both engines before the fix.
+
+With 8da9768, only a selected Field title that has exhausted its ordinary
+anchors can search up to 12,500 more positions. The nearest clear sample
+gets a leader and reserves its box before other titles. If none fit, the
+inspector and list remain available. This adds work in crowded cases.
+The V5 timings above predate this fallback.
+
+On a built 7005cfc export with the V7 test and workbench assets, all ten
+transition checks passed in each browser. All four center pixels were
+opaque. The 11 × 11 patches contained 51–53 solid pixels. Actual titles
+appeared exactly once without intersecting the other label boxes or
+reserved control zones. Suppressing just the selected text fill left the
+background in place and changed 947–1,026 RGB channels by more than ten
+in each 60 × 12 sample. Restoring the fill removed those differences.
+Both Node probes above also replayed unchanged.
+
+```sh
+for b in chromium firefox
+do
+  LATTICE_ENGINE="$b" python3 -B audit/volume/field-review/transitions.py -v
+done
+```

@@ -247,18 +247,53 @@ class Transitions(browser.Browser):
             expect(self.find("#hint")).to_contain_text("Study " + key)
             self.p.mouse.click(x, y)
             self.panel("Study " + key, 1)
-            # At 1x DPR the 10x10 center lies inside the filled marker.
-            # A 60x12 patch below the ring fits inside the caption backdrop.
-            # Read only alpha, without modifying any canvas or app methods.
-            center, caption = self.find("#spaceDust").evaluate("""(el,xy)=>{
-                const [x,y]=xy,b=el.getBoundingClientRect(),ctx=el.getContext('2d')
-                const count=(dx,dy,w,h)=>ctx.getImageData(x-b.x+dx,y-b.y+dy,w,h)
-                  .data.filter((a,i)=>i%4===3&&a===255).length
-                return [count(-5,-5,10,10),count(-30,18,60,12)]
-            }""", [x, y])
-            self.assertEqual(center, 100)
-            pixels[key] = caption
-        self.assertTrue(all(n > 600 for n in pixels.values()), pixels)
+            # Check the selected 4.5 px sphere at 1x, then observe actual
+            # text at any legal anchor. Suppress ONLY its ink for a negative
+            # control. An opaque backdrop alone must not satisfy the test.
+            result = self.find("#spaceDust").evaluate("""(el,[mx,my,text])=>{
+              const b=el.getBoundingClientRect(),c=el.getContext('2d')
+              const x=Math.floor(mx-b.x),y=Math.floor(my-b.y)
+              const read=(u,v,w,h)=>c.getImageData(u,v,w,h).data
+              const opaque=data=>data.filter((a,i)=>i%4===3&&a===255).length
+              const core=opaque(read(x-1,y-1,3,3)),area=opaque(read(x-5,y-5,11,11))
+              const labels=[],fill=c.fillText
+              let mute=false
+              c.fillText=function(t,u,v,...args){
+                const p=new DOMPoint(u,v).matrixTransform(this.getTransform())
+                if(!mute)labels.push({t,x:p.x,y:p.y-4,w:this.measureText(t).width/2+5,h:10})
+                if(!(mute&&t===text))return fill.call(this,t,u,v,...args)
+              }
+              const paint=()=>document.getElementById('peel').dispatchEvent(new Event('input'))
+              try{
+                paint()
+                const chosen=labels.filter(p=>p.t===text)
+                if(chosen.length!==1)throw Error('missing or duplicate caption '+text)
+                const title=chosen[0],u=Math.round(title.x)-30,v=Math.round(title.y)-6
+                const {width:W,height:H}=el
+                const obstacles=[...labels,{x:220,y:40,w:220,h:40},
+                  {x:W-44,y:44,w:44,h:44},{x:W/2,y:H-29,w:W/2,h:29}]
+                const overlaps=obstacles.filter(p=>p!==title&&
+                  Math.abs(p.x-title.x)<p.w+title.w&&Math.abs(p.y-title.y)<p.h+title.h)
+                const shown=read(u,v,60,12)
+                mute=true;paint()
+                const blank=read(u,v,60,12)
+                mute=false;labels.length=0;paint()
+                const restored=read(u,v,60,12)
+                const changed=arr=>arr.filter((n,i)=>i%4!==3&&Math.abs(n-shown[i])>10).length
+                return {center:opaque(read(x,y,1,1)),core,area,overlap:overlaps.length,caption:opaque(shown),
+                        ink:changed(blank),restored:changed(restored)}
+              }finally{c.fillText=fill}
+            }""", [x, y, "Study " + key])
+            pixels[key] = result
+            # Frontmost neighbors can occlude the first selection's rim.
+            self.assertEqual(result["center"], 1, pixels)
+            self.assertGreaterEqual(result["core"], 7, pixels)
+            self.assertTrue(47 <= result["area"] <= 57, pixels)
+            self.assertEqual(result["overlap"], 0, pixels)
+            self.assertEqual(result["caption"], 720, pixels)
+            self.assertGreater(result["ink"], 300, pixels)
+            self.assertEqual(result["restored"], 0, pixels)
+        print("Selected captions", pixels)
 
     def test_mobile_full_and_filtered_taps(self):
         xyz = self.tree(mobile=True)

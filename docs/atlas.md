@@ -13,7 +13,7 @@ Download the HTML file and open it locally in a modern browser. The Milky
 Way is the origin. Use **Vicinity** to frame its neighbours, then **Close up**
 to fit its reported half-light radius. The graticule turns with the sphere.
 It is an orientation cue. There is no star map, simulated orbit or inferred
-mass boundary. **Overview** restores the starting orientation. The four
+mass boundary. In 3D, **Overview** restores the starting orientation. In 2D it refits the X–Y plane. The four
 corners button fits the sample at the current angle.
 
 ![Milky Way, the Magellanic Clouds and other nearby galaxies at the Vicinity stop.](screens/vicinity.png)
@@ -56,7 +56,8 @@ compare their definitions before comparing their values.
   still works. The reticle marks selection even through occlusion. Zoom is
   finite. Extremely different scales can keep distinct centres subpixel.
 * A label stays horizontal. It can move to avoid another object or disappear
-  near an edge. Click the text to check its identity. Use Display settings
+  near an edge. A nameplate can keep its previous side, so different paths
+  to the same view may place a title differently. Click the text to check its identity. Use Display settings
   to turn nameplates, grid, motion or surface detail down. System reduced
   motion takes precedence.
 * The camera is orthographic. Its orientation changes the projection,
