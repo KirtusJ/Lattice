@@ -3,7 +3,7 @@
 'use strict'
 ;(()=>{
 const $=id=>document.getElementById(id), canvas=$('map'), ctx=canvas.getContext('2d',{alpha:false})
-const root=document.documentElement, mobile=()=>innerWidth<=780
+const root=document.documentElement
 const clamp=(v,a,b)=>Math.max(a,Math.min(v,b)), tau=Math.PI*2
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2]
 const add=(a,b)=>a.map((x,i)=>x+b[i]), sub=(a,b)=>a.map((x,i)=>x-b[i])
@@ -949,7 +949,7 @@ function activate(data){
   $('name').title=data.name
   document.title=data.name+' · Atlas · Lattice'
   text('meta',records.length+' placed · '+data.omitted+' unplaced')
-  text('edition',data.version+' · '+data.snapshot.slice(0,10))
+  text('edition','Snapshot · '+data.snapshot.slice(0,10))
   $('motion').checked=!motionOK.matches
   let light=false
   if(!packet)try{light=JSON.parse(localStorage.getItem('lattice.v1.settings'))?.theme==='light'}catch{}

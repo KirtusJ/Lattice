@@ -1,6 +1,7 @@
-"""Build an offline tour from the two bundled fixtures. No user workspace is opened."""
+"""Build an offline tour from the three bundled fixtures. No user workspace is opened."""
 import base64
 import gzip
+from hashlib import sha256
 from html import escape
 import re
 import sys
@@ -9,7 +10,7 @@ from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from core.document import encoded, VERSION
+from core.document import encoded, require
 from core.render import native, render
 from core.sample import sample
 from core.storage import Store
@@ -66,7 +67,9 @@ def build():
                 capture("strata", 24, "arch-card", 24)]
     data = b64(gzip.compress(encoded(captures), compresslevel=8, mtime=0))
     styles = "\n".join((ASSETS / f).read_text(encoding="utf-8") for f in ("app.css", "volume.css"))
-    styles = styles.replace("@import url('/editor.css');", "")
+    for name in ("board", "editor"):
+        styles = styles.replace(f"@import url('/{name}.css');", "")
+    require("@import" not in styles, "Offline tour styles cannot import external assets")
     for font in ("inter.woff2", "plex.woff2"):
         styles = styles.replace("/"+font, "data:font/woff2;base64,"+b64((ASSETS / font).read_bytes()))
     shell = render("shell")
@@ -74,18 +77,22 @@ def build():
     room = native("time", b"").decode()
     icons = (ASSETS / "icons.svg").read_text(encoding="utf-8").replace('<svg ', '<svg aria-hidden="true" style="display:none" ')
     scripts = "".join(script(m) for m in ("captions", "orbit", "mesh", "detail", "field", "delta", "time"))
+    driver = (HERE / "tour.js").read_text(encoding="utf-8")
+    # Hash the final script text, including all newlines and inline icon IDs.
+    body = f"\n'use strict'\n{scripts}\n{driver}\n".replace("#region-glyph-", "#")
+    require("</script" not in body.lower(), "Check embedded tour scripts")
     credits = [ROOT / "LICENSE", *sorted(ASSETS.glob("LICENSE-*"))]
     notices = "\n\n".join(p.read_text(encoding="utf-8") for p in credits)
-    parts = {"TITLE": "Lattice · "+VERSION, "STYLE": styles, "MESH": mesh, "TIME": room,
-             "ICONS": icons, "DATA": data, "SCRIPTS": scripts, "CREDITS": escape(notices, quote=False),
-             "DRIVER": (HERE / "tour.js").read_text(encoding="utf-8")}
+    parts = {"TITLE": "Lattice", "STYLE": styles, "MESH": mesh, "TIME": room,
+             "ICONS": icons, "DATA": data, "CREDITS": escape(notices, quote=False),
+             "SCRIPT": body, "HASH": b64(sha256(body.encode()).digest())}
     html = (HERE / "tour.html").read_text(encoding="utf-8")
     # Expand only template placeholders. Never interpret notices as template
     # syntax or rewrite a literal icon path inside a license.
     def substitute(match):
         key = match.group(1)
         value = parts[key]
-        return value if key == "CREDITS" else value.replace("#region-glyph-", "#")
+        return value if key in ("CREDITS", "SCRIPT") else value.replace("#region-glyph-", "#")
 
     return re.sub(r"{{([A-Z]+)}}", substitute, html)
 

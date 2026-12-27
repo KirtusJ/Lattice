@@ -3,11 +3,12 @@ from contextlib import closing, contextmanager
 import errno
 import os
 from pathlib import Path
+import re
 import sqlite3
 import stat
 import tempfile
 
-from .document import MAX_BYTES, Fault, digest, encoded, loads, number, require, validate
+from .document import MAX_BYTES, Fault, digest, encoded, fields, loads, number, require, validate
 from .workspace import apply
 
 
@@ -93,6 +94,30 @@ def _text(x):
     return encoded(x).decode()
 
 
+def validate_snapshot(snapshot):
+    require(type(snapshot) is str and re.fullmatch("[0-9a-f]{64}", snapshot),
+            "Expected a lowercase SHA-256 digest", "snapshot")
+
+
+def commit_batch(store, data):
+    """CLI and MCP accept the same batch. Only omission opts out of binding."""
+    fields(data, "expected changes", optional="snapshot")
+    if "snapshot" in data:
+        validate_snapshot(data["snapshot"])
+    return store.commit(data["changes"], data["expected"], snapshot=data.get("snapshot"))
+
+
+def _guard_companions(path, *, fresh=False):
+    """Preflight only. SQLite reopens names and requires a trusted local directory."""
+    for suffix in ("-wal", "-shm", "-journal"):
+        try:
+            mode = path.with_name(path.name + suffix).lstat().st_mode
+        except FileNotFoundError:
+            continue
+        require(stat.S_ISREG(mode), "Expected a regular SQLite companion without a symlink", "path")
+        require(not fresh, "SQLite companion exists. Choose a fresh path.", "path", "conflict")
+
+
 def _check_snapshot(snapshot, checksum, generation, expected):
     # Keep generation conflicts distinguishable from same-generation restores.
     require(number(expected, "expected", 0) == generation, "The workspace changed. Reload before editing.",
@@ -117,11 +142,14 @@ class Store:
         with _new_file(self.path) as f:
             temp = Path(f.name)
         try:
-            with closing(sqlite3.connect(temp)) as db:
+            _guard_companions(temp, fresh=True)
+            with closing(sqlite3.connect(temp, isolation_level=None)) as db:
                 db.execute("PRAGMA foreign_keys=ON")
                 db.executescript(Path(__file__).with_name("schema.sql").read_text(encoding="utf-8"))
                 with db:
+                    db.execute("BEGIN")
                     self._save(db, doc, 0, 0)
+            _guard_companions(self.path, fresh=True)
             os.link(temp, self.path)
             _fsync_dir(self.path.parent)
         except FileExistsError:
@@ -132,7 +160,7 @@ class Store:
     @contextmanager
     def _sql(self, write):
         uri = self.path.as_uri() + ("?mode=rw" if write else "?mode=ro")
-        with closing(sqlite3.connect(uri, uri=True, timeout=5)) as db:
+        with closing(sqlite3.connect(uri, uri=True, timeout=5, isolation_level=None)) as db:
             db.execute("PRAGMA trusted_schema=OFF")
             db.execute("PRAGMA foreign_keys=ON")
             with db:
@@ -146,7 +174,9 @@ class Store:
                         db.rollback()
                         # A hot journal requires a writable connection. Only SQLite
                         # touches its recovery files. Retry the read once.
-                        with closing(sqlite3.connect(self.path.as_uri() + "?mode=rw", uri=True)) as recover:
+                        self._guard()
+                        with closing(sqlite3.connect(self.path.as_uri() + "?mode=rw", uri=True,
+                                                     isolation_level=None)) as recover:
                             recover.execute("PRAGMA trusted_schema=OFF")
                             recover.execute("SELECT count(*) FROM sqlite_master").fetchone()
                         db.execute("BEGIN")
@@ -185,13 +215,25 @@ class Store:
         return doc
 
     def _guard(self):
-        require(not self.path.is_symlink(), "Open a workspace directly, without a symlink", "path")
-        require(self.path.is_file(), "No workspace. Run lattice init first.", "path", "missing")
+        try:
+            mode = self.path.lstat().st_mode
+        except FileNotFoundError:
+            raise Fault("No workspace. Run lattice init first.", "missing", "path") from None
+        require(stat.S_ISREG(mode), "Open a regular workspace directly, without a symlink", "path")
+        if not self.document:
+            _guard_companions(self.path)
 
     def read(self):
         self._guard()
         if self.document:
-            with self.path.open("rb") as f:
+            try:
+                fd = os.open(self.path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+            except OSError as exc:
+                if exc.errno == errno.ELOOP:
+                    raise Fault("Open a workspace without a symlink", field="path") from None
+                raise
+            with os.fdopen(fd, "rb") as f:
+                require(stat.S_ISREG(os.fstat(fd).st_mode), "Expected a regular workspace", "path")
                 return validate(loads(f.read(MAX_BYTES + 1)))
         with self._sql(False) as db:
             return self._load(db)

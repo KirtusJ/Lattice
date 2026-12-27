@@ -119,7 +119,24 @@ class PortTests(unittest.TestCase):
                 else:
                     self.assertEqual(outcome["error"]["code"], -32602)
                     self.assertIn("depth", outcome["error"]["message"])
-                self.assertEqual(self.value(after, int(depth <= 29)), self.cli("summary", db=cli))
+                # Two separate commits have independent creation timestamps.
+                left, right = self.value(after, int(depth <= 29)), self.cli("summary", db=cli)
+                for summary, target in ((left, rpc), (right, cli)):
+                    self.assertEqual(summary.pop("snapshot"), digest(wire(self.cli("export", db=target))))
+                self.assertEqual(left, right)
+
+    def test_apply_with_opening_snapshot(self):
+        for db in (self.db, self.sql):
+            with self.subTest(db=db):
+                self.cli("init", "First", db=db)
+                opening = self.cli("summary", db=db)
+                change = edit(0, create("item"))
+                for token, code, status in ((None, "invalid", 2), ("a" * 64, "conflict", 3)):
+                    result = self.cli("apply", "-", db=db, status=status, data=wire(dict(change, snapshot=token)))
+                    self.assertEqual(result["code"], code)
+                    self.assertEqual(self.cli("summary", db=db), opening)
+                result = self.cli("apply", "-", db=db, data=wire(dict(change, snapshot=opening["snapshot"])))
+                self.assertEqual(self.cli("summary", db=db)["snapshot"], result["sha256"])
 
     def test_literal_and_encoded_search(self):
         self.cli("init", "Dock")
@@ -145,6 +162,7 @@ class PortTests(unittest.TestCase):
             ("versions", ["gauge"], {"id": "gauge"}),
             ("compare", ["gauge", "1", "--to", "2"], {"id":"gauge", "version":1, "to":2}),
             ("packet", ["pack"], {"id": "pack"}),
+            ("review-context", ["pack", "--lock", "First survey"], {"id": "pack", "lock": "First survey"}),
             ("trace", ["pack"], {"id": "pack"}),
             ("guidance", ["pack"], {"id": "pack"}),
             ("graph", ["--id", "shots"], {"id": "shots"}),

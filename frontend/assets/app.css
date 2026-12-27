@@ -1,3 +1,4 @@
+@import url('/board.css');
 @import url('/editor.css');
 /* Lattice · application surfaces and the SVG mesh */
 @font-face{font-family:Inter;src:url(/inter.woff2) format('woff2');font-weight:100 900;font-display:swap}

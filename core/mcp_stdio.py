@@ -2,8 +2,9 @@
 import sqlite3
 import sys
 from pathlib import Path
-from .document import MAX_BYTES, MAX_RECORDS, VERSION, Fault, encoded, fields, json_value, loads, require
+from .document import MAX_BYTES, MAX_RECORDS, VERSION, Fault, encoded, json_value, loads, require
 from .query import READS, query
+from .storage import commit_batch
 from .temporal import TICK_MAX
 
 PROTOCOL = "2025-11-25"
@@ -25,7 +26,7 @@ TYPES = {
     "step": {"type": "integer", "minimum": 0, "maximum": MAX_RECORDS,
              "description": "Revision prefix length, at most summary.revisions."},
     "tick": {"type": "integer", "minimum": -TICK_MAX, "maximum": TICK_MAX},
-    "budget": {"type": "integer", "minimum": 1, "description": "Maximum complete packet size in UTF-8 bytes."},
+    "budget": {"type": "integer", "minimum": 1, "description": "Maximum complete result size in UTF-8 bytes."},
     "expected": {"type": "integer", "minimum": 0},
     "changes": {"type": "array", "minItems": 1, "maxItems": 1000, "items": {"type": "object"}},
 }
@@ -34,7 +35,8 @@ TYPES = {
 def tools(writable):
     specs = dict(READS)
     if writable:
-        specs["apply"] = ("expected changes", "", "Append an atomic change set. Pass the observed generation as expected. "
+        specs["apply"] = ("expected changes", "snapshot", "Append an atomic change set. Pass the observed generation "
+                          "as expected and include snapshot from lattice_summary to guard against file replacement. "
                           "Each change needs op (create, revise, repair, reconcile, select, canon, lock or rename). "
                           "Example: {\"op\":\"create\",\"id\":\"rain\",\"title\":\"Rain\"}.")
     result = []
@@ -144,8 +146,7 @@ class Server:
             key = name[8:]
             try:
                 if key == "apply":
-                    fields(args, "changes expected")
-                    value = self.store.commit(args["changes"], args["expected"])
+                    value = commit_batch(self.store, args)
                     result = {"generation": value["generation"], "value": value}
                 else:
                     doc = self.store.read()

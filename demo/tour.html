@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-{{HASH}}'; style-src 'unsafe-inline'; font-src data:; img-src data:; base-uri 'none'; form-action 'none'">
 <title>{{TITLE}} · Interactive tour</title>
 <style>
 {{STYLE}}
@@ -60,8 +60,4 @@
 <button id="continue" class="primary">Return to the mesh</button>
 </dialog>
 <script type="application/octet-stream" id="fixture">{{DATA}}</script>
-<script>
-'use strict'
-{{SCRIPTS}}
-{{DRIVER}}
-</script></body></html>
+<script>{{SCRIPT}}</script></body></html>

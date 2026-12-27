@@ -1,6 +1,7 @@
 """Compare a built tour to the fixtures and exercise it in an offline browser."""
 import base64
 import gzip
+from hashlib import sha256
 import json
 import os
 from pathlib import Path
@@ -10,7 +11,6 @@ import sys
 from playwright.sync_api import expect, sync_playwright
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from core.document import VERSION
 from core.placement import index as positions
 from core.field import field
 from core.render import volume
@@ -52,7 +52,11 @@ def ready(page):
 
 def run(path):
     html = path.read_text(encoding='utf-8')
-    assert VERSION in html
+    assert "<title>Lattice · Interactive tour</title>" in html
+    body, = re.findall(r"<script>(.*?)</script>", html, re.S)
+    token = base64.b64encode(sha256(body.encode()).digest()).decode()
+    policies = re.findall(r"script-src ([^;]+);", html.partition("</head>")[0])
+    assert policies == [f"'sha256-{token}'"]
     raw = re.search(r'id="fixture">([^<]+)', html)[1]
     books = json.loads(gzip.decompress(base64.b64decode(raw)))
     for book, name in zip(books, ('nine-knocks', 'archipelago', 'strata'), strict=True):

@@ -8,7 +8,7 @@ import math
 import re
 from typing import Any
 
-VERSION = "1.0.0-alpha.6"
+VERSION = "workbench"
 FORMAT = "lattice/v1"
 MAX_BYTES = 16 * 1024 * 1024
 MAX_RECORDS = 25_000

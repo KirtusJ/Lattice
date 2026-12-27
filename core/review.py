@@ -69,6 +69,39 @@ def assessment(view, record):
     return {**item, "author": author}
 
 
+def review_flags(view, record):
+    """Classify a selected assessment without changing any pin verdicts."""
+    flags = {"historicalReview": False}
+    if not any(c.get("type") == TAG for c in record["components"]):
+        return flags
+    item = assessment(view, record)
+    if item is None:
+        flags["reviewInvalid"] = True
+        return flags
+    subject = item["subject"]
+    flags["reviewOutcome"] = item["outcome"]
+    if record["id"] in view.unsettled or subject in view.unsettled:
+        flags["reviewPending"] = True
+    else:
+        # A rollback can make a higher version historical, too.
+        flags["historicalReview"] = view.heads[subject] != item["version"]
+    return flags
+
+
+def judgments(view, subjects):
+    """Join selected assessments to exact (ID, version) pairs once per selection."""
+    for key in sorted(view.heads):
+        record = view.get(key)
+        item = assessment(view, record)
+        if item is None or (item["subject"], item["version"]) not in subjects:
+            continue
+        subject = item["subject"]
+        yield {"id": key, "version": record["version"], "noCanon": key in view.unsettled,
+               "subject": subject, "subjectVersion": item["version"],
+               "subjectHead": view.heads[subject], "subjectNoCanon": subject in view.unsettled,
+               "outcome": item["outcome"], "author": item["author"], "reason": record["body"]}
+
+
 def notes(view, r):
     """Find selected assessments at the displayed revision, including dissent."""
     matching = []

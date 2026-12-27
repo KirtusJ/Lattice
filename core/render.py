@@ -85,8 +85,11 @@ def panel(view, graph, key, version=None, tab=0, pages=None):
     require(type(pages) is dict and pages.keys() <= {"history", "facts", "inputs", "uses", "elsewhere", "rules"},
             "Unknown inspector section")
 
+    for page in pages.values():
+        number(page, "page", 0)
+
     def window(name, rows):
-        offset = min(number(pages.get(name, 0), "page", 0) * 25, max(0, (len(rows) - 1) // 25 * 25))
+        offset = min(pages.get(name, 0) * 25, max(0, (len(rows) - 1) // 25 * 25))
         section = rows[offset:offset+25]
         parts.extend((len(rows), offset, len(section)))
         return section

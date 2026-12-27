@@ -737,7 +737,7 @@ export class TimeRoom{
       if(changed)this.notify('Workspace changed during playback. Showing the refreshed selection.')
       return
     }
-    try{await a.draw(true)}catch(e){
+    try{await a.draw(true)}catch{
       if(!this.opened)await a.load(null,true,true)
       return
     }

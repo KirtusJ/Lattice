@@ -70,7 +70,7 @@ if(restricted){
 function status(){
   if(pending){$('status').textContent=pending.detail?'Reading revision…':'Opening level…';return}
   $('status').textContent=frame?[plural(frame.groups.length,'region'),plural(frame.nodes.length,'record')+' here',
-    plural(frame.edges.length,'local link'),plural(frame.omitted,'omitted pin')].join(' · '):'No frame loaded'
+    plural(frame.edges.length,'local link'),plural(frame.omitted,'other pin')].join(' · '):'No frame loaded'
 }
 function abort(){
   if(!pending)return
@@ -173,7 +173,7 @@ function level(key='root',snapshot=frame?.snapshot){
     // Rebuilding the list removes a focused row. Capture intent first,
     // leaving the initial document and an unrelated header control alone.
     const active=document.activeElement
-    const navigating=active.closest('#items,#trail,#levels,#issue')||
+    const navigating=active?.closest('#items,#trail,#levels,#issue')||
       [canvas,$('up'),$('depth'),$('refresh')].includes(active)
     paintLevel()
     draw()

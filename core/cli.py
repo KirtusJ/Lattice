@@ -7,7 +7,7 @@ from pathlib import Path
 import shlex
 import sqlite3
 import sys
-from .document import MAX_BYTES, VERSION, Fault, blank, digest, encoded, fields, loads, number, require, validate
+from .document import MAX_BYTES, VERSION, Fault, blank, digest, encoded, loads, number, require, validate
 from .workspace import View
 from .storage import Store, publish
 from .query import READS, query
@@ -67,7 +67,7 @@ def parser():
     init.add_argument("--sample", choices=SAMPLE_NAMES)
     for name, desc in [("import", "Import a full workspace into a fresh database"),
                        ("validate", "Check an exchange file without installing it"),
-                       ("apply", "Commit an atomic JSON change set with expected and changes")]:
+                       ("apply", "Commit an atomic JSON change set with expected, changes and optional snapshot")]:
         cmd = sub.add_parser(name, help=desc)
         cmd.add_argument("file", help="Path or - for standard input")
     ex = sub.add_parser("export", help="Emit canonical JSON or create a new file")
@@ -120,7 +120,9 @@ def parser():
     atlas.add_argument("--output", metavar="FILE", help="Create HTML with selected coordinates and excerpts")
     regions = sub.add_parser("regions", help="Read one section frame. Start at the root.",
                              description="Read one section frame. Edges index this frame’s nodes only.",
-                             epilog="Risk uses the full selection. 0 means no detected input exposure, "
+                             epilog="Omitted counts outgoing pins from displayed records without a distinct "
+                                    "local edge, including parallel pins. Risk uses the full selection. "
+                                    "0 means no detected input exposure, "
                                     "1 a direct warning, 2+ an indirect warning at distance risk minus one. "
                                     "Use show ID for direct pins and trace ID for cited revisions.")
     route = regions.add_mutually_exclusive_group()
@@ -189,9 +191,8 @@ def execute(store, cmd, a):
     if cmd == "verify":
         return store.verify()
     if cmd == "apply":
-        data = from_file(a["file"])
-        fields(data, "expected changes")
-        return store.commit(data["changes"], data["expected"])
+        from .storage import commit_batch
+        return commit_batch(store, from_file(a["file"]))
     doc = store.read()
     if cmd == "export":
         if a["file"] == "-":

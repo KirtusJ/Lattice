@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from copy import deepcopy
 from . import document
+from .review import review_flags
 from .document import (Fault, MUTABLE, ROLES, fields, require, label, slug, now,
                        number, validate, digest)
 from backend import mesh
@@ -306,6 +307,7 @@ class View(RevisionView):
         for i, key in enumerate(self.keys):
             r = self.get(key)
             nodes.append({**{k: r[k] for k in ("id", "version", "title", "kind", "role")},
+                          **review_flags(self, r),
                           "cycle": i in cycle, "orphan": i in orphan,
                           "unsettled": key in self.unsettled, "risk": max(0, risk[i]),
                           **{k: a[k][i] for k in ("incoming", "outgoing", "impact", "dependencies")}})

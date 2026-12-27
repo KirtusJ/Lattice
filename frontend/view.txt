@@ -62,7 +62,7 @@ fn shell() {
     btn("settings", "settings", "Settings", "ib")
     btn("create", "plus", "New record", "primary")
     put("</div></header><div class='work'><div id='veil'></div><nav id='nav' aria-label='Workspace views'>",
-        "<div class='overline'>Workspace</div>")
+        "<div class='overline'>Workspace</div><button data-page='board'><svg aria-hidden='true' class='ico'><use href='#region-glyph-layout-grid'/></svg>Board<span class='count' id='count-board'></span></button>")
     nav("mesh", "waypoints", "Mesh")
     btn("regions", "boxes", "Regions", "plain")
     put("<button data-a='atlas' hidden>") ico("boxes") put("Atlas</button>")
@@ -85,7 +85,7 @@ fn shell() {
         "<div class='controls'>")
     btn("filters","sliders-horizontal","Filters","thin")
     btn("inspect","panel-right","Inspector","ib")
-    put("</div></div><div id='context'></div><section id='map' aria-label='Interactive dependency graph'>",
+    put("<button data-a='addWork' class='primary' hidden><svg aria-hidden='true' class='ico'><use href='#region-glyph-plus'/></svg>Add work</button></div></div><div id='context'></div><section id='map' aria-label='Interactive dependency graph'>",
         "<canvas id='spaceDust' aria-hidden='true'></canvas>",
         "<svg id='canvas' tabindex='0' role='group' aria-label='Relationship graph' xmlns='http://www.w3.org/2000/svg'>",
         "<g id='world'><g id='threads'></g><g id='vertices'></g></g></svg>",
@@ -110,7 +110,7 @@ fn shell() {
     put("</div><div id='lens' class='dock'>")
     btn("focus","focus","Focus","plain")
     btn("impact","git-fork","Impact","plain")
-    put("</div><div id='overflow' hidden></div></section><section id='table' hidden></section>",
+    put("</div><div id='overflow' hidden></div></section><section id='table' hidden></section><section id='board' aria-label='Work by status' hidden></section>",
         "<div id='empty' hidden></div><div id='timeRail' hidden></div></main>",
         "<aside id='aside' aria-label='Record inspector'><div class='caption'>Inspector")
     btn("pin","pin","Pin to sidebar","ib")

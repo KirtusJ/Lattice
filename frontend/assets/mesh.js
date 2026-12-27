@@ -9,7 +9,6 @@ const sv = (name, props, parent) => {
   return el
 }
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x))
-const unit = p => Math.hypot(p.x,p.y)||1
 const gap = (a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
 const curve=(a,b,c,t)=>({x:(1-t)**2*a.x+2*t*(1-t)*c.x+t*t*b.x,
                         y:(1-t)**2*a.y+2*t*(1-t)*c.y+t*t*b.y})
@@ -473,7 +472,7 @@ export class Mesh {
     arrow.setAttribute('transform',`translate(${pos.x} ${pos.y}) rotate(${angle})`)
   }
   drawWire(w,fast=false,control=null){
-    const {a,b,el,grad}=w
+    const {a,b,grad}=w
     let c=control?control:fast?{x:(a.x+b.x)/2,y:(a.y+b.y)/2}:bend(a,b,this.allPoints,w.twin)
     let path=`M${a.x} ${a.y} Q${c.x} ${c.y} ${b.x} ${b.y}`
     w.c=c

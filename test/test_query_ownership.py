@@ -37,7 +37,7 @@ class Ownership(unittest.TestCase):
             "trace": {"id":"r"}, "guidance": {"id":"r"}, "graph": {},
             "slice": {"tick":5}, "impact": {"id":"p"}, "dependencies": {"id":"r"},
             "why": {"id":"r", "target":"p"}, "diagnostics": {}, "diff": {"before":"Original"},
-            "search": {"text":"Position"},
+            "search": {"text":"Position"}, "review-context": {"id":"r"},
         }
         self.assertEqual(set(requests), set(READS))
         doc = study()
@@ -61,7 +61,7 @@ class Ownership(unittest.TestCase):
     def test_history_reads_skip_selected_edge_projection(self):
         doc = study()
         requests = {"show": {}, "versions": {}, "compare": {"version": 1},
-                    "packet": {}, "trace": {}, "guidance": {}}
+                    "packet": {}, "review-context": {}, "trace": {}, "guidance": {}}
         with patch("core.workspace.mesh.pins", side_effect=AssertionError("built selected edges")):
             for name, args in requests.items():
                 with self.subTest(name=name):

@@ -51,6 +51,9 @@ class Browser(unittest.TestCase):
         return json.loads(self.raw(*args, **kwargs))
 
     def start(self, width=1440, height=900, touch=False):
+        # These scenarios target Glass Bay independent of the welcome project.
+        if not self.db.exists():
+            self.cli("init", "--sample", "glass-bay")
         srv = subprocess.Popen([BIN, "--db", self.db, "serve", "--port", "0"],
                                cwd=ROOT, stdout=subprocess.PIPE, text=True)
 

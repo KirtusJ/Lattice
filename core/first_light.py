@@ -14,17 +14,17 @@ def sample():
                           links=[dict(to=k, type="uses", propagate=False) for k in inputs]))
 
     card("proof", "Check the invitation", "Mira", "In review",
-         "The proof says Friday at 6 pm. Compare the booking with the printed time before signing off.", "room")
+         "The proof says Friday at 6 pm. Check the booking before signing off.", "room")
     card("send", "Send invitations", "Jules", "To do",
          "Send the approved invitation to the library list. Ask for access needs in the reply.", "proof")
     card("walk", "Walk the visitor route", "Inez", "To do",
-         "Start at the street entrance. Check that each turn has a sign and mark any gaps.")
+         "Walk in from the street. Mark any turns that still need signs.")
     card("credits", "Confirm artist credits", "Inez", "Done",
          "All six photographers confirmed spelling and display order.")
     card("labels", "Print wall labels", "Tao", "In progress",
-         "Match each photographer to the credit sheet. Print one large type copy for the desk.", "credits")
+         "Check names against the credit sheet. Print a large type copy for the desk.", "credits")
     card("audio", "Record audio guide", "Mira", "In progress",
-         "Read each caption aloud in display order. Leave a pause between photographs.")
+         "Read captions in display order. Pause between photographs.")
     card("frames", "Hang the prints", "Tao", "Done",
          "Six prints are up. The large landscape faces the entrance.")
     steps += [dict(op="lock", name="Print proof"),

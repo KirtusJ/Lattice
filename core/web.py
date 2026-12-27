@@ -17,15 +17,15 @@ from .document import MAX_BYTES, VERSION, Fault, blank, digest, encoded, fields,
 from .query import overview, query
 from . import placement
 from .workspace import View
-from .storage import Store
+from .storage import Store, validate_snapshot
 from .temporal import TIME_TAG, span, compact_browser_slice
 from .render import ROOT, native, render, render_rows, panel, layout, volume
-from .sample import example, sample
+from .sample import sample
 from .cli import read_command
 
 ASSETS = ROOT / "frontend" / "assets"
 MIME = {"css": "text/css", "js": "text/javascript", "svg": "image/svg+xml", "woff2": "font/woff2"}
-FILES = {"atlas.css", "plane.js", "places.js", "atlas.js", "regions.js", "regions.css", "app.css", "app.js", "mesh.js", "editor.css", "volume.css", "orbit.js", "captions.js", "time.js", "delta.js", "field.js", "detail.js", "actions.js", "mark.svg", "icons.svg", "inter.woff2", "plex.woff2"}
+FILES = {"board.css", "board.js", "atlas.css", "plane.js", "places.js", "atlas.js", "regions.js", "regions.css", "app.css", "app.js", "mesh.js", "editor.css", "volume.css", "orbit.js", "captions.js", "time.js", "delta.js", "field.js", "detail.js", "actions.js", "mark.svg", "icons.svg", "inter.woff2", "plex.woff2"}
 # Retain at most four immutable field replies per workspace. Across the
 # library's four resident workspaces the payload budget is at most 12 MiB.
 FIELD_REPLY_BUDGET = 3 * 1024 * 1024
@@ -42,7 +42,7 @@ def templates():
 
 
 def fingerprint(path):
-    s = path.stat()
+    s = path.lstat()
     return s.st_ino, s.st_mtime_ns, s.st_ctime_ns, s.st_size
 
 
@@ -182,7 +182,7 @@ class Workspace:
                     require("placement" not in p, "Missing component data for placement")
                     require("worldSpan" not in p, "Missing component data for world time")
                 if "snapshot" in p:
-                    require(type(p["snapshot"]) is str and len(p["snapshot"]) == 64, "Invalid snapshot")
+                    validate_snapshot(p["snapshot"])
                 result = self.store.commit(changes, p.get("expected"), snapshot=p.get("snapshot"))
                 self.stamp = None
                 self.regions = None
@@ -262,6 +262,10 @@ class Workspace:
                         return encoded(value).decode()
                     return json.dumps(value, indent=2, ensure_ascii=False)
                 extra = {}
+                if r["kind"] == "Work item":
+                    # Preserve numbers such as 1.0 and -0.0 across status edits.
+                    extra["_workFacts"] = encoded({k: x for k, x in r["facts"].items() if k != "status"}).decode()
+                require(type(p.get("forwarding", False)) is bool, "Expected a boolean", "forwarding")
                 if p.get("forwarding") is True:
                     extra["_forwarders"] = forwarders(v, r)
                     extra["_linkKinds"] = [v.index[e["to"], e["version"]]["kind"] for e in r["links"]]
@@ -299,6 +303,8 @@ class Workspace:
                     # A lossless projection for the live canvas only. Server queries,
                     # time slices and exports continue to carry exact typed citations.
                     default = {**default}
+                    from .board import cards
+                    default["cards"] = cards(v)
                     default["placements"] = placement.index(doc)
                     if v.metric:
                         default["metric"] = True
@@ -343,6 +349,8 @@ class Library:
         self.folder = store.path.with_name(store.path.name + ".workspaces")
         self._cached = lru_cache(maxsize=4)(self._open)
         self._gate = threading.Lock()
+        self._listing = threading.Lock()
+        self._metadata = {}
 
     def get(self, key):
         # lru_cache alone permits simultaneous misses to publish distinct
@@ -351,31 +359,57 @@ class Library:
             return self._cached(key)
 
     def _open(self, key):
+        return Workspace(self._store(key))
+
+    def _store(self, key):
         if key == "main":
-            return Workspace(self.primary)
+            return self.primary
+        require(not self.folder.is_symlink(), "Use a local data directory directly")
         require(type(key) is str and ID.fullmatch(key), "Invalid workspace key")
         for suffix in (".sqlite", ".json"):
             store = Store(self.folder / (key + suffix))
             if store.path.is_file() and not store.path.is_symlink():
-                return Workspace(store)
+                return store
         raise Fault("Unknown workspace", "missing")
 
+    def _description(self, store):
+        # Validate a new opening once. Keep only its menu text and stamps,
+        # never another graph, region index, or reference to the document.
+        stamp = fingerprint(store.path)
+        cached = self._metadata.get(store.path)
+        previous = cached[1] if cached and cached[0] == stamp else None
+        if store.document:
+            if cached and cached[0] == stamp:
+                return cached
+            key, doc = None, store.read()
+        else:
+            # An uncheckpointed WAL commit can leave the file stamp unchanged.
+            key, doc = store.sqlite_snapshot(previous)
+            if doc is None:
+                return cached
+        return stamp, key, doc["name"], len(doc["heads"])
+
     def list(self):
-        keys = ["main"]
-        if self.folder.exists():
-            keys += sorted({p.stem for p in self.folder.iterdir() if ID.fullmatch(p.stem)
-                            and p.suffix in (".sqlite", ".json") and not p.is_symlink() and p.is_file()})
-        items = []
-        for key in keys:
-            try:
-                ws = self.get(key)
-                with ws.mutex:
-                    d = ws.current()
-                    items.append({"key": key, "name": d["name"], "records": len(d["heads"]),
-                                  "driver": ws.store.driver, "path": str(ws.store.path)})
-            except (Fault, sqlite3.Error, OSError):
-                items.append({"key": key, "name": "Unreadable workspace", "disabled": True})
-        return items
+        # Coalesce cold scans without blocking normal requests on _gate.
+        with self._listing:
+            keys = ["main"]
+            require(not self.folder.is_symlink(), "Use a local data directory directly")
+            if self.folder.exists():
+                keys += sorted({p.stem for p in self.folder.iterdir() if ID.fullmatch(p.stem)
+                                and p.suffix in (".sqlite", ".json") and not p.is_symlink() and p.is_file()})
+            items = []
+            metadata = {}
+            for key in keys:
+                try:
+                    store = self._store(key)
+                    metadata[store.path] = self._description(store)
+                    _, _, name, records = metadata[store.path]
+                    items.append({"key": key, "name": name, "records": records,
+                                  "driver": store.driver, "path": str(store.path)})
+                except (Fault, sqlite3.Error, OSError):
+                    items.append({"key": key, "name": "Unreadable workspace", "disabled": True})
+            self._metadata = metadata
+            return items
 
     def create(self, doc, driver):
         require(driver in ("sqlite", "document"), "Unknown storage driver")
@@ -467,6 +501,7 @@ class Local(ThreadingHTTPServer):
 
 
 class Handler(BaseHTTPRequestHandler):
+    server: Local
     server_version = "Lattice"
     sys_version = ""
     def log_message(self, *args):
@@ -585,6 +620,9 @@ class Handler(BaseHTTPRequestHandler):
             self.reply(encoded(exc.detail()), status=409 if exc.code == "conflict" else 400)
         except (sqlite3.Error, OSError, RuntimeError, TimeoutError) as exc:
             self.reply(encoded({"message": f"{exc}. Reload and verify before retrying."}), status=500)
+        except Exception:
+            # A failure can occur after publication. Never imply rollback.
+            self.reply(b'{"message":"Request failed. Reload and verify before retrying."}', status=500)
 
 
 def serve(store, port, auto_open, *, workers=12, regions_only=False, announce=False):
@@ -593,7 +631,7 @@ def serve(store, port, auto_open, *, workers=12, regions_only=False, announce=Fa
     if regions_only:
         require(store.path.is_file(), "Choose an existing workspace", "path", "missing")
     elif not store.path.exists():
-        store.init(example())
+        store.init(sample("first-light"))
     stopping = False
 
     def stop(signum, frame):
@@ -613,7 +651,7 @@ def serve(store, port, auto_open, *, workers=12, regions_only=False, announce=Fa
             if announce:
                 print(json.dumps(dict(version=VERSION, url=url, mode=mode, workers=workers)), flush=True)
             else:
-                print(f"Lattice {VERSION}   {url}\n{store.path}\n{mode} · {workers} workers · Ctrl+C to stop", flush=True)
+                print(f"Lattice   {url}\n{store.path}\n{mode} · {workers} workers · Ctrl+C to stop", flush=True)
             if auto_open:
                 webbrowser.open(url)
             server.timeout = .2

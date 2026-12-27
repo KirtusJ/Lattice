@@ -40,7 +40,7 @@ Uploading the packed generation and archiving its exact restoration sends the sa
 
 ## Storage contract
 
-Use a dedicated standard **unsharded** collection named `lattice_snapshots_v1`, with simple collation, a unique `_id` index and no expiry policy. Use [find and insert privileges](https://www.mongodb.com/docs/manual/reference/privilege-actions/) on that collection for the writer and find for readers. The adapter's append-only policy does not constrain database administrators. Sharded uniqueness has [additional requirements](https://www.mongodb.com/docs/manual/core/index-unique/) outside this alpha.
+Use a dedicated standard **unsharded** collection named `lattice_snapshots_v1`, with simple collation, a unique `_id` index and no expiry policy. Use [find and insert privileges](https://www.mongodb.com/docs/manual/reference/privilege-actions/) on that collection for the writer and find for readers. The adapter's append-only policy does not constrain database administrators. Sharded uniqueness has [additional requirements](https://www.mongodb.com/docs/manual/core/index-unique/) beyond this adapter’s scope.
 
 | BSON field | Meaning |
 | --- | --- |

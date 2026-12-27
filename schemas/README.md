@@ -1,4 +1,4 @@
-# Exchange formats · Lattice 1.0.0 alpha
+# Exchange formats
 
 Each file is a standalone [JSON Schema Draft 2020-12](https://json-schema.org/draft/2020-12) document. Load it locally. All references resolve within that file. The `lattice://` identifiers name schemas and require no server. Examples use synthetic data.
 

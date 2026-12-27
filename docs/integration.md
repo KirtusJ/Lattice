@@ -154,7 +154,7 @@ The packet digest is SHA-256 over the result of [encoded](../core/document.py) a
 
 ## MCP tools and resources
 
-Start the server with `./lattice --db PATH mcp`. The browser is independent. No socket listener is necessary for MCP. This alpha negotiates the 2025-11-25 and 2025-06-18 versions. The local Tailorbird bridge used during development is separate and is never a dependency for running Lattice.
+Start the server with `./lattice --db PATH mcp`. The browser is independent. No socket listener is necessary for MCP. Lattice negotiates the 2025-11-25 and 2025-06-18 versions. The local Tailorbird bridge used during development is separate and is never a dependency for running Lattice.
 
 Use [stdio framing](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports) and the [initialization sequence](https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle). Tool names are the fifteen read command names prefixed with `lattice_`. Use a JSON object of named arguments from the advertised [tool input schemas](https://modelcontextprotocol.io/specification/2025-11-25/server/tools). Successful results convey the same generation and value in structured content and UTF-8 JSON text. Tool-level faults include `isError` and a JSON error in text. Invalid methods, framing or session state are protocol errors. Every tool advertises the generation/value envelope in its output schema. Read tools and workspace resources enforce 2 MiB on the UTF-8 payload before JSON-RPC framing. The escaped text, duplicate structured result and envelope can make the actual wire message larger. The 16 MiB input limit includes the JSON-RPC envelope. Packet budgets count the packet itself. Use CLI export when a client cannot transport a large result.
 

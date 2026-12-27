@@ -377,8 +377,8 @@ export class Actions{
   reconcile(){
     const {app:a,esc:E}=this
     const expected=a.data.generation
-    const candidates=a.data.nodes.filter(n=>n.risk||n.cycle)
-    this.modal('Repair a group',`<p>Creates one successor for every checked record. Updates all their inputs at once, including circular references. Body and payload stay unchanged. Other records may need review afterwards.</p>
+    const candidates=a.data.nodes.filter(n=>!n.reviewOutcome&&(n.risk||n.cycle))
+    this.modal('Repair a group',`<p>Creates one successor for every checked record. Updates all their inputs at once, including circular references. Body and payload stay unchanged. Other records may need review afterwards. Bound judgments stay on their original revisions and are excluded here.</p>
       ${candidates.map((n,i)=>`<label class="check"><input name="r${i}" type="checkbox">${E(n.title)} · v${n.version}${n.cycle?' · cycle':''}</label>`).join('')||'<p>No open drift or cycles.</p>'}`,'Create revisions',d=>
         a.edit([{op:'reconcile',ids:candidates.filter((n,i)=>d['r'+i]).map(n=>n.id),author:a.settings.author}],expected))
   }
@@ -439,9 +439,33 @@ export class Actions{
         ${issue?`<span class="warn">${E(issue)}</span>`:''}</div>`
     }
     const printable=c.inputs<500&&c.bytes<=2097152&&c.links<=5000
+    // Incoming reviews are a separate read. Never join by title, generation
+    // or root alone. Do not query the open workspace for an imported file.
+    let context='<p>Incoming judgments are separate. Packet warnings cover citations only.</p>'
+    if(!input){
+      try{
+        const review=await a.query('review-context',{id:c.id,version:c.version})
+        if(review.packetSha256!==c.sha256)throw new Error('The packet changed.')
+        const items=review.judgments
+        const count=items.filter(j=>j.outcome==='Disagree').length
+        context=`<details data-context>
+          <summary class="context-summary">${items.length} incoming judgment${items.length===1?'':'s'} · ${count} Disagree</summary>
+          <p>Selected assessments of the output and its exact inputs. A count of zero does not imply approval. The packet and reader follow outgoing citations only.</p>
+          ${items.map(j=>`<div data-judgment class="callout"><strong>${E(j.outcome)} · ${E(j.subject)} v${j.subjectVersion}</strong>
+            ${j.subjectVersion!==j.subjectHead?' · now v'+j.subjectHead:''}
+            ${j.subjectNoCanon?' · subject has no canon':''}
+            ${j.noCanon?' · judgment has no canon':''}
+            <p>${E(j.reason)}</p><small>${E(j.author)} · ${E(j.id)} v${j.version}</small></div>`).join('')}
+        </details>`
+      }catch{
+        context='<p role="status">Incoming judgments unavailable. Reopen the record or use review-context with a larger budget. Packet warnings cover citations only.</p>'
+      }
+      if(seq!==this.seq||panel!==a.panelSeq)return
+    }
     this.modal(input?'Check packet':'Evidence handoff',
       `<p>${E(c.workspace)} · g${c.generation}${c.lock?' · '+E(c.lock):''}</p>
       <div class="handoff-metrics">${[[c.inputs,'Inputs'],[c.maxDepth,'Depth'],[c.protocols,'Protocols'],[c.warnings,'Warnings']].map(([n,label])=>`<div><strong>${n}</strong><small>${label}</small></div>`).join('')}</div>
+      ${context}
       <div class="section">Output</div>${row(p.output)}
       ${p.inputs.length?`<div class="section">Exact citations</div>
         <label class="findCitation">Search the packet<input id="findCitation" type="search" placeholder="Title, ID or version" autocomplete="off"></label>
@@ -473,7 +497,7 @@ export class Actions{
     }
   }
   async packet(){
-    const a=this.app,seq=this.seq
+    const seq=this.seq
     const raw=await this.packetText()
     const p=JSON.parse(raw)
     download(raw,p.output.id+'-v'+p.output.version+'.packet.json')
@@ -602,7 +626,7 @@ export class Actions{
     const a=this.app, expected=a.data.generation
     this.modal('Save baseline','<label>Name<input name="name" placeholder="Before review" autofocus required maxlength="160"></label><p>The baseline holds selected versions and canon choices. You can continue working on new revisions.</p>','Save baseline',async d=>{
       await a.edit([{op:'lock',name:d.name.trim()}],expected,null,'Baseline saved.')
-      a.go('locks')
+      if(a.page!=='board')a.go('locks')
     })
   }
   templates(){
@@ -630,7 +654,7 @@ export class Actions{
       <p>Click a group to zoom. Shift-click to list its members. In Field, open the compass or focus the graph and press G to list visible records, including overlapping points.</p></section>
       <section><h3>Workspace</h3><label>Default author<input required name="author" maxlength="160" value="${E(s.author)}"></label>
       ${check('refresh','Refresh after CLI and MCP changes')}
-      <p>Preferences and pins stay in this browser. Lattice ${a.data.version} · ${a.data.driver}</p>
+      <p>Preferences and pins stay in this browser. Lattice · ${a.data.driver}</p>
       ${this.button('reset','Restore defaults','rotate-ccw')}</section>
       <section><h3>Placement</h3>${check('placements','Use saved coordinates and featured records')}
       <div id="axesNames" class="horizontal">${['X','Y','Z'].map((axis,i)=>`<label>${axis} meaning<input name="meaning${i}" maxlength="32" value="${E(a.axes[i])}" placeholder="Unspecified"></label>`).join('')}</div>
@@ -726,7 +750,8 @@ export class Actions{
       <h3>Current workspace</h3>${this.button('rename','Rename','pencil')} ${this.button('reload','Refresh','refresh-cw')} ${this.button('check','Check packet','package')}
       <p>Export includes all versions and baselines in one portable file. Import creates a separate workspace.</p>`,null,null,{
       open:b=>{const s=items[Number(b.dataset.index)];if(!s.disabled)dest(s.key)},
-      samples:()=>this.modal('Examples',`<label>Investigation<select name="sample" autofocus>
+      samples:()=>this.modal('Examples',`<label>Workspace<select name="sample" autofocus>
+          <option value="first-light">First Light · opening night board</option>
           <option value="nine-knocks">Nine Knocks · a city through five eras</option>
           <option value="virgo">Virgo Supercluster region · 1,458 galaxies</option>
           <option value="local-group">Local Group · 106 galaxies</option>
