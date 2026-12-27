@@ -30,6 +30,7 @@ def fonts():
             for entry in face['name'].names:
                 if entry.nameID == 6:
                     entry.string = ('Inter-' + alias).encode(entry.getEncoding())
+        face.recalcTimestamp = False
         face.flavor = None
         b=io.BytesIO()
         face.save(b)

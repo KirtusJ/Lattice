@@ -1,0 +1,99 @@
+### volume_time
+Playwright 1.62.0 Firefox 153.0
+test_same_snapshot_through_views (__main__.Volume.test_same_snapshot_through_views) ... ok
+test_compare_reference_and_axis_reset (__main__.Volume.test_compare_reference_and_axis_reset) ... ok
+test_world_span_precision (__main__.Volume.test_world_span_precision) ... ok
+test_new_world_record (__main__.Volume.test_new_world_record) ... FAIL
+test_full_field_and_time (__main__.Volume.test_full_field_and_time) ... ok
+test_assessment_does_not_travel_with_repair (__main__.Volume.test_assessment_does_not_travel_with_repair) ... ok
+test_detached_judgment_does_not_return_after_rollback (__main__.Volume.test_detached_judgment_does_not_return_after_rollback) ... ok
+test_regatta_triage (__main__.Volume.test_regatta_triage) ... ok
+test_orbit_about_located_record_and_scrub (__main__.Volume.test_orbit_about_located_record_and_scrub) ... ok
+
+======================================================================
+FAIL: test_new_world_record (__main__.Volume.test_new_world_record)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<checkout>/test/volume_time.py", line 130, in test_new_world_record
+    expect(self.find('#spaceDust')).to_be_visible()
+  File "<packages>/playwright/sync_api/_generated.py", line 23332, in to_be_visible
+    self._sync(
+  File "<packages>/playwright/_impl/_sync_base.py", line 115, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "<packages>/playwright/_impl/_assertions.py", line 852, in to_be_visible
+    await self._expect_impl(
+  File "<packages>/playwright/_impl/_assertions.py", line 128, in _expect_impl
+    _record_soft_or_raise(
+  File "<packages>/playwright/_impl/_assertions.py", line 60, in _record_soft_or_raise
+    raise error
+AssertionError: Locator expected to be visible
+Actual value: hidden
+Call log:
+  - Expect "to_be_visible" with timeout 5000ms
+  - waiting for locator("#spaceDust")
+    12 × locator resolved to <canvas width="922" height="768" id="spaceDust" aria-hidden="true"></canvas>
+       - unexpected value "hidden"
+
+Aria snapshot:
+- link "Skip to workspace":
+  - /url: "#stage"
+- banner:
+  - text: Lattice
+  - button "Untitled"
+  - button "Search workspace": Search records Ctrl K
+  - button "Command line"
+  - button "Settings"
+  - button "New record"
+- navigation "Workspace views":
+  - text: Workspace
+  - button "Board"
+  - button "Mesh"
+  - button "Regions"
+  - button "Records"
+  - button "Review"
+  - button "Protocols"
+  - button "Baselines"
+  - text: Roles
+  - button "Seed 0" [pressed]
+  - button "Active 0" [pressed]
+  - button "Catalyst 0" [pressed]
+  - text: Pinned
+  - paragraph: Pin a revision from the inspector.
+  - button "Guide & shortcuts"
+  - button "Workspace data"
+  - text: SQLite · Local g0
+- main:
+  - heading "Work board" [level=1]
+  - text: 0 items · 0 done
+  - button "Filters"
+  - button "Inspector"
+  - button "Add work"
+  - region "Work by status":
+    - combobox "View live board or a saved baseline":
+      - option "Live board" [selected]
+    - button "Save baseline"
+    - button "How it works"
+    - heading "Start with one task" [level=2]
+    - paragraph: Add a work item and link the record behind it. Use Move to update its status.
+    - region "To do 0":
+      - heading "To do 0" [level=2]
+      - button "Add to To do"
+      - paragraph: No items
+    - region "In progress 0":
+      - heading "In progress 0" [level=2]
+      - button "Add to In progress"
+      - paragraph: No items
+    - region "In review 0":
+      - heading "In review 0" [level=2]
+      - button "Add to In review"
+      - paragraph: No items
+    - region "Done 0":
+      - heading "Done 0" [level=2]
+      - button "Add to Done"
+      - paragraph: No items
+
+----------------------------------------------------------------------
+Ran 9 tests in 42.950s
+
+FAILED (failures=1)

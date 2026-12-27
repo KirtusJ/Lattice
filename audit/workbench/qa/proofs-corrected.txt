@@ -1,0 +1,116 @@
+make -C backend
+make[1]: Entering directory '<checkout>/backend'
+make[1]: Leaving directory '<checkout>/backend'
+make -C proofs test
+make[1]: Entering directory '<checkout>/proofs'
+Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
+rustc 1.101.0 (4fe83d837 2026-12-22)
+'Lattice.Plane.projectedGap' depends on axioms: [propext, Quot.sound]
+'Lattice.Plane.coincidence' depends on axioms: [propext, Quot.sound]
+'Lattice.Plane.gramSquare' depends on axioms: [propext, Quot.sound]
+'Lattice.Plane.sameGram' depends on axioms: [propext, Quot.sound]
+'Lattice.Plane.noFlatFit' depends on axioms: [propext, Quot.sound]
+'Lattice.Atlas.translation' depends on axioms: [propext, Quot.sound]
+'Lattice.Atlas.uniformScale' depends on axioms: [propext]
+'Lattice.Atlas.scaleOrder' depends on axioms: [propext]
+'Lattice.Atlas.pathRatio' depends on axioms: [propext, Quot.sound]
+'Lattice.Atlas.axisStretchWitness' does not depend on any axioms
+'Lattice.driftIff' depends on axioms: [propext]
+'Lattice.catalystIff' depends on axioms: [propext]
+'Lattice.warningIff' depends on axioms: [propext]
+'Lattice.repairSpec' depends on axioms: [propext]
+'Lattice.roleHistory' depends on axioms: [propext]
+'Lattice.accepted' depends on axioms: [propext]
+'Lattice.exactStates' depends on axioms: [propext, Quot.sound]
+'Lattice.simulation' depends on axioms: [propext]
+'Lattice.closure' depends on axioms: [propext, Quot.sound]
+'Lattice.History.appendOnly' depends on axioms: [propext]
+'Lattice.History.sealCaptures' depends on axioms: [propext]
+'Lattice.History.inspectionStable' depends on axioms: [propext]
+'Lattice.History.exactPaths' depends on axioms: [propext]
+'Lattice.History.immediatelyClosed' depends on axioms: [propext]
+'Lattice.History.unresolvedAtBoundary' depends on axioms: [propext]
+'Lattice.History.Plan.completeAfter' depends on axioms: [propext, Quot.sound]
+'Lattice.History.Plan.headOrder' depends on axioms: [propext, Quot.sound]
+'Lattice.History.Plan.result' depends on axioms: [propext]
+'Lattice.History.Plan.targetsChosen' depends on axioms: [propext, Quot.sound]
+'Lattice.History.Plan.oldEvidence' depends on axioms: [propext]
+'Lattice.History.Cycle.atomicBoundary' depends on axioms: [propext, Quot.sound]
+'Lattice.Volume.tdivBound' depends on axioms: [propext]
+'Lattice.Volume.axisBound' depends on axioms: [propext, Quot.sound]
+'Lattice.Volume.framed' depends on axioms: [propext, Quot.sound]
+'Lattice.Volume.fieldBound' depends on axioms: [propext, Quot.sound]
+'Lattice.Volume.fieldCentered' depends on axioms: [propext]
+'Lattice.Volume.nudged' depends on axioms: [propext]
+'Lattice.Volume.aperture' depends on axioms: [propext]
+'Lattice.Volume.fieldAperture' depends on axioms: [propext]
+'Lattice.Volume.fieldBins' depends on axioms: [propext]
+'Lattice.Volume.between' depends on axioms: [propext]
+'Lattice.Volume.corners' depends on axioms: [propext]
+'Lattice.Volume.coverage' depends on axioms: [propext, Quot.sound]
+'Lattice.Volume.missingCorner' depends on axioms: [propext]
+'Lattice.Volume.tooClose' depends on axioms: [propext]
+'Lattice.Frame.endpoints' depends on axioms: [propext, Quot.sound]
+'Lattice.Frame.hidden' depends on axioms: [propext, Quot.sound]
+'Lattice.Frame.cutWitness' depends on axioms: [propext, Quot.sound]
+'Lattice.Frame.stale' depends on axioms: [propext, Quot.sound]
+'Lattice.Frame.detailVisible' depends on axioms: [propext, Quot.sound]
+'Lattice.Frame.sameFrameWitness' depends on axioms: [propext, Quot.sound]
+'Lattice.RegionBounds.strictCuts' depends on axioms: [propext]
+'Lattice.RegionBounds.conserveRows' depends on axioms: [propext]
+'Lattice.RegionBounds.spatialHalves' depends on axioms: [propext]
+'Lattice.RegionBounds.pageBound' depends on axioms: [propext]
+'Lattice.RegionBounds.directFanout' depends on axioms: [propext]
+'Lattice.Clock.epochMono' depends on axioms: [propext]
+'Lattice.Clock.epochQuiet' depends on axioms: [propext]
+'Lattice.Clock.epochStable' depends on axioms: [propext]
+'Lattice.Clock.epochLinkStable' depends on axioms: [propext]
+'Lattice.Clock.untimed' does not depend on any axioms
+'Lattice.Clock.inclusive' depends on axioms: [propext]
+'Lattice.Clock.localStable' depends on axioms: [propext]
+'Lattice.Clock.stable' depends on axioms: [propext, Quot.sound]
+'Lattice.Clock.linkStable' depends on axioms: [propext, Quot.sound]
+'Lattice.Clock.endpointsAlone' depends on axioms: [propext, Quot.sound]
+<checkout>/proofs/build/Grid.hb: 2320 bytes
+Camera: 729 native projections matched. Splendida accepted 15 states, 8 corners.
+Detected missing corner, zero denominator, changed screen coordinate and changed depth.
+39 frame and coverage statements
+Lean checked observed section links and rejected the empty-link mutation
+<checkout>/proofs/build/Field.hb: 2036 bytes
+343 native axis triples, 343 field projections, 323 tick observations
+Lean checked field and world-time observations and rejected both mutations
+Observed 864 transitions with before, after and lock reads, including historical traces
+Splendida checked 6 graphs × 4 states over 864 real transitions
+Rejected missing start, missing state, wrong acceptance, drift, role, lock and canon branch
+Authored pins: 7 future references denied at their operation and 3 valid controls accepted
+Source reversal: historical roles preserved, drift follows the selected versions
+Glass Bay: 5 states preserved role, payload, locked trace and expected shortest warning distances
+Group sensitivity: clean cycle accepted, stale internal pin, edited past, moved lock and two substituted conflicts detected
+Group grid: {'no drift': 1664, 'success': 1104, 'no canon': 2416} with 1,296 order comparisons
+Lean correctly rejected the changed rollback observation
+Lean kernel checked all 864 observation statements
+3b95ea56b71899ed138157ecfd8321d2c069e511d141052b19cb80f5333335e6 backend/build/liblattice.so
+90e0140816e206f638ecad7c66ae3276dc7f8ba550c06c9c4bdad96daa99e657 backend/mesh.py
+5a35467ec2dfe9314a8b12b11b4a07e2a962d04b36d85d886736b5ebb1a83db5 core/document.py
+f3149fa0459973a1a68ef76495a7d0f947c83f2b66aa86a659f193b03043ddee core/workspace.py
+40358b3ed3d83bd3d781c5b10a551f7bd9b4ac810920de388426e827e678b1da core/regions.py
+bd5594e403bc5bdc5b659cc949d0c401c49f4e162edf459e7b22d33aaf802f59 core/web.py
+c4f462afdd91eb7ac39271422b62b326f0ee3f57bd3c5f6f5c4d2be1c853ec5c core/placement.py
+c58b43f6aa503af64c8d8c2556492a361f851318ab540ec4e51b0db92f47220b examples/Coast.json
+cf0f5e12c66357594134ad0fce1d485621bdfff4dda99045ce282cf94656b8a3 frontend/assets/regions.js
+eb1f70ac87d67682a48027adea21ae2c34b2202486e671a9e85cd94b060f46da core/sample.py
+69d6fc52f54e2c0c2a465d3dfbee43070378e72cbc779cc71b820da9ae066902 core/temporal.py
+cae687c9e075e811884bbfd15a3faab45adb803f5569b3cf8c1358bb78862433 frontend/layout/volume.txt
+6ca43d06f461b224b90afe8a5ed4e3ecff18a68c4b65d1e6b9a485f5925ba228 frontend/layout/field.txt
+c78645390d945f449e1641b918d857e2d8fd304234eccc57c333fe3386611294 build/humboldt
+f103bfa931207c5680ce56a52b883c03344e9ed1118372718b4e5f83583245ae examples/Local-Group.json
+47fe905472959f82f84658b055c4489539123a451a0c79727e966cc1b2f56a3e core/atlas.py
+Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
+'Lattice.Packet.paths' does not depend on any axioms
+'Lattice.Packet.exactVertices' does not depend on any axioms
+'Lattice.Packet.omittedLink' does not depend on any axioms
+'Lattice.Packet.certify' does not depend on any axioms
+'Lattice.Packet.directOrForwarded' does not depend on any axioms
+4 packet refusals, 1 offline acceptance and 2 incorrect distance tables distinguished
+Lean checked 64 guidance lists and rejected the altered direct depth
+make[1]: Leaving directory '<checkout>/proofs'

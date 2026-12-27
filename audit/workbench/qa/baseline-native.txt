@@ -1,0 +1,40 @@
+### proofs
+make -C backend
+make[1]: Entering directory '<checkout>/control/backend'
+make[1]: Leaving directory '<checkout>/control/backend'
+make -C proofs test
+make[1]: Entering directory '<checkout>/control/proofs'
+Traceback (most recent call last):
+  File "<checkout>/control/proofs/replay.py", line 139, in <module>
+    replay(Path(sys.argv[1]).resolve(), *sys.argv[2:])
+  File "<checkout>/control/proofs/replay.py", line 89, in replay
+    demand(sha(module) == MODEL, "Splendida Lean model changed")
+           ^^^^^^^^^^^
+  File "<checkout>/control/proofs/replay.py", line 53, in sha
+    return hashlib.sha256(file.read_bytes()).hexdigest()
+                          ^^^^^^^^^^^^^^^^^
+  File "<python>/pathlib.py", line 1019, in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+  File "<python>/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<checkout>/control/proofs/proof/lean/Splendida/Invariant.lean'
+make[1]: *** [Makefile:8: test] Error 1
+make[1]: Leaving directory '<checkout>/control/proofs'
+make: *** [Makefile:43: proofs] Error 2
+
+### scaleGrid
+Traceback (most recent call last):
+  File "<checkout>/control/audit/atlas/science/grid.py", line 91, in <module>
+    run()
+  File "<checkout>/control/audit/atlas/science/grid.py", line 59, in run
+    assert hashlib.sha256(model.read_bytes()).hexdigest() == MODEL
+                          ^^^^^^^^^^^^^^^^^^
+  File "<python>/pathlib.py", line 1019, in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+  File "<python>/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<checkout>/control/proof/lean/Splendida/Invariant.lean'

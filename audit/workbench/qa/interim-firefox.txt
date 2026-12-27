@@ -1,0 +1,8 @@
+### tour
+Traceback (most recent call last):
+  File "<checkout>/demo/check.py", line 138, in <module>
+    run(Path(sys.argv[1]).resolve())
+  File "<checkout>/demo/check.py", line 55, in run
+    assert "<title>Lattice · Interactive tour</title>" in html
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

@@ -1,0 +1,274 @@
+### volume_time
+Playwright 1.62.0 Chromium 158.0.8127.0
+test_same_snapshot_through_views (__main__.Volume.test_same_snapshot_through_views) ... ok
+test_compare_reference_and_axis_reset (__main__.Volume.test_compare_reference_and_axis_reset) ... ok
+test_world_span_precision (__main__.Volume.test_world_span_precision) ... ok
+test_new_world_record (__main__.Volume.test_new_world_record) ... FAIL
+test_full_field_and_time (__main__.Volume.test_full_field_and_time) ... ok
+test_assessment_does_not_travel_with_repair (__main__.Volume.test_assessment_does_not_travel_with_repair) ... ok
+test_detached_judgment_does_not_return_after_rollback (__main__.Volume.test_detached_judgment_does_not_return_after_rollback) ... ok
+test_regatta_triage (__main__.Volume.test_regatta_triage) ... ok
+test_orbit_about_located_record_and_scrub (__main__.Volume.test_orbit_about_located_record_and_scrub) ... ok
+
+======================================================================
+FAIL: test_new_world_record (__main__.Volume.test_new_world_record)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<checkout>/test/volume_time.py", line 130, in test_new_world_record
+    expect(self.find('#spaceDust')).to_be_visible()
+  File "<packages>/playwright/sync_api/_generated.py", line 23332, in to_be_visible
+    self._sync(
+  File "<packages>/playwright/_impl/_sync_base.py", line 115, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "<packages>/playwright/_impl/_assertions.py", line 852, in to_be_visible
+    await self._expect_impl(
+  File "<packages>/playwright/_impl/_assertions.py", line 128, in _expect_impl
+    _record_soft_or_raise(
+  File "<packages>/playwright/_impl/_assertions.py", line 60, in _record_soft_or_raise
+    raise error
+AssertionError: Locator expected to be visible
+Actual value: hidden
+Call log:
+  - Expect "to_be_visible" with timeout 5000ms
+  - waiting for locator("#spaceDust")
+    13 × locator resolved to <canvas width="922" height="768" id="spaceDust" aria-hidden="true"></canvas>
+       - unexpected value "hidden"
+
+Aria snapshot:
+- link "Skip to workspace":
+  - /url: "#stage"
+- banner:
+  - text: Lattice
+  - button "Untitled"
+  - button "Search workspace": Search records Ctrl K
+  - button "Command line"
+  - button "Settings"
+  - button "New record"
+- navigation "Workspace views":
+  - text: Workspace
+  - button "Board"
+  - button "Mesh"
+  - button "Regions"
+  - button "Records"
+  - button "Review"
+  - button "Protocols"
+  - button "Baselines"
+  - text: Roles
+  - button "Seed 0" [pressed]
+  - button "Active 0" [pressed]
+  - button "Catalyst 0" [pressed]
+  - text: Pinned
+  - paragraph: Pin a revision from the inspector.
+  - button "Guide & shortcuts"
+  - button "Workspace data"
+  - text: SQLite · Local g0
+- main:
+  - heading "Work board" [level=1]
+  - text: 0 items · 0 done
+  - button "Filters"
+  - button "Inspector"
+  - button "Add work"
+  - region "Work by status":
+    - combobox "View live board or a saved baseline":
+      - option "Live board" [selected]
+    - button "Save baseline"
+    - button "How it works"
+    - heading "Start with one task" [level=2]
+    - paragraph: Add a work item and link the record behind it. Use Move to update its status.
+    - region "To do 0":
+      - heading "To do 0" [level=2]
+      - button "Add to To do"
+      - paragraph: No items
+    - region "In progress 0":
+      - heading "In progress 0" [level=2]
+      - button "Add to In progress"
+      - paragraph: No items
+    - region "In review 0":
+      - heading "In review 0" [level=2]
+      - button "Add to In review"
+      - paragraph: No items
+    - region "Done 0":
+      - heading "Done 0" [level=2]
+      - button "Add to Done"
+      - paragraph: No items
+
+----------------------------------------------------------------------
+Ran 9 tests in 31.812s
+
+FAILED (failures=1)
+
+### volume_picking
+Playwright 1.62.0 Chromium 158.0.8127.0
+test_overlap_mouse (__main__.Picking.test_overlap_mouse) ... ok
+test_overlap_touch (__main__.Picking.test_overlap_touch) ... ok
+test_peel_orbit_and_reset (__main__.Picking.test_peel_orbit_and_reset) ... ok
+test_pan_turn_and_flat_switch (__main__.Picking.test_pan_turn_and_flat_switch) ... ok
+test_time_and_workspace_use_distinct_selection (__main__.Picking.test_time_and_workspace_use_distinct_selection) ... FAIL
+
+======================================================================
+FAIL: test_time_and_workspace_use_distinct_selection (__main__.Picking.test_time_and_workspace_use_distinct_selection)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<checkout>/test/volume_picking.py", line 100, in test_time_and_workspace_use_distinct_selection
+    expect(self.find('#timeRoom #hint')).to_contain_text('Field pack · v1')
+  File "<packages>/playwright/sync_api/_generated.py", line 22016, in to_contain_text
+    self._sync(
+  File "<packages>/playwright/_impl/_sync_base.py", line 115, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "<packages>/playwright/_impl/_assertions.py", line 303, in to_contain_text
+    await self._expect_impl(
+  File "<packages>/playwright/_impl/_assertions.py", line 128, in _expect_impl
+    _record_soft_or_raise(
+  File "<packages>/playwright/_impl/_assertions.py", line 60, in _record_soft_or_raise
+    raise error
+AssertionError: Locator expected to contain text 'Field pack · v1'
+Actual value:
+Call log:
+  - Expect "to_contain_text" with timeout 5000ms
+  - waiting for locator("#timeRoom #hint")
+    13 × locator resolved to <div id="hint" hidden="" role="tooltip"></div>
+       - unexpected value ""
+
+Aria snapshot:
+- link "Skip to workspace":
+  - /url: "#stage"
+- banner:
+  - text: Lattice
+  - button "Glass Bay"
+  - button "Search workspace": Search records Ctrl K
+  - button "Command line"
+  - button "Settings"
+  - button "New record"
+- navigation "Workspace views":
+  - text: Workspace
+  - button "Board"
+  - button "Mesh"
+  - button "Regions"
+  - button "Records 17"
+  - button "Review 2"
+  - button "Protocols 2"
+  - button "Baselines"
+  - text: Roles
+  - button "Seed 3" [pressed]
+  - button "Active 8" [pressed]
+  - button "Catalyst 6" [pressed]
+  - text: Pinned
+  - button "Follows selection · camera v1": Camera v1
+  - button "Follows selection · gauge v2": Tide gauge v2
+  - button "Follows selection · pack v1": Field pack v1
+  - button "Guide & shortcuts"
+  - button "Workspace data"
+  - text: SQLite · Local g1
+- main:
+  - heading "Dependency mesh" [level=1]
+  - text: 17 records · 23 links
+  - button "Filters"
+  - button "Inspector" [pressed]
+  - button "Explore time 18 revisions · 1 saved"
+- complementary "Record inspector":
+  - text: Inspector
+  - button "Remove record shortcut" [pressed]
+  - button "Close inspector"
+  - text: Catalyst Decision v1
+  - heading "Camera" [level=2]
+  - button "Details" [pressed]
+  - button "Versions"
+  - button "Payload"
+  - paragraph: Use the Reef camera for the morning survey. The gauge reading was below the 90 cm cutoff.
+  - strong: Input needs review
+  - paragraph: Tide gauge is pinned at v1. Selected version is v2.
+  - button "Review pins"
+  - text: Facts Lens
+  - strong: Macro
+  - text: Station
+  - strong: Reef
+  - text: Inputs 2
+  - button "Tide gauge cites v1"
+  - button "Photo rule follows v1"
+  - text: Uses this revision 2
+  - button "Crew note uses v1"
+  - button "Shot list uses v1"
+  - text: Guidance 2
+  - strong: Photo rule · v1 · Use
+  - paragraph: Use Reef below 90 cm. Switch to Dune at 90 cm or above.
+  - strong: Photo rule · v1 · Avoid
+  - paragraph: Do not infer a camera change from a warning alone.
+  - text: Glass Bay · 2026-12-26 · camera
+  - button "Revise"
+  - button "Link"
+  - button "More actions"
+- dialog "Explore time":
+  - button "Close time view": Back
+  - text: Time Glass Bay · g1
+  - group "Time axis":
+    - button "Revisions" [pressed]
+    - button "Baselines"
+    - button "World"
+  - button "Details" [expanded]
+  - region "Interactive dependency graph":
+    - group "Relationship graph":
+      - button "Frame archive, Catalyst, version 1": Frame archive
+      - button "Camera, Catalyst, version 1, needs review": Camera
+      - button "Colour check, Seed, version 1": Colour check
+      - button "Crew note, Active, version 1": Crew note
+      - button "East transect, Active, version 1": East transect
+      - button "Tide gauge, Active, version 2" [pressed]: Tide gauge
+      - button "Night handoff, Active, version 1": Night handoff
+      - button "Kelp cover, Seed, version 1": Kelp cover
+      - button "Shore map, Catalyst, version 1": Shore map
+      - button "File naming, Catalyst, version 1": File naming
+      - button "Field pack, Catalyst, version 1": Field pack
+      - button "Open questions, Seed, version 1": Open questions
+      - button "Bay report, Active, version 1": Bay report
+      - button "Photo rule, Catalyst, version 1": Photo rule
+      - button "Contact sheet, Active, version 1": Contact sheet
+      - button "Shot list, Active, version 1": Shot list
+      - button "Pier marker, Active, version 1, needs review": Pier marker
+    - button "Field"
+    - button "Camera and depth controls"
+    - button "Zoom out"
+    - button "100%"
+    - button "Zoom in"
+    - button "Fit mesh"
+    - button "Locate selection in 3D"
+  - region "Frame inspector":
+    - text: In this frame
+    - combobox "Choose record in frame":
+      - option "Frame archive · v1 / archive"
+      - option "Camera · v1 / camera"
+      - option "Colour check · v1 / colour"
+      - option "Crew note · v1 / crew"
+      - option "East transect · v1 / east"
+      - option "Tide gauge · v2 / gauge" [selected]
+      - option "Night handoff · v1 / handoff"
+      - option "Kelp cover · v1 / kelp"
+      - option "Shore map · v1 / map"
+      - option "File naming · v1 / naming"
+      - option "Field pack · v1 / pack"
+      - option "Open questions · v1 / questions"
+      - option "Bay report · v1 / report"
+      - option "Photo rule · v1 / rule"
+      - option "Contact sheet · v1 / sheets"
+      - option "Shot list · v1 / shots"
+      - option "Pier marker · v1 / station"
+    - heading "Tide gauge" [level=2]
+    - text: Active · v2 · Observation Untimed
+    - paragraph: Calibration corrected the simulated reading to 103 cm. Check the camera choice before using the shot list.
+    - button "Open v2 in live workspace"
+    - heading "Inputs · 0" [level=3]
+    - text: gauge · from v1 2026-12-26 07:18:00 UTC
+  - strong: Tide gauge · v2
+  - text: 17 records · 23 links
+  - button "Compare from here"
+  - button "Previous frame"
+  - button "Play": ▶
+  - button "Next frame" [disabled]
+  - slider "Time frame": "18"
+  - text: 18 / 18 2026-12-26 07:18:00 UTC · Latest revision per ID in file order. Selection and canon changes are not recorded here.
+
+----------------------------------------------------------------------
+Ran 5 tests in 12.003s
+
+FAILED (failures=1)

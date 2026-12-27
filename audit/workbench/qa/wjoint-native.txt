@@ -1,0 +1,11 @@
+### judgments
+Traceback (most recent call last):
+  File "<checkout>/audit/workbench/judgments/replay.py", line 5, in <module>
+    from core.document import Fault, MAX_RECORDS, blank, digest, encoded, validate
+ModuleNotFoundError: No module named 'core'
+
+### stressmenu
+Traceback (most recent call last):
+  File "<checkout>/audit/workbench/host/contention.py", line 8, in <module>
+    from core.document import digest
+ModuleNotFoundError: No module named 'core'
