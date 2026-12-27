@@ -44,3 +44,21 @@ environment. The renderer uses the bundled Inter font and Chromium. Run
 `python3 brand/check.py` to compare opaque interface inks over the specified
 backgrounds. This limited calculation cannot certify the appearance of
 overlaid data, gradients, interaction states or accessibility.
+
+## The workbench in print
+
+“Keep the work and its reasons together” describes the common reference
+in the mark. The [overview](../docs/Lattice-Overview.pdf) starts with
+one decision and follows it across the project. The
+[specification](../docs/Lattice-Specification.pdf) gives the constraints
+behind each action. Their covers use the same lattice from opposite
+themes. The warm line identifies one reference through three selections.
+
+To reproduce the documents from a complete checkout, use Python 3.11+
+with ReportLab, FontTools, Brotli and Pillow. The supplied Inter and
+Plex files provide the embedded faces. Run
+`python3 brand/books.py` from the project root. Set `BOOK_OUT` to an
+existing scratch directory to avoid replacing the tracked files.
+`python3 brand/render.py` regenerates the two banners with Playwright
+and Chromium. Local rasterization and font library versions can change
+bytes. The current manifest identifies the published copies.

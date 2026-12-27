@@ -214,7 +214,11 @@ if __name__=="__main__":
     if not __debug__:
         raise SystemExit("Run without -O")
     if len(sys.argv)==1:
-        replay()
+        if (ROOT/"audit/workbench/catalogue.py").is_file():
+            print("Checking the current gallery. Replay the historical ledger at 7f98dd8.", flush=True)
+            subprocess.run([sys.executable, "-B", "audit/workbench/catalogue.py"], cwd=ROOT, check=True)
+        else:
+            replay()
     elif len(sys.argv)==3:
         {"start":start,"retarget":retarget,"finish":finish}[sys.argv[1]](Path(sys.argv[2]).resolve())
     else:

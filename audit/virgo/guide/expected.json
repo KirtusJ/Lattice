@@ -1,38 +1,13 @@
 [
   {
     "page": "README.md",
-    "path": "docs/screens/virgo.png",
-    "alt": "Milky Way selected in amber on the Virgo Supercluster regional map. The Virgo Cluster lies to the left of the Local Group in this view."
-  },
-  {
-    "page": "README.md",
-    "path": "docs/screens/atlas.png",
-    "alt": "The Milky Way and Andromeda in a three-dimensional selection from the Local Group."
-  },
-  {
-    "page": "README.md",
-    "path": "docs/screens/regions-coast.webp",
-    "alt": "Coast in Regions, with four visible records and four outlined destinations."
+    "path": "docs/screens/opening.png",
+    "alt": "First Light work board. A changed gallery booking affects an invitation in review and the task of sending it."
   },
   {
     "page": "README.md",
     "path": "docs/screens/regions-field.webp",
-    "alt": "Strata in Field with outlined groups and the quartz arch selected."
-  },
-  {
-    "page": "README.md",
-    "path": "docs/screens/delta.webp",
-    "alt": "The fifth era of Nine Knocks compared with the first. Entering records have dotted rings."
-  },
-  {
-    "page": "README.md",
-    "path": "docs/screens/compare.webp",
-    "alt": "Comparing the two cargo counts before revising an input in Archipelago."
-  },
-  {
-    "page": "README.md",
-    "path": "docs/screens/citations.png",
-    "alt": "The third bell splits into a corrected gauge and a staff reading. Both lead back to Glassfin Observatory v1."
+    "alt": "Strata in Field. Outlined regions surround a selected quartz arch."
   },
   {
     "page": "docs/atlas.md",
@@ -53,6 +28,31 @@
     "page": "docs/atlas.md",
     "path": "docs/screens/overlap.png",
     "alt": "M 32 remains visible inside Andromeda’s translucent X–Y projection."
+  },
+  {
+    "page": "docs/example/README.md",
+    "path": "docs/screens/compare.webp",
+    "alt": "Comparing cargo counts in Archipelago before revising a citation."
+  },
+  {
+    "page": "docs/example/README.md",
+    "path": "docs/screens/delta.webp",
+    "alt": "The fifth era of Nine Knocks compared with the first."
+  },
+  {
+    "page": "docs/example/README.md",
+    "path": "docs/screens/virgo.png",
+    "alt": "Milky Way selected on the Virgo Supercluster regional map."
+  },
+  {
+    "page": "docs/example/README.md",
+    "path": "docs/screens/atlas.png",
+    "alt": "The Milky Way and Andromeda in the three-dimensional Local Group selection."
+  },
+  {
+    "page": "docs/example/README.md",
+    "path": "docs/screens/citations.png",
+    "alt": "The third bell splits into a corrected gauge and a staff reading. Both lead back to Glassfin Observatory."
   },
   {
     "page": "docs/operator.md",
@@ -88,5 +88,25 @@
     "page": "docs/volume.md",
     "path": "docs/screens/archipelago-time.webp",
     "alt": "A one-day slice of the full trade graph. The event, supporting plans and one outside citation are inspectable."
+  },
+  {
+    "page": "docs/work.md",
+    "path": "docs/screens/inspect.png",
+    "alt": "The inspector shows a changed Gallery booking and Jules’s disagreement on the selected invitation."
+  },
+  {
+    "page": "docs/work.md",
+    "path": "docs/screens/earlier.png",
+    "alt": "The saved B1 selection shows Send invitations in Done while live work has moved to In review."
+  },
+  {
+    "page": "docs/work.md",
+    "path": "docs/screens/light.png",
+    "alt": "The opening board in the light theme, with two completed work items and two open checks."
+  },
+  {
+    "page": "docs/work.md",
+    "path": "docs/screens/portrait.png",
+    "alt": "The To do column and the start of In progress on a narrow screen."
   }
 ]

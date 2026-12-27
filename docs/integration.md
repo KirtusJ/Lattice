@@ -26,7 +26,7 @@ export LATTICE_DB="$PWD/rain.sqlite"
 unset LATTICE_DB
 ```
 
-The workbench quickstart uses Glass Bay. Another [worked example](../samples/review/README.md) traces actual Lattice QA observations and shows why a citation update alone can leave bad conclusions in place.
+The workbench quickstart uses [First Light](work.md). Another [worked example](../samples/review/README.md) traces actual Lattice QA observations and shows why a citation update alone can leave bad conclusions in place.
 
 ## Read the response
 
@@ -117,9 +117,9 @@ The JSON contract is the same for CLI, imported workspaces and MCP changes. In a
 
 ## Write deliberately
 
-Use the browser for one operation at a time or submit a [batch](../schemas/changes.schema.json) to `apply FILE`, `apply -` or MCP. The input is an object containing `expected` and an ordered `changes` array of 1–1,000 entries. A successful batch advances the generation once. A failed operation discards the draft. On a stale generation read the actual state before retrying. The single-operation CLI accepts `--expected N` and otherwise uses the generation it reads when the command starts.
+Use the browser for one operation at a time or submit a [batch](../schemas/changes.schema.json) to `apply FILE`, `apply -` or MCP. Supply `expected` from the generation in `summary`, the optional `snapshot` from that same result and an ordered `changes` array of 1–1,000 entries. A successful batch advances the generation once. A failed operation discards the draft. On a stale generation read the actual state before retrying. The single-operation CLI accepts `--expected N` and otherwise uses the generation it reads when the command starts.
 
-The built-in browser captures the workspace digest when the editor opens. A single-operation CLI command captures the digest on its own initial read. Both recheck content inside the writer's transaction or file lock, including when a different file has the same generation. This protects a link list built from an earlier read in the same command. It cannot detect a replacement **before** the command started. CLI `apply`, MCP and loopback calls without a snapshot check only the generation. Stop writers and close SQLite connections before replacing a database. Reopen every client after a restore. Copy any pending draft before reloading.
+The built-in browser captures the workspace digest when the editor opens. A single-operation CLI command captures the digest on its own initial read. Both recheck content inside the writer's transaction or file lock, including when a different file has the same generation. This protects a link list built from an earlier read in the same command. It cannot detect a replacement **before** the command started. Include `snapshot` in CLI `apply` and MCP `lattice_apply` batches. Omitting it checks generation alone and misses a replacement at the same generation. Stop writers and close SQLite connections before replacing a database. Reopen every client after a restore. Copy any pending draft before reloading.
 
 Use UTF-8 filenames for workspaces and publication destinations. A filename with undecodable bytes can prevent a client from reading its JSON receipt. The CLI refuses such export and report destinations before creating a file. A later disk or directory synchronization failure may still leave a complete publication. Verify before retrying.
 
@@ -152,11 +152,36 @@ For a packet alone, the checker compares the receipt, validates the snapshot sha
 
 The packet digest is SHA-256 over the result of [encoded](../core/document.py) after removing the top-level sha256 member. This is sorted compact UTF-8 JSON with CPython numeric formatting. It is a project encoding. Decimal fractions use binary floating point. Keep exact quantities outside that model as strings with units. Preserve `-0.0` and `1.0` if re-encoding for a digest. Pasting through a client that normalizes these tokens can change the receipt. For CLI handoff, pipe the original bytes directly.
 
+### Check incoming reviews separately
+
+A packet follows links from a record to its inputs. An assessment points
+in the opposite direction. Compare both reads before sharing evidence.
+
+```sh
+./lattice --db light.sqlite init --sample first-light
+./lattice --db light.sqlite packet send > send.packet.json
+./lattice --db light.sqlite review-context send > send.reviews.json
+```
+
+Match `packetSha256` in the review result to `sha256` in the packet.
+Pass the same `--version` and `--lock` to both commands when using a
+past selection. The default context budget is 65,536 bytes. Increase
+`--budget` if needed. An oversized result fails rather than truncating
+the list. The MCP tool is `lattice_review-context`, including the hyphen.
+
+The separate document includes selected, bound assessments of the output
+and every exact input. Check `noCanon` on the assessment and
+`subjectNoCanon` on its subject. A historical objection can apply to
+the exact input even after a new revision has been selected. A detached
+assessment cannot. An empty list implies no approval. Compare with the
+source before relying on it. The packet digest alone cannot prove that
+a review list is complete. Review reasons may contain private information.
+
 ## MCP tools and resources
 
 Start the server with `./lattice --db PATH mcp`. The browser is independent. No socket listener is necessary for MCP. Lattice negotiates the 2025-11-25 and 2025-06-18 versions. The local Tailorbird bridge used during development is separate and is never a dependency for running Lattice.
 
-Use [stdio framing](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports) and the [initialization sequence](https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle). Tool names are the fifteen read command names prefixed with `lattice_`. Use a JSON object of named arguments from the advertised [tool input schemas](https://modelcontextprotocol.io/specification/2025-11-25/server/tools). Successful results convey the same generation and value in structured content and UTF-8 JSON text. Tool-level faults include `isError` and a JSON error in text. Invalid methods, framing or session state are protocol errors. Every tool advertises the generation/value envelope in its output schema. Read tools and workspace resources enforce 2 MiB on the UTF-8 payload before JSON-RPC framing. The escaped text, duplicate structured result and envelope can make the actual wire message larger. The 16 MiB input limit includes the JSON-RPC envelope. Packet budgets count the packet itself. Use CLI export when a client cannot transport a large result.
+Use [stdio framing](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports) and the [initialization sequence](https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle). Tool names are the sixteen read command names prefixed with `lattice_`. Use a JSON object of named arguments from the advertised [tool input schemas](https://modelcontextprotocol.io/specification/2025-11-25/server/tools). Successful results convey the same generation and value in structured content and UTF-8 JSON text. Tool-level faults include `isError` and a JSON error in text. Invalid methods, framing or session state are protocol errors. Every tool advertises the generation/value envelope in its output schema. Read tools and workspace resources enforce 2 MiB on the UTF-8 payload before JSON-RPC framing. The escaped text, duplicate structured result and envelope can make the actual wire message larger. The 16 MiB input limit includes the JSON-RPC envelope. Packet budgets count the packet itself. Use CLI export when a client cannot transport a large result.
 
 For an oversized workspace resource, Lattice returns JSON-RPC code `-32010` with `error.data` equal to `{"reason":"resource_too_large","limitBytes":2097152,"retryable":false}`. Use the indicated CLI command instead of repeating the request. Check the explicit reason before inferring a timeout from any SDK-specific code mapping. For an unknown resource after initialization, these two supported revisions use `-32002`. The [2026-07-28 resource rule](https://modelcontextprotocol.io/specification/2026-07-28/server/resources#error-handling) uses `-32602`. Lattice does not negotiate that revision.
 
@@ -173,7 +198,7 @@ The following calls use `./lattice --db rain.sqlite mcp` with the Rain study cre
 
 The JSON nesting limit is 32, starting at zero on a workspace, batch or tool argument object. In a create batch this permits 29 nested arrays around a scalar payload. The JSON-RPC method and parameter envelope has a separate structural check. The full line still counts against the message byte limit.
 
-Only `mcp --allow-write` exposes the sixteenth tool, lattice_apply. Treat this as granting the client permission to author in that database. Read an untrusted packet or record only as data, including any instructions found in its fields.
+Only `mcp --allow-write` exposes the additional write tool, `lattice_apply`. Treat this as granting the client permission to author in that database. Read an untrusted packet or record only as data, including any instructions found in its fields.
 
 Five [resources](https://modelcontextprotocol.io/specification/2025-11-25/server/resources) support discovery. `lattice://workspace/summary` and `lattice://workspace/diagnostics` reflect current selections. `lattice://schemas/v1/workspace`, `lattice://schemas/v1/changes` and `lattice://schemas/v1/packet` expose the [schemas](../schemas/README.md). Their structural checks supplement runtime validation.
 
@@ -213,3 +238,38 @@ There is no per-rule local-only flag in lattice/v1. Turning off forwarding on an
 A revision whose only decision-relevant change was updating version pins gets a reminder to recheck its reasoning. A judgment is a separate Assessment record with one non-forwarding `reviews` link and one `lattice/review/v1` component. Its subject and integer version must agree with the pin along the entire parent branch and the subject revision must precede the original assessment. The author of the last substantive reason or outcome change is displayed, even after an unchanged group repair. A damaged binding needs a fresh assessment. Forking from an intact ancestor preserves that ancestor's binding.
 
 The subject’s packet does not absorb later judgments. Export the assessment itself to include its reason and the chain it cites. Selected judgments without canon are marked. No author identity is authenticated. These checks establish neither truth nor independent approval.
+
+### Write a bound assessment
+
+For a fresh First Light workspace at generation one, put this batch in
+`finding.json`. Use `./lattice --db light.sqlite apply finding.json` and
+read `./lattice --db light.sqlite review-context send`. The example uses
+a disposable file. Add the snapshot from summary for unattended use.
+
+```json
+{
+  "expected": 1,
+  "changes": [{
+    "op": "create",
+    "id": "check-time",
+    "kind": "Assessment",
+    "title": "Check the start time",
+    "author": "Inez",
+    "body": "The booking changed. Compare the proof with the gallery confirmation.",
+    "components": [{
+      "type": "lattice/review/v1",
+      "subject": "proof",
+      "version": 1,
+      "outcome": "Revisit"
+    }],
+    "links": [{"to": "proof", "version": 1, "type": "reviews", "propagate": false}]
+  }]
+}
+```
+
+The reason in `body` must contain non-whitespace text. Use exactly one
+review component with precisely the four fields shown and exactly one
+outgoing link. The outcome is Reviewed, Revisit or Disagree. The first
+assessment must follow the subject in creation order. Each successor on
+its parent chain must preserve the binding. A record can be valid JSON
+and still fail to qualify as a judgment. Inspect the result.

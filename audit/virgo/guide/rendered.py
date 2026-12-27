@@ -16,15 +16,15 @@ ROOT = HERE.parents[2]
 BANNER = """<picture>
   <source media="(prefers-color-scheme: dark)" srcset="brand/night.png">
   <source media="(prefers-color-scheme: light)" srcset="brand/day.png">
-  <img width="100%" src="brand/day.png" alt="Lattice. Trace a decision through space and time. A warm reference connects three planes of changing evidence.">
+  <img width="100%" src="brand/day.png" alt="Lattice. Keep the work and its reasons together. A warm reference connects three planes of changing evidence.">
 </picture>"""
 
 
 def guides(root):
     pages = ["README.md", *sorted(p.relative_to(root).as_posix()
                                   for p in (root / "docs").rglob("*.md"))]
-    if (root / "audit/virgo/README.md").is_file():
-        pages.append("audit/virgo/README.md")
+    if (root / "audit/workbench/README.md").is_file():
+        pages.append("audit/workbench/README.md")
     return pages
 
 
@@ -171,6 +171,13 @@ def redirect(root, *, replay=True, ledger=False):
     """Route old read-only commands without applying old receipts to a new build."""
     version = subprocess.check_output([root / "lattice", "--version"], cwd=root,
                                       text=True, timeout=20).strip().split()[-1]
+    if version == "workbench":
+        if not replay:
+            raise SystemExit("Use a historical checkout for historical writers.")
+        current(root)
+        if ledger:
+            subprocess.run([sys.executable, "-B", "audit/workbench/catalogue.py"], cwd=root, check=True)
+        raise SystemExit(0)
     if version == "1.0.0-alpha.5":
         return
     note = "For the alpha.5 ledger replay use commit 66209d162ecd09458e5706e6e7d16e1e1da49858."

@@ -83,7 +83,7 @@ def diagram(night):
                '<path d="m18 2 14 8v16l-14 8-14-8V10zM4 10l14 8 14-8M18 18v16"/><path d="M11 6v15l14 9M25 6v15L11 30"/>'
                f'<circle cx="18" cy="18" r="3.5" fill="{amber}" stroke="none"/></g>'
                f'<text font-family="Inter" font-size="134" font-weight="625" x="228" y="231" fill="{ink}" letter-spacing="-7.5">Lattice</text>'
-               f'<text font-family="Inter" font-size="36" font-weight="440" letter-spacing="-.9" x="97" y="313" fill="{copy}">Trace a decision through space and time.</text></svg>')
+               f'<text font-family="Inter" font-size="34" font-weight="440" letter-spacing="-.9" x="97" y="313" fill="{copy}">Keep the work and its reasons together.</text></svg>')
     return ''.join(svg)
 
 

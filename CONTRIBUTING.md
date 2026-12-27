@@ -27,3 +27,22 @@ Start from the disposable Nine Knocks example. Choose a label in `frontend/time.
 Browser tests require the Python Playwright package and an installed browser. The review used Playwright 1.62.0. The default browser is Chromium. Set `LATTICE_CHROMIUM` for a nondefault executable or `LATTICE_ENGINE=firefox` for the alternate runner in `test/browser.py`. Firefox uses touch emulation without the Chromium mobile viewport flag or clipboard permissions. For the separate offline tour checker use `TOUR_ENGINE=firefox`. See [how to regenerate the reader](demo/README.md). Recheck both the generated file and the live application after shared renderer changes.
 
 When reporting a failure include the build, exact input or a public substitute, expected and observed answers, and the smallest repeatable check. Avoid posting private workspace exports or live session credentials. Keep a failing test and a known-good comparison. The [current assessment](audit/volume/README.md) distinguishes tested behavior from remaining questions.
+
+## Workbench changes
+
+A work item is an ordinary record. Keep the state projection in
+`core/board.py` and the interactions in `frontend/assets/board.js`.
+The board and the review page should agree on a visible reason for a
+warning. Keep raw diagnostics independent of the queue filters.
+
+Use a temporary directory for each run. From the repository root,
+`python3 -m unittest test.test_first_light test.test_board` exercises
+the workflow. With Playwright and installed browsers, run
+`python3 test/board_browser.py` and `python3 test/draft_browser.py`.
+Set `LATTICE_ENGINE=firefox` to repeat in Firefox.
+
+Before replacing any screenshot, compare the source workspace, camera,
+theme, selection and layout with the published caption. See the
+[gallery procedure](audit/workbench/gallery.md). Update the manifest
+only after testing a clean checkout. Keep earlier reports pinned to
+the code they examined.

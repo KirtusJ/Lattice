@@ -31,3 +31,36 @@ unset LATTICE_DB
 ```
 
 Expected result is one output, seven exact inputs, eight relationships, maximum depth four, no applicable protocols, one warning and 3,657 canonical bytes. The CLI adds a newline when writing the JSON packet. The optional receipt comparison refers to the embedded content checksum. The receiptMatched field is true only when an expected checksum was supplied and matched. Look at the checked field for the scope of the comparison.
+
+## Browse the examples by question
+
+### Which work depends on a changed count?
+
+Archipelago keeps two different cargo counts. Compare the original
+manifest and the revision side by side before updating the plan.
+
+![Comparing cargo counts in Archipelago before revising a citation.](../screens/compare.webp)
+
+### What appeared between two moments?
+
+Use the offline tour to compare the first and fifth eras of Nine Knocks.
+Dotted rings identify records entering the displayed interval.
+
+![The fifth era of Nine Knocks compared with the first.](../screens/delta.webp)
+
+### Which distance is the map showing?
+
+[Virgo](../virgo.md) gives the regional context. [Local Group](../atlas.md)
+ends at individual galaxy centres. Follow the scale bar, then read the
+measurement notes before interpreting a visual cluster.
+
+![Milky Way selected on the Virgo Supercluster regional map.](../screens/virgo.png)
+
+![The Milky Way and Andromeda in the three-dimensional Local Group selection.](../screens/atlas.png)
+
+### Which readings support a specific result?
+
+The Third Bell offline reader shows where the two branches
+meet. Select a record in the map to read its exact revision.
+
+![The third bell splits into a corrected gauge and a staff reading. Both lead back to Glassfin Observatory.](../screens/citations.png)
