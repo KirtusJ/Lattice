@@ -13,6 +13,7 @@ from unittest import TestCase
 from unittest.mock import patch
 
 from adapters.mongo.__main__ import Parser
+from core import storage
 from core.document import Fault, blank, digest
 from core.mcp_stdio import Server
 from core.storage import Store
@@ -87,7 +88,9 @@ class HostReliability(TestCase):
         active = {key: library.get(key) for key in ["main", *keys[:3]]}
         for ws in active.values():
             ws.handle({"action": "state"})
-        first = library.list()
+        with patch("core.storage.validate", wraps=storage.validate) as validate:
+            first = library.list()
+            self.assertEqual(validate.call_count, 4)
         self.assertEqual(len(first), 8)
         self.assertTrue(all(library.get(key) is ws for key, ws in active.items()))
         with patch("core.storage.validate", side_effect=AssertionError("cold validation")):
@@ -101,6 +104,19 @@ class HostReliability(TestCase):
         target.write_bytes(b"{")
         self.assertTrue(item()["disabled"])
 
+    def test_menu_and_open_agree_when_a_second_driver_appears(self):
+        library = Library(self.store())
+        key = library.create(blank("Document"), "document")["key"]
+        original = library.get(key)
+        self.assertEqual(original.current()["name"], "Document")
+        sibling = Store(library.folder / (key + ".sqlite"))
+        sibling.init(blank("SQL"))
+        self.assertEqual(library.list()[1]["name"], "SQL")
+        self.assertEqual(library.get(key).current()["name"], "SQL")
+        sibling.path.unlink()
+        self.assertEqual(library.list()[1]["name"], "Document")
+        self.assertIs(library.get(key), original)
+
     def test_listing_observes_uncheckpointed_wal(self):
         store = self.store("main.sqlite")
         library = Library(store)
@@ -111,6 +127,18 @@ class HostReliability(TestCase):
             self.assertEqual(library.list()[0]["records"], 0)
             store.commit([create("note")], 0)
             self.assertEqual(library.list()[0]["records"], 1)
+
+    def test_menu_rechecks_sql_key_even_if_stat_matches(self):
+        store = self.store("main.sqlite")
+        library = Library(store)
+        with patch("core.web.fingerprint", return_value=(1, 2, 3, 4)):
+            self.assertEqual(library.list()[0]["name"], "main.sqlite")
+            restored = self.store("restored.sqlite")
+            restored.path.replace(store.path)
+            self.assertEqual(library.list()[0]["name"], "restored.sqlite")
+            with closing(sqlite3.connect(store.path)) as db, db:
+                db.execute("DELETE FROM workspace")
+            self.assertTrue(library.list()[0]["disabled"])
 
     def test_json_final_component_checked_at_open(self):
         store, other = self.store(), self.store("replacement.json")
@@ -136,6 +164,17 @@ class HostReliability(TestCase):
                         with self.assertRaises(Fault):
                             action()
                 path.unlink()
+
+    def test_sql_publication_refuses_orphan_companions(self):
+        store = Store(self.root / "fresh.sqlite")
+        old = Path(str(store.path) + "-journal")
+        old.write_bytes(b"orphan")
+        with self.assertRaises(Fault) as caught:
+            store.init(blank("New"))
+        self.assertEqual(caught.exception.code, "conflict")
+        self.assertFalse(store.path.exists())
+        self.assertEqual(old.read_bytes(), b"orphan")
+        self.assertEqual(list(self.root.glob(".lattice-*")), [])
 
     def test_parser_enforces_no_abbreviation(self):
         parser = Parser(allow_abbrev=True)
@@ -164,6 +203,19 @@ class HostReliability(TestCase):
             finally:
                 server.shutdown()
                 thread.join()
+
+    def test_bad_editor_data_leaves_draft_reusable(self):
+        store = self.store()
+        workspace = Workspace(store)
+        request_body = dict(action="apply", expected=0, changes=[create("x", components=[])],
+                            jsonFields={"facts": '{"rating":1.0}'}, worldSpan=[3, 1])
+        draft = wire(request_body)
+        with self.assertRaises(Fault):
+            workspace.handle(request_body)
+        self.assertEqual(wire(request_body), draft)
+        workspace.handle(dict(request_body, worldSpan=[1, 3]))
+        self.assertEqual(wire(request_body), draft)
+        self.assertIs(type(store.read()["revisions"][0]["facts"]["rating"]), float)
 
     def test_optional_editor_and_hidden_page_types(self):
         store = self.store()

@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import re
 import sys
+from tempfile import TemporaryDirectory
 
 from playwright.sync_api import expect, sync_playwright
 
@@ -50,6 +51,23 @@ def ready(page):
     expect(page.locator('#reelBody')).to_have_attribute('aria-busy', 'false')
 
 
+def check_script_policy(browser, html):
+    """A single extra space must invalidate the saved executable script."""
+    with TemporaryDirectory() as root:
+        path = Path(root) / "changed.html"
+        path.write_text(html.replace("<script>", "<script> ", 1), encoding="utf-8")
+        page = browser.new_page(offline=True)
+        page.add_init_script("""document.addEventListener('securitypolicyviolation', e=>{
+            if(e.blockedURI==='inline'&&e.effectiveDirective.startsWith('script-src'))
+                document.documentElement.dataset.scriptBlocked='yes'
+        })""")
+        page.goto(path.as_uri())
+        expect(page.locator("html")).to_have_attribute("data-script-blocked", "yes")
+        expect(page.locator("#sample")).to_have_count(0)
+        page.close()
+        print("Changed script blocked by browser policy")
+
+
 def run(path):
     html = path.read_text(encoding='utf-8')
     assert "<title>Lattice · Interactive tour</title>" in html
@@ -67,6 +85,7 @@ def run(path):
         options = {"executable_path": os.getenv("LATTICE_CHROMIUM")} if engine == 'chromium' else {}
         browser = getattr(pw, engine).launch(**options)
         print(engine, browser.version)
+        check_script_policy(browser, html)
         page = browser.new_page(offline=True, reduced_motion='reduce', viewport={'width':1440,'height':900})
         page.on('request', lambda r: requests.append(r.url) if not r.url.startswith(('file:', 'data:')) else None)
         page.on('pageerror', lambda e: errors.append(str(e)))

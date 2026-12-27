@@ -45,9 +45,26 @@ async def check(db, write):
         for bad in [{"id": "pack", "budget": 64}, {"id": "gone"}]:
             assert (await s.call_tool("lattice_packet", bad)).isError
         if write:
-            b = {"expected": 1, "changes": [{"op": "repair", "id": "camera"}]}
+            observed = (await s.call_tool("lattice_summary", {})).structuredContent["value"]
+            assert observed["generation"] == 1
+            b = {"expected": 1, "snapshot": observed["snapshot"], "changes": [{"op": "repair", "id": "camera"}]}
+            # Replace a closed workspace between messages. Keep its generation
+            # and every ID so only the digest distinguishes these two openings.
+            copy = json.loads(subprocess.check_output([BIN, "--db", db, "export"]))
+            copy["name"] = "Restored survey"
+            other = Path(db).with_name("restored" + Path(db).suffix)
+            subprocess.run([BIN, "--db", other, "import", "-"], check=True,
+                           input=json.dumps(copy).encode(), stdout=subprocess.DEVNULL)
+            other.replace(db)
+            stale = await s.call_tool("lattice_apply", b)
+            assert stale.isError and json.loads(stale.content[0].text)["field"] == "snapshot"
+            assert json.loads(subprocess.check_output([BIN, "--db", db, "export"])) == copy
+            current = (await s.call_tool("lattice_summary", {})).structuredContent["value"]
+            b["snapshot"] = current["snapshot"]
             response = await s.call_tool("lattice_apply", b)
             assert not response.isError and response.structuredContent["generation"] == 2
+            receipt = json.loads(subprocess.check_output([BIN, "--db", db, "verify"]))
+            assert response.structuredContent["value"]["sha256"] == receipt["sha256"]
             assert (await s.call_tool("lattice_apply", b)).isError
         print(hello.protocolVersion, len(tools), "tools. Write enabled", write)
 

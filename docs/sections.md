@@ -34,7 +34,7 @@ JSON
 The root has one record and two outlines. **Coast** holds two records and
 **No section** holds one. Inside Coast is **South reef**. Enter South reef
 for a direct record and an **Unnamed section** containing the other record.
-A link to the overview contributes to the omitted count there.
+The link back to the overview counts as **1 other pin** there.
 
 For the next frame, copy a group key and the **snapshot** from that same
 reply. This shell example uses Python to copy them without editing the JSON.
@@ -136,9 +136,11 @@ The XYZ in each frame is **local diagram space**. Use Field for authored
 positions and the record itself for exact measurements. A directed edge
 means the source has at least one pin to the target ID. It does not prove
 the pinned version matches the displayed target version. Each directed
-pair appears once. **Omitted** counts other outgoing pins of visible records,
-including parallel relations, regardless of whether hidden records make
-additional citations. Counts include descendants, each selected head once.
+pair appears once. **Other pins** (the JSON field `omitted`) counts outgoing
+pins from visible records beyond those pairs. A link to another level adds
+one. If A both uses and cites B here, that gives one local link and one
+other pin. Hidden sources contribute no pins. Group counts include
+descendants, each selected head once.
 
 An unopened group transmits its label, kind, total, local position and
 navigation key. It sends no leaf sample. Names and counts may be sensitive,

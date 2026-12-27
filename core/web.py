@@ -11,6 +11,9 @@ import sqlite3
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from functools import cached_property, lru_cache
+from pathlib import Path
+from typing import NamedTuple
+from weakref import WeakValueDictionary
 import webbrowser
 
 from .document import MAX_BYTES, VERSION, Fault, blank, digest, encoded, fields, loads, number, require, validate
@@ -144,50 +147,106 @@ class Workspace:
             self.regions = (view, Regions(view, self.snapshot, graph))
         return self.regions[1].frame(key)
 
+    def _apply(self, p):
+        require(p.get("lock") is None, "A baseline is read-only")
+        changes = p.get("changes")
+        if "jsonFields" in p:
+            raw = p["jsonFields"]
+            require(type(raw) is dict and set(raw) <= {"payload", "components", "facts"}
+                    and type(changes) is list and len(changes) == 1 and type(changes[0]) is dict
+                    and changes[0].get("op") in ("create", "revise"), "Invalid editor fields")
+            # A validation fault must leave the caller's draft reusable.
+            changes = [changes[0].copy()]
+            if isinstance(changes[0].get("components"), list):
+                changes[0]["components"] = changes[0]["components"].copy()
+            for field, text in raw.items():
+                require(type(text) is str and field not in changes[0], "Duplicate editor field", field)
+                try:
+                    changes[0][field] = loads(text)
+                except Fault as exc:
+                    raise Fault(f"{field.title()} · {exc}", field=exc.field) from None
+            if "placement" in p:
+                placement.update(changes[0], p["placement"])
+            if "worldSpan" in p:
+                record = changes[0]
+                items = record.get("components")
+                require(type(items) is list and all(type(x) is dict for x in items),
+                        "World time needs a component list")
+                _, invalid = span(record)
+                require(not invalid, "Repair the time component before editing its range.")
+                bounds = p["worldSpan"]
+                require(type(bounds) is list and len(bounds) in (0, 2), "Invalid world time")
+                # Preserve all other objects, original numbers and order.
+                index = next((i for i, item in enumerate(items)
+                              if item.get("type") == TIME_TAG), len(items))
+                items[index:index+1] = ([{"type": TIME_TAG, "start": bounds[0],
+                                        "end": bounds[1]}] if bounds else [])
+                require(not span(record)[1], "Invalid world time. Enter whole ticks in order.")
+        else:
+            require("placement" not in p, "Missing component data for placement")
+            require("worldSpan" not in p, "Missing component data for world time")
+        if "snapshot" in p:
+            validate_snapshot(p["snapshot"])
+        result = self.store.commit(changes, p.get("expected"), snapshot=p.get("snapshot"))
+        self.stamp = None
+        self.regions = None
+        self._field_replies.clear()
+        return result
+
+    def _query(self, p, doc):
+        if "expected" in p:
+            require(number(p["expected"], "expected", 0) == doc["generation"],
+                    "Workspace updated. Refresh before querying this view.", code="conflict")
+        if p["action"] == "comparison":
+            result = query(doc, {"query":"compare", "id":p.get("id"),
+                                 "version":p.get("version"), "to":p.get("to")})
+            for change in result["changes"].values():
+                for side, value in change.items():
+                    compact = encoded(value)
+                    change[side] = (compact.decode() if len(compact) > 65_536 else
+                                    json.dumps(value, indent=2, sort_keys=True, ensure_ascii=False))
+            return result
+        if p.get("indexed", False) is not False:
+            # Only against the exact live opening, after both read
+            # guards above. All other selectors use ordinary queries.
+            from .temporal import indexed_world
+            req = p.get("request")
+            require(p["indexed"] is True and p.get("compact") is True
+                    and "snapshot" in p and "expected" in p and p.get("lock") is None
+                    and type(req) is dict and set(req) == {"query", "tick"}
+                    and req["query"] == "slice", "Expected a snapshot-bound world slice")
+            return {**indexed_world(self.view(None)[0], req["tick"]), "snapshot": self.snapshot}
+        result = query(doc, p.get("request"))
+        if p.get("compact") is True and p["request"]["query"] == "slice":
+            return compact_browser_slice(result)
+        return result
+
+    def _editor(self, p, v):
+        r = v.get(p.get("id"), p.get("version"))
+        def formatted(field):
+            value = r[field]
+            compact = encoded(value)
+            if len(compact) > 64 * 1024:
+                return compact.decode()
+            return json.dumps(value, indent=2, ensure_ascii=False)
+        extra: dict = {}
+        if r["kind"] == "Work item":
+            # Preserve numbers such as 1.0 and -0.0 across status edits.
+            extra["_workFacts"] = encoded({k: x for k, x in r["facts"].items() if k != "status"}).decode()
+        require(type(p.get("forwarding", False)) is bool, "Expected a boolean", "forwarding")
+        if p.get("forwarding") is True:
+            extra["_forwarders"] = forwarders(v, r)
+            extra["_linkKinds"] = [v.index[e["to"], e["version"]]["kind"] for e in r["links"]]
+        return {**r, **extra, "_time": span(r), "_placement": placement.placement(r),
+                "_text": {k: formatted(k) for k in ("facts", "components", "payload")},
+                "_linkTitles": [v.index[e["to"], e["version"]]["title"] for e in r["links"]],
+                "_generation": v.doc["generation"]}
+
     def handle(self, p, *, field_wire=False):
         with self.mutex:
             op = p.get("action")
             if op == "apply":
-                require(p.get("lock") is None, "A baseline is read-only")
-                changes = p.get("changes")
-                if "jsonFields" in p:
-                    raw = p["jsonFields"]
-                    require(type(raw) is dict and set(raw) <= {"payload", "components", "facts"}
-                            and type(changes) is list and len(changes) == 1 and type(changes[0]) is dict
-                            and changes[0].get("op") in ("create", "revise"), "Invalid editor fields")
-                    for field, text in raw.items():
-                        require(type(text) is str and field not in changes[0], "Duplicate editor field", field)
-                        try:
-                            changes[0][field] = loads(text)
-                        except Fault as exc:
-                            raise Fault(f"{field.title()} · {exc}", field=exc.field) from None
-                    if "placement" in p:
-                        placement.update(changes[0], p["placement"])
-                    if "worldSpan" in p:
-                        record = changes[0]
-                        items = record.get("components")
-                        require(type(items) is list and all(type(x) is dict for x in items),
-                                "World time needs a component list")
-                        old, invalid = span(record)
-                        require(not invalid, "Repair the time component before editing its range.")
-                        bounds = p["worldSpan"]
-                        require(type(bounds) is list and len(bounds) in (0, 2), "Invalid world time")
-                        # Preserve all other objects, original numbers and order.
-                        index = next((i for i, item in enumerate(items)
-                                      if item.get("type") == TIME_TAG), len(items))
-                        items[index:index+1] = ([{"type": TIME_TAG, "start": bounds[0],
-                                                "end": bounds[1]}] if bounds else [])
-                        require(not span(record)[1], "Invalid world time. Enter whole ticks in order.")
-                else:
-                    require("placement" not in p, "Missing component data for placement")
-                    require("worldSpan" not in p, "Missing component data for world time")
-                if "snapshot" in p:
-                    validate_snapshot(p["snapshot"])
-                result = self.store.commit(changes, p.get("expected"), snapshot=p.get("snapshot"))
-                self.stamp = None
-                self.regions = None
-                self._field_replies.clear()
-                return result
+                return self._apply(p)
             if op == "verify":
                 return self.store.verify()
             doc = self.current()
@@ -203,32 +262,7 @@ class Workspace:
             if op == "command":
                 return query(doc, read_command(p.get("text")))
             if op in ("query", "comparison"):
-                if "expected" in p:
-                    require(number(p["expected"], "expected", 0) == doc["generation"],
-                            "Workspace updated. Refresh before querying this view.", code="conflict")
-                if op == "comparison":
-                    result = query(doc, {"query":"compare", "id":p.get("id"),
-                                         "version":p.get("version"), "to":p.get("to")})
-                    for change in result["changes"].values():
-                        for side, value in change.items():
-                            compact = encoded(value)
-                            change[side] = (compact.decode() if len(compact) > 65_536 else
-                                            json.dumps(value, indent=2, sort_keys=True, ensure_ascii=False))
-                    return result
-                if p.get("indexed", False) is not False:
-                    # Only against the exact live opening, after both read
-                    # guards above. All other selectors use ordinary queries.
-                    from .temporal import indexed_world
-                    req = p.get("request")
-                    require(p["indexed"] is True and p.get("compact") is True
-                            and "snapshot" in p and "expected" in p and p.get("lock") is None
-                            and type(req) is dict and set(req) == {"query", "tick"}
-                            and req["query"] == "slice", "Expected a snapshot-bound world slice")
-                    return {**indexed_world(self.view(None)[0], req["tick"]), "snapshot": self.snapshot}
-                result = query(doc, p.get("request"))
-                if p.get("compact") is True and p["request"]["query"] == "slice":
-                    return compact_browser_slice(result)
-                return result
+                return self._query(p, doc)
             if op == "atlas":
                 from .atlas import project
                 fields(p, "action snapshot", optional="space lock")
@@ -255,23 +289,7 @@ class Workspace:
                     rows.append(body if len(body) <= 96 else body[:95] + "…")
                 return rows
             if op == "editor":
-                r = v.get(p.get("id"), p.get("version"))
-                def formatted(field):
-                    value = r[field]
-                    if len(encoded(value)) > 64 * 1024:
-                        return encoded(value).decode()
-                    return json.dumps(value, indent=2, ensure_ascii=False)
-                extra = {}
-                if r["kind"] == "Work item":
-                    # Preserve numbers such as 1.0 and -0.0 across status edits.
-                    extra["_workFacts"] = encoded({k: x for k, x in r["facts"].items() if k != "status"}).decode()
-                require(type(p.get("forwarding", False)) is bool, "Expected a boolean", "forwarding")
-                if p.get("forwarding") is True:
-                    extra["_forwarders"] = forwarders(v, r)
-                    extra["_linkKinds"] = [v.index[e["to"], e["version"]]["kind"] for e in r["links"]]
-                return {**r, **extra, "_time": span(r), "_placement": placement.placement(r), "_text": {k: formatted(k) for k in ("facts", "components", "payload")},
-                        "_linkTitles": [v.index[e["to"], e["version"]]["title"] for e in r["links"]],
-                        "_generation": doc["generation"]}
+                return self._editor(p, v)
             if op == "timeDetail":
                 from .review import TAG, assessment
                 require(number(p.get("expected"), "expected", 0) == doc["generation"],
@@ -343,6 +361,13 @@ class Workspace:
             raise Fault("Unknown action")
 
 
+class MenuEntry(NamedTuple):
+    stamp: tuple[int, int, int, int]
+    sql_key: tuple[int, str] | None
+    name: str
+    records: int
+
+
 class Library:
     def __init__(self, store):
         self.primary = store
@@ -350,44 +375,57 @@ class Library:
         self._cached = lru_cache(maxsize=4)(self._open)
         self._gate = threading.Lock()
         self._listing = threading.Lock()
-        self._metadata = {}
+        self._metadata: dict[Path, MenuEntry] = {}
+        # Peek at resident workspaces without promoting or retaining them.
+        self._resident: WeakValueDictionary[Path, Workspace] = WeakValueDictionary()
 
     def get(self, key):
         # lru_cache alone permits simultaneous misses to publish distinct
         # Workspace objects, bypassing cold index coalescing.
+        path = self._path(key)
         with self._gate:
-            return self._cached(key)
+            return self._cached(path)
 
-    def _open(self, key):
-        return Workspace(self._store(key))
+    def _open(self, path):
+        ws = Workspace(self.primary if path == self.primary.path else Store(path))
+        self._resident[path] = ws
+        return ws
 
-    def _store(self, key):
+    def _path(self, key):
+        # Resolve the same preferred driver for both the menu and requests.
         if key == "main":
-            return self.primary
-        require(not self.folder.is_symlink(), "Use a local data directory directly")
+            return self.primary.path
         require(type(key) is str and ID.fullmatch(key), "Invalid workspace key")
+        require(not self.folder.is_symlink(), "Use a local data directory directly")
         for suffix in (".sqlite", ".json"):
-            store = Store(self.folder / (key + suffix))
-            if store.path.is_file() and not store.path.is_symlink():
-                return store
+            path = self.folder / (key + suffix)
+            if not path.is_symlink() and path.is_file():
+                return path
         raise Fault("Unknown workspace", "missing")
 
     def _description(self, store):
+        with self._gate:
+            ws = self._resident.get(store.path)
+        if ws is not None:
+            with ws.mutex:
+                doc = ws.current()
+                return MenuEntry(ws.stamp, ws.sql_key, doc["name"], len(doc["heads"]))
         # Validate a new opening once. Keep only its menu text and stamps,
         # never another graph, region index, or reference to the document.
         stamp = fingerprint(store.path)
         cached = self._metadata.get(store.path)
-        previous = cached[1] if cached and cached[0] == stamp else None
+        if cached and cached.stamp != stamp:
+            cached = None
         if store.document:
-            if cached and cached[0] == stamp:
+            if cached:
                 return cached
-            key, doc = None, store.read()
+            sql_key, doc = None, store.read()
         else:
             # An uncheckpointed WAL commit can leave the file stamp unchanged.
-            key, doc = store.sqlite_snapshot(previous)
+            sql_key, doc = store.sqlite_snapshot(cached.sql_key if cached else None)
             if doc is None:
                 return cached
-        return stamp, key, doc["name"], len(doc["heads"])
+        return MenuEntry(stamp, sql_key, doc["name"], len(doc["heads"]))
 
     def list(self):
         # Coalesce cold scans without blocking normal requests on _gate.
@@ -401,10 +439,10 @@ class Library:
             metadata = {}
             for key in keys:
                 try:
-                    store = self._store(key)
-                    metadata[store.path] = self._description(store)
-                    _, _, name, records = metadata[store.path]
-                    items.append({"key": key, "name": name, "records": records,
+                    store = self.primary if key == "main" else Store(self._path(key))
+                    entry = self._description(store)
+                    metadata[store.path] = entry
+                    items.append({"key": key, "name": entry.name, "records": entry.records,
                                   "driver": store.driver, "path": str(store.path)})
                 except (Fault, sqlite3.Error, OSError):
                     items.append({"key": key, "name": "Unreadable workspace", "disabled": True})

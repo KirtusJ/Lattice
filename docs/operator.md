@@ -19,7 +19,8 @@ six research questions. Its two baselines retain different counting rules.
 
 1. Read **Can we compare visits?**. The summary lists three pins. Two
    targets are here. Its third citation goes to a record behind an outline.
-   **1 omitted pin** describes what the current frame leaves out.
+   The footer counts **1 other pin**. In general this count also includes
+   extra links from one visible record to the same visible target.
 2. Open **Pacific coast**, then **Monterey Bay**. Try **2D**.
    **South reef** holds three records deeper in the survey. Follow it
    through **Transect B** to **Quadrat 7**. Winter survival needs review.
