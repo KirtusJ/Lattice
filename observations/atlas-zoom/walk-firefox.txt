@@ -1,0 +1,7 @@
+firefox 153.0 reader 675dd68fa164308307691a2f42bcec863bbf225b3e53258073b20d70b4fb32da
+Visited 20 centres 80 readings
+Visited 40 centres 160 readings
+Visited 60 centres 240 readings
+Visited 80 centres 320 readings
+Visited 100 centres 400 readings
+PASS 106 centres 424 distance readouts, maximum absolute display rounding kpc 0.0488049 seconds 93.49 network or page errors []

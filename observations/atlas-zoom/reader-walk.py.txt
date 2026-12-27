@@ -1,0 +1,110 @@
+"""Run from the distribution's built Lattice directory with Python Playwright.
+
+Read every galaxy at least once, with real visible controls and no application
+hooks. Compare pairs to the source coordinates, independently of the app.
+"""
+from pathlib import Path
+from hashlib import sha256
+from playwright.sync_api import sync_playwright, expect
+import json, math, os, sys, time
+
+app = Path("docs/example/Local-Group.html").resolve()
+doc = json.loads(Path("examples/Local-Group.json").read_bytes())
+source = {r["id"]: r for r in doc["revisions"] if doc["heads"][r["id"]] == r["version"]}
+assert len(source) == 106 and __debug__
+
+
+def position(key):
+    return next(c["xyz"] for c in source[key]["components"] if c["type"]=="lattice/metric/v1")
+
+
+def walk(browser):
+    page=browser.new_page(viewport={"width":1320,"height":810},reduced_motion="reduce")
+    page.set_default_timeout(9500)
+    errors=[]
+    page.on("pageerror",lambda e:errors.append(str(e)))
+    page.on("request",lambda r:errors.append(r.url) if r.url.startswith("http") else None)
+    page.on("console",lambda m:errors.append(m.text[:125]) if m.type=="error" else None)
+    page.goto(app.as_uri())
+    page.evaluate('document.fonts.ready')
+
+    def field(key):
+        return page.locator("#"+key)
+
+    def button(key):
+        field(key).click()
+
+    def select(key,pair=False):
+        button("compare" if pair else "find")
+        field("query").fill(key)
+        field("query").press("Enter")
+        expect(field("box")).to_be_hidden()
+        if not pair:
+            expect(field("identity")).to_have_text(key+" · v"+str(source[key]["version"]))
+            expect(field("title")).to_have_text(source[key]["title"])
+
+    def read(key,other):
+        expect(field("target")).to_contain_text("("+key+" · v1)")
+        expect(field("target")).to_contain_text("("+other+" · v1)")
+        value,unit=field("distance").inner_text().split()
+        assert unit=='kpc'
+        exact=math.dist(position(key),position(other))
+        given=float(value.replace(",",""))
+        err=abs(exact-given)
+        assert math.isclose(exact,given,rel_tol=.000051), (key,other,given,exact)
+        assert not field("error").is_visible()
+        assert "NaN" not in field("zoom").inner_text()
+        assert " / 106" in field("status").inner_text()
+        assert not errors, errors
+        return err
+
+    worst=0
+    checks=0
+    ids=sorted(source)
+    first=time.monotonic()
+    print(browser.browser_type.name,browser.version,"reader",sha256(app.read_bytes()).hexdigest(),flush=True)
+    for i,key in enumerate(ids):
+        other=ids[(i+37)%len(ids)]
+        if i%13==0:
+            w,h=[(1320,810),(390,844),(900,570),(1480,950)][(i//13)%4]
+            page.set_viewport_size({"width":w,"height":h})
+            button("theme")
+        if i%7==0:
+            button("markers")
+        select(key)
+        if i%3==0:
+            button("closeup")
+        elif i%3==1:
+            button("near")
+        else:
+            button("overview")
+        select(other,True)
+        worst=max(worst,read(key,other))
+        button("two")
+        worst=max(worst,read(key,other))
+        button("swap")
+        expect(field("title")).to_have_text(source[other]["title"])
+        worst=max(worst,read(other,key))
+        button("three")
+        button("framePair")
+        worst=max(worst,read(other,key))
+        checks+=4
+        button("clear")
+        if i%20==19:print("Visited",i+1,"centres",checks,"readings",flush=True)
+    button("overview")
+    expect(field("status")).to_contain_text("106 / 106")
+    page.close()
+    print("PASS",len(ids),"centres",checks,"distance readouts, maximum absolute display rounding kpc",
+          round(worst,7),"seconds",round(time.monotonic()-first,2),"network or page errors",errors,flush=True)
+
+
+if __name__=="__main__":
+    with sync_playwright() as driver:
+        for choice in sys.argv[1:] or ["chromium","firefox"]:
+            browser=driver.firefox.launch() if choice=="firefox" else driver.chromium.launch(
+                executable_path=os.environ.get("LATTICE_CHROMIUM"),
+                args=["--no-sandbox","--disable-gpu","--disable-dev-shm-usage"])
+            try:
+                walk(browser)
+            finally:
+                browser.close()

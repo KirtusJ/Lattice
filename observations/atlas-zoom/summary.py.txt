@@ -1,0 +1,47 @@
+"""Describe our captured per-step observations. Run with Python 3.11+."""
+from pathlib import Path
+from itertools import product
+import json
+
+d = Path(__file__).resolve().parent
+def rows(filename):
+    engine = None
+    for line in (d / filename).read_text(encoding="utf-8").splitlines():
+        if line.startswith("{"):
+            assert engine in ("chromium", "firefox")
+            yield engine, json.loads(line)
+        elif line.split()[0].lower() in ("chromium", "firefox"):
+            engine = line.split()[0].lower()
+
+for browser in ("chromium","firefox"):
+    receipt = (d / ("walk-" + browser + ".txt")).read_text(encoding="utf-8")
+    assert "PASS 106 centres 424 distance readouts" in receipt
+    assert "network or page errors []" in receipt
+    assert "675dd68fa164308307691a2f42bcec863bbf225b3e53258073b20d70b4fb32da" in receipt
+print("106 pairs, four readouts, two browsers")
+long = [r for engine,r in rows("zoom.txt")]
+assert len(long) == 12 and all(r["before"] == r["after"] and r["frames"] % 240 == 0 for r in long)
+assert "12 blocks completed" in (d/"zoom.txt").read_text(encoding="utf-8")
+print("Long wheel trial, Chromium")
+print("Frames",sum(r["frames"] for r in long),"returns",sum(r["frames"]//240 for r in long),
+      "frames without selected label",sum(r["noPrimary"] for r in long))
+print("Largest callback gap %.1f ms" % max(r["worstMs"] for r in long))
+print("Browser  2D/3D  density  enlarged  delta  consecutive  over30  MWover30  MWmax  missing  entries  exits")
+browsers = ("chromium", "firefox")
+expected = set(product(browsers,(False,True),("auto","few","more"),(True,False)))
+for file in ["anchors.txt","compare.txt"]:
+    found = set()
+    print(file)
+    for engine,r in rows(file):
+        if file=="compare.txt":
+            key = (engine,r["flat"],r["density"],r["enlarged"])
+            assert key in expected
+        else:
+            key = (engine,r["delta"])
+        assert key not in found and r["start"]==r["end"] and r["frames"]*r["delta"]==2400
+        assert r["over"]==sum(r["byName"].values())
+        found.add(key)
+        print(engine,"2D" if r.get("flat") else "3D",r.get("density","auto"),r.get("enlarged",True),
+              r["delta"],r["seenCount"],r["over"],r["byName"].get("Milky Way",0),round(r["maxPrimary"],1),
+              r["missing"],r["appear"],r["drop"])
+    assert found == (expected if file=="compare.txt" else set(product(browsers,(2,10))))

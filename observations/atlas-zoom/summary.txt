@@ -1,0 +1,35 @@
+106 pairs, four readouts, two browsers
+Long wheel trial, Chromium
+Frames 13440 returns 56 frames without selected label 0
+Largest callback gap 219.7 ms
+Browser  2D/3D  density  enlarged  delta  consecutive  over30  MWover30  MWmax  missing  entries  exits
+anchors.txt
+chromium 3D auto True 10 3013 50 4 180.9 0 94 94
+chromium 3D auto True 2 15478 52 4 182.4 0 109 109
+firefox 3D auto True 10 3015 49 4 182.2 0 92 92
+firefox 3D auto True 2 15483 50 3 198.1 0 104 104
+compare.txt
+chromium 3D auto True 10 3013 50 4 180.9 0 94 94
+chromium 3D auto False 10 2756 54 4 191.3 0 72 72
+chromium 3D few True 10 1643 28 4 180.9 0 30 30
+chromium 3D few False 10 1638 37 4 191.3 0 33 33
+chromium 3D more True 10 5800 103 4 180.9 0 175 175
+chromium 3D more False 10 3406 63 4 191.3 0 84 84
+chromium 2D auto True 10 3025 79 10 179.2 0 82 82
+chromium 2D auto False 10 2884 67 10 186.5 0 70 70
+chromium 2D few True 10 1636 55 10 179.2 0 37 37
+chromium 2D few False 10 1636 49 10 186.5 0 37 37
+chromium 2D more True 10 5773 127 10 179.2 0 178 178
+chromium 2D more False 10 3538 76 10 186.5 0 78 78
+firefox 3D auto True 10 3015 49 4 182.2 0 92 92
+firefox 3D auto False 10 2760 52 4 192.5 0 67 67
+firefox 3D few True 10 1643 28 4 182.2 0 30 30
+firefox 3D few False 10 1640 36 4 192.5 0 31 31
+firefox 3D more True 10 5804 107 4 182.2 0 171 171
+firefox 3D more False 10 3406 61 4 192.5 0 82 82
+firefox 2D auto True 10 3026 84 13 185.2 0 81 81
+firefox 2D auto False 10 2883 67 10 187.7 0 70 70
+firefox 2D few True 10 1635 59 13 185.2 0 38 38
+firefox 2D few False 10 1636 47 10 187.7 0 37 37
+firefox 2D more True 10 5777 135 13 185.2 0 174 174
+firefox 2D more False 10 3532 77 10 187.7 0 77 77

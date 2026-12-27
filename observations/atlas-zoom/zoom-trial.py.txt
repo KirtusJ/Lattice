@@ -1,0 +1,64 @@
+"""Long reversible zoom trial. From Lattice/ run with Python Playwright.
+Headless callbacks are not hardware FPS. The named canvas trace adds cost.
+"""
+import json, os
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+with sync_playwright() as driver:
+    browser=driver.chromium.launch(executable_path=os.environ.get("LATTICE_CHROMIUM"),
+        args=["--no-sandbox","--disable-gpu","--disable-dev-shm-usage"])
+    p=browser.new_page(viewport=dict(width=1480,height=950),reduced_motion="reduce")
+    errors=[]
+    p.on('pageerror',lambda e:errors.append(str(e)))
+    p.on('request',lambda r:errors.append(r.url) if r.url.startswith('http') else None)
+    p.add_init_script("""(()=>{
+      const ctx=CanvasRenderingContext2D.prototype,clear=ctx.fillRect,label=ctx.fillText
+      window.names=[]
+      ctx.fillRect=function(...args){window.names=[];return clear.apply(this,args)}
+      ctx.fillText=function(t,x,y,...rest){if(t.length>1)names.push([t,x,y]);return label.call(this,t,x,y,...rest)}
+    })()""")
+    p.goto(Path("docs/example/Local-Group.html").resolve().as_uri())
+    p.evaluate('document.fonts.ready')
+    p.locator("#focus").click()
+    p.wait_for_timeout(250)
+    print('Chromium',browser.version,flush=True)
+    # Wheel in and out in 120 small steps per direction. Keep the mode and
+    # dimensions fixed and the pointer near the target centre.
+    for block in range(12):
+        sample=p.evaluate("""async () => {
+          const c=document.getElementById('map'),b=c.getBoundingClientRect()
+          const status=()=>document.getElementById('status').textContent
+          const zoom=()=>document.getElementById('zoom').textContent
+          const size=()=>document.getElementById('actual').textContent
+          const endpoint=()=>[zoom(),status(),size()]
+          const before=endpoint(),start=performance.now(),periods=[]
+          let previous=start,last=null,flips=0,maxJump=0,noPrimary=0,frames=0
+          do {
+            for(let i=0;i<240;i++){
+              c.dispatchEvent(new WheelEvent('wheel',{cancelable:true,deltaY:i<120?-10:10,
+                clientX:b.left+b.width/2-8,clientY:b.top+b.height/2+4}))
+              await new Promise(requestAnimationFrame)
+              const now=performance.now()
+              periods.push(now-previous);previous=now;frames++
+              const seen=new Map(names.map(([s,x,y])=>[s,[x,y]]))
+              if(!seen.has('Milky Way'))noPrimary++
+              if(last)for(const [key,[x,y]] of seen){
+                if(!last.has(key))continue
+                const [u,v]=last.get(key),jump=Math.hypot(x-u,y-v)
+                if(jump>30)flips++
+                maxJump=Math.max(maxJump,jump)
+              }
+              last=seen
+            }
+          } while(performance.now()-start<17000)
+          periods.sort((a,b)=>a-b)
+          return {frames,elapsed:Math.round(performance.now()-start),gapMedianMs:periods[Math.floor(frames/2)],
+            gapP95Ms:periods[Math.floor(frames*.95)],worstMs:periods[frames-1],
+            noPrimary,movementsOver30px:flips,largestPx:maxJump,before,after:endpoint()}
+        }""")
+        print(json.dumps(sample),flush=True)
+        assert not errors, errors
+        assert sample['before']==sample['after'], sample
+    print("12 blocks completed, all return readouts matched. No HTTP requests or page errors.",flush=True)
+    browser.close()
