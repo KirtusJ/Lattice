@@ -721,20 +721,22 @@ export class Actions{
     }
     this.modal('Workspace data',`<p>${E(current?.path||'Local data')} · ${a.data.records} records · ${a.data.revisions} revisions</p>
       <div class="horizontal">${this.button('new','New','plus')}${this.button('import','Import','upload')}${this.button('export','Export','download')}${this.button('verify','Verify','check-check')}</div>
-      <h3>Explore</h3>${this.opt('samples','Examples','Try a calibration dispute or trace a real browser review.','layers')}
+      <h3>Explore</h3>${this.opt('samples','Examples','Trace a disputed reading or explore the Virgo Supercluster.','layers')}
       <h3>Local workspaces</h3>${items.map((s,i)=>this.opt('open',s.name,s.disabled?'Unable to read':`${s.driver} · ${s.records} records · ${s.path}`,s.key===a.space?'check':'database',i)).join('')}
       <h3>Current workspace</h3>${this.button('rename','Rename','pencil')} ${this.button('reload','Refresh','refresh-cw')} ${this.button('check','Check packet','package')}
       <p>Export includes all versions and baselines in one portable file. Import creates a separate workspace.</p>`,null,null,{
       open:b=>{const s=items[Number(b.dataset.index)];if(!s.disabled)dest(s.key)},
       samples:()=>this.modal('Examples',`<label>Investigation<select name="sample" autofocus>
           <option value="nine-knocks">Nine Knocks · a city through five eras</option>
+          <option value="virgo">Virgo Supercluster region · 1,458 galaxies</option>
+          <option value="local-group">Local Group · 106 galaxies</option>
           <option value="strata">Strata · a 3D cave survey</option>
           <option value="archipelago">Archipelago · 24 ports, 30 days</option>
           <option value="observatory">Glassfin Observatory · disputed calibration</option>
           <option value="review">Browser review · release evidence</option>
           <option value="glass-bay">Glass Bay · complete survey</option>
           <option value="tide">Glass Bay · six records</option></select></label>
-        ${this.driver()}<p>Each example opens in a new workspace. Your current work stays here.</p>`,
+        ${this.driver()}<p>Each example opens in a new workspace. Choose Atlas in a galaxy example for physical distances.</p>`,
         'Open copy',d=>created(a.api({action:'new',sample:d.sample,driver:d.driver}))),
       new:()=>this.modal('New workspace',`<label>Name<input name="name" autofocus required maxlength="160"></label>${this.driver()}`,'Create',d=>created(a.api({action:'new',name:d.name.trim(),driver:d.driver}))),
       import:()=>this.modal('Import workspace',`<label>Lattice JSON<input type="file" name="file" accept=".json,application/json" required></label>${this.driver()}<p>Import only complete lattice/v1 documents. A packet is a handoff that may omit history.</p>`,'Import',async d=>{

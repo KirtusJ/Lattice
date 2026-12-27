@@ -30,3 +30,36 @@ Firefox 153.0
 All centre distances fit this plane. | 6.1644e+11 kpc | U–V 6.1644e+11 kpc · Depth 0 kpc
 These centres span three dimensions. No flat map preserves all distances. | 1.4142e+11 kpc | X–Y 1.4142e+11 kpc · Depth 1.0000e-12 kpc
 Depth is omitted. Select X–Z to preserve all centre distances. | 3 kpc | X–Y 0 kpc · Depth 3 kpc
+
+27 December 2026 UTC · Flat grid panning
+
+The first Chromium probe used three points on X, with x = 10¹² minus
+4, 2 and 0 units of 2⁻¹³ respectively. The origin of the local frame
+was the first point. At 01:36 UTC ArrowRight moved the middle circle
+from x = 474 to 492 CSS pixels. One vertical grid line stayed fixed at
+461.54410959606065 CSS pixels. All the other verticals also stayed fixed.
+
+The committed probe adds y = −x. The first Chromium run reached the
+measurement checks, then an intermittent page policy error in Playwright's
+wait_for_function blocked the test. Switching to locator conditions and
+animation-frame observations avoided string evaluation. Page policy is intact.
+The re-run rejected the original grid calculation at the intended assertion.
+
+Chromium 158.0.8127.0 · before
+ArrowRight marker 18.0 grid 0.0
+AssertionError: (18.0, 0.0)
+
+After the repair, at 01:37 UTC
+Chromium 158.0.8127.0
+ArrowRight marker 18.0 grid 18.0
+ArrowDown marker 18.0 grid 18.0
+Firefox 153.0
+ArrowRight marker 18.0 grid 18.0
+ArrowDown marker 18.0 grid 18.0
+
+The readings are canvas arguments in CSS pixels. The probe did not
+measure antialiasing or recover line centres from a screenshot.
+
+At 01:43 UTC both browser checks passed again after list controls were
+added. The three-dimensional warning now explicitly names the full
+sample. The measured values and pan shifts were unchanged.

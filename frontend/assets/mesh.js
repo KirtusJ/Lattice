@@ -95,7 +95,7 @@ export class Mesh {
     // which could land on a different control in that newly opened sheet.
     this.el.addEventListener('touchend',e=>{if(e.cancelable)e.preventDefault()},{passive:false})
     this.el.addEventListener('pointermove',e=>this.move(e))
-    this.el.addEventListener('pointerleave',()=>{if(this.spatial)this.hide()})
+    this.el.addEventListener('pointerleave',()=>this.hide())
     for(const type of ['pointerup','pointercancel','lostpointercapture'])this.el.addEventListener(type,e=>this.up(e))
     this.el.addEventListener('dblclick',e=>{if(!this.pick(e))this.fit()})
     this.el.addEventListener('keydown',e=>{
@@ -117,16 +117,40 @@ export class Mesh {
     new ResizeObserver(()=>{
       if(!this.el.clientWidth||!this.points.size&&!this.spatial)return
       if(this.spatial)this.orbit.resize()
-      else this.fit()
+      // Returning from time reparents this SVG. A late observation of the
+      // already fitted size must not undo the restored pan and zoom.
+      else if(this.flatWidth!==this.el.clientWidth||this.flatHeight!==this.el.clientHeight)this.fit()
     }).observe(this.el)
   }
+  stack(p){
+    return this.allPoints.filter(q=>q.x===p.x&&q.y===p.y)
+  }
+  flatPick(e,q){
+    // A caption remains a direct target. Nearby centers often fall inside
+    // another record's transparent SVG halo. Use the same center for the
+    // hint, click, focus and drag, regardless of the SVG paint order.
+    const target=this.points.get(e.target.closest('.vertex')?.dataset.node)
+    if(target&&e.target===target.label)return target
+    let best=null,distance=Infinity
+    for(const p of this.points.values()){
+      const d=(p.x-q.x)**2+(p.y-q.y)**2
+      // A 17 CSS pixel radius encloses a 24 px square at low zoom.
+      if(d>=distance||d>Math.max(17/this.scale,p.hitRadius*this.glyph)**2)continue
+      best=p;distance=d
+    }
+    if(!best)return target
+    // A depth-only difference has no direction in the plane. Keep an
+    // exact keyboard selection and let Shift-click step through the stack.
+    const stack=this.stack(best),i=stack.findIndex(p=>p.id===this.key)
+    return stack[e.shiftKey?(i+1)%stack.length:Math.max(0,i)]
+  }
   pick(e){
-    if(!this.spatial)return this.points.get(e.target.closest('.vertex')?.dataset.node)
     // The last SVG halo painted can cover several nearer node centers.
     // Inverse-map the pointer once and use the same pick for hint and press.
     const matrix=this.world.getScreenCTM()
     if(!matrix)return null
     const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(matrix.inverse())
+    if(!this.spatial)return this.flatPick(e,q)
     let best=null,distance=Infinity
     for(const p of this.app.field.active?this.app.field.visible:this.points.values()){
       if(p.off||!p.xyz)continue
@@ -161,18 +185,16 @@ export class Mesh {
     this.pointers.set(e.pointerId,{x:e.clientX,y:e.clientY})
     const picked=this.pick(e),id=picked?.id
     this.drag={id,yaw:this.orbit.yaw,pitch:this.orbit.pitch,pan:e.shiftKey||e.button===1,x:e.clientX,y:e.clientY,startX:this.x,startY:this.y,p:picked,moved:false}
-    if(this.spatial){
-      // Do not let browser focus jump to a different vertex under the pointer.
-      e.preventDefault()
-      if(e.pointerType!=='touch')(this.drag.p?.el||this.el).focus({preventScroll:true})
-    }
+    // Do not let browser focus jump to a different vertex under the pointer.
+    e.preventDefault()
+    if(e.pointerType!=='touch')(this.drag.p?.el||this.el).focus({preventScroll:true})
     if(this.drag.p){this.drag.px=this.drag.p.x;this.drag.py=this.drag.p.y}
     this.el.classList.add('grabbing')
     if(this.pointers.size>1){this.drag=null;this.pinch=gap(...this.pointers.values())}
   }
   move(e){
     if(!this.pointers.has(e.pointerId)){
-      if(this.spatial&&!this.pointers.size&&e.pointerType!=='touch')this.hover(e)
+      if(!this.pointers.size&&e.pointerType!=='touch')this.hover(e)
       return
     }
     this.pointers.set(e.pointerId,{x:e.clientX,y:e.clientY})
@@ -230,6 +252,7 @@ export class Mesh {
     const p=[...this.points.values()]
     const w=this.el.clientWidth,h=this.el.clientHeight
     if(!p.length||!w||!h)return
+    this.flatWidth=w;this.flatHeight=h
     const x=p.map(q=>q.x),y=p.map(q=>q.y)
     const left=Math.min(...x)-73,top=Math.min(...y)-45
     const width=Math.max(...x)+73-left,height=Math.max(...y)+55-top
@@ -265,7 +288,8 @@ export class Mesh {
         p.label.style.fontSize=size+'px'
         p.label.textContent=title
         p.label.setAttribute('y',y)
-        p.hit.setAttribute('r',Math.max(sel?24:18,boost*1.28))
+        p.hitRadius=Math.max(sel?24:18,boost*1.28)
+        p.hit.setAttribute('r',p.hitRadius)
       }
       p.width=p.metrics.width*glyph
       p.captionY=p.metrics.y*glyph
@@ -347,6 +371,10 @@ export class Mesh {
     if(p.moved)el.textContent+='\nUnsaved 2D position'
     else if(p.manual)el.textContent+='\nFixed · '+this.description(p)
     if(p.landmark)el.textContent+='\nKept outside groups'
+    if(!this.spatial){
+      const count=this.stack(p).length
+      if(count>1)el.textContent+='\n'+count+' records here · Shift-click the point to cycle'
+    }
     el.style.overflow='hidden'
     el.hidden=false
     const r=this.el.getBoundingClientRect()
@@ -407,12 +435,8 @@ export class Mesh {
     if(!this.spatial&&n.role==='Seed')sv('circle',{'class':'point',r:2},el)
     p.flag=sv('circle',{'class':'attention',r:n.risk===1||n.unsettled?4.7:0},el)
     p.label=sv('text',{y:32},el)
-    el.addEventListener('pointerenter',e=>{
-      if(!this.spatial&&e.pointerType!=='touch'&&!this.drag){this.highlight(n.id);this.hint(p)}
-    })
-    el.addEventListener('pointerleave',()=>{if(!this.spatial){this.highlight(this.key);this.hide()}})
     el.addEventListener('focus',()=>{
-      if(this.drag&&this.spatial)return
+      if(this.drag)return
       this.hide()
       const f=this.spatial?1:this.scale, x=p.x*f+this.x,y=p.y*f+this.y
       if(x<55||y<30||x>this.el.clientWidth-55||y>this.el.clientHeight-95){

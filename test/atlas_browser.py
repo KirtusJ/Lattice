@@ -77,6 +77,30 @@ class Reader(Browser):
         expect(self.find("#box")).to_be_hidden()
         self.settle()
 
+    def test_open_sky_example(self):
+        self.start()
+        original = self.raw("export")
+        for name, driver, amount in [("virgo", "sqlite", 1458), ("local-group", "document", 106)]:
+            self.click("header [data-a=workspace]")
+            self.menu("samples")
+            self.field("sample").select_option(name)
+            self.field("driver").select_option(driver)
+            with self.p.expect_navigation():
+                self.click("#modal .primary")
+            self.ready()
+            self.act("atlas")
+            expect(self.find("#meta")).to_contain_text(f"{amount} placed")
+            expect(self.find("#title")).to_have_text("Milky Way")
+            if name == "virgo":
+                self.choose("pgc_41361", True)
+                expect(self.find("#distance")).to_have_text("16,519 kpc")
+                self.click("#two")
+                self.find("#plane").select_option("yz")
+                expect(self.find("#projected")).to_contain_text("15,989 kpc")
+            self.click("#back")
+            self.ready()
+        self.assertEqual(self.raw("export"), original)
+
     def test_from_server(self):
         self.cli("import", SKY)
         self.start()

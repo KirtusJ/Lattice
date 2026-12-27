@@ -63,6 +63,7 @@ def pan_grid(page, path):
     })()""")
     page.goto(path.as_uri())
     page.click('#two')
+
     def observed():
         return page.evaluate('''() => new Promise(resolve => requestAnimationFrame(
           () => requestAnimationFrame(() => resolve(window.frameProbe))))''')

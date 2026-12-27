@@ -386,6 +386,12 @@ class Lattice {
     if(this.time.opened)return
     const seq=++this.drawSeq
     const map=this.page==='mesh',locks=this.page==='locks',d=this.data
+    // A new layout or Field can take a round trip. Retire the old plane
+    // or volume before its marks can be drawn or picked in the other view.
+    if(map&&this.mesh.spatial!==$('map').classList.contains('volume')){
+      this.mesh.detach()
+      this.mesh.orbit.mode()
+    }
     this.time.rail(map)
     $('heading').textContent=pageNames[this.page]
     const nodes=this.filtered()
@@ -405,7 +411,8 @@ class Lattice {
         <button data-a="nextStep" ${i===p.length-1?'disabled':''} aria-label="Next step">›</button></div>`)
     }
     const noData=!nodes.length&&!locks&&this.page!=='protocols'
-    $('map').hidden=!map||(noData&&!this.mesh.spatial)
+    $('map').hidden=!map
+    $('map').classList.toggle('emptyPlane',map&&noData&&!this.mesh.spatial)
     $('table').hidden=map||noData
     $('empty').hidden=!noData
     $('empty').classList.toggle('inCube',map&&this.mesh.spatial)
@@ -420,7 +427,7 @@ class Lattice {
         (review||blank&&this.lock?'':`<button class="thin" data-a="${blank?'create':'clear'}">${blank?'New record':'Clear filters'}</button>`)
       if(map){
         $('overflow').hidden=true
-        if(this.mesh.spatial)await this.mesh.show([],[],reset)
+        await this.mesh.show([],[],reset)
       }
       return
     }

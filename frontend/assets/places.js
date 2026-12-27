@@ -26,15 +26,15 @@ const AtlasPlaces=(()=>{
       })
       g.span=Math.hypot(...hi.map((v,i)=>v-lo[i]))
       g.threshold=Math.min(104,30+5*Math.sqrt(g.members.length))
-      g.label={title:g.title+' · '+g.members.length,place:g,priority:100+g.first.priority/100}
+      g.label={title:g.title+' · '+g.members.length,place:g,priority:Math.min(100,g.first.priority+Math.min(1,g.members.length/12))}
     }
     return {groups,membership}
   }
   function update(groups,scale,adaptive,open){
     for(const g of groups){
-      // A ten percent dead band prevents chatter on small reversals.
-      const lower=g.threshold*(g.folded?1.1:.9)
-      g.folded=adaptive&&g!==open&&g.members.length>=3&&g.span*scale<lower
+      // Re-entering a scale yields the same membership, from either direction.
+      // Quantize the extent in CSS pixels, never the member positions.
+      g.folded=adaptive&&g!==open&&g.members.length>=3&&Math.round(g.span*scale)<Math.round(g.threshold)
     }
   }
   // Convex outline of the projected member centres. This is also the

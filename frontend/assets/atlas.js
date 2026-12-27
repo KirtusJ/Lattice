@@ -167,13 +167,15 @@ function activate(data){
   }
   function plane(next){
     arrive()
+    const [oldX,oldY]=project(active.local)
+    const wasVisible=oldX>=0&&oldX<=W&&oldY>=0&&oldY<=H
     flat=next;axes=basis()
     $('flatPanel').hidden=!flat
     root.classList.toggle('flat',flat)
     const full=planes.charts.find(c=>c.exact)
     text('flatNote',chart().exact?'All centre distances fit this plane.':
       full?'Depth is omitted. Select '+full.name+' to preserve all centre distances.':
-      'These centres span three dimensions. No flat map preserves all distances.')
+      'The full sample spans three dimensions. No flat map preserves all its centre distances.')
     canvas.setAttribute('aria-label',flat?chart().name+' map. Drag to pan. Press slash to find a record.':
       'Metric atlas. Drag to orbit, shift-drag to pan. Press slash to find a record.')
     clearHover();labels.clear()
@@ -185,7 +187,13 @@ function activate(data){
     if(stop==='overview')overview(false)
     else if(stop==='pair'&&second)pair(false)
     else if(stop==='group'&&destination)frameGroup(destination,false)
-    else request()
+    else{
+      // If changing projections hides a previously visible selection,
+      // retain the scale and restore its centre. Panning stays explicit.
+      const [x,y]=project(active.local)
+      if(wasVisible&&(x<0||x>W||y<0||y>H))center=active.local
+      request()
+    }
   }
   function size(){
     const rect=canvas.getBoundingClientRect()
@@ -285,11 +293,37 @@ function activate(data){
       ctx.fillStyle=color;ctx.fillText((flat?chart().key[i]:frameNames[i]).toUpperCase(),x+u*36,y-v*36)
     })
   }
+  // Every small locator shares a world light. Sample that light once
+  // per new pose and reuse its high-resolution disk for the faint marks.
+  const stamp=element('canvas')
+  stamp.width=stamp.height=32
+  let pose=null,shadeDark
+  function prepareStamp(){
+    if(pose===axes&&shadeDark===dark)return
+    pose=axes;shadeDark=dark
+    const c=stamp.getContext('2d')
+    const [a,b,d]=camera([-.65,-.32,.68])
+    const light=c.createRadialGradient(16+8.26*a,16-8.26*b,0,16,16,14)
+    light.addColorStop(0,'#fbfcff')
+    light.addColorStop(.24,'#c5daff')
+    light.addColorStop(.58+d*.09,'#6394df')
+    light.addColorStop(.91,'#193574')
+    light.addColorStop(1,'#5486c2')
+    c.clearRect(0,0,32,32)
+    c.beginPath();c.arc(16,16,14,0,tau)
+    c.fillStyle=light;c.fill()
+    c.lineWidth=2.8;c.strokeStyle=palette.dot;c.stroke()
+  }
   function sphere(item){
     const {x,y,r,p}=item
     if(r<=0)return
     const key=p===active, ruler=p===second, bright=p.priority>=94
     const base=key?palette.sun:ruler?palette.violet:palette.dot
+    if(dense&&!flat&&r<3&&r>item.real&&r>1.1){
+      const d=r*16/14
+      ctx.drawImage(stamp,x-d,y-d,d*2,d*2)
+      return
+    }
     if(!flat&&r>=1.1){
       // Directional lobe follows a world-space illuminant, biased toward
       // the visible hemisphere. No image of the object is inferred.
@@ -360,6 +394,7 @@ function activate(data){
   }
   if(groups.length){
     for(const id of ['groups','groupSettings','groupGuide'])$(id).hidden=false
+    text('groupStats',groups.length+' lists · '+(records.length-membership.size)+' records without a list')
     $('fold').checked=$('outline').checked=dense
     $('groupQuery').oninput=browse
     $('groupQuery').onkeydown=e=>{
@@ -409,7 +444,7 @@ function activate(data){
       if(g?.folded&&!key&&g.first!==p)continue
       const [x,y,z]=project(p.local)
       const real=(p.radius||0)*scale
-      const point=dense?(p.priority>=85?3.1:1.24+1.1*p.priority/100):2.85+1.65*p.priority/100
+      const point=dense?(p.priority>=85?3:1.22+.74*p.priority/100):2.85+1.65*p.priority/100
       const locator=locate?(key?5.6:point):0
       const r=Math.max(locator,real)
       const margin=Math.max(24,r+5)
@@ -426,9 +461,10 @@ function activate(data){
       path([a,b],palette.violet,1.4,.95)
       ctx.setLineDash([])
     }
+    if(dense&&!flat)prepareStamp()
     for(const a of items){
       sphere(a)
-      if(a.plate.place&&a.r<8){
+      if(a.plate.place&&a.r<8&&a.plate.place.first.priority>=85){
         circle(a.x,a.y,a.r+3)
         ctx.strokeStyle=palette.blue;ctx.lineWidth=1;ctx.globalAlpha=.86;ctx.stroke();ctx.globalAlpha=1
       }
@@ -468,11 +504,23 @@ function activate(data){
       const rect=$(id).getBoundingClientRect()
       occupied.push([rect.left-room.left,rect.top-room.top,rect.right-room.left,rect.bottom-room.top])
     }
+    for(const a of items){
+      if(a.p===active||a.p===second)occupied.push([a.x-11,a.y-11,a.x+11,a.y+11])
+    }
     if(W>=400&&H>=425)occupied.push([W-118,70,W-15,160])
     const intersects=(a,b,m)=>a[0]<b[2]+m&&a[2]>b[0]-m&&a[1]<b[3]+m&&a[3]>b[1]-m
     // Give a landmark a longer leader when its immediate neighbourhood
     // is crowded. Hold the same attachment until clearance is exhausted.
-    const offset=[0,32,67,104,145].flatMap(d=>
+    // Index visible marks in horizontal bands. Each plate only needs
+    // the rows intersecting its vertical footprint. Large disks still
+    // block all bands they touch, including disks centred off screen.
+    const bands=Array.from({length:Math.ceil(H/32)+1},()=>[])
+    for(const b of items){
+      if(b.r<=0)continue
+      const end=Math.min(bands.length-1,Math.floor((b.y+b.r+5)/32))
+      for(let j=Math.max(0,Math.floor((b.y-b.r-25)/32));j<=end;j++)bands[j].push(b)
+    }
+    const offset=(dense?[0,32,67,104,145,197,248,310]:[0,32,67,104,145]).flatMap(d=>
       [[1,-1],[-1,-1],[1,1],[-1,1],[0,-1],[0,1],[1,0],[-1,0]].map(([x,y])=>[x,y,d]))
     const edge=6
     ctx.textAlign='left';ctx.textBaseline='middle';ctx.font='520 12px Inter, sans-serif'
@@ -488,11 +536,11 @@ function activate(data){
         p.caption=title.join('')+(title.join('')===p.title?'':'…')
       }
       const width=ctx.measureText(p.caption).width+12
-      const n=special||p.priority>=94?offset.length:8
+      const n=special?offset.length:p.priority>=94?40:8
       const order=Array.from({length:n},(_,i)=>i)
       const carry=old&&Math.abs(old.x-x)+Math.abs(old.y-y)<100&&Math.abs(old.r-r)<40
       if(old&&old.j>=0&&old.j<n){order.splice(old.j,1);order.unshift(old.j)}
-      const reuse=carry?(special?nudges.length:9):0
+      const reuse=carry?(special?nudges.length:37):0
       for(let trial=0;trial<n+reuse;trial++){
         const sticky=trial<reuse,j=sticky?-1:order[trial-reuse]
         let left,top,reach
@@ -502,7 +550,7 @@ function activate(data){
           const dx=clamp(x,left,left+width)-x,dy=clamp(y,top,top+20)-y
           const d=Math.hypot(dx,dy)
           const clearance=special?Math.max(19,r+12):r+6
-          if(!d||d>r+(special?216:88))continue
+          if(!d||d>r+(special?(dense?390:216):190))continue
           // Maintain a small gap to the actual sphere. A growing marker
           // pushes the plate away a few pixels instead of flipping it.
           if(d<clearance){
@@ -520,7 +568,7 @@ function activate(data){
         const margin=sticky||j===old?.j?1:5
         const space=Math.min(left,top,W-left-width,H-top-20)
         if(space<edge||occupied.some(b=>intersects(rect,b,margin)))continue
-        if(items.some(b=>b!==a&&b.r>0&&!(flat&&b.r>28&&special)&&
+        if(bands[Math.floor(top/32)].some(b=>b!==a&&!(flat&&b.r>28&&special)&&
           b.x+b.r>left-margin&&b.x-b.r<rect[2]+margin&&
           b.y+b.r>top-margin&&b.y-b.r<rect[3]+margin))continue
         const target=Math.min(weight,clamp((space-edge)/14,0,1))
@@ -571,7 +619,13 @@ function activate(data){
     const visible=items.filter(a=>a.x>=0&&a.y>=0&&a.x<=W&&a.y<=H).length
     const extra=foldCount?' · '+foldCount+' folded groups':''
     const count=isolated?isolated.members.length:records.length
-    text('status',(isolated?'Isolated · ':'')+visible+' / '+count+' centres in view'+extra+' · '+($('markers').checked?'Locator minimum on':'True scale'))
+    const scaleMode=$('markers').checked?'Locator minimum on':'True scale'
+    const [ax,ay]=project(active.local)
+    const beyond=ax<0||ax>W||ay<0||ay>H
+    const summary=(beyond?'Selection off screen · Focus · ':'')+(isolated?'Isolated · ':'')+visible+' / '+count+
+      (foldCount?' individual centres in view':' centres in view')+extra+' · '+scaleMode
+    text('status',summary)
+    $('status').title=summary
     const r=active.radius*scale
     text('actual',!active.radius?($('markers').checked?'Unspecified size · locator only':'Unspecified size · reticle only'):
       ($('markers').checked&&r<5.6?'Enlarged · ':'')+'Projected radius '+fmt(r)+' px')
@@ -579,6 +633,7 @@ function activate(data){
   }
   function panel(){
     const p=active,g=membership.get(p)
+    if(groups.length&&!g)text('identity',p.id+' · v'+p.version+' · No group listed')
     $('area').hidden=!g
     if(g){
       text('visit',g.title+' · '+g.members.length)
@@ -681,6 +736,15 @@ function activate(data){
       return row
     })
     if(!entries.length&&!self)entries.push(element('p','No matching records.'))
+    // A group is a destination, never an eligible ruler endpoint.
+    if(q&&!measuring&&groups.some(g=>g.title.toLowerCase().includes(q))){
+      const action=element('button','Browse matching groups →')
+      action.onclick=()=>{
+        $('box').close();dialog('groups')
+        $('groupQuery').value=raw;browse()
+      }
+      entries.unshift(action)
+    }
     if(list.length>100)entries.push(element('p','Showing the first 100. Refine your search or enter an exact ID.'))
     $('matches').replaceChildren(...entries)
     $('matches').scrollTop=0
@@ -703,6 +767,15 @@ function activate(data){
     for(const [p,{rect:[l,t,r,b],alpha}] of labels){
       if(alpha>.4&&x>=l&&x<=r&&y>=t&&y<=b)return p
     }
+    // A reticle is a foreground control. Keep its centre clickable
+    // even when a projected neighbour sits on the very same pixel.
+    let nearest=null,limit=5.6
+    for(const a of items){
+      if(a.p!==active&&a.p!==second)continue
+      const gap=Math.hypot(a.x-x,a.y-y)
+      if(gap<limit){nearest=a.p;limit=gap}
+    }
+    if(nearest)return nearest
     let best=null,offset=10
     for(let i=items.length-1;i>=0;i--){
       const a=items[i],d=Math.hypot(a.x-x,a.y-y)
