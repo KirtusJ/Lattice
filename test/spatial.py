@@ -128,6 +128,67 @@ class Spatial(browser.Browser):
                 self.assertNotEqual(rows[2][side], rows[3][side])
         self.assertEqual(before, self.db.read_bytes())
 
+    def test_limit_boundary(self):
+        # A compressed grid stays within the central patch at the zoom stop.
+        # Four records per patch would all reveal together on a hard switch.
+        from regions_stress import row
+        from core.document import blank, encoded
+
+        rows = []
+        for i in range(16):
+            for j in range(16):
+                for dx in [-1, 1]:
+                    for dy in [-1, 1]:
+                        rows.append(row(len(rows), point=[
+                            (i-7.5)*.0028+dx*.0009, (j-7.5)*.0028+dy*.0009, 0]))
+        doc = blank('Limit')
+        doc.update(revisions=rows, heads={r['id']: 1 for r in rows})
+        self.db = self.folder / 'limit.json'
+        self.db.write_bytes(encoded(doc))
+        self.start(1480, 950)
+        expect(self.find('#fieldReadout')).to_be_visible()
+        trace = self.p.evaluate("""async()=>{
+          const {Field}=await import('/field.js')
+          let f
+          const old=Field.prototype.paint
+          Field.prototype.paint=function(...args){f=this;return old.apply(this,args)}
+          peel.dispatchEvent(new Event('input'))
+          const m=f.app.mesh
+          m.orbit.yaw=m.orbit.pitch=0
+          f.app.settings.detail='always'
+          f.app.settings.excerpts=false
+          const steps=Array.from({length:36},(_,i)=>12+i)
+          return [...steps,47.999999,48,47.999999].map(scale=>{
+            m.scale=scale
+            m.orbit.paint()
+            let groups=0,resident=0,total=0
+            for(const p of f.visible){
+              if(p.count){groups++;total+=p.count}
+              else{resident++;total++}
+            }
+            const ids=()=>f.visible.filter(p=>!p.count).map(p=>p.id).join(',')
+            if(scale===40){
+              const old=ids()
+              m.x++
+              m.orbit.paint()
+              if(ids()!==old)throw Error('Pan changed resident set')
+              m.x--
+            }
+            return {scale,resident,groups,total}
+          })
+        }""")
+        singles = [t['resident'] for t in trace]
+        print("Zoom limit singles", singles)
+        self.assertTrue(all(t['total'] == len(rows) for t in trace))
+        self.assertEqual(singles[-2], len(rows))
+        # Moving all the reveals to a single earlier threshold also fails.
+        self.assertEqual(singles, sorted(singles))
+        self.assertGreaterEqual(len(set(singles)), 5)
+        self.assertLess(max(b - a for a, b in zip(singles, singles[1:])), len(rows) // 4)
+        for k in ('groups', 'resident'):
+            self.assertEqual(trace[-2][k], trace[-3][k])
+            self.assertEqual(trace[-3][k], trace[-1][k])
+
     def test_visual_depth(self):
         self.cli('init')
         rows = []

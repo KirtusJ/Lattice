@@ -13,7 +13,8 @@ ASSETS = ROOT / 'frontend' / 'assets'
 
 
 def available(view):
-    return any(c.get('type') == TAG for k in view.keys for c in view.get(k)['components'])
+    return any(c.get('type') == TAG for k, n in view.heads.items()
+               for c in view.index[k, n]['components'])
 
 
 def scalar(x):
@@ -79,7 +80,8 @@ def offline(data):
     js = (ASSETS/'atlas.js').read_text(encoding='utf-8')
     for font in ('inter','plex'):
         css = css.replace('/'+font+'.woff2', 'data:font/woff2;base64,' + b64((ASSETS/(font+'.woff2')).read_bytes()))
-    licenses = ' '.join((ASSETS/('LICENSE-'+name)).read_text(encoding='utf-8') for name in ('Inter','Plex'))
+    notices = [ROOT/'LICENSE', *sorted(ASSETS.glob('LICENSE-*'))]
+    licenses = '\n\n'.join(p.read_text(encoding='utf-8') for p in notices)
     require('-->' not in licenses and '</script' not in js.lower(), 'Check embedded assets')
     policy = ("default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; "
               "base-uri 'none'; form-action 'none'; script-src 'sha256-" + b64(sha256(js.encode()).digest()) + "'")

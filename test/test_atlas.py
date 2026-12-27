@@ -57,6 +57,28 @@ class Metric(unittest.TestCase):
         valid = place(-1e-12, 1e12, 0, unit="u", space="coordinates", radius=1e-12)
         self.assertEqual(project(model(pin("v", valid)))["points"][0]["xyz"], valid["xyz"])
 
+    def test_available_tracks_selected_lock_and_store(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        from core.atlas import available
+        from core.web import Workspace
+        from core.storage import Store
+        d = model(pin("a"), dict(op="lock", name="No metric"),
+                  dict(op="revise",id="a", components=[place(1,2,3)]))
+        with TemporaryDirectory() as tmp, patch("core.atlas.available", wraps=available) as calls:
+            store=Store(Path(tmp)/"case.sqlite")
+            store.init(d)
+            ws=Workspace(store)
+            request=dict(action="state",compact=True)
+            for _ in range(3):
+                self.assertTrue(ws.handle(request)["metric"])
+                self.assertNotIn("metric",ws.handle(dict(request,lock="No metric")))
+            self.assertEqual(calls.call_count,2)
+            store.commit([dict(op="revise",id="a", components=[])],1)
+            self.assertNotIn("metric",ws.handle(request))
+            self.assertEqual(calls.call_count,3)
+
     def test_document_text_is_data(self):
         title = "</script><img src=x> & Café"
         doc = model(pin("A", place(0, 0, 0), title=title, body=title * 200, facts=dict(secret="absent"),
@@ -69,6 +91,7 @@ class Metric(unittest.TestCase):
         self.assertNotIn("payload", point)
         before = offline(data)
         self.assertEqual(before, offline(project(doc)))
+        self.assertIn(b"Copyright (c) 2026 Kirtus Justus", before)
         self.assertNotIn(title.encode(), before)
         self.assertEqual(before.count(b"</script>"), 1)
         self.assertIn(b"script-src 'sha256-", before)

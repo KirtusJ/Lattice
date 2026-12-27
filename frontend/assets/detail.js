@@ -46,7 +46,7 @@ export class Detail {
   // Visibility of centers in CSS pixels. The enclosing ball survives rotation.
   // For f(u,d)=5u/(5-d), displacement is bounded by
   // (5+|f|) R / (5-d-R). Reject or collapse only with a strict margin.
-  plan(project,r,left,top,w,h,cut,selected,threshold){
+  plan(project,r,left,top,w,h,cut,selected,threshold,refine=null){
     const frame=++this.frame,marks=[],groups=[]
     let on=0,inDepth=0,visited=0,culled=0
     const right=left+w,bottom=top+h
@@ -110,7 +110,7 @@ export class Detail {
         groups.push(g)
         return
       }
-      if(threshold&&c.count>=4&&bound<threshold){
+      if(threshold&&c.count>=4&&bound<(refine?refine(c):threshold)){
         const center=project(c.xyz)
         if(whole&&!active&&!c.landmarks&&x-bound>=left&&x+bound<=right&&y-bound>=top&&y+bound<=bottom){
           inDepth+=c.count;on+=c.count

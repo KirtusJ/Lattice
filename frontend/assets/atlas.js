@@ -35,6 +35,7 @@ async function openData(){
 }
 function activate(data){
   const records=data.points, unit=data.unit
+  if(data.lock)text('back','Live ↗')
   let active=records[0], second=null, hovered=null, items=[], labels=new Map()
   const frameNames=['x','y','z'], identity=[[1,0,0],[0,1,0],[0,0,1]]
   let flat=false, pan=false, yaw=.53, pitch=.53, axes=identity
@@ -125,7 +126,12 @@ function activate(data){
     initial=framing(records)[1]
     move(...framing([active,second]),'pair',animate)
   }
-  function focus(){move(active.local,scale)}
+  function focus(){
+    // Carry scale across targets unless the new extent would swallow
+    // the viewport. An explicit Focus also recovers excessive wheel zoom.
+    const fit=active.radius?Math.min(W,H)*.246/active.radius:scale
+    move(active.local,Math.min(scale,fit))
+  }
   function zoomAt(f,x=cx,y=cy){
     flight=null;stop=''
     const before=shift(x-cx,y-cy)
@@ -256,8 +262,12 @@ function activate(data){
       light.addColorStop(1,warm?'#b37d50':ruler?'#947dab':'#5486c2')
       ctx.fillStyle=light
     }else ctx.fillStyle=base
-    circle(x,y,r);ctx.fill()
-    if(r>=1.5&&$('markers').checked){
+    // XY has no foreground surface. Let projected circles overlap, with
+    // smaller extents on top. The corresponding hit order is reversed.
+    if(flat&&r>7)ctx.globalAlpha=.22
+    circle(x,y,r);ctx.fill();ctx.globalAlpha=1
+    if(r>=1.5&&($('markers').checked||flat)){
+      if(flat&&!$('markers').checked)circle(x,y,r-.5)
       ctx.strokeStyle=base;ctx.lineWidth=clamp(.14*r,.45,1.2)
       ctx.globalAlpha=dark?.82:.9;ctx.stroke();ctx.globalAlpha=1
     }
@@ -294,7 +304,7 @@ function activate(data){
       if(x < -margin||x>W+margin||y < -margin||y>H+margin)continue
       list.push({p,x,y,z,r,real})
     }
-    items=list.sort((a,b)=>a.z-b.z)
+    items=list.sort((a,b)=>flat?b.r-a.r||a.z-b.z:a.z-b.z)
     if(second){
       const a=project(active.local),b=project(second.local)
       ctx.setLineDash([6,5])
@@ -308,7 +318,9 @@ function activate(data){
       const color=key?palette.sun:ruler?palette.violet:palette.ink
       if(r>Math.max(W,H)*4)continue
       const R=Math.max(10,r+5)
-      circle(x,y,R);ctx.strokeStyle=color;ctx.lineWidth=1.2;ctx.stroke()
+      circle(x,y,R)
+      if(key||ruler){ctx.strokeStyle=palette.sky;ctx.lineWidth=3.6;ctx.stroke()}
+      ctx.strokeStyle=color;ctx.lineWidth=1.4;ctx.stroke()
       if(!key)continue
       for(let j=0;j<4;j++){
         const a=Math.cos(j*tau/4),b=Math.sin(j*tau/4)
@@ -361,7 +373,8 @@ function activate(data){
         const margin=j===old?.j?1:5
         const space=Math.min(left,top,W-left-width,H-top-20)
         if(space<edge||occupied.some(b=>intersects(rect,b,margin)))continue
-        if(items.some(b=>b!==a&&b.r>0&&b.x+b.r>left-margin&&b.x-b.r<rect[2]+margin&&
+        if(items.some(b=>b!==a&&b.r>0&&!(flat&&b.r>28&&special)&&
+          b.x+b.r>left-margin&&b.x-b.r<rect[2]+margin&&
           b.y+b.r>top-margin&&b.y-b.r<rect[3]+margin))continue
         const target=Math.min(weight,clamp((space-edge)/14,0,1))
         if(target<.03)continue
@@ -441,6 +454,8 @@ function activate(data){
       $('secondWarning').hidden=!warning(second)
       text('secondWarning',second.id+' · '+warning(second))
       text('distance',fmt(distance(p,second))+' '+unit)
+      text('swap','Inspect '+second.title)
+      text('precision','Computed from the stored centres. Source uncertainty is excluded.')
       $('distance').title=String(distance(p,second))+' '+unit
     }
     request()
@@ -456,9 +471,15 @@ function activate(data){
   }
   function findList(){
     const raw=$('query').value.trim(),q=raw.toLowerCase()
-    const list=records.filter(p=>(mode!=='compare'||p!==active)&&(p.title+' '+p.id).toLowerCase().includes(q))
+    // Only broaden discovery. Exact case-sensitive IDs win and every
+    // row retains its true ID. M31, M 31 and m_031 are search equivalents.
+    const alias=value=>value.toLowerCase().replace(/^([a-z]+)[ _-]*0*([0-9]+)$/,'$1$2')
+    const needle=alias(raw)
+    const list=records.filter(p=>(mode!=='compare'||p!==active)&&(
+      (p.title+' '+p.id).toLowerCase().includes(q)||
+      (needle!==''&&(alias(p.id)===needle||alias(p.title)===needle))))
     if(q){
-      const score=p=>p.id===raw?3:p.id.toLowerCase()===q?2:p.title.toLowerCase()===q?1:0
+      const score=p=>p.id===raw?3:p.id.toLowerCase()===q?2:p.title.toLowerCase()===q||alias(p.id)===needle?1:0
       list.sort((a,b)=>score(b)-score(a))
     }
     const entries=list.slice(0,100).map(p=>{
@@ -466,7 +487,10 @@ function activate(data){
       row.append(element('span',mode==='compare'?fmt(distance(p,active))+' '+unit+' · '+p.id:p.id))
       row.onclick=()=>{
         $('box').close()
-        if(mode==='compare'){second=p;panel();pair()}
+        if(mode==='compare'){
+          second=p;panel();pair()
+          $('measurement').scrollIntoView({block:'nearest'})
+        }
         else {choose(p,true)}
       }
       return row
@@ -513,6 +537,12 @@ function activate(data){
     }}
   $('clear').onclick=()=>{if(stop==='pair')stop='';second=null;panel()}
   $('framePair').onclick=()=>pair()
+  $('swap').onclick=()=>{
+    if(!second)return
+    choose(second)
+    pair()
+    $('swap').focus({preventScroll:true})
+  }
   $('theme').onclick=()=>theme(dark)
   $('pan').onclick=()=>{pan=!pan;press('pan',pan)}
   $('two').onclick=()=>plane(true)

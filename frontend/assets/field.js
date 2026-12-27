@@ -389,11 +389,25 @@ export class Field {
     // aggregation. Link density and a narrow viewport lower the threshold.
     const dense=count+Math.min(this.total,count*3)*.5>Math.min(4000,Math.max(2400,w*h/182))
     const adaptive=detail==='always'||(detail==='auto'&&large&&dense)
-    // At maximum zoom only retain groups too small to distinguish.
-    // Their next activation opens the exact list instead of zooming in place.
-    const threshold=adaptive?(m.scale>=48?clamp(size*2,3,20):clamp(Math.min(w,h)*.078,32,65)):0
+    // Tighten the projected grouping radius through the final two octaves.
+    // A hard switch at 48× used to swap entire layers on the last wheel tick.
+    // At the stop, activation of a remaining group opens its exact list.
+    const wide=clamp(Math.min(w,h)*.078,32,65)
+    const closeRadius=clamp(size*2,3,20)
+    const t=clamp((m.scale-12)/36,0,1)
     const index=this.index
-    const {marks,groups:cells,on,inDepth,visited,culled}=index.plan(project,r,-m.x,-m.y,w,h,cut,selected,threshold)
+    // Use the occupied box center, independent of pan, clipping, selection
+    // and role. Equal-sized patches then resolve in rings on a regular grid.
+    // Ease out most strongly at the center. Every patch uses the same
+    // limits and stays on its curve all the way to the stop.
+    const refine=adaptive&&t>0?cell=>{
+      const {center,radius}=index.root
+      const [x,y,z]=cell.center
+      const distance=radius?Math.hypot(x-center[0],y-center[1],z-center[2])/radius:0
+      const phase=1-Math.pow(1-t,4-3*Math.min(1,distance))
+      return wide*(1-phase)+closeRadius*phase
+    }:null
+    const {marks,groups:cells,on,inDepth,visited,culled}=index.plan(project,r,-m.x,-m.y,w,h,cut,selected,adaptive?wide:0,refine)
     this.visible=cells.length?marks.concat(cells):marks
     const focused=selected?.frame===index.frame
     const peeled=selected&&project(selected.xyz).d>cut

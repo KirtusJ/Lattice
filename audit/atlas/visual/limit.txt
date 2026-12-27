@@ -1,0 +1,10 @@
+Chromium · test/spatial.py Spatial.test_limit_boundary
+Rows show singles for 12…47, 47.999999, 48, 47.999999
+V4 (63a1463)
+AssertionError: Lists differ: [1, 1[52 chars] 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1024, 1] != [1, 1[52 chars] 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1024]
+FAILED (failures=1)
+Zoom limit singles [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1024, 1]
+Draft with threshold = wide*(1-t)+closeRadius*t for clamped t=(scale-12)/36
+AssertionError: 2 not greater than or equal to 5
+FAILED (failures=1)
+Zoom limit singles [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1024, 1024, 1024, 1024]

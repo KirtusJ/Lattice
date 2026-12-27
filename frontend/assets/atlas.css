@@ -112,3 +112,7 @@ input[type=search],select{padding:10px 12px;width:100%;margin:10px 0}
 #secondWarning{color:var(--sun)}
 #target,#hover,#matches button,#dialogTitle{overflow-wrap:anywhere}
 #hover{max-height:45%;overflow:hidden}
+
+#precision{margin:-5px 0 12px;color:var(--muted);font-size:12px}
+.rulerActions{display:flex;gap:6px;align-items:start}
+#framePair{white-space:nowrap}#swap{text-align:left;color:var(--blue);overflow-wrap:anywhere;min-width:0}

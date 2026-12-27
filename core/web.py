@@ -10,7 +10,7 @@ import signal
 import sqlite3
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from functools import lru_cache
+from functools import cached_property, lru_cache
 import webbrowser
 
 from .document import MAX_BYTES, VERSION, Fault, blank, digest, encoded, fields, loads, number, require, validate
@@ -65,6 +65,14 @@ def forwarders(view, record):
         for d, k, v in reached[:10]]}
 
 
+class BrowserView(View):
+    """The availability bit belongs to this selection in this snapshot."""
+    @cached_property
+    def metric(self):
+        from .atlas import available
+        return available(self)
+
+
 class Workspace:
     """A cache of one coherent read, invalidated by external CLI commits."""
     def __init__(self, store):
@@ -105,7 +113,7 @@ class Workspace:
         if lock not in self.views:
             if len(self.views) >= 4:
                 self.views.clear()
-            v = View(self.doc, lock)
+            v = BrowserView(self.doc, lock)
             self.views[lock] = v, v.graph()
         return self.views[lock]
 
@@ -292,8 +300,7 @@ class Workspace:
                     # time slices and exports continue to carry exact typed citations.
                     default = {**default}
                     default["placements"] = placement.index(doc)
-                    from .atlas import available
-                    if available(v):
+                    if v.metric:
                         default["metric"] = True
                     # A workspace title cannot confer survey units. Recognize
                     # only the 12 original immutable station revisions.
