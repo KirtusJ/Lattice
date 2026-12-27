@@ -333,11 +333,14 @@ export class Orbit{
       return (p.id===key?500:0)+(p.landmark?120:0)+(p.near?40:0)+score+p.d
     }
     nodes.sort((a,b)=>priority(b)-priority(a))
+    const allowance=Math.ceil(Math.min(w*h/12500,75)*clamp((m.scale-.9)/1.1,0,1))
+    let ordinary=0
     for(const q of nodes){
       const p=q.p,selected=p.id===key
       const eligible=selected||pref!=='none'&&
-        (pref!=='auto'||list.length<=42||p.near||p.landmark||m.scale>=1.25)
+        (pref!=='auto'||m.points.size<=42||p.near||p.landmark||ordinary<allowance)
       const spot=eligible&&planner.place(q,p.width,selected)
+      if(spot&&!selected&&!p.near&&!p.landmark)ordinary++
       const force=eligible&&!spot&&pref==='all'
       p.label.style.display=spot||force?'':'none'
       if(p.leader)p.leader.style.display='none'

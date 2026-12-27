@@ -45,24 +45,49 @@ export class Captions {
     this.w=w
     this.h=h
     this.boxes=[]
-    this.points=points.filter(p=>p.x>=0&&p.x<=w&&p.y>=0&&p.y<=h)
-    const xs=this.points.map(p=>p.x),ys=this.points.map(p=>p.y)
+    // Keep one exact placement rule for both a sparse scene and a close
+    // view into a dense one. A point belongs to just its center bin. The
+    // query expands by the largest marker radius before testing circles.
+    this.stride=Math.floor(w/40)+1
+    this.pad=0
+    this.bins=new Map()
+    let x0=w,y0=h,x1=0,y1=0
+    for(const p of points){
+      if(p.x<0||p.x>w||p.y<0||p.y>h)continue
+      x0=Math.min(x0,p.x);y0=Math.min(y0,p.y)
+      x1=Math.max(x1,p.x);y1=Math.max(y1,p.y)
+      this.pad=Math.max(this.pad,p.r+2)
+      const id=Math.floor(p.y/40)*this.stride+Math.floor(p.x/40)
+      let bin=this.bins.get(id)
+      if(!bin){bin=[];this.bins.set(id,bin)}
+      bin.push(p)
+    }
     // Budget according to the actual projected footprint. Even a modest
     // graph can be smaller than one title when viewed from far enough away.
-    const dx=Math.max(...xs)-Math.min(...xs),dy=Math.max(...ys)-Math.min(...ys)
-    this.limit=xs.length?Math.max(1,Math.ceil((dx+42)*(dy+35)/7700)):0
+    this.limit=this.bins.size?Math.max(1,Math.ceil((x1-x0+42)*(y1-y0+35)/7700)):0
     this.used=0
   }
   block(x,y,width,height){
     this.boxes.push([x+width/2,y+height/2,width/2,height/2])
   }
-  available(x,y,w,h){
+  available(x,y,w,h,own=null){
     if(x-w<5||x+w>this.w-5||y-h<5||y+h>this.h-5)return false
-    for(const [u,v,a,b] of this.boxes)
+    for(const box of this.boxes){
+      if(box===own)continue
+      const [u,v,a,b]=box
       if(Math.abs(u-x)<w+a+3&&Math.abs(v-y)<h+b+3)return false
-    for(const p of this.points){
-      const dx=Math.max(0,Math.abs(x-p.x)-w),dy=Math.max(0,Math.abs(y-p.y)-h)
-      if(dx*dx+dy*dy<(p.r+2)**2)return false
+    }
+    const left=Math.floor(Math.max(0,x-w-this.pad)/40)
+    const right=Math.floor(Math.min(this.w,x+w+this.pad)/40)
+    const top=Math.floor(Math.max(0,y-h-this.pad)/40)
+    const bottom=Math.floor(Math.min(this.h,y+h+this.pad)/40)
+    for(let i=top;i<=bottom;i++)for(let j=left;j<=right;j++){
+      const bin=this.bins.get(i*this.stride+j)
+      if(!bin)continue
+      for(const p of bin){
+        const dx=Math.max(0,Math.abs(x-p.x)-w),dy=Math.max(0,Math.abs(y-p.y)-h)
+        if(dx*dx+dy*dy<(p.r+2)**2)return false
+      }
     }
     return true
   }
@@ -77,8 +102,9 @@ export class Captions {
         const x=p.x+u,y=p.y+v
         if(!this.available(x,y,w,h))continue
         this.used++
-        this.boxes.push([x,y,w,h])
-        return {x,y,w,h,leader:d!==first}
+        const box=[x,y,w,h]
+        this.boxes.push(box)
+        return {x,y,w,h,box,leader:d!==first}
       }
     }
   }

@@ -41,17 +41,21 @@ function activate(data){
   let W=1,H=1,dpr=1,cx=0,cy=0, center=[0,0,0], scale=1, initial=1
   let palette={}, dark=true, scheduled=false, flight=null, last=0, stop='overview'
   let mode='', motionOK=matchMedia('(prefers-reduced-motion: reduce)')
+  // Translate once, before framing. Keeping the camera in a small local
+  // frame preserves neighbouring centres near a large catalogue offset.
+  const base=records[0].xyz
+  for(const p of records)p.local=sub(p.xyz,base)
   const lower=[Infinity,Infinity,Infinity],upper=lower.map(v=>-v)
   for(const p of records){
-    p.xyz.forEach((x,i)=>{
+    p.local.forEach((x,i)=>{
       lower[i]=Math.min(lower[i],x-(p.radius||0))
       upper[i]=Math.max(upper[i],x+(p.radius||0))
     })
   }
   const origin=mul(add(lower,upper),.5)
   const extent=Math.max(...sub(upper,lower))||1
-  const minimum=Math.max(Number.MIN_VALUE,Number.EPSILON*Math.max(...lower.map(Math.abs),...upper.map(Math.abs),extent)*32)
-  const maxScale=()=>Math.min(1e15,Math.min(W,H)/minimum,initial*1e7)
+  const minimum=Math.max(Number.MIN_VALUE,Number.EPSILON*Math.max(extent)*32)
+  const maxScale=()=>Math.min(Math.min(W,H)/minimum,initial*1e7)
   const zoomRange=s=>clamp(s,initial*.28,maxScale())
   function basis(){
     if(flat)return identity
@@ -67,7 +71,7 @@ function activate(data){
   function framing(points){
     let left=Infinity,right=-Infinity,top=-Infinity,bottom=Infinity,near=Infinity,far=-Infinity
     for(const p of points){
-      const [x,y,z]=camera(sub(p.xyz,origin)),r=p.radius||0
+      const [x,y,z]=camera(sub(p.local,origin)),r=p.radius||0
       left=Math.min(left,x-r);right=Math.max(right,x+r)
       top=Math.max(top,y+r);bottom=Math.min(bottom,y-r)
       near=Math.min(near,z);far=Math.max(far,z)
@@ -98,21 +102,25 @@ function activate(data){
     const t=clamp((now-a.t)/a.duration,0,1),u=t*t*(3-2*t)
     scale=a.start*Math.pow(a.k/a.start,u)
     // Linear screen travel avoids losing the target on a long zoom.
-    const f=(1-u)*a.start/scale
+    const f=a.k>=a.start?(1-u)*a.start/scale:1-u*a.k/scale
     center=add(a.aim,mul(sub(a.from,a.aim),clamp(f,0,1)))
     if(t===1){center=a.aim;scale=a.k;flight=null}
   }
   function vicinity(){
     const widths=records.map(p=>distance(p,active)).filter(x=>x>0).sort((a,b)=>a-b)
     const radius=Math.max(widths[Math.min(widths.length-1,9)]||extent*.12,(active.radius||0)*2,minimum)
-    move(active.xyz,Math.min(W,H)*.34/radius,'near')
+    move(active.local,Math.min(W,H)*.34/radius,'near')
   }
   function closeup(){
-    if(!active.radius){move(active.xyz,scale);return}
-    move(active.xyz,Math.min(W,H)*.246/active.radius,'closeup')
+    if(!active.radius){move(active.local,scale);return}
+    move(active.local,Math.min(W,H)*.246/active.radius,'closeup')
   }
-  function pair(){if(second)move(...framing([active,second]))}
-  function focus(){move(active.xyz,scale)}
+  function pair(){
+    if(!second)return
+    initial=framing(records)[1]
+    move(...framing([active,second]))
+  }
+  function focus(){move(active.local,scale)}
   function zoomAt(f,x=cx,y=cy){
     flight=null;stop=''
     const before=shift(x-cx,y-cy)
@@ -132,6 +140,7 @@ function activate(data){
   }
   function plane(next){
     flat=next;axes=basis()
+    initial=framing(records)[1]
     press('two',flat);press('three',!flat)
     press('pan',pan||flat);$('pan').disabled=flat
     text('hint',flat?'X–Y projection · Drag to pan · Scroll to zoom':'Drag to orbit · Shift + drag to pan · Scroll to zoom')
@@ -147,7 +156,7 @@ function activate(data){
     flight=null
     initial=framing(records)[1]
     if(stop==='overview')overview(false)
-    else if(stop==='closeup'&&active.radius){center=active.xyz;scale=zoomRange(Math.min(W,H)*.246/active.radius)}
+    else if(stop==='closeup'&&active.radius){center=active.local;scale=zoomRange(Math.min(W,H)*.246/active.radius)}
     else scale=zoomRange(initial*before)
     request()
   }
@@ -187,8 +196,7 @@ function activate(data){
       const n=Math.min(64,Math.ceil(Math.hypot(W,H)/(step*scale))+3)
       const z=center[2],x0=Math.floor(center[0]/step)*step,y0=Math.floor(center[1]/step)*step
       for(let i=-n;i<=n;i++){
-        const t=i*step,r=n*step,amp=(.19+.12*(i===0))*weight
-        if(!flat&&Math.abs(Math.sin(pitch))<.025)continue
+        const t=i*step,r=n*step,amp=.22*weight
         const fade=flat?1:Math.min(1,Math.abs(Math.sin(pitch))*5)
         path([project([x0+t,y0-r,z]),project([x0+t,y0+r,z])],palette.grid,.8,amp*fade)
         path([project([x0-r,y0+t,z]),project([x0+r,y0+t,z])],palette.grid,.8,amp*fade)
@@ -232,7 +240,7 @@ function activate(data){
       ctx.fillStyle=light
     }else ctx.fillStyle=base
     circle(x,y,r);ctx.fill()
-    if(r>=1.5){
+    if(r>=1.5&&$('markers').checked){
       ctx.strokeStyle=base;ctx.lineWidth=clamp(.14*r,.45,1.2)
       ctx.globalAlpha=dark?.82:.9;ctx.stroke();ctx.globalAlpha=1
     }
@@ -261,7 +269,7 @@ function activate(data){
   function marks(){
     const list=[]
     for(const p of records){
-      const [x,y,z]=project(p.xyz)
+      const [x,y,z]=project(p.local)
       const real=(p.radius||0)*scale
       const locator=$('markers').checked?(p===active||p===second?5.6:2.85+1.65*p.priority/100):0
       const r=Math.max(locator,real)
@@ -271,7 +279,7 @@ function activate(data){
     }
     items=list.sort((a,b)=>a.z-b.z)
     if(second){
-      const a=project(active.xyz),b=project(second.xyz)
+      const a=project(active.local),b=project(second.local)
       ctx.setLineDash([6,5])
       path([a,b],palette.violet,1.4,.95)
       ctx.setLineDash([])
@@ -306,7 +314,10 @@ function activate(data){
     }
     if(W>=400&&H>=425)occupied.push([W-118,70,W-15,160])
     const intersects=(a,b,m)=>a[0]<b[2]+m&&a[2]>b[0]-m&&a[1]<b[3]+m&&a[3]>b[1]-m
-    const offset=[[1,-1],[1,1],[-1,-1],[-1,1],[0,-1],[0,1]]
+    // Give a landmark a longer leader when its immediate neighbourhood
+    // is crowded. Hold the same attachment until clearance is exhausted.
+    const offset=[0,32,67,104,145].flatMap(d=>
+      [[1,-1],[-1,-1],[1,1],[-1,1],[0,-1],[0,1],[1,0],[-1,0]].map(([x,y])=>[x,y,d]))
     const edge=6
     ctx.textAlign='left';ctx.textBaseline='middle';ctx.font='520 12px Inter, sans-serif'
     let count=0,changing=false
@@ -316,27 +327,37 @@ function activate(data){
       const weight=special?1:clamp(cap+.7-count,0,1)
       if(!weight)break
       if(!p.caption){
-        let title=Array.from(p.title)
+        let title=Array.from(p.title).slice(0,45)
         while(title.length>2&&ctx.measureText(title.join('')).width>150)title.pop()
         p.caption=title.join('')+(title.join('')===p.title?'':'…')
       }
       const width=ctx.measureText(p.caption).width+12
-      const order=old?[old.j,...offset.map((_,j)=>j).filter(j=>j!==old.j)]:offset.keys()
+      const n=special||p.priority>=94?offset.length:8
+      const order=Array.from({length:n},(_,i)=>i)
+      if(old&&old.j<n){order.splice(old.j,1);order.unshift(old.j)}
       for(const j of order){
-        const [ax,ay]=offset[j]
-        const gap=(special?19:9)+r
-        const sx=x+ax*gap*.76,sy=y+ay*gap*(ax?.65:1)
-        const left=sx-(1-ax)*width*.5,top=sy+(ay<0?-20:0)
+        const [ax,ay,reach]=offset[j]
+        const gap=(special?19:9)+r+reach
+        const sx=x+ax*gap*(ay?.76:1),sy=y+ay*gap*(ax?.65:1)
+        const left=sx-(1-ax)*width*.5,top=sy+10*(ay-1)
         const rect=[left,top,left+width,top+20]
         const margin=j===old?.j?1:5
         const space=Math.min(left,top,W-left-width,H-top-20)
         if(space<edge||occupied.some(b=>intersects(rect,b,margin)))continue
-        if(items.some(b=>b!==a&&intersects(rect,[b.x-b.r,b.y-b.r,b.x+b.r,b.y+b.r],margin)))continue
+        if(items.some(b=>b!==a&&b.r>0&&b.x+b.r>left-margin&&b.x-b.r<rect[2]+margin&&
+          b.y+b.r>top-margin&&b.y-b.r<rect[3]+margin))continue
         const target=Math.min(weight,clamp((space-edge)/14,0,1))
         if(target<.03)continue
         const alpha=!special&&$('motion').checked&&!motionOK.matches?
           Math.min(target,(old?.alpha||0)+dt/120):target
         if(alpha<target)changing=true
+        if(reach||special){
+          const endX=clamp(x,left+3,left+width-3),endY=clamp(y,top+2,top+18)
+          const h=Math.hypot(endX-x,endY-y)
+          const f=(special?Math.max(11,r+6):r+2)/h
+          if(f<1)path([[x+f*(endX-x),y+f*(endY-y)],[endX,endY]],
+            p===active?palette.sun:p===second?palette.violet:palette.blue,1,alpha*.85)
+        }
         ctx.globalAlpha=alpha
         ctx.fillStyle=palette.sky
         ctx.beginPath();ctx.roundRect(left,top,width,20,4);ctx.fill()
@@ -360,18 +381,19 @@ function activate(data){
     text('zoom',Number((scale/initial).toPrecision(3)).toLocaleString('en-US')+'×')
     ground();marks();triad();captions(dt)
     for(const id of ['overview','near','closeup'])press(id,id===stop)
-    const visible=items.filter(a=>a.r>0&&a.x>=0&&a.y>=0&&a.x<=W&&a.y<=H).length
+    const visible=items.filter(a=>a.x>=0&&a.y>=0&&a.x<=W&&a.y<=H).length
     text('status',visible+' / '+records.length+' centres in view · '+($('markers').checked?'Locator minimum on':'True scale'))
     const r=active.radius*scale
-    text('actual',!active.radius?'Unspecified size · locator only':
+    text('actual',!active.radius?($('markers').checked?'Unspecified size · locator only':'Unspecified size · reticle only'):
       ($('markers').checked&&r<5.6?'Enlarged · ':'')+'Projected radius '+fmt(r)+' px')
     if(flight)request()
   }
   function panel(){
     const p=active
-    text('kind',p.kind+' · Selected');text('title',p.title);text('identity',p.id+' · v'+p.version)
+    text('kind',p.kind+' · '+(data.lock?'Locked':'Selected'));text('title',p.title);text('identity',p.id+' · v'+p.version)
     $('warning').hidden=!p.risk&&!p.unsettled
-    text('warning',[p.unsettled?'No canon':'',p.risk===1?'Input needs review':p.risk>1?'Indirect input warning':''].filter(Boolean).join(' · '))
+    const warning=v=>[v.unsettled?'No canon':'',v.risk===1?'Input needs review':v.risk>1?'Indirect input warning':''].filter(Boolean).join(' · ')
+    text('warning',warning(p))
     text('body',p.body+(p.clipped?'…':''))
     text('unit',unit)
     $('axes').replaceChildren(...p.xyz.map((k,i)=>{
@@ -397,7 +419,10 @@ function activate(data){
     $('compare').disabled=records.length===1
     $('measurement').hidden=!second
     if(second){
-      text('target',p.title+' ↔ '+second.title)
+      const identify=v=>v.title+' ('+v.id+' · v'+v.version+')'
+      text('target',identify(p)+' ↔ '+identify(second))
+      $('secondWarning').hidden=!warning(second)
+      text('secondWarning',second.id+' · '+warning(second))
       text('distance',fmt(distance(p,second))+' '+unit)
       $('distance').title=String(distance(p,second))+' '+unit
     }
@@ -405,7 +430,7 @@ function activate(data){
   }
   function choose(p,recenter=false){
     if(!p)return
-    flight=null
+    clearHover();flight=null
     if(second===p)second=active
     if(p!==active)stop=''
     active=p;panel()
@@ -413,9 +438,12 @@ function activate(data){
     if(recenter)focus()
   }
   function findList(){
-    const q=$('query').value.toLowerCase().trim()
+    const raw=$('query').value.trim(),q=raw.toLowerCase()
     const list=records.filter(p=>(mode!=='compare'||p!==active)&&(p.title+' '+p.id).toLowerCase().includes(q))
-    if(q)list.sort((a,b)=>Number(b.id.toLowerCase()===q)-Number(a.id.toLowerCase()===q))
+    if(q){
+      const score=p=>p.id===raw?3:p.id.toLowerCase()===q?2:p.title.toLowerCase()===q?1:0
+      list.sort((a,b)=>score(b)-score(a))
+    }
     const entries=list.slice(0,100).map(p=>{
       const row=element('button',p.title)
       row.append(element('span',mode==='compare'?fmt(distance(p,active))+' '+unit+' · '+p.id:p.id))
@@ -432,7 +460,7 @@ function activate(data){
     $('matches').scrollTop=0
   }
   function dialog(view){
-    mode=view
+    clearHover();mode=view
     text('dialogTitle',({prefs:'Display settings',guide:'Using Atlas',find:'Find a record',compare:'Measure from '+active.title})[view])
     $('guide').hidden=view!=='guide'
     $('prefs').hidden=view!=='prefs'
@@ -462,7 +490,10 @@ function activate(data){
   $('tune').onclick=()=>dialog('prefs')
   $('dismiss').onclick=()=>$('box').close()
   $('query').oninput=findList
-  $('query').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('matches').querySelector('button')?.click()}
+  $('query').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){
+      e.preventDefault()
+      if(!e.repeat)$('matches').querySelector('button')?.click()
+    }}
   $('clear').onclick=()=>{second=null;panel()}
   $('framePair').onclick=pair
   $('theme').onclick=()=>theme(dark)
@@ -563,7 +594,11 @@ function activate(data){
     else return
     e.preventDefault();clearHover()
   })
-  text('category',(data.space==='physical'?'Physical':'Coordinates')+' · '+unit+' / '+(data.lock||'Selected heads'))
+  const selection=data.lock?'Lock · '+data.lock:'Selected heads'
+  const category=(data.space==='physical'?'Physical':'Coordinates')+' · '+unit+' / '+selection
+  text('category',category)
+  $('category').title=category
+  text('selection',selection)
   text('name',data.name)
   $('name').title=data.name
   document.title=data.name+' · Atlas · Lattice'

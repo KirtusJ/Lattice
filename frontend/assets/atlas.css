@@ -107,3 +107,8 @@ input[type=search],select{padding:10px 12px;width:100%;margin:10px 0}
  #tools{display:grid;grid-template-columns:1fr 1fr}#meta{display:none}
 }
 @media(prefers-reduced-motion:reduce){button{transition:none}}
+
+#category{text-transform:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#secondWarning{color:var(--sun)}
+#target,#hover,#matches button,#dialogTitle{overflow-wrap:anywhere}
+#hover{max-height:45%;overflow:hidden}

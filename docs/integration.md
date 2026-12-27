@@ -49,6 +49,30 @@ Supply `--lock NAME` to a selection-based query to use a baseline. A lock is a s
 
 In graph rows, `risk=0` means no detected input exposure. One means a direct change or missing target canon. Two and above are one plus the shortest distance to a direct warning. In edge rows, `drift` is 0 for equal versions, 1 for changed versions and 2 for changed versions on a Catalyst. Inspect `noCanon` independently. A record can itself be unsettled without a changed input.
 
+## Read from Python
+
+Use a validated document, such as the value returned by `Store.read()`.
+Each call to `core.query.query` returns private JSON containers. You can
+change a field in the result without changing the stored reading, a saved
+selection or a later query. The editable coordinate rows from
+`core.render.layout` have the same property.
+
+```python
+from core.query import query
+from core.storage import Store
+
+doc = Store("examples/Coast.json").read()
+row = query(doc, {"query": "show", "id": "summary"})
+row["links"].clear()
+assert query(doc, {"query": "show", "id": "summary"})["links"]
+```
+
+Treat workspace documents and lower-level views as read-only. A view
+borrows its record objects, and `View.graph()` reuses the view's projected
+links. Multiple revisions can share unchanged fields in memory. To save
+an edit, supply the changed fields to a revision in a checked batch.
+Changing a query result alone never saves anything.
+
 ## Choose a time view
 
 A slice is a read-only projection. Its `generation` counts changes to the open document. Two unrelated documents can have the same count. Its `mode` is one of `live`, `step`, `tick` or `lock`. The `step`, `tick` and `lock` fields echo the selector with unused fields set to null.
@@ -95,7 +119,9 @@ The JSON contract is the same for CLI, imported workspaces and MCP changes. In a
 
 Use the browser for one operation at a time or submit a [batch](../schemas/changes.schema.json) to `apply FILE`, `apply -` or MCP. The input is an object containing `expected` and an ordered `changes` array of 1–1,000 entries. A successful batch advances the generation once. A failed operation discards the draft. On a stale generation read the actual state before retrying. The single-operation CLI accepts `--expected N` and otherwise uses the generation it reads when the command starts.
 
-The built-in browser also binds a draft to the workspace digest captured when the editor opened. Saving checks that digest inside the writer's transaction or file lock. If a restored file has the same generation but different content, the save returns a conflict. Copy the pending draft before reloading. The CLI, MCP and older loopback calls without a snapshot still check only the generation. Reopen every client after a restore. Stop writers and close SQLite connections before replacing a database.
+The built-in browser captures the workspace digest when the editor opens. A single-operation CLI command captures the digest on its own initial read. Both recheck content inside the writer's transaction or file lock, including when a different file has the same generation. This protects a link list built from an earlier read in the same command. It cannot detect a replacement **before** the command started. CLI `apply`, MCP and loopback calls without a snapshot check only the generation. Stop writers and close SQLite connections before replacing a database. Reopen every client after a restore. Copy any pending draft before reloading.
+
+Use UTF-8 filenames for workspaces and publication destinations. A filename with undecodable bytes can prevent a client from reading its JSON receipt. The CLI refuses such export and report destinations before creating a file. A later disk or directory synchronization failure may still leave a complete publication. Verify before retrying.
 
 | Operation | Consequence |
 | --- | --- |

@@ -46,21 +46,21 @@ fn main(p) {
     glyph("M19 12a7 7 0 1 1-14 0 7 7 0 1 1 14 0ZM12 2v5m0 10v5M2 12h5m10 0h5")
     put("Focus</button><button id='compare'>")
     glyph("M2 15 15 2l7 7L9 22Zm5-5 3 3m1-7 3 3m-3 4 3 3")
-    put("Measure</button></div><section id='measurement' hidden><div class='row'><span class='kicker'>3D separation</span>")
+    put("Measure</button></div><section id='measurement' hidden><div class='row'><span class='kicker'>Nominal 3D separation</span>")
     tool("clear","Clear measurement","M6 6l12 12M6 18 18 6")
-    put("</div><div id='target'></div><strong id='distance'></strong><button id='framePair'>Fit pair</button></section>",
+    put("</div><div id='target'></div><p hidden id='secondWarning'></p><strong id='distance'></strong><button id='framePair'>Fit pair</button></section>",
         "<div class='block'><div class='row'><span class='kicker'>Position</span><span class='mono' id='unit'></span></div>",
         "<div id='axes'></div><div id='frame'></div></div>",
         "<div class='block'><span class='kicker'>Characteristic size</span><div class='metric' id='radius'></div><p id='definition'></p>",
         "<label><input type='checkbox' id='markers' checked> Enlarge small markers</label><div id='actual'></div></div>",
-        "<details class='block' id='details'><summary>Source &amp; values</summary><p id='source'></p><dl id='facts'></dl><p class='mono' id='hash'></p></details>",
+        "<details class='block' id='details'><summary>Source &amp; values</summary><p id='selection'></p><p id='source'></p><dl id='facts'></dl><p class='mono' id='hash'></p></details>",
         "</aside></main><footer><span id='status'></span><span id='hint'>Drag to orbit · Shift + drag to pan · Scroll to zoom</span><span id='edition'></span></footer>",
         "<dialog id='box' aria-labelledby='dialogTitle'><div class='row'><h2 id='dialogTitle'>Find</h2>")
     tool("dismiss","Close","M6 6l12 12M6 18 18 6")
     put("</div><div id='searchPanel'><input type='search' id='query' aria-label='Search name or ID' placeholder='Name or ID' autocomplete='off'><div id='matches'></div></div>",
         "<div id='prefs'><label for='density'>Nameplates</label><select id='density'><option value='few'>Sparse</option><option value='auto' selected>Adaptive</option><option value='more'>Detailed</option><option value='none'>Off</option></select>",
         "<label><input id='grid' type='checkbox' checked> Reference grid</label><label><input id='motion' type='checkbox' checked> Smooth navigation</label>",
-        "<label><input id='shade' type='checkbox' checked> Draw scale shells</label>",
+        "<label><input id='shade' type='checkbox' checked> Surface grid on large spheres</label>",
         "<p>One world unit has the same scale along each axis. Rotation can shorten a projected distance. Measure always uses all three coordinates.</p></div>",
         "<div id='guide'><p>Drag to orbit. Hold Shift or select Pan to slide. Wheel or pinch to zoom. Select a marker, then try Vicinity or Close up. The view stops at the record.</p>",
         "<p>Search with / to reveal an overlapping record. With the map focused, use arrows to turn, Shift + arrows to pan, + and − to zoom, F to focus or 0 to fit. In 2D the view looks down Z.</p>",

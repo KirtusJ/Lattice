@@ -20,6 +20,10 @@ def scalar(x):
     return type(x) in (float, int) and math.isfinite(x) and abs(x) <= 1e12
 
 
+def spatial(x):
+    return scalar(x) and (x == 0 or abs(x) >= 1e-12)
+
+
 def project(doc, lock=None):
     view = View(doc, lock)
     points = []
@@ -40,8 +44,8 @@ def project(doc, lock=None):
         require(frame is None or current == frame, 'Mixed frames or units. Convert before combining.', key)
         frame = current
         xyz, rad = c['xyz'], c['radius']
-        require(type(xyz) is list and len(xyz) == 3 and all(map(scalar, xyz)), 'Expected three finite coordinates within ±1e12', key)
-        require(rad is None or (scalar(rad) and rad > 0), 'Use a positive radius up to 1e12 or null', key)
+        require(type(xyz) is list and len(xyz) == 3 and all(map(spatial, xyz)), 'Expected 3 coordinates, each zero or magnitude 1e-12 to 1e12', key)
+        require(rad is None or (spatial(rad) and rad > 0), 'Use a radius from 1e-12 to 1e12 or null', key)
         require(number(c['priority'], key, 0) <= 100, 'Use a priority from 0 through 100', key)
         # Only expose short scalar metadata from an explicit allow list.
         info = {k: r['facts'][k] for k in (

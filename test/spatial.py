@@ -113,6 +113,56 @@ class Spatial(browser.Browser):
         self.assertNotEqual(frame[0]['left'], frame[0]['right'])
         self.assertEqual(before, self.raw('export'))
 
+    def test_zoom_boundary(self):
+        self.cli('init', '--sample', 'strata')
+        self.start(1480, 950)
+        expect(self.find('#fieldReadout')).to_be_visible()
+        result = self.p.evaluate("""async()=>{
+          await document.fonts.ready
+          const {Field}=await import('/field.js')
+          const old=Field.prototype.paint
+          let f
+          Field.prototype.paint=function(...args){f=this;return old.apply(this,args)}
+          peel.dispatchEvent(new Event('input'))
+          const m=f.app.mesh,ctx=spaceDust.getContext('2d'),stroke=ctx.strokeText
+          f.app.settings.excerpts=false
+          let log
+          ctx.strokeText=function(text,x,y,...a){
+            log.set(text,[x,y])
+            stroke.call(this,text,x,y,...a)
+          }
+          const shot=k=>{
+            m.scale=k
+            log=new Map()
+            m.orbit.paint()
+            return {labels:log,marks:f.visible.length}
+          }
+          const changes=(a,b)=>{
+            let lost=0,jumps=0
+            for(const [s,[x,y]] of a.labels){
+              const v=b.labels.get(s)
+              if(!v)lost++
+              else if(Math.hypot(x-v[0],y-v[1])>10)jumps++
+            }
+            return [a.labels.size,b.labels.size,lost+(b.labels.size-a.labels.size+lost),
+                    jumps,b.marks-a.marks]
+          }
+          const rows=[]
+          for(const k of [1.8,3]){
+            const low=shot(k-1e-6)
+            const high=shot(k+1e-6)
+            rows.push(changes(low,high),changes(high,shot(k-1e-6)))
+          }
+          ctx.strokeText=stroke
+          return rows
+        }""")
+        print("thresholds", result)
+        for before, after, changed, jumps, mark_delta in result:
+            self.assertGreaterEqual(min(before, after), 3)
+            self.assertLessEqual(changed, 1)
+            self.assertEqual(jumps, 0)
+            self.assertEqual(mark_delta, 0)
+
     def test_count_grammar(self):
         self.cli('init')
         rows = [dict(op='create', id='g0', title='First'),

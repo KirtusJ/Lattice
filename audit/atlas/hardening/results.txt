@@ -1,0 +1,150 @@
+## b723838 before six tests
+ERROR: test_reused_layout_does_not_reuse_output (test.test_query_ownership.Ownership.test_reused_layout_does_not_reuse_output)
+core.document.Fault: Invalid layout response
+FAIL: test_output_paths_checked_before_publication (test.test_host_receipts.Receipts.test_output_paths_checked_before_publication) (command=['export'], pretty=[])
+FAIL: test_output_paths_checked_before_publication (test.test_host_receipts.Receipts.test_output_paths_checked_before_publication) (command=['export'], pretty=['--pretty'])
+FAIL: test_output_paths_checked_before_publication (test.test_host_receipts.Receipts.test_output_paths_checked_before_publication) (command=['report', PosixPath('<temporary>/packet.json')], pretty=[])
+FAIL: test_output_paths_checked_before_publication (test.test_host_receipts.Receipts.test_output_paths_checked_before_publication) (command=['report', PosixPath('<temporary>/packet.json')], pretty=['--pretty'])
+FAIL: test_same_generation_restoration (test.test_host_receipts.Receipts.test_same_generation_restoration) (ext='json', args=['link', 'root', 'extra'])
+FAIL: test_same_generation_restoration (test.test_host_receipts.Receipts.test_same_generation_restoration) (ext='json', args=['link', 'root', 'extra', '--expected', '1'])
+FAIL: test_same_generation_restoration (test.test_host_receipts.Receipts.test_same_generation_restoration) (ext='json', args=['unlink', 'root', 'west'])
+FAIL: test_same_generation_restoration (test.test_host_receipts.Receipts.test_same_generation_restoration) (ext='json', args=['unlink', 'root', 'west', '--expected', '1'])
+FAIL: test_same_generation_restoration (test.test_host_receipts.Receipts.test_same_generation_restoration) (ext='json', args=['rename', 'Expedition'])
+FAIL: test_same_generation_restoration (test.test_host_receipts.Receipts.test_same_generation_restoration) (ext='json', args=['rename', 'Expedition', '--expected', '1'])
+FAIL: test_same_generation_restoration (test.test_host_receipts.Receipts.test_same_generation_restoration) (ext='json', args=['revise', 'root', '--body', 'Sample'])
+FAIL: test_same_generation_restoration (test.test_host_receipts.Receipts.test_same_generation_restoration) (ext='json', args=['revise', 'root', '--body', 'Sample', '--expected', '1'])
+FAIL: test_same_generation_restoration (test.test_host_receipts.Receipts.test_same_generation_restoration) (ext='sqlite', args=['link', 'root', 'extra'])
+FAIL: test_same_generation_restoration (test.test_host_receipts.Receipts.test_same_generation_restoration) (ext='sqlite', args=['link', 'root', 'extra', '--expected', '1'])
+FAIL: test_same_generation_restoration (test.test_host_receipts.Receipts.test_same_generation_restoration) (ext='sqlite', args=['unlink', 'root', 'west'])
+FAIL: test_same_generation_restoration (test.test_host_receipts.Receipts.test_same_generation_restoration) (ext='sqlite', args=['unlink', 'root', 'west', '--expected', '1'])
+FAIL: test_same_generation_restoration (test.test_host_receipts.Receipts.test_same_generation_restoration) (ext='sqlite', args=['rename', 'Expedition'])
+FAIL: test_same_generation_restoration (test.test_host_receipts.Receipts.test_same_generation_restoration) (ext='sqlite', args=['rename', 'Expedition', '--expected', '1'])
+FAIL: test_same_generation_restoration (test.test_host_receipts.Receipts.test_same_generation_restoration) (ext='sqlite', args=['revise', 'root', '--body', 'Sample'])
+FAIL: test_same_generation_restoration (test.test_host_receipts.Receipts.test_same_generation_restoration) (ext='sqlite', args=['revise', 'root', '--body', 'Sample', '--expected', '1'])
+FAIL: test_all_query_families (test.test_query_ownership.Ownership.test_all_query_families) (name='show')
+FAIL: test_all_query_families (test.test_query_ownership.Ownership.test_all_query_families) (name='compare')
+FAIL: test_all_query_families (test.test_query_ownership.Ownership.test_all_query_families) (name='guidance')
+FAIL: test_guidance_and_compare_do_not_write_rules (test.test_query_ownership.Ownership.test_guidance_and_compare_do_not_write_rules)
+FAIL: test_locked_revision_unchanged_after_show (test.test_query_ownership.Ownership.test_locked_revision_unchanged_after_show)
+Ran 6 tests in 0.561s
+FAILED (failures=25, errors=1)
+
+## c6ee86e additional regressions
+FAIL: test_history_reads_skip_selected_edge_projection (test.test_query_ownership.Ownership.test_history_reads_skip_selected_edge_projection) (name='show')
+FAIL: test_history_reads_skip_selected_edge_projection (test.test_query_ownership.Ownership.test_history_reads_skip_selected_edge_projection) (name='versions')
+FAIL: test_history_reads_skip_selected_edge_projection (test.test_query_ownership.Ownership.test_history_reads_skip_selected_edge_projection) (name='compare')
+FAIL: test_history_reads_skip_selected_edge_projection (test.test_query_ownership.Ownership.test_history_reads_skip_selected_edge_projection) (name='packet')
+FAIL: test_history_reads_skip_selected_edge_projection (test.test_query_ownership.Ownership.test_history_reads_skip_selected_edge_projection) (name='trace')
+FAIL: test_history_reads_skip_selected_edge_projection (test.test_query_ownership.Ownership.test_history_reads_skip_selected_edge_projection) (name='guidance')
+FAIL: test_show_behaves_like_decoding_json_even_for_repeated_containers (test.test_query_ownership.Ownership.test_show_behaves_like_decoding_json_even_for_repeated_containers)
+Ran 6 tests in 0.014s
+FAILED (failures=7)
+
+## base · actual CLI restore
+sqlite exit 0 intact False title West body 'Draft for East'
+json exit 0 intact False title West body 'Draft for East'
+
+## base · query parity
+{"counts": {"accepted": 6400, "missing": 6800, "too_large": 400}, "sha256": "afff9a50709e95ddf53f987574428020289ddff81ae3e3072023e59c54ef753d"}
+
+## final · actual CLI restore
+sqlite exit 3 intact True title West body ''
+json exit 3 intact True title West body ''
+
+## final · query parity
+{"counts": {"accepted": 6400, "missing": 6800, "too_large": 400}, "sha256": "afff9a50709e95ddf53f987574428020289ddff81ae3e3072023e59c54ef753d"}
+
+## cceb6cb · restore
+json explicit snapshot control refused
+json canonical CLI export intact
+json link refused True generation 1 links ['east'] verified True
+json unlink refused True generation 1 links ['east'] verified True
+sqlite explicit snapshot control refused
+sqlite canonical CLI export intact
+sqlite link refused True generation 1 links ['east'] verified True
+sqlite unlink refused True generation 1 links ['east'] verified True
+
+## cceb6cb · receipt
+export valid exit 0 published True traceback False
+export non-UTF8 exit 2 published False traceback False
+report valid exit 0 published True traceback False
+report non-UTF8 exit 2 published False traceback False
+
+## cceb6cb · channel
+sqlite canonical export, failed batch atomicity, packet parity, read-only refusal, writable retry, stale packet refusal, verify OK
+json canonical export, failed batch atomicity, packet parity, read-only refusal, writable retry, stale packet refusal, verify OK
+
+## cceb6cb · alias
+document digest unchanged: True
+values by version: [8, 8]
+Original now shows: 8
+generation: 1
+layout 320 320
+volume 0.0 0.0
+field 0.0 0.0
+guidance source retained True
+compare source retained True
+
+## cceb6cb · oracle
+{'heads': 4748, 'traced': 29913, 'packets': 400, 'substitutionsRefused': 400, 'ticks': 1200, 'temporalHeads': 11037}
+
+## cceb6cb · selected run lines
+2026-12-26T23:54:23Z build make all
+build OK
+2026-12-26T23:54:23Z test make test
+test OK
+2026-12-26T23:54:59Z proofs make proofs
+proofs FAIL
+2026-12-26T23:54:59Z schemas python3 -B schemas/check.py
+schemas OK
+2026-12-26T23:55:03Z sdk make sdk
+sdk OK
+2026-12-26T23:55:06Z layout make check-layout
+layout OK
+2026-12-26T23:55:12Z channel python3 -B audit/atlas/prehost/channels.py
+channel OK
+2026-12-26T23:55:14Z restore python3 -B audit/atlas/prehost/check.py
+restore OK
+2026-12-26T23:55:15Z receipt python3 -B audit/atlas/prehost/paths.py
+receipt OK
+2026-12-26T23:55:15Z alias python3 -B audit/atlas/prelogic/alias.py
+alias OK
+2026-12-26T23:55:15Z oracle python3 -B audit/atlas/prelogic/check.py
+oracle OK
+Ran 13 tests in 0.215s
+OK
+Ran 153 tests in 34.119s
+OK
+OK incl. every older value, all pin bytes, status, reach, auto-focus, return code
+Ran 9 tests in 4.397s
+OK
+18 long paths and rings, no measured conflicts
+
+## cceb6cb · proof harness error and retry
+FileNotFoundError: [Errno 2] No such file or directory: '<scratch>/final/proofs/proof/lean/Splendida/Invariant.lean'
+Retry with absolute tool paths, exit 0
+4 packet refusals, 1 offline acceptance and 2 incorrect distance tables distinguished
+Lean checked 64 guidance lists and rejected the altered direct depth
+make[1]: Leaving directory '<scratch>/final/proofs'
+
+## 0f926f1 · temporary catalogue replay
+json 106 canonical structured and text records matched, independent temporary revision retained components and old lock, stale packet refused
+sqlite 106 canonical structured and text records matched, independent temporary revision retained components and old lock, stale packet refused
+
+## fed80af · delivery and host probes
+test_loopback_matches_cli_and_rejects_old_opening (test.test_atlas_delivery.Delivery.test_loopback_matches_cli_and_rejects_old_opening) ... ok
+test_restricted_server_withholds_atlas (test.test_atlas_delivery.Delivery.test_restricted_server_withholds_atlas) ... ok
+test_saved_selection_and_published_receipt (test.test_atlas_delivery.Delivery.test_saved_selection_and_published_receipt) ... ok
+test_output_paths_checked_before_publication (test.test_host_receipts.Receipts.test_output_paths_checked_before_publication) ... ok
+test_same_generation_restoration (test.test_host_receipts.Receipts.test_same_generation_restoration) ... ok
+test_all_query_families (test.test_query_ownership.Ownership.test_all_query_families) ... ok
+test_guidance_and_compare_do_not_write_rules (test.test_query_ownership.Ownership.test_guidance_and_compare_do_not_write_rules) ... ok
+test_history_reads_skip_selected_edge_projection (test.test_query_ownership.Ownership.test_history_reads_skip_selected_edge_projection) ... ok
+test_locked_revision_unchanged_after_show (test.test_query_ownership.Ownership.test_locked_revision_unchanged_after_show) ... ok
+test_reused_layout_does_not_reuse_output (test.test_query_ownership.Ownership.test_reused_layout_does_not_reuse_output) ... ok
+test_show_behaves_like_decoding_json_even_for_repeated_containers (test.test_query_ownership.Ownership.test_show_behaves_like_decoding_json_even_for_repeated_containers) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 1.744s
+
+OK

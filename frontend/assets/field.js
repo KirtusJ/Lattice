@@ -450,76 +450,83 @@ export class Field {
       ctx.lineWidth=1.8;ctx.strokeStyle=colors[p.node.role];ctx.stroke()
     }
     ctx.globalAlpha=1
-    const occupied=[],targets=[]
+    const targets=[],labels=[]
     const close=m.scale>=3&&w>=390&&h>=235&&!m.viewer&&this.app.page==='mesh'&&
       this.app.settings.excerpts&&this.app.data.snapshot
     ctx.textAlign='center';ctx.font='530 12px Inter'
     ctx.lineWidth=4;ctx.lineJoin='round';ctx.strokeStyle=bg
-
-    // A small graph at minimum zoom can be denser than the full survey.
-    // Use exact marker obstacles in small frames and a bounded caption
-    // pass on large ones, where testing every possible pair is too costly.
-    let planner
-    if(this.visible.length<=650&&m.scale<3&&this.app.settings.labels!=='all'){
-      planner=new Captions(w,h,this.visible.map(p=>({x:p.x+m.x,y:p.y+m.y,
-        r:p===selected?ring+7:p.radiusOnScreen+(p.count||p.landmark||p.node.risk===1||p.node.unsettled?4:2)})))
-      planner.block(0,0,Math.min(440,w),80)
-      planner.block(w-88,0,88,88)
-      planner.block(0,h-58,w,58)
-    }
-    const cap=this.app.settings.labels==='none'?1:Math.min(75,Math.max(4,w*h/42000)*Math.pow(m.scale,.3))
+    const pref=this.app.settings.labels
+    const obstacle=p=>({x:p.x+m.x,y:p.y+m.y,
+      r:p===selected?ring+3:p.radiusOnScreen+(p.count||p.landmark||p.node.risk===1||p.node.unsettled?4:1)})
+    const planner=new Captions(w,h,this.visible.map(obstacle))
+    planner.block(0,0,Math.min(440,w),80)
+    planner.block(w-88,0,88,88)
+    planner.block(0,h-58,w,58)
+    // Add label slots progressively. Crossing a single zoom threshold
+    // must not replace the planner or expose a whole new set of titles.
+    const cap=Math.min(75,Math.max(4,w*h/42000)*Math.pow(m.scale,.3))
+    const initial=Math.min(large?6:12,cap)
+    const ordinary=Math.round(initial+(cap-initial)*clamp((m.scale-1)/1.5,0,1))
+    planner.limit=pref==='all'?Math.ceil(cap):Math.min(planner.limit,Math.ceil(cap))
     for(const p of candidates){
-      if(occupied.length>=cap)break
-      if(this.app.settings.labels==='none'&&p!==selected)continue
-      if(p!==selected&&m.scale<1.8&&!related.has(p)&&!p.landmark&&occupied.length>=(large?6:12))break
+      if(planner.used>=planner.limit&&p!==selected)break
+      if(pref==='none'&&p!==selected)continue
+      if(pref!=='all'&&p!==selected&&!related.has(p)&&!p.landmark&&planner.used>=ordinary)continue
       const display=Captions.title(ctx,p.node.title,p.id,12,18)
-      const label=Array.from(display)
-      const title=label.length<=20?display:label.slice(0,18).join('')+'…'
-      let width=ctx.measureText(title).width/2+4
-      let x=p.x,y=p.y+p.radiusOnScreen+(p===selected?25:16)
-      if(planner){
-        const spot=planner.place({x:p.x+m.x,y:p.y+m.y,r:p===selected?ring+7:p.radiusOnScreen+4},width*2-8,p===selected)
-        if(!spot)continue
-        x=spot.x-m.x;y=spot.y-m.y+4
-        if(spot.leader){
-          ctx.save();ctx.lineWidth=1;ctx.strokeStyle=accent
-          ctx.beginPath();ctx.moveTo(p.x,p.y)
-          ctx.lineTo(clamp(p.x,x-spot.w,x+spot.w),clamp(p.y,y-4-spot.h,y-4+spot.h))
-          ctx.stroke();ctx.restore()
+      const chars=Array.from(display)
+      const title=chars.length<=20?display:chars.slice(0,18).join('')+'…'
+      const spot=planner.place(obstacle(p),ctx.measureText(title).width,p===selected)
+      if(!spot)continue
+      labels.push({p,title,spot})
+    }
+    // Reserve only free areas for excerpts after fixing all titles.
+    // Response timing and the 3× load threshold cannot displace names.
+    for(const {p,title,spot} of labels){
+      const x=spot.x-m.x,y=spot.y-m.y+4
+      if(spot.leader){
+        ctx.save();ctx.lineWidth=1;ctx.strokeStyle=accent
+        ctx.beginPath();ctx.moveTo(p.x,p.y)
+        ctx.lineTo(clamp(p.x,x-spot.w,x+spot.w),clamp(p.y,y-4-spot.h,y-4+spot.h))
+        ctx.stroke();ctx.restore()
+      }
+      // The selected note gets a second chance above its title. Shorten
+      // the excerpt before sacrificing a marker or moving any title.
+      let xText=x,yText=y,span=0
+      if(close&&targets.length<8){
+        reserve:for(const half of p===selected?[95,78,62,50,40,32]:[95]){
+          for(const dy of p===selected?[20,-20]:[20]){
+            for(const dx of p===selected?[0,-half*.75,half*.75]:[0]){
+              if(!planner.available(spot.x+dx,spot.y+dy,half,10,spot.box))continue
+              planner.block(spot.x+dx-half,spot.y+dy-10,half*2,20)
+              xText+=dx;yText+=dy;span=half
+              targets.push(p)
+              break reserve
+            }
+          }
         }
       }
-      const sx=x+m.x,sy=y+m.y
-      if(!planner&&(sx<width||sx>w-width||sy<15||sy>h-40||
-        (sy<82&&(sx-width<360||sx+width>w-85))||
-        (sy>h-72&&(sx-width<175||sx+width>w-230))))continue
-      const conflict=(span,row)=>occupied.some(([a,b,v,t])=>Math.abs(a-x)<span+v+6&&b-y<21+row&&y-b<21+t)
-      if(!planner&&conflict(width,0))continue
-      if(!planner&&focused&&p!==selected&&Math.abs(x-selected.x)<width+18&&Math.abs(y-selected.y)<24)continue
-      if(p!==selected&&m.scale<1.8&&!related.has(p)&&occupied.length>=(large?6:12))continue
-      const span=Math.max(width,95)
-      const long=close&&targets.length<8&&sx>span+5&&sx<w-span-5&&sy>85&&sy<h-100&&
-        !conflict(span,16)&&(!focused||p===selected||Math.abs(x-selected.x)>span+18||Math.abs(y-selected.y)>40)
-      if(long){targets.push(p);width=span}
-      const line=long&&this.excerpts.get(p)
-      occupied.push([x,y,width,long?16:0])
+      const line=span&&this.excerpts.get(p)
       if(p===selected||line){
-        ctx.fillStyle=bg;ctx.fillRect(x-width-3,y-14,width*2+6,line?37:20)
+        ctx.fillStyle=bg
+        ctx.fillRect(x-spot.w,y-14,spot.w*2,20)
       }
       if(line){
-        ctx.save();ctx.font='450 11px Inter';ctx.fillStyle=get('muted')||ink
-        ctx.beginPath();ctx.rect(x-width,y+3,width*2,20);ctx.clip()
+        ctx.save();ctx.font='450 11px Inter'
+        ctx.fillStyle=bg;ctx.fillRect(xText-span,yText-14,span*2,20)
+        ctx.fillStyle=get('muted')||ink
+        ctx.beginPath();ctx.rect(xText-span,yText-14,span*2,20);ctx.clip()
         const chars=Array.from(line)
         let text=line
-        if(ctx.measureText(line).width>width*2-6){
+        if(ctx.measureText(line).width>span*2-6){
           let low=0,high=chars.length
           while(high>low+1){
             const mid=(low+high)>>1
-            if(ctx.measureText(chars.slice(0,mid).join('')+'…').width>width*2-6)high=mid
+            if(ctx.measureText(chars.slice(0,mid).join('')+'…').width>span*2-6)high=mid
             else low=mid
           }
           text=chars.slice(0,low).join('')+'…'
         }
-        ctx.fillText(text,x,y+16);ctx.restore()
+        ctx.fillText(text,xText,yText);ctx.restore()
       }
       ctx.fillStyle=p===selected?colors[p.node.role]:ink
       ctx.strokeText(title,x,y);ctx.fillText(title,x,y)

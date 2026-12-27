@@ -12,6 +12,7 @@ BUILD = HERE / "build"
 MODEL = "35fea16e2343661858b3de32061dd0862c048b09782443b1735808abe6b75557"
 RUST = "b69c12cb3403a7bd2673091126d92951807d7dc8234c92bc4471b85d910f5764"
 PRINTS = {
+    "Atlas": {"translation", "uniformScale", "scaleOrder", "pathRatio", "axisStretchWitness"},
     "Pin": {"driftIff", "catalystIff", "warningIff", "repairSpec", "roleHistory",
             "accepted", "exactStates", "simulation", "closure"},
     "History": {"appendOnly", "sealCaptures", "inspectionStable", "exactPaths"},
@@ -30,7 +31,7 @@ PRINTS = {
 INPUTS = ["backend/build/liblattice.so", "backend/mesh.py", "core/document.py", "core/workspace.py",
           "core/regions.py", "core/web.py", "core/placement.py", "examples/Coast.json",
           "frontend/assets/regions.js", "core/sample.py", "core/temporal.py", "frontend/layout/volume.txt",
-          "frontend/layout/field.txt", "build/humboldt"]
+          "frontend/layout/field.txt", "build/humboldt", "examples/Local-Group.json", "core/atlas.py"]
 
 
 def demand(ok, why):
